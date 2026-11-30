@@ -297,6 +297,61 @@ footer .logo .i{color:var(--navy)}
 .nope span{font-family:var(--display);font-weight:600;font-size:1.15rem;color:var(--dim);text-decoration:line-through;text-decoration-color:#F97066;text-decoration-thickness:2px;border:1px solid var(--line);border-radius:999px;padding:.45em 1.1em}
 .nope-l{color:var(--dim);margin-top:12px}
 @media (max-width:700px){.two{grid-template-columns:1fr}}
+/* ---------- chat: fotos, botones y ubicación ---------- */
+.msg.card .ph{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#111}
+.msg.card .t{bottom:auto;top:auto;position:static;display:block;text-align:right;padding:2px 8px 0}
+.msg.card{padding-bottom:0}
+.msg.card .bt{margin-top:4px;padding:7px 0}
+.msg.hasbtn{padding-bottom:0;overflow:hidden}
+.msg.hasbtn .t{position:static;display:block;text-align:right;margin-top:2px}
+.wbtn{margin:6px -8px 0;border-top:1px solid rgba(255,255,255,.1);padding:8px 6px;text-align:center;color:#53BDEB;font-weight:600;position:relative}
+.wbtn::after{content:"";position:absolute;inset:4px 18%;border-radius:99px;box-shadow:0 0 0 0 rgba(83,189,235,.5);animation:wb 2s infinite}
+@keyframes wb{0%{box-shadow:0 0 0 0 rgba(83,189,235,.45)}100%{box-shadow:0 0 0 14px rgba(83,189,235,0)}}
+.wbtn.pay{color:#7CF0B0}
+.wbtn.pay::after{animation-name:wbg}
+@keyframes wbg{0%{box-shadow:0 0 0 0 rgba(124,240,176,.45)}100%{box-shadow:0 0 0 14px rgba(124,240,176,0)}}
+.msg.locb{padding:3px 3px 15px;width:62%}
+.map{height:calc(var(--w)*.26);border-radius:7px;position:relative;overflow:hidden;background:#C9D9C2;background-image:linear-gradient(90deg,transparent 46%,#fff 46%,#fff 50%,transparent 50%),linear-gradient(0deg,transparent 58%,#fff 58%,#fff 62%,transparent 62%),linear-gradient(30deg,transparent 70%,#F5E6A8 70%,#F5E6A8 74%,transparent 74%),radial-gradient(circle at 25% 30%,#A9CBA0 0 18%,transparent 19%),radial-gradient(circle at 80% 75%,#9EC3E6 0 22%,transparent 23%);filter:blur(1.2px)}
+.pin{position:absolute;left:50%;top:45%;width:16px;height:16px;border-radius:50% 50% 50% 0;background:#E53935;transform:translate(-50%,-50%) rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.lc{padding:4px 6px 0}
+.lc b{display:block;font-size:.95em}.lc small{color:#8696A0;font-size:.8em}
+/* ---------- panel de scroll más bonito ---------- */
+.proof-sticky .stage{position:relative}
+.aura{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(80px);opacity:.5;background:var(--aura,#0EA5E9);transition:background .8s;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%)}
+.prod-float{position:absolute;width:clamp(150px,14vw,210px);aspect-ratio:1;border-radius:26px;overflow:hidden;right:calc(50% + clamp(110px,11vw,170px));top:12%;box-shadow:0 40px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12);transform:rotateY(18deg) rotateZ(-6deg);z-index:2;background:#000}
+.prod-float img{width:100%;height:100%;object-fit:cover;display:block}
+.prod-float .lbl{position:absolute;left:10px;bottom:10px;right:10px;font-family:var(--display);font-weight:700;font-size:.8rem;background:rgba(6,16,25,.75);backdrop-filter:blur(6px);border-radius:10px;padding:.4em .6em}
+.pay-float{position:absolute;right:calc(50% + clamp(120px,12vw,180px));bottom:20%;z-index:3}
+.rail{position:absolute;left:-28px;top:0;bottom:0;width:2px;background:var(--line)}
+.rail i{position:absolute;left:0;top:0;width:2px;height:0;background:linear-gradient(var(--sky),var(--money-l))}
+.step{position:relative}
+.step::before{content:"";position:absolute;left:-34px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--night);border:2px solid var(--line);transition:all .4s}
+.step.on::before{border-color:var(--sky);background:var(--sky);box-shadow:0 0 0 6px rgba(14,165,233,.18)}
+.step h3{transition:transform .5s}
+.step.on h3{transform:translateX(6px)}
+@media (max-width:900px){.prod-float{width:92px;right:auto;left:4px;top:auto;bottom:8px;border-radius:16px}.prod-float .lbl{display:none}.aura{width:300px;height:300px}.rail,.step::before{display:none}.pay-float{display:none}}
+/* ---------- resultados ---------- */
+.results{padding:clamp(80px,11vw,140px) 0;background:linear-gradient(180deg,var(--night),#081B2A 50%,var(--night))}
+.results h2{font-size:clamp(2.2rem,5vw,4rem);max-width:14em}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:50px}
+.rcard{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.rcard.pay-card{grid-column:span 2}
+.rtop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.rbig{font-family:var(--display);font-weight:700;font-size:clamp(3rem,6vw,5rem);letter-spacing:-.05em;line-height:.95}
+.rbig small{font-size:.45em}
+.rbig.sm{font-size:clamp(1.8rem,3.6vw,2.6rem);letter-spacing:-.03em}
+.rl{color:var(--dim);margin-top:6px;max-width:22em}
+.up{font-family:var(--display);font-weight:700;font-size:.9rem;color:var(--money-l);background:rgba(23,138,85,.15);border:1px solid rgba(60,203,127,.35);border-radius:999px;padding:.45em .9em;white-space:nowrap}
+.chart{width:100%;height:200px;overflow:visible}
+.rfoot{font-size:.82rem;color:#6E8797;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.tag{font-size:.82rem;color:#7DD3FC;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.28);border-radius:999px;padding:.3em .75em}
+.paylist{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.po{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:16px}
+.po span{font-size:1.6rem}
+.po b{display:block;font-size:1rem}.po small{color:var(--dim)}
+@media (max-width:900px){.rgrid{grid-template-columns:1fr}.rcard.pay-card{grid-column:auto}.paylist{grid-template-columns:1fr}}
+.tile.t-wide{grid-column:span 3}
+@media (max-width:900px){.tile.t-wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -306,6 +361,7 @@ footer .logo .i{color:var(--navy)}
     <a class="logo" href="#" aria-label="Innova Labs"><span class="i">Innova</span><span class="p">Labs</span></a>
     <nav class="nav-links">
       <a class="hide-m" href="#solucion">La solución</a>
+      <a class="hide-m" href="#resultados">Resultados</a>
       <a class="hide-m" href="#incluye">Qué incluye</a>
       <a class="hide-m" href="#numeros">Números</a>
       <a class="hide-m" href="#precios">Precios</a>
@@ -376,6 +432,9 @@ footer .logo .i{color:var(--navy)}
   <div class="wrap proof-grid">
     <div class="proof-sticky">
       <div class="stage">
+        <div class="aura" id="aura"></div>
+        <div class="prod-float" id="prodFloat"><img id="prodImg" src="img/p-perfume.jpg" alt=""><div class="lbl" id="prodLbl">Perfume ASADA MYSTICAL</div></div>
+        <div class="float-tag pay-float" id="payFloat"><span class="g">🔒 Cobra en el chat</span><small>SINPE, tarjeta o 4 pagos</small></div>
         <div class="phone" id="proofPhone">
           <div class="edge"></div><div class="edge2"></div>
           <div class="body"></div>
@@ -390,7 +449,7 @@ footer .logo .i{color:var(--navy)}
         </div>
       </div>
     </div>
-    <div class="steps">
+    <div class="steps"><div class="rail"><i id="railFill"></i></div>
       <article class="step" data-chat="perfume">
         <div class="n">Contesta en segundos · martes 24-nov, 4:27 a. m.</div>
         <h3>A las 4:27 de la madrugada nadie contesta. Él sí, en 4 segundos.</h3>
@@ -413,6 +472,36 @@ footer .logo .i{color:var(--navy)}
         <div class="src">Chat real · Supabase de InnovaZone, tabla agente_conversations.</div>
       </article>
     </div>
+  </div>
+</section>
+
+<!-- ================= 3b · LO QUE HEMOS MEJORADO ================= -->
+<section class="results" id="resultados">
+  <div class="wrap">
+    <div class="eyebrow">Lo que hemos mejorado</div>
+    <h2>Cada semana lo hacemos vender más. Usted recibe cada mejora.</h2>
+    <div class="rgrid">
+      <div class="rcard">
+        <div class="rtop"><div><div class="rbig"><span data-n="57.6" data-dec="1">0</span><small> %</small></div><div class="rl">de los clientes mandan su ubicación cuando el bot se la pide</div></div><span class="up">antes 36,6 %</span></div>
+        <svg class="chart" id="locChart" viewBox="0 0 600 260" preserveAspectRatio="none" aria-label="Porcentaje de clientes que mandan la ubicación por semana"></svg>
+        <div class="rfoot"><span class="tag">📍 Botón nativo de ubicación de WhatsApp</span>Semana del 24-ago, antes del botón mejorado, contra la semana del 23-nov.</div>
+      </div>
+      <div class="rcard">
+        <div class="rtop"><div><div class="rbig"><span data-n="959">0</span></div><div class="rl">pedidos en noviembre</div></div><span class="up">+59 % contra agosto</span></div>
+        <svg class="chart" id="ordChart" viewBox="0 0 600 260" preserveAspectRatio="none" aria-label="Pedidos por mes"></svg>
+        <div class="rfoot"><span class="tag">📦 Pedidos registrados de InnovaZone</span>Julio 662 · agosto 605 · setiembre 820 · octubre 892 · noviembre 959.</div>
+      </div>
+      <div class="rcard pay-card">
+        <div class="rtop"><div><div class="rbig sm">Cobra en el mismo chat</div><div class="rl">El cliente elige cómo pagar sin salir de WhatsApp</div></div></div>
+        <div class="paylist">
+          <div class="po"><span>🚚</span><div><b>Contra entrega por SINPE Móvil</b><small>Paga al recibir, en todo el país</small></div></div>
+          <div class="po"><span>🔒</span><div><b>Tarjeta con enlace seguro</b><small>Paga por adelantado desde el chat</small></div></div>
+          <div class="po"><span>🗓️</span><div><b>4 pagos semanales</b><small>Sin recargo, se envía con el último pago</small></div></div>
+        </div>
+        <div class="rfoot">Así cobra hoy InnovaZone. Lo vio arriba en el chat de la cámara.</div>
+      </div>
+    </div>
+    <p class="fuente">Fuentes: Supabase de InnovaZone, tablas agente_conversations y logistica_pedidos, agosto a noviembre de 2026.</p>
   </div>
 </section>
 
@@ -440,6 +529,8 @@ footer .logo .i{color:var(--navy)}
       <div class="tile"><div class="ic">🛍️</div><h3>Recompra</h3><p>Le vuelve a vender a quien ya le compró.</p></div>
       <div class="tile"><div class="ic">🛡️</div><h3>Atención y garantías</h3><p>Atiende dudas, reclamos y garantías por el mismo WhatsApp.</p></div>
       <div class="tile"><div class="ic">📈</div><h3>Reporte de ventas</h3><p>Cuántos chats entraron, cuántos compraron y cuánto vendió.</p></div>
+      <div class="tile"><div class="ic">📍</div><h3>Botón de ubicación</h3><p>Pide la ubicación con el botón nativo de WhatsApp. El cliente la manda con un toque.</p></div>
+      <div class="tile"><div class="ic">💳</div><h3>Cobra desde el chat</h3><p>Contra entrega por SINPE Móvil, tarjeta con enlace seguro o 4 pagos semanales.</p></div>
       <div class="tile"><div class="ic">🗂️</div><h3>Panel de chats y pedidos</h3><p>Todo lo que dijo el bot y cada pedido, en un solo lugar.</p></div>
       <div class="tile t-wide"><div class="ic">🔌</div><h3>Conexión con Shopify o Kommo</h3><p>Lee su catálogo y sus precios, y deja los pedidos donde usted ya trabaja.</p></div>
     </div>
@@ -462,7 +553,7 @@ footer .logo .i{color:var(--navy)}
       <div class="stat wide"><div class="v" data-n="466">0</div><div class="l">chats nuevos atendidos en un solo día</div><div class="d">Domingo 22 de noviembre de 2026. Ningún vendedor humano habría dado abasto.</div></div>
       <div class="stat"><div class="v" data-n="16" data-suf=" s">0</div><div class="l">de respuesta, a la mitad de los mensajes</div><div class="d">Mediana de 12.842 respuestas, últimos 14 días.</div></div>
       <div class="stat"><div class="v" data-n="23704">0</div><div class="l">respuestas del bot en 14 días</div><div class="d">Del 16 al 30 de noviembre.</div></div>
-      <div class="stat"><div class="v" data-range="20,32">0</div><div class="l">pedidos diarios en InnovaZone</div><div class="d">Con pago contra entrega en todo Costa Rica.</div></div>
+      <div class="stat"><div class="v" data-n="959">0</div><div class="l">pedidos en noviembre</div><div class="d">Con pago contra entrega en todo Costa Rica.</div></div>
       <div class="stat"><div class="v g" data-n="0" data-pre="₡">₡0</div><div class="l">en salarios de vendedores</div><div class="d">El chat de ventas lo atiende el bot.</div></div>
       <div class="stat"><div class="v" data-n="361">0</div><div class="l">bots trabajando en 9 áreas</div><div class="d">Ventas, entregas, garantías, cobros y más, dentro de InnovaZone.</div></div>
       <div class="stat wide"><div class="v" data-n="441">0</div><div class="l">mensajes de clientes entre las 12 y las 5 de la madrugada</div><div class="d">En solo 14 días. Cada uno, una venta que una tienda normal pierde mientras duerme.</div></div>
@@ -546,25 +637,27 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- chats reales de agente_conversations, con nombres y direcciones tapados ---------- */
 const CHATS = {
-  perfume:{clk:'4:27', day:'24 de noviembre', msgs:[
+  perfume:{clk:'4:27', day:'24 de noviembre', glow:'#0EA5E9', msgs:[
     {r:'in', t:'4:27 a. m.', x:'¡Hola! Quiero más información de Perfume Árabe ASADA MYSTICAL Negro 100 ml.'},
-    {r:'card', t:'4:27 a. m.', x:'Perfume Árabe ASADA MYSTICAL Negro 100 ml', s:'Plantilla del anuncio: producto, precio, pago contra entrega y garantía', e:'🌸'},
+    {r:'card', t:'4:27 a. m.', x:'Perfume Árabe ASADA MYSTICAL Negro 100 ml', s:'Paga al recibir · Envío a todo el país · Garantía', img:'img/p-perfume.jpg'},
     {r:'in', t:'4:40 a. m.', x:'Lo quiero comprar'},
-    {r:'out', t:'4:40 a. m.', x:'📍 Para coordinar su envío, toque el botón y mándeme su *ubicación*, o escríbame provincia, cantón y una seña de la casa 😊'}
+    {r:'out', t:'4:40 a. m.', x:'📍 Para coordinar su envío, toque el botón y mándeme su *ubicación*, o escríbame provincia, cantón y una seña de la casa 😊', btn:'loc'},
+    {r:'loc', t:'4:41 a. m.'}
   ]},
-  camara:{clk:'5:06', day:'29 de noviembre', msgs:[
+  camara:{clk:'5:29', day:'29 de noviembre', glow:'#2196D0', msgs:[
     {r:'in', t:'5:04 p. m.', x:'¡Hola! Quiero más información de la Cámara PTZ WiFi 4G de Cuatro Lentes con Alarma.'},
-    {r:'card', t:'5:04 p. m.', x:'Cámara PTZ WiFi 4G de Cuatro Lentes con Alarma', s:'Plantilla del anuncio: producto, precio, pago contra entrega y garantía', e:'📹'},
+    {r:'card', t:'5:04 p. m.', x:'Cámara PTZ WiFi 4G con Alarma', s:'Paga al recibir · Envío a todo el país · Garantía', img:'img/p-camara.jpg'},
     {r:'in', t:'5:06 p. m.', x:'Acen envios'},
     {r:'out', t:'5:06 p. m.', x:'📦 Sí, hacemos envíos a todo Costa Rica.\n🏢 Somos InnovaZone S.R.L., empresa registrada.\n💰 *₡33.600*\n🚚 En el GAM: *₡35.500* con envío, le llega mañana lunes; paga al recibir.\n📦 Fuera del GAM: *₡36.500* con envío; solo ahí se adelantan ₡2.900 del envío por SINPE Móvil.\n*¿Le tomo el pedido?*'},
     {r:'in', t:'5:17 p. m.', x:'Sí, lo quiero'},
-    {r:'out', t:'5:29 p. m.', x:'💰 En total le queda en *₡36.500*.\n🚚 De ese monto, el envío de *₡2.900* se adelanta por SINPE Móvil y el resto lo paga al recibir.\n📦 ¿Se lo despacho?\n🆔 Pedido #24598296'}
+    {r:'loc', t:'5:29 p. m.'},
+    {r:'out', t:'5:29 p. m.', x:'💰 En total le queda en *₡36.500*.\n📦 ¿Se lo despacho?\n🆔 Pedido #24598296\nSi prefiere, también puede pagarlo con tarjeta por adelantado con un enlace seguro: son *₡41.200*. O en 4 pagos semanales de *₡8.400* sin recargo.', btn:'pay'}
   ]},
-  reloj:{clk:'9:51', day:'30 de noviembre', msgs:[
+  reloj:{clk:'11:12', day:'30 de noviembre', glow:'#178A55', msgs:[
     {r:'in', t:'9:49 a. m.', x:'¡Hola! Quiero más información del Samsung Galaxy 7 44m.'},
-    {r:'card', t:'9:49 a. m.', x:'Samsung Galaxy 7 44m', s:'Plantilla del anuncio: producto, precio, pago contra entrega y garantía', e:'⌚'},
+    {r:'card', t:'9:49 a. m.', x:'Samsung Galaxy 7 44m', s:'Paga al recibir · Envío a todo el país · Garantía', img:'img/p-reloj.jpg'},
     {r:'in', t:'9:51 a. m.', x:'¡Lo quiero!'},
-    {r:'out', t:'9:51 a. m.', x:'👍 Don ▮▮▮▮, le tomo el pedido de *Samsung Galaxy 7 44m* apenas sepa dónde se lo enviamos:\n🚚 En el GAM: *₡25.800* con envío, le llega el miércoles 2; paga al recibir.\n🛡️ Lo paga hasta que lo recibe, llega sellado y trae 30 días hábiles de garantía.\nSu pedido: producto ✅ total ✅ ubicación ⏳'},
+    {r:'out', t:'9:51 a. m.', x:'👍 Don ▮▮▮▮, le tomo el pedido de *Samsung Galaxy 7 44m* apenas sepa dónde se lo enviamos:\n🚚 En el GAM: *₡25.800* con envío, le llega el miércoles 2; paga al recibir.\nSu pedido: producto ✅ total ✅ ubicación ⏳\n📍 Solo falta su ubicación: toque el botón de aquí abajo.', btn:'loc'},
     {r:'in', t:'9:54 a. m.', x:'Seria en mi casa en ##, frente a ##. En el transcurso de la tarde les puedo enviar la dirección por acá ya que en este momento estoy en el trabajo'},
     {r:'out', t:'9:54 a. m.', x:'✅ Ya tomé su pedido y le aviso apenas quede confirmado.\n📍 Don ▮▮▮▮, está bien; puede enviarme la dirección completa más tarde por aquí.'},
     {r:'out', t:'11:12 a. m.', x:'🛡️ Su *Samsung Galaxy 7 44m* trae *30 días hábiles de garantía* incluidos.\nAmplíela:\n• *1 año: ₡4.302*, equivale a ₡359 por mes\n• 6 meses: ₡2.868\n• 3 meses: ₡1.912'}
@@ -577,14 +670,18 @@ function fmt(s){
     .replace(/▮▮▮▮/g,'<span class="red">nombre</span>')
     .replace(/##/g,'<span class="red">dirección tapada</span>');
 }
+const BTN={loc:'<div class="wbtn">📍 Enviar ubicación</div>', pay:'<div class="wbtn pay">🔒 Pagar con tarjeta · enlace seguro</div>'};
 function bubble(m){
   const d=document.createElement('div');
   if(m.r==='card'){
     d.className='msg out card';
-    d.innerHTML='<div class="ph">'+m.e+'</div><div class="cx"><b>'+esc(m.x)+'</b><small>'+esc(m.s)+'</small><div class="bt">Pedir ahora</div></div><span class="t">'+m.t+'</span>';
+    d.innerHTML='<img class="ph" src="'+m.img+'" alt="'+esc(m.x)+'"><div class="cx"><b>'+esc(m.x)+'</b><small>'+esc(m.s)+'</small></div><span class="t">'+m.t+'</span><div class="bt">🛒 Pedir ahora</div>';
+  } else if(m.r==='loc'){
+    d.className='msg in locb';
+    d.innerHTML='<div class="map"><i class="pin"></i></div><div class="lc"><b>📍 Ubicación</b><small>dirección tapada</small></div><span class="t">'+m.t+'</span>';
   } else {
-    d.className='msg '+m.r;
-    d.innerHTML=fmt(m.x)+'<span class="t">'+m.t+'</span>';
+    d.className='msg '+m.r+(m.btn?' hasbtn':'');
+    d.innerHTML=fmt(m.x)+'<span class="t">'+m.t+'</span>'+(m.btn?BTN[m.btn]:'');
   }
   return d;
 }
@@ -602,7 +699,7 @@ function makePlayer(phone){
       for(const m of c.msgs){
         if(my!==token) return;
         if(RM){ body.appendChild(bubble(m)); continue; }
-        if(m.r==='in'){ await wait(650); }
+        if(m.r==='in'||m.r==='loc'){ await wait(650); }
         else{
           st.textContent='escribiendo…'; st.classList.add('typing');
           const ty=document.createElement('div'); ty.className='typing-b'; ty.innerHTML='<span></span><span></span><span></span>';
@@ -610,7 +707,7 @@ function makePlayer(phone){
           if(my!==token) return; ty.remove(); st.textContent='en línea'; st.classList.remove('typing');
         }
         const b=bubble(m); b.classList.add('pop'); body.appendChild(b);
-        await wait(m.r==='in'?500:900);
+        await wait(m.r==='out'||m.r==='card'?900:500);
       }
       if(loop && !RM) await wait(4200);
     } while(loop && !RM && my===token);
@@ -655,8 +752,9 @@ function countUp(el){
     gsap.to(o,{v:1,duration:1.6,ease:'power2.out',onUpdate:()=>{el.innerHTML=Math.round(a*o.v)+'–'+Math.round(b*o.v);}});
     return;
   }
-  const n=+el.dataset.n, o={v:0};
-  const put=v=>{el.innerHTML=pre+nf.format(Math.round(v))+(suf?'<small>'+suf+'</small>':'');};
+  const n=+el.dataset.n, o={v:0}, dec=+(el.dataset.dec||0);
+  const nfd=new Intl.NumberFormat('es-CR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  const put=v=>{el.innerHTML=pre+nfd.format(dec?v:Math.round(v))+(suf?'<small>'+suf+'</small>':'');};
   if(RM||!window.gsap||n===0){put(n);return;}
   gsap.to(o,{v:n,duration:2,ease:'power3.out',onUpdate:()=>put(o.v)});
 }
@@ -665,8 +763,16 @@ function countUp(el){
 const proofPhone=document.getElementById('proofPhone');
 const proofPlay=makePlayer(proofPhone);
 let current=null;
+const PROD={perfume:['img/p-perfume.jpg','Perfume ASADA MYSTICAL'],camara:['img/p-camara.jpg','Cámara PTZ WiFi 4G'],reloj:['img/p-reloj.jpg','Samsung Galaxy 7 44m']};
+const pf=document.getElementById('prodFloat'), pimg=document.getElementById('prodImg'), plbl=document.getElementById('prodLbl'), aura=document.getElementById('aura'), payF=document.getElementById('payFloat');
 function show(key){
   if(key===current) return; current=key;
+  aura.style.setProperty('--aura',CHATS[key].glow);
+  payF.style.opacity = key==='camara'?1:0;
+  if(window.gsap && !RM){
+    gsap.timeline().to(pf,{rotateY:90,scale:.8,duration:.25,ease:'power2.in',onComplete:()=>{pimg.src=PROD[key][0];plbl.textContent=PROD[key][1];}})
+      .to(pf,{rotateY:18,scale:1,duration:.6,ease:'back.out(1.6)'});
+  } else {pimg.src=PROD[key][0];plbl.textContent=PROD[key][1];}
   document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',s.dataset.chat===key));
   if(window.gsap && !RM){
     gsap.timeline()
@@ -712,6 +818,54 @@ if(!RM){
   gsap.fromTo(proofPhone,{rotateX:12},{rotateX:-8,ease:'none',scrollTrigger:{trigger:'.proof-grid',start:'top bottom',end:'bottom top',scrub:true}});
   gsap.from('.proof-head > *',{y:50,opacity:0,stagger:.12,duration:1,ease:'power3.out',scrollTrigger:{trigger:'.proof-head',start:'top 80%'}});
 }
+
+/* riel de progreso y producto que flota */
+gsap.to('#railFill',{height:'100%',ease:'none',scrollTrigger:{trigger:'.steps',start:'top 50%',end:'bottom 50%',scrub:true}});
+if(!RM){
+  gsap.to(pf,{y:-30,rotateZ:4,duration:3,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.to(payF,{y:16,duration:2.6,ease:'sine.inOut',yoyo:true,repeat:-1});
+}
+payF.style.transition='opacity .5s'; payF.style.opacity=0;
+
+/* gráficas reales */
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;}
+function lineChart(svg,data,mark){
+  const W=600,H=260,pl=44,pr=10,pt=30,pb=34,min=20,max=70;
+  const X=i=>pl+i*(W-pl-pr)/(data.length-1), Y=v=>pt+(H-pt-pb)*(1-(v-min)/(max-min));
+  [30,40,50,60].forEach(v=>{el('line',{x1:pl,x2:W-pr,y1:Y(v),y2:Y(v),stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:0,y:Y(v)+4,'text-anchor':'start',fill:'#6E8797','font-size':'11'},svg).textContent=v+' %';});
+  const mx=X(mark); el('line',{x1:mx,x2:mx,y1:pt-10,y2:H-pb,stroke:'#0EA5E9','stroke-dasharray':'4 4'},svg);
+  el('text',{x:mx+6,y:pt-14,fill:'#7DD3FC','font-size':'12','font-weight':'600'},svg).textContent='Botón mejorado';
+  const d=data.map((p,i)=>(i?'L':'M')+X(i)+','+Y(p[1])).join(' ');
+  const g=el('defs',{},svg), lg=el('linearGradient',{id:'lgl',x1:0,x2:0,y1:0,y2:1},g);el('stop',{offset:0,'stop-color':'#0EA5E9','stop-opacity':.35},lg);el('stop',{offset:1,'stop-color':'#0EA5E9','stop-opacity':0},lg);
+  const area=el('path',{d:d+' L'+X(data.length-1)+','+(H-pb)+' L'+X(0)+','+(H-pb)+' Z',fill:'url(#lgl)',opacity:0},svg);
+  const path=el('path',{d,fill:'none',stroke:'#0EA5E9','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+  const L=path.getTotalLength(); path.style.strokeDasharray=L; path.style.strokeDashoffset=L;
+  data.forEach((p,i)=>{if(i%3===0||i===data.length-1) el('text',{x:X(i),y:H-10,'text-anchor':'middle',fill:'#6E8797','font-size':'11'},svg).textContent=p[0];});
+  const last=el('circle',{cx:X(data.length-1),cy:Y(data[data.length-1][1]),r:6,fill:'#3CCB7F',opacity:0},svg);
+  ScrollTrigger.create({trigger:svg,start:'top 85%',once:true,onEnter:()=>{
+    gsap.to(path.style,{strokeDashoffset:0,duration:RM?0:2.2,ease:'power2.inOut'});
+    gsap.to([area,last],{opacity:1,duration:.6,delay:RM?0:1.8});
+  }});
+}
+function barChart(svg,data){
+  const W=600,H=260,pt=30,pb=34,max=1000,bw=70,gap=(600-data.length*bw)/(data.length+1);
+  data.forEach((p,i)=>{
+    const x=gap+i*(bw+gap), h=(H-pt-pb)*p[1]/max, last=i===data.length-1;
+    const r=el('rect',{x,y:H-pb,width:bw,height:0,rx:10,fill:last?'#3CCB7F':'rgba(14,165,233,.55)'},svg);
+    const t=el('text',{x:x+bw/2,y:H-pb-h-8,'text-anchor':'middle',fill:last?'#7CF0B0':'#C7DCE8','font-size':'14','font-weight':'700',opacity:0},svg); t.textContent=nf.format(p[1]);
+    el('text',{x:x+bw/2,y:H-10,'text-anchor':'middle',fill:'#6E8797','font-size':'12'},svg).textContent=p[0];
+    ScrollTrigger.create({trigger:svg,start:'top 85%',once:true,onEnter:()=>{
+      gsap.to(r,{attr:{y:H-pb-h,height:h},duration:RM?0:1.2,delay:RM?0:i*.15,ease:'power3.out'});
+      gsap.to(t,{opacity:1,duration:.4,delay:RM?0:.8+i*.15});
+    }});
+  });
+}
+lineChart(document.getElementById('locChart'),[['17-ago',37.8],['24-ago',36.6],['31-ago',56.2],['7-set',53.9],['14-set',63.5],['21-set',65.2],['28-set',56.0],['5-oct',52.6],['12-oct',46.0],['19-oct',39.6],['26-oct',53.5],['2-nov',56.0],['9-nov',48.6],['16-nov',43.2],['23-nov',57.6]],2);
+barChart(document.getElementById('ordChart'),[['Jul',662],['Ago',605],['Set',820],['Oct',892],['Nov',959]]);
+document.querySelectorAll('.rbig [data-n]').forEach(e=>ScrollTrigger.create({trigger:e,start:'top 85%',once:true,onEnter:()=>countUp(e)}));
+gsap.from('.rcard',{y:70,opacity:0,stagger:.15,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'.rgrid',start:'top 82%'}});
+gsap.from('.po',{x:-30,opacity:0,stagger:.12,duration:.6,scrollTrigger:{trigger:'.paylist',start:'top 88%'}});
 
 /* números */
 document.querySelectorAll('.stat').forEach((s,i)=>{
