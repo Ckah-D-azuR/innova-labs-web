@@ -132,6 +132,11 @@ input:focus{border-color:var(--blue);outline:none}
     e.preventDefault();
     $('error1').textContent = '';
     const datos = Object.fromEntries(new FormData(form));
+    // Torneo de páginas: la variante y las utm_* con que llegó quedan atribuidas a la prueba y al pago.
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('v')) datos.v = qs.get('v');
+    const utm = {}; ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach((k) => { if (qs.get(k)) utm[k] = qs.get(k); });
+    if (Object.keys(utm).length) datos.utm = utm;
     if (!datos.nombre.trim() || !datos.correo.trim() || !datos.whatsapp.trim()) {
       $('error1').textContent = 'Complete los tres datos.'; return;
     }
