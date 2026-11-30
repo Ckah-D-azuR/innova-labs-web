@@ -356,8 +356,7 @@ footer .logo .i{color:var(--navy)}
 .chip.ej{background:rgba(252,211,77,.12);color:#FCD34D;border-color:rgba(252,211,77,.35)}
 .n.ej{color:#FCD34D}
 /* ---------- variantes de precio y confianza ---------- */
-.pv,.cv{display:none}
-html.p-p1 .pv-p1,html.p-p2 .pv-p2,html.p-p3 .pv-p3{display:block}
+.cv{display:none}
 html.c-c1 .cv-c1,html.c-c2 .cv-c2,html.c-c3 .cv-c3{display:block}
 html.c-c2 .guarantee.cv-c2{display:flex}
 .trust{padding:clamp(80px,11vw,140px) 0;border-top:1px solid var(--line)}
@@ -404,12 +403,11 @@ html.c-c2 .guarantee.cv-c2{display:flex}
 @media (max-width:900px){.vs{grid-template-columns:1fr}}
 </style>
 <script>
-/* Torneo: precio ?p= y confianza ?c=. Si no vienen en la URL, se reparte al azar y se recuerda. */
+/* Torneo: confianza ?c=. Si no vienen en la URL, se reparte al azar y se recuerda. */
 (function(){var q=new URLSearchParams(location.search);
 function r(n,o){var v=q.get(n);if(o.indexOf(v)<0){try{v=localStorage.getItem('labs_'+n);}catch(e){}if(o.indexOf(v)<0)v=o[Math.floor(Math.random()*o.length)];}try{localStorage.setItem('labs_'+n,v);}catch(e){}return v;}
-/* Solo se reparten precios que ONVO ya cobra. p2 y p3 esperan el OK de Kevin; con ?preview=1 se pueden ver. */
-var PRECIOS_OK=['p1']; var prev=q.get('preview')==='1';
-window.LABS_P=r('p',prev?['p1','p2','p3']:PRECIOS_OK);window.LABS_C=r('c',['c1','c2','c3']);
+/* Precio único: Kevin 30-nov «Solo US$29». */
+window.LABS_P='p1';window.LABS_C=r('c',['c1','c2','c3']);
 document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
 </script>
 <script>window.LABS_V='servicios';</script>
@@ -721,12 +719,8 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
       <div class="plan star">
         <span class="badge">Precio de fundador de por vida</span>
         <h3>Inicio</h3>
-        <div class="price pv pv-p1">US$29 <small>al mes</small></div>
-        <div class="price pv pv-p2">US$19 <small>el primer mes</small></div>
-        <div class="price pv pv-p3">US$39 <small>al mes</small></div>
-        <div class="cap pv pv-p1">500 chats al mes</div>
-        <div class="cap pv pv-p2">Después US$29 al mes · 500 chats al mes</div>
-        <div class="cap pv pv-p3">1.000 chats al mes</div>
+        <div class="price">US$29 <small>al mes</small></div>
+        <div class="cap">500 chats al mes</div>
         <ul><li>Para las primeras 100 tiendas, para siempre</li><li>Cotiza con envío y toma pedidos</li><li>14 días gratis</li></ul>
         <a class="btn btn-sky" href="/suscribirse/?plan=inicio">Probar 14 días gratis</a>
       </div>
@@ -1014,11 +1008,11 @@ if(!RM) gsap.from('.guarantee',{scale:.92,opacity:0,duration:.9,ease:'back.out(1
 /* salario: colones en Costa Rica, dólares en el resto */
 (function(){
   const CR=(navigator.languages||[navigator.language]).some(l=>/^es-CR/i.test(l));
-  const P={p1:29,p2:29,p3:39}[window.LABS_P||'p1'], first=window.LABS_P==='p2'?19:P, TC=445;
+  const P=29, first=29, TC=445;
   const crc=n=>'₡'+nf.format(Math.round(n/100)*100), usd=n=>'US$'+nf.format(n);
   document.getElementById('amtH').textContent=CR?'₡450.000':'US$1.010';
   document.getElementById('amtB').textContent=CR?crc(first*TC):usd(first);
-  document.getElementById('perB').textContent=window.LABS_P==='p2'?('el primer mes; después '+(CR?crc(P*TC):usd(P))):'al mes';
+  
   document.getElementById('fillB').dataset.w=Math.max(2,Math.round(100*P/1010));
   document.getElementById('cl1').textContent=Math.round(1010/P)+' veces más barato que una persona.';
   document.getElementById('cl2').textContent='Para cubrir día y noche ocuparía 3 personas: '+(CR?'₡1,35 millones':'US$3.030')+' al mes.';
