@@ -237,6 +237,66 @@ footer .logo .i{color:var(--navy)}
   .step{opacity:1}
   .clock .dot,.scroll-cue i,.typing-b span{animation:none}
 }
+/* ---------- escena 1: lista de chats sin leer ---------- */
+.red-dot{background:#F97066!important;animation:pingr 1.8s infinite!important}
+@keyframes pingr{0%{box-shadow:0 0 0 0 rgba(249,112,102,.6)}80%,100%{box-shadow:0 0 0 12px rgba(249,112,102,0)}}
+.wa-list-head{flex:none;background:var(--wa-head);display:flex;align-items:center;justify-content:space-between;padding:6px 12px 10px;color:#E9EDEF;font-size:calc(var(--w)*.06)}
+.unread-pill{font-size:calc(var(--w)*.034);background:#25D366;color:#062;font-weight:700;border-radius:99px;padding:2px 8px}
+.wa-list{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.row{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.04);flex:none}
+.row .av2{width:calc(var(--w)*.12);height:calc(var(--w)*.12);border-radius:50%;flex:none;background:#3B4A54;display:grid;place-items:center;color:#AEBAC1;font-size:calc(var(--w)*.05)}
+.row .mid{flex:1;min-width:0}
+.row .mid b{display:block;font-size:calc(var(--w)*.042);color:#E9EDEF;font-weight:600}
+.row .mid span{display:block;font-size:calc(var(--w)*.037);color:#AEBAC1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:calc(var(--w)*.03);color:#25D366}
+.row .rt i{font-style:normal;background:#25D366;color:#062;font-weight:700;border-radius:99px;min-width:1.6em;text-align:center;padding:0 .35em;font-size:calc(var(--w)*.032)}
+.float-tag.lost{border-color:rgba(249,112,102,.4)}
+.float-tag.lost #lostN{color:#F97066}
+/* ---------- escena 2 ---------- */
+.need{padding:clamp(90px,13vw,170px) 0}
+.need-big{font-family:var(--display);font-weight:700;font-size:clamp(2rem,4.8vw,4.2rem);line-height:1.08;letter-spacing:-.03em;margin:16px 0 0;max-width:16em}
+.need-big .w{opacity:.14}
+.need-big .w.hl{color:var(--sky)}
+.shifts{margin-top:70px}
+.shift-h{color:var(--dim);font-size:1.06rem;margin-bottom:16px}
+.bar24{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-radius:20px;overflow:hidden}
+.seg{padding:22px 20px;background:var(--night3);transform-origin:left;display:flex;flex-direction:column;gap:4px}
+.seg b{font-family:var(--display);font-size:1.3rem}
+.seg span{color:var(--dim);font-size:.9rem}
+.seg.s3{background:linear-gradient(135deg,#3A1820,#2A1218);border:1px dashed rgba(249,112,102,.5)}
+.pains{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pains span{font-size:.95rem;border:1px solid rgba(249,112,102,.3);color:#FDA29B;background:rgba(249,112,102,.06);border-radius:999px;padding:.5em 1em}
+@media (max-width:700px){.bar24{grid-template-columns:1fr}}
+/* ---------- escena 5 ---------- */
+.incl{padding:clamp(80px,11vw,140px) 0;background:radial-gradient(ellipse at 80% 20%,#0D2A40,transparent 55%)}
+.incl h2{font-size:clamp(2.2rem,5vw,4rem);max-width:13em}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px;perspective:1200px}
+.tile{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:24px;padding:26px 24px}
+.tile .ic{font-size:2rem;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.3)}
+.tile h3{font-size:1.3rem;margin:18px 0 8px;letter-spacing:-.02em}
+.tile p{color:var(--dim);margin:0;font-size:.96rem}
+.tile.t-big{grid-row:span 2;background:linear-gradient(160deg,rgba(14,165,233,.22),rgba(27,79,114,.15));border-color:rgba(14,165,233,.35);display:flex;flex-direction:column;justify-content:flex-end}
+.tile.t-big h3{font-size:2rem}
+.tile.t-big p{font-size:1.05rem;color:#C7DCE8}
+.tile.t-wide{grid-column:span 2}
+@media (max-width:900px){.tiles{grid-template-columns:1fr}.tile.t-big{grid-row:auto}.tile.t-wide{grid-column:auto}}
+/* ---------- escena 6 ---------- */
+.manifesto .eyebrow{margin-bottom:20px}
+.where{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:44px;font-family:var(--display);font-weight:700;font-size:clamp(1.1rem,2.2vw,1.6rem)}
+.where i{width:40px;height:2px;background:linear-gradient(90deg,var(--navy),var(--sky))}
+.where span:first-child{color:var(--sky)}
+/* ---------- escena 7 ---------- */
+.needs{padding:clamp(80px,11vw,140px) 0;border-top:1px solid var(--line)}
+.needs h2{font-size:clamp(2.4rem,6vw,5rem)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:46px}
+.have{border-radius:26px;padding:30px;background:var(--night2);border:1px solid rgba(60,203,127,.3);position:relative}
+.have .num{width:46px;height:46px;border-radius:50%;background:var(--money);color:#fff;font-family:var(--display);font-weight:700;font-size:1.3rem;display:grid;place-items:center}
+.have h3{font-size:1.7rem;margin:18px 0 8px}
+.have p{color:var(--dim);margin:0}
+.nope{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.nope span{font-family:var(--display);font-weight:600;font-size:1.15rem;color:var(--dim);text-decoration:line-through;text-decoration-color:#F97066;text-decoration-thickness:2px;border:1px solid var(--line);border-radius:999px;padding:.45em 1.1em}
+.nope-l{color:var(--dim);margin-top:12px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -245,7 +305,8 @@ footer .logo .i{color:var(--navy)}
   <div class="wrap">
     <a class="logo" href="#" aria-label="Innova Labs"><span class="i">Innova</span><span class="p">Labs</span></a>
     <nav class="nav-links">
-      <a class="hide-m" href="#prueba">La prueba</a>
+      <a class="hide-m" href="#solucion">La solución</a>
+      <a class="hide-m" href="#incluye">Qué incluye</a>
       <a class="hide-m" href="#numeros">Números</a>
       <a class="hide-m" href="#precios">Precios</a>
       <a class="btn btn-sky" href="/suscribirse/?plan=inicio">Probar 14 días gratis</a>
@@ -253,54 +314,64 @@ footer .logo .i{color:var(--navy)}
   </div>
 </header>
 
-<!-- ================= HERO ================= -->
+<!-- ================= 1 · EL DOLOR ================= -->
 <section class="hero" id="top">
   <canvas id="stars" aria-hidden="true"></canvas>
   <div class="glow a"></div><div class="glow b"></div>
   <div class="wrap">
     <div class="hero-copy">
-      <div class="clock"><span class="dot"></span><span>Atendiendo ahora mismo en InnovaZone</span></div>
-      <h1 class="h-split">Son las 4:27&nbsp;a.&nbsp;m. <span class="moon">Su WhatsApp sigue vendiendo.</span></h1>
-      <p class="lead">Innova Vendedor es el vendedor con IA que atiende <b>todos los días</b> el WhatsApp de InnovaZone, nuestra tienda de tecnología en Costa Rica. Contesta en segundos, cotiza con envío y fecha de entrega, y <b>toma el pedido</b>. Ahora trabaja para su tienda.</p>
+      <div class="clock"><span class="dot red-dot"></span><span>2:47 a. m. · su tienda está cerrada</span></div>
+      <h1>Le escribieron <span class="moon"><span id="painN">40</span> clientes.</span> Nadie les contestó.</h1>
+      <p class="lead">Preguntaron el precio, si hacen envíos, si lo tiene en negro. Cada uno <b>le va a comprar al primero que conteste</b>. Mañana, cuando usted abra el WhatsApp, ya le compraron a otro.</p>
       <div class="hero-ctas">
-        <a class="btn btn-sky" href="/suscribirse/?plan=inicio">Probar 14 días gratis</a>
-        <a class="btn btn-ghost" href="#prueba">Ver chats reales ↓</a>
+        <a class="btn btn-sky" href="/suscribirse/?plan=inicio">Que no vuelva a pasar</a>
+        <a class="btn btn-ghost" href="#solucion">Ver la solución ↓</a>
       </div>
-      <p class="hero-note">Gratis hasta 50 chats al mes · Desde US$29 · Sin permanencia</p>
+      <p class="hero-note">Escena de ejemplo. Lo que viene más abajo es real.</p>
     </div>
     <div class="stage" id="heroStage">
       <div class="phone" id="heroPhone">
         <div class="edge"></div><div class="edge2"></div>
         <div class="body"></div>
         <div class="screen">
-          <div class="wa-status"><span>4:27</span><span>●●● ▮</span></div>
-          <div class="wa-head"><div class="av">IZ</div><div><div class="nm">InnovaZone</div><div class="st">en línea</div></div></div>
-          <div class="wa-body"></div>
-          <div class="wa-input"><div class="f">Mensaje</div><div class="m"></div></div>
+          <div class="wa-status"><span>2:47</span><span>●●● ▮</span></div>
+          <div class="wa-list-head"><b>WhatsApp</b><span class="unread-pill"><span id="unreadN">0</span> sin leer</span></div>
+          <div class="wa-list" id="waList"></div>
         </div>
         <div class="island"></div>
         <div class="shine"></div>
       </div>
-      <div class="float-tag ft1">Respondió en 4 s<small>chat real, 24-nov, 4:27 a. m.</small></div>
-      <div class="float-tag ft2"><span class="g">«Lo quiero comprar»</span><small>13 minutos después</small></div>
+      <div class="float-tag ft1 lost"><span id="lostN">0</span> chats sin respuesta<small>y subiendo</small></div>
     </div>
   </div>
   <div class="scroll-cue">Baje<i></i></div>
 </section>
 
-<!-- ================= MANIFIESTO ================= -->
-<section class="manifesto">
+<!-- ================= 2 · LA NECESIDAD ================= -->
+<section class="need">
   <div class="wrap">
-    <p id="manifesto">Esto no es una demo. Es el vendedor que atiende nuestra propia tienda, InnovaZone, de día y de madrugada, con clientes reales y plata real. Primero lo pusimos a vender lo nuestro. Ahora se lo ofrecemos a usted.</p>
+    <div class="eyebrow">La necesidad</div>
+    <p class="need-big" id="needBig">El cliente le compra al que contesta primero. No al más barato. Al primero.</p>
+    <div class="shifts">
+      <div class="shift-h">Para contestar siempre con gente, ocupa cubrir las 24 horas:</div>
+      <div class="bar24">
+        <div class="seg s1"><b>Turno 1</b><span>6 a. m. a 2 p. m.</span></div>
+        <div class="seg s2"><b>Turno 2</b><span>2 p. m. a 10 p. m.</span></div>
+        <div class="seg s3"><b>Turno 3</b><span>10 p. m. a 6 a. m.</span></div>
+      </div>
+      <div class="pains">
+        <span>3 personas en planilla</span><span>Vacaciones e incapacidades</span><span>Se cansan y contestan peor</span><span>Renuncian y hay que enseñar de nuevo</span><span>¿Quién cubre la madrugada?</span>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ================= CHATS REALES ================= -->
-<section class="proof" id="prueba">
+<!-- ================= 3 · LA SOLUCIÓN (chats reales) ================= -->
+<section class="proof" id="solucion">
   <div class="wrap proof-head">
-    <div class="eyebrow">La prueba</div>
-    <h2>Tres chats reales. Cero humanos escribiendo.</h2>
-    <p>Sacados tal cual de la base de datos de InnovaZone. Solo tapamos nombres, direcciones y teléfonos de los clientes. Todo lo demás lo escribió el bot.</p>
+    <div class="eyebrow">La solución</div>
+    <h2>Innova Vendedor. Contesta en segundos, cotiza, cierra el pedido y le da seguimiento.</h2>
+    <p>Lo que ve en el teléfono son chats reales de InnovaZone, sacados tal cual de nuestra base de datos. Solo tapamos nombres y direcciones de los clientes. Todo lo demás lo escribió el bot.</p>
   </div>
   <div class="wrap proof-grid">
     <div class="proof-sticky">
@@ -309,7 +380,7 @@ footer .logo .i{color:var(--navy)}
           <div class="edge"></div><div class="edge2"></div>
           <div class="body"></div>
           <div class="screen">
-            <div class="wa-status"><span class="clk">5:04</span><span>●●● ▮</span></div>
+            <div class="wa-status"><span class="clk">4:27</span><span>●●● ▮</span></div>
             <div class="wa-head"><div class="av">IZ</div><div><div class="nm">InnovaZone</div><div class="st">en línea</div></div></div>
             <div class="wa-body"></div>
             <div class="wa-input"><div class="f">Mensaje</div><div class="m"></div></div>
@@ -320,35 +391,71 @@ footer .logo .i{color:var(--navy)}
       </div>
     </div>
     <div class="steps">
+      <article class="step" data-chat="perfume">
+        <div class="n">Contesta en segundos · martes 24-nov, 4:27 a. m.</div>
+        <h3>A las 4:27 de la madrugada nadie contesta. Él sí, en 4 segundos.</h3>
+        <p>Una clienta pregunta por un perfume mientras la tienda duerme. Recibe respuesta al instante y a las 4:40 a. m. escribe «Lo quiero comprar». Sin despertar a nadie, el bot le pide la ubicación para el envío.</p>
+        <div class="chips"><span class="chip">Respondió en 4 s</span><span class="chip">Sin turno de noche</span><span class="chip g">«Lo quiero comprar»</span></div>
+        <div class="src">Chat real · Supabase de InnovaZone, tabla agente_conversations.</div>
+      </article>
       <article class="step" data-chat="camara">
-        <div class="n">Chat 1 · domingo 29-nov, 5:04 p. m.</div>
+        <div class="n">Cotiza y cierra · domingo 29-nov, 5:04 p. m.</div>
         <h3>«Acen envios». Quince segundos después, la venta estaba armada.</h3>
-        <p>El cliente escribe con faltas y sin contexto. El bot entiende, le da confianza con la empresa registrada, el precio, el total con envío dentro y fuera del GAM, y el día de entrega. Cuando el cliente dice «sí», le saca el total final y le asigna su número de pedido.</p>
+        <p>El cliente escribe con faltas y sin contexto. El bot entiende, le da confianza con la empresa registrada, el precio, el total con envío dentro y fuera del GAM y el día de entrega. Cuando el cliente dice «sí», le saca el total final y su número de pedido.</p>
         <div class="chips"><span class="chip">Respondió en 15 s</span><span class="chip">Cotizó con envío</span><span class="chip g">Pedido #24598296</span></div>
-        <div class="src">Fuente: Supabase, tabla agente_conversations de InnovaZone.</div>
+        <div class="src">Chat real · Supabase de InnovaZone, tabla agente_conversations.</div>
       </article>
       <article class="step" data-chat="reloj">
-        <div class="n">Chat 2 · lunes 30-nov, 9:49 a. m.</div>
+        <div class="n">Da seguimiento · lunes 30-nov, 9:49 a. m.</div>
         <h3>El cliente estaba en el trabajo. El pedido igual quedó tomado.</h3>
-        <p>«¡Lo quiero!» y el bot arma la cuenta, le muestra lo que falta y, cuando el cliente dice que manda la dirección más tarde, le toma el pedido de una vez. Una hora después le ofrece solo la garantía extendida, con precio por mes.</p>
-        <div class="chips"><span class="chip">Toma el pedido</span><span class="chip">Ofrece complementos</span><span class="chip g">Vende garantía extendida</span></div>
-        <div class="src">Fuente: Supabase, tabla agente_conversations de InnovaZone.</div>
-      </article>
-      <article class="step" data-chat="perfume">
-        <div class="n">Chat 3 · martes 24-nov, 4:27 a. m.</div>
-        <h3>A las 4:27 de la madrugada nadie contesta. El bot sí.</h3>
-        <p>Una clienta pregunta por un perfume cuando la tienda duerme. El bot le responde al instante, y a las 4:40 a. m. ella escribe «Lo quiero comprar». Sin despertar a nadie, el bot le pide la ubicación para coordinar el envío.</p>
-        <div class="chips"><span class="chip">4:27 a. m.</span><span class="chip">Sin turno de noche</span><span class="chip g">«Lo quiero comprar»</span></div>
-        <div class="src">Fuente: Supabase, tabla agente_conversations de InnovaZone.</div>
+        <p>«¡Lo quiero!» y el bot arma la cuenta y le muestra qué falta. El cliente manda la dirección más tarde y el pedido queda tomado de una vez. Una hora después, el bot vuelve solo y le ofrece la garantía extendida, con precio por mes.</p>
+        <div class="chips"><span class="chip">Toma el pedido</span><span class="chip">Vuelve solo</span><span class="chip g">Vende garantía extendida</span></div>
+        <div class="src">Chat real · Supabase de InnovaZone, tabla agente_conversations.</div>
       </article>
     </div>
   </div>
 </section>
 
-<!-- ================= NÚMEROS ================= -->
-<section class="numbers" id="numeros">
+<!-- ================= 4 · CÓMO FUNCIONA ================= -->
+<section class="how">
+  <div class="wrap">
+    <div class="eyebrow">Cómo funciona</div>
+    <h2>Tres pasos. Esta misma semana.</h2>
+    <div class="track">
+      <div class="hstep"><div class="k">01</div><h3>Conecta su WhatsApp</h3><p>Su mismo número de WhatsApp Business. Sus clientes no notan ningún cambio, solo que ahora les contestan al instante.</p></div>
+      <div class="hstep"><div class="k">02</div><h3>Nos cuenta su tienda</h3><p>Sus productos, precios, envíos, días de entrega y garantía. Habla de usted y vende como su mejor vendedor.</p></div>
+      <div class="hstep"><div class="k">03</div><h3>Empieza a vender</h3><p>Contesta, cotiza, toma pedidos y le avisa. Usted revisa los pedidos y despacha.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5 · TODO LO QUE INCLUYE ================= -->
+<section class="incl" id="incluye">
+  <div class="wrap">
+    <div class="eyebrow">Todo lo que incluye</div>
+    <h2>No es un bot que contesta. Es todo un equipo de ventas.</h2>
+    <div class="tiles">
+      <div class="tile t-big"><div class="ic">💬</div><h3>Vendedor con IA</h3><p>Contesta, cotiza con envío, da la fecha de entrega y toma el pedido. Entiende fotos y audios. Atiende de día y de madrugada.</p></div>
+      <div class="tile"><div class="ic">🔁</div><h3>Seguimiento a quien no compró</h3><p>Vuelve a escribirle al que preguntó y se quedó callado.</p></div>
+      <div class="tile"><div class="ic">🛍️</div><h3>Recompra</h3><p>Le vuelve a vender a quien ya le compró.</p></div>
+      <div class="tile"><div class="ic">🛡️</div><h3>Atención y garantías</h3><p>Atiende dudas, reclamos y garantías por el mismo WhatsApp.</p></div>
+      <div class="tile"><div class="ic">📈</div><h3>Reporte de ventas</h3><p>Cuántos chats entraron, cuántos compraron y cuánto vendió.</p></div>
+      <div class="tile"><div class="ic">🗂️</div><h3>Panel de chats y pedidos</h3><p>Todo lo que dijo el bot y cada pedido, en un solo lugar.</p></div>
+      <div class="tile t-wide"><div class="ic">🔌</div><h3>Conexión con Shopify o Kommo</h3><p>Lee su catálogo y sus precios, y deja los pedidos donde usted ya trabaja.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6 · LA PRUEBA ================= -->
+<section class="manifesto">
   <div class="wrap">
     <div class="eyebrow">Probado en nuestra tienda</div>
+    <p id="manifesto">Esto no es una demo. Es el vendedor que atiende nuestra propia tienda, InnovaZone, de día y de madrugada, con clientes reales y plata real. Primero lo pusimos a vender lo nuestro. Ahora se lo ofrecemos a usted.</p>
+    <div class="where"><span>InnovaZone</span><i></i><span>Silicon Valley</span><i></i><span>Costa Rica</span></div>
+  </div>
+</section>
+<section class="numbers" id="numeros">
+  <div class="wrap">
     <h2>No le pedimos que nos crea. Le enseñamos los números.</h2>
     <p class="sub">Todo sale del sistema que hoy atiende a InnovaZone. Nada de proyecciones, nada de «hasta un 300 %». Lo que pasó.</p>
     <div class="big">
@@ -364,42 +471,21 @@ footer .logo .i{color:var(--navy)}
   </div>
 </section>
 
-<!-- ================= MADRUGADA ================= -->
-<section class="night">
+<!-- ================= 7 · LO QUE NECESITA ================= -->
+<section class="needs">
   <div class="wrap">
-    <div>
-      <div class="eyebrow">De noche</div>
-      <h2>Su tienda cierra. <br>Su vendedor no.</h2>
-      <p>El cliente tico escribe cuando puede: en el bus, en el almuerzo, a las 11 de la noche, a las 3 de la mañana. El que contesta primero, vende. Innova Vendedor contesta primero, siempre, con «usted», con su precio y con su envío.</p>
+    <div class="eyebrow">Lo que necesita su tienda</div>
+    <h2>Solo dos cosas.</h2>
+    <div class="two">
+      <div class="have"><div class="num">1</div><h3>Su número de WhatsApp</h3><p>El mismo que ya usan sus clientes.</p></div>
+      <div class="have"><div class="num">2</div><h3>Su lista de productos</h3><p>Con precios. Si ya está en Shopify, la leemos de ahí.</p></div>
     </div>
-    <div class="dial" id="dial">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
-        <circle id="dialArc" cx="100" cy="100" r="90" fill="none" stroke="url(#dg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="565.5" transform="rotate(-90 100 100)"/>
-        <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="#1B4F72"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs>
-      </svg>
-      <div class="time"><b id="dialTime">12:00</b><span id="dialLbl">a. m. · el bot contestando</span></div>
-    </div>
+    <div class="nope"><span>CRM</span><span>Técnicos</span><span>Programadores</span><span>Contratos largos</span></div>
+    <p class="nope-l">Nada de eso hace falta.</p>
   </div>
 </section>
 
-<!-- ================= CÓMO ================= -->
-<section class="how">
-  <div class="wrap">
-    <div class="eyebrow">Cómo funciona</div>
-    <h2>Lo conectamos. Lo entrenamos. Vende.</h2>
-    <div class="track">
-      <div class="hstep"><div class="k">01</div><h3>Conectamos su WhatsApp</h3><p>Su mismo número de WhatsApp Business. Sus clientes no notan ningún cambio, solo que ahora les contestan al instante.</p></div>
-      <div class="hstep"><div class="k">02</div><h3>Le enseñamos su tienda</h3><p>Sus productos, precios, envíos, días de entrega y garantía. Habla de usted y vende como su mejor vendedor.</p></div>
-      <div class="hstep"><div class="k">03</div><h3>Vende solo</h3><p>Contesta, cotiza, toma pedidos y le avisa a usted. Usted revisa los pedidos y despacha.</p></div>
-    </div>
-    <div class="does">
-      <span>Contesta en segundos</span><span>Precio con envío incluido</span><span>Día de entrega exacto</span><span>Toma el pedido y la ubicación</span><span>Ofrece complementos</span><span>Ofrece garantía extendida</span><span>Responde fotos y audios</span><span>Atiende de madrugada</span>
-    </div>
-  </div>
-</section>
-
-<!-- ================= PRECIOS ================= -->
+<!-- ================= 8 · PRECIOS ================= -->
 <section class="pricing" id="precios">
   <div class="wrap">
     <div class="eyebrow">Precios</div>
@@ -433,12 +519,12 @@ footer .logo .i{color:var(--navy)}
   </div>
 </section>
 
-<!-- ================= FINAL ================= -->
+<!-- ================= 9 · CIERRE ================= -->
 <section class="final">
   <div class="wrap">
     <div class="box">
-      <h2>Ventas en piloto automático.</h2>
-      <p>El mismo vendedor que hoy atiende InnovaZone, trabajando para su tienda esta misma semana. Pruébelo 14 días sin pagar nada.</p>
+      <h2>Su próximo vendedor no duerme.</h2>
+      <p>El mismo que hoy atiende InnovaZone, trabajando para su tienda esta misma semana. Pruébelo 14 días sin pagar nada.</p>
       <a class="btn" href="/suscribirse/?plan=inicio">Probar 14 días gratis</a>
     </div>
   </div>
@@ -447,7 +533,7 @@ footer .logo .i{color:var(--navy)}
   <div class="wrap">
     <a class="logo" href="#" style="font-size:1.15rem"><span class="i">Innova</span><span class="p">Labs</span></a>
     <span>Innova Labs, la empresa de software de Innova Group · InnovaZone S.R.L., cédula jurídica 3-102-942590</span>
-    <span>Desde Costa Rica para el mundo</span>
+    <span>InnovaZone · Silicon Valley y Costa Rica</span>
   </div>
 </footer>
 
@@ -533,16 +619,30 @@ function makePlayer(phone){
 
 /* ---------- hero ---------- */
 const heroPhone=document.getElementById('heroPhone');
-const heroPlay=makePlayer(heroPhone);
-heroPlay('perfume',{loop:true});
+/* escena 1: chats que entran y nadie contesta (escena de ejemplo) */
+const PAIN=[['¿Precio?','2:47'],['Hola, ¿hacen envíos a Cartago?','2:46'],['¿Lo tiene en negro?','2:44'],['Buenas, me interesa','2:41'],['¿Cuánto sale con envío?','2:39'],['¿Todavía lo tienen?','2:33'],['¿Lo entregan mañana?','2:30'],['¿Puedo pagar al recibir?','2:26'],['Hola, ¿siguen abiertos?','2:19'],['¿Tiene garantía?','2:12'],['Quiero 2, ¿hay descuento?','2:05'],['¿Me lo pueden apartar?','1:58']];
+const list=document.getElementById('waList'), unread=document.getElementById('unreadN'), lost=document.getElementById('lostN'), painN=document.getElementById('painN');
+function painRow(t,h,n){const r=document.createElement('div');r.className='row pop';r.innerHTML='<div class="av2">👤</div><div class="mid"><b>+506 •••• ••••</b><span>'+t+'</span></div><div class="rt">'+h+'<i>'+n+'</i></div>';return r;}
+async function painLoop(){
+  if(RM){PAIN.forEach(([t,h],i)=>list.appendChild(painRow(t,h,1+(i%3))));unread.textContent=40;lost.textContent=40;return;}
+  while(true){
+    list.innerHTML='';
+    for(let i=PAIN.length-1;i>=0;i--){list.prepend(painRow(PAIN[i][0],PAIN[i][1],1+(i%3)));await wait(260);}
+    const o={v:0}; await new Promise(res=>{ if(!window.gsap){unread.textContent=lost.textContent=40;return res();}
+      gsap.to(o,{v:40,duration:2.4,ease:'power1.in',onUpdate:()=>{unread.textContent=lost.textContent=Math.round(o.v);},onComplete:res});});
+    await wait(5000);
+  }
+}
+painLoop();
 
 const nav=document.getElementById('nav');
 addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>30),{passive:true});
 
 /* ---------- manifiesto: palabras ---------- */
 const man=document.getElementById('manifesto');
-const HL=['demo.','propia','madrugada,','plata','real.','usted.'];
-man.innerHTML=man.textContent.trim().split(/\s+/).map(w=>'<span class="w'+(HL.includes(w)?' hl':'')+'">'+w+'</span>').join(' ');
+function splitW(el,HL){el.innerHTML=el.textContent.trim().split(/\s+/).map(w=>'<span class="w'+(HL.includes(w)?' hl':'')+'">'+w+'</span>').join(' ');}
+splitW(man,['demo.','propia','madrugada,','plata','real.','usted.']);
+splitW(document.getElementById('needBig'),['primero.','primero.']);
 
 /* ---------- números ---------- */
 const nf=new Intl.NumberFormat('es-CR');
@@ -576,9 +676,9 @@ function show(key){
 }
 
 if(!window.gsap || !window.ScrollTrigger){
-  document.querySelectorAll('.manifesto .w').forEach(w=>w.style.opacity=1);
+  document.querySelectorAll('.w').forEach(w=>w.style.opacity=1);
   document.querySelectorAll('[data-n],[data-range]').forEach(countUp);
-  show('camara');
+  show('perfume');
   return;
 }
 gsap.registerPlugin(ScrollTrigger);
@@ -607,7 +707,7 @@ gsap.to('.manifesto .w',{opacity:1,stagger:.06,ease:'none',scrollTrigger:{trigge
 document.querySelectorAll('.step').forEach(s=>{
   ScrollTrigger.create({trigger:s,start:'top 55%',end:'bottom 45%',onToggle:self=>{if(self.isActive) show(s.dataset.chat);}});
 });
-ScrollTrigger.create({trigger:'.proof-grid',start:'top 80%',once:true,onEnter:()=>{ if(!current) show('camara'); }});
+ScrollTrigger.create({trigger:'.proof-grid',start:'top 80%',once:true,onEnter:()=>{ if(!current) show('perfume'); }});
 if(!RM){
   gsap.fromTo(proofPhone,{rotateX:12},{rotateX:-8,ease:'none',scrollTrigger:{trigger:'.proof-grid',start:'top bottom',end:'bottom top',scrub:true}});
   gsap.from('.proof-head > *',{y:50,opacity:0,stagger:.12,duration:1,ease:'power3.out',scrollTrigger:{trigger:'.proof-head',start:'top 80%'}});
@@ -619,18 +719,21 @@ document.querySelectorAll('.stat').forEach((s,i)=>{
   ScrollTrigger.create({trigger:s,start:'top 85%',once:true,onEnter:()=>s.querySelectorAll('[data-n],[data-range]').forEach(countUp)});
 });
 
-/* reloj de madrugada: de 12:00 a 5:00 a. m. con el scroll */
-const arc=document.getElementById('dialArc'), dt=document.getElementById('dialTime');
-const clockState={m:0};
-gsap.to(clockState,{m:300,ease:'none',scrollTrigger:{trigger:'.night',start:'top 70%',end:'bottom 40%',scrub:true},onUpdate:()=>{
-  const m=Math.round(clockState.m), h=Math.floor(m/60), mm=String(m%60).padStart(2,'0');
-  dt.textContent=(h===0?12:h)+':'+mm;
-  arc.style.strokeDashoffset=565.5*(1-m/300);
-}});
+/* escena 2: la necesidad */
+gsap.to('.need-big .w',{opacity:1,stagger:.08,ease:'none',scrollTrigger:{trigger:'.need',start:'top 70%',end:'center 45%',scrub:true}});
+if(!RM){
+  gsap.from('.seg',{scaleX:0,opacity:0,stagger:.25,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'.bar24',start:'top 85%'}});
+  gsap.from('.pains span',{y:20,opacity:0,stagger:.1,duration:.5,scrollTrigger:{trigger:'.pains',start:'top 90%'}});
+  /* escena 5: cada pieza entra girando */
+  gsap.utils.toArray('.tile').forEach((t,i)=>gsap.from(t,{rotateY:i%2?-35:35,rotateX:15,z:-200,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:t,start:'top 90%'}}));
+  /* escena 6 y 7 */
+  gsap.from('.where > *',{x:-30,opacity:0,stagger:.12,duration:.6,scrollTrigger:{trigger:'.where',start:'top 90%'}});
+  gsap.from('.have',{y:60,opacity:0,stagger:.2,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'.two',start:'top 85%'}});
+  gsap.from('.nope span',{scale:.6,opacity:0,stagger:.12,duration:.5,ease:'back.out(2)',scrollTrigger:{trigger:'.nope',start:'top 92%'}});
+}
 
 /* cómo y precios */
 gsap.from('.hstep',{y:70,opacity:0,stagger:.15,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'.track',start:'top 80%'}});
-gsap.from('.does span',{y:20,opacity:0,stagger:.05,duration:.5,scrollTrigger:{trigger:'.does',start:'top 90%'}});
 gsap.from('.plan',{y:80,opacity:0,stagger:.12,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'.plans',start:'top 82%'}});
 gsap.from('.final .box',{scale:.9,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'.final',start:'top 80%'}});
 })();
