@@ -407,7 +407,9 @@ html.c-c2 .guarantee.cv-c2{display:flex}
 /* Torneo: precio ?p= y confianza ?c=. Si no vienen en la URL, se reparte al azar y se recuerda. */
 (function(){var q=new URLSearchParams(location.search);
 function r(n,o){var v=q.get(n);if(o.indexOf(v)<0){try{v=localStorage.getItem('labs_'+n);}catch(e){}if(o.indexOf(v)<0)v=o[Math.floor(Math.random()*o.length)];}try{localStorage.setItem('labs_'+n,v);}catch(e){}return v;}
-window.LABS_P=r('p',['p1','p2','p3']);window.LABS_C=r('c',['c1','c2','c3']);
+/* Solo se reparten precios que ONVO ya cobra. p2 y p3 esperan el OK de Kevin; con ?preview=1 se pueden ver. */
+var PRECIOS_OK=['p1']; var prev=q.get('preview')==='1';
+window.LABS_P=r('p',prev?['p1','p2','p3']:PRECIOS_OK);window.LABS_C=r('c',['c1','c2','c3']);
 document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
 </script>
 <script>window.LABS_V='belleza';</script>
@@ -1092,7 +1094,7 @@ gsap.from('.final .box',{scale:.9,opacity:0,duration:1,ease:'power3.out',scrollT
   var q=new URLSearchParams(location.search), utm={};
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if(q.get(k)) utm[k]=q.get(k).slice(0,80); });
   var sid; try{ sid=sessionStorage.getItem('labs_sid'); if(!sid){ sid=Math.random().toString(36).slice(2,12); sessionStorage.setItem('labs_sid',sid);} }catch(e){ sid='x'; }
-  function ev(t){ try{ var b=JSON.stringify({v:V,p:window.LABS_P,c:window.LABS_C,ev:t,utm:utm,sid:sid,path:location.pathname}); if(navigator.sendBeacon) navigator.sendBeacon(EP,b); else fetch(EP,{method:'POST',body:b,keepalive:true,mode:'no-cors'}); }catch(e){} }
+  function ev(t){ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; try{ var b=JSON.stringify({v:V,p:window.LABS_P,c:window.LABS_C,ev:t,utm:utm,sid:sid,path:location.pathname}); if(navigator.sendBeacon) navigator.sendBeacon(EP,b); else fetch(EP,{method:'POST',body:b,keepalive:true,mode:'no-cors'}); }catch(e){} }
   ev('visita');
   document.querySelectorAll('a[href^="/suscribirse"]').forEach(function(a){
     var u=new URL(a.getAttribute('href'),location.origin); u.searchParams.set('v',V); u.searchParams.set('p',window.LABS_P); u.searchParams.set('c',window.LABS_C);
