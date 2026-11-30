@@ -135,6 +135,8 @@ input:focus{border-color:var(--blue);outline:none}
     // Torneo de páginas: la variante y las utm_* con que llegó quedan atribuidas a la prueba y al pago.
     const qs = new URLSearchParams(location.search);
     if (qs.get('v')) datos.v = qs.get('v');
+    // Precio p y confianza c del torneo: de la URL, o el reparto que guardó la página en localStorage (labs_p, labs_c).
+    ['p', 'c'].forEach((n) => { let x = qs.get(n); if (!x) { try { x = localStorage.getItem('labs_' + n); } catch (_) {} } if (x) datos[n] = x; });
     const utm = {}; ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach((k) => { if (qs.get(k)) utm[k] = qs.get(k); });
     if (Object.keys(utm).length) datos.utm = utm;
     if (!datos.nombre.trim() || !datos.correo.trim() || !datos.whatsapp.trim()) {
