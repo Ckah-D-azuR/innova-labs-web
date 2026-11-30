@@ -401,6 +401,17 @@ html.c-c2 .guarantee.cv-c2{display:flex}
 .claims p:nth-child(1){color:var(--money-l)}
 .salary .fine{color:#6E8797;font-size:.82rem;margin-top:22px}
 @media (max-width:900px){.vs{grid-template-columns:1fr}}
+.packs-h{margin-top:46px;font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--navy)}
+.packs-h span{color:var(--blue)}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.pack{position:relative;border:1.5px solid var(--pline);border-radius:22px;padding:22px 22px 20px;background:#fff}
+.pack.best{border-color:var(--money);box-shadow:0 24px 50px -28px rgba(23,138,85,.6)}
+.pn{font-family:var(--display);font-weight:700;font-size:1.25rem;color:var(--navy)}
+.pp{font-family:var(--display);font-weight:700;font-size:2.4rem;letter-spacing:-.04em;color:var(--pink);margin-top:6px;line-height:1}
+.pp s{font-size:1.1rem;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:6px}
+.save{position:absolute;top:18px;right:18px;font-family:var(--display);font-weight:700;font-size:.8rem;color:#fff;background:var(--money);border-radius:999px;padding:.35em .8em}
+.tagb{position:absolute;top:-12px;left:20px;font-family:var(--display);font-weight:700;font-size:.75rem;color:#fff;background:var(--navy);border-radius:999px;padding:.4em .85em}
+@media (max-width:900px){.packs{grid-template-columns:1fr}}
 </style>
 <script>
 /* Torneo: confianza ?c=. Si no vienen en la URL, se reparte al azar y se recuerda. */
@@ -711,7 +722,7 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
     <div class="plans">
       <div class="plan">
         <h3>Gratis</h3>
-        <div class="price">US$0 <small>al mes</small></div>
+        <div class="price"><span data-usd="US$0" data-crc="₡0">US$0</span> <small>al mes</small></div>
         <div class="cap">Hasta 50 chats al mes</div>
         <ul><li>El mismo vendedor con IA</li><li>Para probarlo con sus clientes</li><li>Sin tarjeta</li></ul>
         <a class="btn btn-line" href="/suscribirse/">Empezar gratis</a>
@@ -719,20 +730,26 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
       <div class="plan star">
         <span class="badge">Precio de fundador de por vida</span>
         <h3>Inicio</h3>
-        <div class="price">US$29 <small>al mes</small></div>
+        <div class="price"><span data-usd="US$29" data-crc="₡12.900">US$29</span> <small>al mes</small></div>
         <div class="cap">500 chats al mes</div>
         <ul><li>Para las primeras 100 tiendas, para siempre</li><li>Cotiza con envío y toma pedidos</li><li>14 días gratis</li></ul>
         <a class="btn btn-sky" href="/suscribirse/?plan=inicio">Probar 14 días gratis</a>
       </div>
       <div class="plan">
         <h3>Crecer</h3>
-        <div class="price">US$99 <small>al mes</small></div>
+        <div class="price"><span data-usd="US$99" data-crc="₡44.900">US$99</span> <small>al mes</small></div>
         <div class="cap">1.000 chats al mes</div>
         <ul><li>Para tiendas con mucho movimiento</li><li>Todo lo de Inicio</li><li>14 días gratis</li></ul>
         <a class="btn btn-navy" href="/suscribirse/?plan=crecer">Probar 14 días gratis</a>
       </div>
     </div>
-    <div class="price-foot"><span>Chat extra: <b>US$0,05</b></span><span>Sin permanencia</span><span>Hoy no se cobra nada</span></div>
+    <div class="packs-h">¿Se le acabaron los chats? <span>Paquetes extra</span></div>
+    <div class="packs">
+      <div class="pack"><div class="pn">+100 chats</div><div class="pp" data-usd="US$4" data-crc="₡1.900">US$4</div></div>
+      <div class="pack"><span class="save" data-usd="ahorra 25 %" data-crc="ahorra 27 %">ahorra 25 %</span><div class="pn">+500 chats</div><div class="pp"><span data-usd="US$15" data-crc="₡6.900">US$15</span> <s data-usd="US$20" data-crc="₡9.500">US$20</s></div></div>
+      <div class="pack best"><span class="tagb">el mejor precio</span><span class="save" data-usd="ahorra 38 %" data-crc="ahorra 37 %">ahorra 38 %</span><div class="pn">+1.000 chats</div><div class="pp"><span data-usd="US$25" data-crc="₡11.900">US$25</span> <s data-usd="US$40" data-crc="₡19.000">US$40</s></div></div>
+    </div>
+    <div class="price-foot"><span>Sin permanencia</span><span>Hoy no se cobra nada</span><span>14 días gratis en los planes pagos</span></div>
   </div>
 </section>
 
@@ -1002,6 +1019,9 @@ document.querySelectorAll('.phone.mini').forEach(ph=>{const play=makePlayer(ph);
   if(!RM) gsap.from(ph,{rotateY:-40,y:80,opacity:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:ph,start:'top 92%'}});});
 if(!RM) gsap.from('.tt',{y:40,opacity:0,stagger:.08,duration:.6,scrollTrigger:{trigger:'.tgrid',start:'top 88%'}});
 if(!RM) gsap.from('.guarantee',{scale:.92,opacity:0,duration:.9,ease:'back.out(1.6)',scrollTrigger:{trigger:'.guarantee',start:'top 88%'}});
+
+/* precios y paquetes: colones en Costa Rica, dólares en el resto */
+if((navigator.languages||[navigator.language]).some(l=>/^es-CR/i.test(l))) document.querySelectorAll('#precios [data-crc]').forEach(e=>e.textContent=e.dataset.crc);
 
 /* salario: colones en Costa Rica, dólares en el resto */
 (function(){
