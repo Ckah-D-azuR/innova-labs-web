@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Innova Labs para tiendas de belleza y cuidado personal · Ventas en piloto automático</title>
-<meta name="description" content="Innova Vendedor: el vendedor con IA que atiende el WhatsApp de InnovaZone día y noche. Contesta en segundos, cotiza con envío y toma el pedido. Desde US$0.">
+<meta name="description" content="Closer, by Innova Labs: el vendedor con IA que atiende el WhatsApp de InnovaZone día y noche. Contesta en segundos, cotiza con envío y toma el pedido. Desde US$0.">
 <meta property="og:title" content="Innova Labs · Ventas en piloto automático">
 <meta property="og:description" content="El vendedor con IA que ya vende todos los días en el WhatsApp de InnovaZone. Ahora, para su tienda.">
 <meta name="theme-color" content="#061019">
@@ -412,6 +412,21 @@ html.c-c2 .guarantee.cv-c2{display:flex}
 .save{position:absolute;top:18px;right:18px;font-family:var(--display);font-weight:700;font-size:.8rem;color:#fff;background:var(--money);border-radius:999px;padding:.35em .8em}
 .tagb{position:absolute;top:-12px;left:20px;font-family:var(--display);font-weight:700;font-size:.75rem;color:#fff;background:var(--navy);border-radius:999px;padding:.4em .85em}
 @media (max-width:900px){.packs{grid-template-columns:1fr}}
+.brandline{font-family:var(--display);font-weight:600;font-size:1rem;color:var(--dim);margin-bottom:14px;letter-spacing:.01em}
+.brandline b{color:#fff;font-weight:700;font-size:1.15em}
+.combo{margin-top:22px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;border:1.5px solid var(--pline);border-radius:26px;padding:30px;background:linear-gradient(135deg,#F2F7FA,#fff)}
+.combo h3{font-size:1.7rem;color:var(--navy);margin-top:10px}
+.combo p{color:var(--muted);margin:10px 0 0}
+.combo ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px;font-size:.96rem}
+.combo li::before{content:"✓ ";color:var(--blue);font-weight:700}
+.cbadge{font-family:var(--display);font-weight:700;font-size:.78rem;color:#fff;background:var(--blue);border-radius:999px;padding:.35em .85em}
+.cr{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.cpr{color:var(--muted);font-size:.95rem}.cpr b{color:var(--blue)}
+.kprice{font-family:var(--display);font-weight:700;font-size:2.6rem;letter-spacing:-.04em;color:var(--pink);line-height:1}
+.kprice small{font-size:.95rem;color:var(--muted);font-weight:500;letter-spacing:0}
+.cfine{font-size:.82rem;color:var(--muted)}
+.combo .btn{align-self:flex-start;margin-top:6px;background:var(--navy);color:#fff}
+@media (max-width:900px){.combo{grid-template-columns:1fr}}
 </style>
 <script>
 /* Torneo: confianza ?c=. Si no vienen en la URL, se reparte al azar y se recuerda. */
@@ -447,6 +462,7 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
   <div class="glow a"></div><div class="glow b"></div>
   <div class="wrap">
     <div class="hero-copy">
+      <div class="brandline"><b>Closer</b>, by Innova Labs</div>
       <div class="clock"><span class="dot red-dot"></span><span>10:15 p. m. · su tienda está cerrada</span></div>
       <h1>Le preguntaron <span class="moon"><span id="painN">40</span> veces</span> «¿eso sirve para mi piel?». Nadie contestó.</h1>
       <p class="lead">Preguntaron si es original, para qué tipo de piel es y cuánto dura. La clienta que no recibe respuesta <b>le compra a la que sí contesta</b>.</p>
@@ -497,7 +513,7 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
 <section class="proof" id="solucion">
   <div class="wrap proof-head">
     <div class="eyebrow">La solución para tiendas de belleza y cuidado personal</div>
-    <h2>Innova Vendedor. Contesta en segundos, cotiza, cierra el pedido y le da seguimiento.</h2>
+    <h2>Closer. Contesta en segundos, cotiza, cierra el pedido y le da seguimiento.</h2>
     <p>Primero, dos ejemplos de cómo atendería su tienda. Después, un chat real de InnovaZone, nuestra tienda, sacado tal cual de nuestra base de datos con los datos del cliente tapados.</p>
   </div>
   <div class="wrap proof-grid">
@@ -697,7 +713,7 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
         <ul class="facts"><li>8 horas al día</li><li>5 o 6 días a la semana</li><li>Se cansa, se enferma y renuncia</li></ul>
       </div>
       <div class="col bot">
-        <div class="who">⚡ Innova Vendedor</div>
+        <div class="who">⚡ Closer</div>
         <div class="amt" id="amtB">US$29</div><div class="per" id="perB">al mes</div>
         <div class="meter"><span>Costo al mes</span><div class="track"><i class="fill-cost" id="fillB" data-w="3"></i></div></div>
         <div class="meter"><span>Horas que atiende al día</span><div class="track"><i class="fill-h" data-w="100"></i></div><em>24 h</em></div>
@@ -743,6 +759,20 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
         <a class="btn btn-navy" href="/suscribirse/?plan=crecer">Probar 14 días gratis</a>
       </div>
     </div>
+    <div class="combo">
+      <div class="cl">
+        <span class="cbadge">Combo</span>
+        <h3>Closer + Kommo</h3>
+        <p>Le instalamos el CRM Kommo ya conectado con Closer: cada chat, cada pedido y cada cliente quedan ordenados en su embudo de ventas, sin que usted configure nada.</p>
+        <ul><li>Instalación y conexión hechas por nosotros</li><li>Closer llena las fichas de sus clientes en Kommo</li><li>Somos partner de Kommo</li></ul>
+      </div>
+      <div class="cr">
+        <div class="cpr">Su plan de Closer <b>+</b> licencia de Kommo</div>
+        <div class="kprice">desde <span data-usd="US$15" data-crc="US$15">US$15</span> <small>por usuario al mes</small></div>
+        <div class="cfine">La licencia de Kommo va a su precio oficial, con mínimo 6 meses, y se suma al plan de Closer. Como partner no podemos cambiar el precio de Kommo.</div>
+        <a class="btn btn-navy" href="#hablar" data-hablar="kommo">Hablar con nosotros</a>
+      </div>
+    </div>
     <div class="packs-h">¿Se le acabaron los chats? <span>Paquetes extra</span></div>
     <div class="packs">
       <div class="pack"><div class="pn">+100 chats</div><div class="pp" data-usd="US$4" data-crc="₡1.900">US$4</div></div>
@@ -757,7 +787,7 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
 <section class="final">
   <div class="wrap">
     <div class="box">
-      <h2>Su próximo vendedor no duerme.</h2>
+      <h2>Su Closer no duerme.</h2>
       <p>El mismo que hoy atiende InnovaZone, trabajando para su tienda esta misma semana. Pruébelo 14 días sin pagar nada.</p>
       <a class="btn" href="/suscribirse/?plan=inicio">Probar 14 días gratis</a>
     </div>
@@ -1021,6 +1051,9 @@ document.querySelectorAll('.phone.mini').forEach(ph=>{const play=makePlayer(ph);
   if(!RM) gsap.from(ph,{rotateY:-40,y:80,opacity:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:ph,start:'top 92%'}});});
 if(!RM) gsap.from('.tt',{y:40,opacity:0,stagger:.08,duration:.6,scrollTrigger:{trigger:'.tgrid',start:'top 88%'}});
 if(!RM) gsap.from('.guarantee',{scale:.92,opacity:0,duration:.9,ease:'back.out(1.6)',scrollTrigger:{trigger:'.guarantee',start:'top 88%'}});
+
+/* «Hablar con nosotros» del combo Kommo: abre el chat de dudas cuando exista (window.LabsChat.abrir) */
+document.querySelectorAll('[data-hablar]').forEach(a=>a.addEventListener('click',e=>{ if(window.LabsChat&&LabsChat.abrir){ e.preventDefault(); LabsChat.abrir('Quiero el combo Closer + Kommo'); } }));
 
 /* precios y paquetes: colones en Costa Rica, dólares en el resto */
 if((navigator.languages||[navigator.language]).some(l=>/^es-CR/i.test(l))) document.querySelectorAll('#precios [data-crc]').forEach(e=>e.textContent=e.dataset.crc);
