@@ -454,7 +454,15 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         ${d.proximo_cobro ? `<p>Próximo cobro: <b>${enCRC ? crc(d.plan.crc) : usd(d.proximo_cobro.usd)}</b> el <b>${esc(fecha(d.proximo_cobro.fecha))}</b>.</p>` : ''}
         ${(() => { const ex = d.modulos_extra.filter((m) => !m.cancela_al_final); const s = ex.reduce((a, m) => a + (m.usd || 0), 0); return ex.length ? `<p class="muted">Más ${usd(s)} al mes de ${ex.length === 1 ? 'la función aparte' : ex.length + ' funciones aparte'}, cada una con su fecha.</p>` : ''; })()}
         ${d.falla_desde ? '<p class="error">El último cobro no pasó. Revise su tarjeta: a los 7 días sin pago, la cuenta pasa a Gratis.</p>' : ''}
-        <div class="fila" style="border-top:1px solid var(--line);padding-top:12px"><span>${t ? `Tarjeta ${esc((t.marca || '').toUpperCase())} •••• ${esc(t.ultimos4)}${t.vence ? ' · vence ' + esc(t.vence) : ''}` : 'Sin tarjeta guardada'}</span></div>
+        <div class="fila" style="border-top:1px solid var(--line);padding-top:12px"><span id="tarjeta-txt">${t ? `Tarjeta ${esc((t.marca || '').toUpperCase())} •••• ${esc(t.ultimos4)}${t.vence ? ' · vence ' + esc(t.vence) : ''}` : 'Sin tarjeta guardada'}</span>
+          ${d.plan.clave !== 'gratis' && d.estado !== 'canceled' ? '<button class="btn sec" id="cambiar-tarjeta">Cambiar tarjeta</button>' : ''}</div>
+        <div id="caja-tarjeta" hidden style="display:flex;flex-direction:column;gap:10px">
+          <p class="fino">La tarjeta nueva la guarda ONVO Pay. Hoy no se cobra nada: el próximo cobro sale de esta tarjeta.</p>
+          <div id="sdk-tarjeta" style="min-height:220px"></div>
+          <p class="error" id="e-tarjeta" role="alert"></p>
+          <div class="fila"><button class="btn sec" id="tarjeta-cancelar" type="button">Cancelar</button><button class="btn" id="tarjeta-guardar" type="button">Guardar tarjeta nueva</button></div>
+        </div>
+        <p class="ok-msg" id="tarjeta-ok" hidden></p>
       </section>
 
       <section class="tarjeta">
@@ -518,6 +526,31 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       b.disabled = true; $('e-mod').textContent = '';
       try { await api('modulo', { body: { modulo: b.dataset.modq, accion: 'quitar', deshacer } }); verPlan(); } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
     });
+    const ct = $('cambiar-tarjeta');
+    if (ct) ct.onclick = async () => {
+      ct.disabled = true; $('e-tarjeta').textContent = '';
+      let r;
+      try { r = await api('tarjeta/iniciar', { body: {} }); await sdkOnvo(); }
+      catch (err) { ct.disabled = false; $('caja-tarjeta').hidden = false; $('e-tarjeta').textContent = err.message; return; }
+      $('caja-tarjeta').hidden = false; ct.hidden = true;
+      const g = $('tarjeta-guardar');
+      const pago = onvo.pay({
+        manualSubmit: true, publicKey: r.publicKey, paymentType: 'subscription', subscriptionId: r.subscriptionId, customerId: r.customerId, locale: 'es',
+        onError: (x) => { $('e-tarjeta').textContent = (x && x.message) || 'La tarjeta no pasó. Pruebe otra.'; g.disabled = false; g.textContent = 'Guardar tarjeta nueva'; },
+        onSuccess: async () => {
+          try {
+            const k = await api('tarjeta/confirmar', { body: { subscriptionId: r.subscriptionId } });
+            const t2 = k.tarjeta || {};
+            $('caja-tarjeta').hidden = true;
+            $('tarjeta-txt').textContent = `Tarjeta ${(t2.marca || '').toUpperCase()} •••• ${t2.ultimos4 || ''}${t2.vence ? ' · vence ' + t2.vence : ''}`;
+            $('tarjeta-ok').hidden = false; $('tarjeta-ok').textContent = 'Listo. Su próximo cobro sale de la tarjeta nueva.';
+          } catch (err) { $('e-tarjeta').textContent = err.message; g.disabled = false; g.textContent = 'Guardar tarjeta nueva'; }
+        },
+      });
+      pago.render('#sdk-tarjeta');
+      g.onclick = () => { $('e-tarjeta').textContent = ''; g.disabled = true; g.textContent = 'Guardando…'; pago.submitPayment(); };
+      $('tarjeta-cancelar').onclick = () => verPlan();
+    };
     const c = $('cancelar');
     if (c) c.onclick = async () => {
       const deshacer = c.dataset.deshacer === '1';
@@ -525,6 +558,13 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       c.disabled = true; $('e-cancelar').textContent = '';
       try { await api('cancelar', { body: { deshacer } }); verPlan(); } catch (err) { $('e-cancelar').textContent = err.message; c.disabled = false; }
     };
+  }
+
+  // SDK de ONVO, solo cuando se cambia la tarjeta.
+  let sdkCargado = null;
+  function sdkOnvo() {
+    if (window.onvo) return Promise.resolve();
+    return sdkCargado ||= new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://sdk.onvopay.com/sdk.js'; s.onload = ok; s.onerror = () => mal(new Error('No cargó ONVO. Revise su internet.')); document.head.appendChild(s); });
   }
 
   // ================= WHATSAPP =================
@@ -542,6 +582,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
             <label class="c">Identificador del número<input id="pid" inputmode="numeric" value="${esc(d.phone_number_id)}" placeholder="Ej. 1234567890123456"></label>
             <label class="c">Identificador de la cuenta de WhatsApp Business<input id="waba" inputmode="numeric" value="${esc(d.waba_id)}"></label>
             <label class="c">Token de Meta<input id="tok" type="password" autocomplete="off" placeholder="${ok.token ? 'Ya guardado. Pegue otro solo para cambiarlo.' : 'Pegue aquí el token'}"></label>
+            <label class="c">Clave secreta de la app<input id="appsec" type="password" autocomplete="off" placeholder="${d.app_secret ? 'Ya guardada. Pegue otra solo para cambiarla.' : 'En su app de Meta: Configuración → Básica'}"></label>
             <p class="fino">El token se guarda aparte, solo para que Closer conteste, y esta página no lo vuelve a mostrar.</p>
             <p class="error" id="e-wa" role="alert">${d.ultimo_error && !ok.datos ? 'Meta no aceptó los últimos datos.' : ''}</p>
             <button class="btn wa" type="submit">Revisar y conectar</button>
@@ -550,13 +591,13 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
           ? `<p class="muted">En su app de Meta, en WhatsApp → Configuración, pegue esta URL y este token de verificación, y suscríbase a «messages».</p>${copiar('wh-url', d.webhook_url)}${copiar('wh-tok', d.verify_token)}`
           : '<p class="muted">Aparece cuando termine el paso 1.</p>')}
         ${paso(3, ok.webhook, 'Primer mensaje', ok.webhook ? `<p class="muted">Último mensaje recibido el ${esc(hora(d.ultimo_mensaje))}</p>` : '<p class="muted">Escríbale un «hola» a su número desde otro celular. Cuando llegue, este paso queda listo.</p>')}
-        ${paso(4, ok.activo, 'Closer contestando', ok.activo ? '<p class="muted">Closer ya contesta a sus clientes.</p>' : '<p class="muted">Revisamos que todo esté bien y encendemos Closer. Le avisamos por WhatsApp. Mientras tanto, llene <a href="#tienda">Mi tienda</a>.</p>')}
+        ${paso(4, ok.activo, 'Closer contestando', ok.activo ? `<p class="muted">Closer ya contesta a sus clientes${d.encendido_en ? ' desde el ' + esc(hora(d.encendido_en)) : ''}</p>` : `<p class="muted">Closer se enciende solo apenas esté todo. Falta: ${esc((d.falta || []).join(', ') || 'nada')}.</p>${(d.falta || []).includes('al menos un producto en Mi tienda') ? '<a class="btn sec" href="#tienda">Llenar Mi tienda</a>' : ''}`)}
       </section>`;
     vista.querySelectorAll('[data-copiar]').forEach((b) => b.onclick = () => { const i = $(b.dataset.copiar); i.select(); navigator.clipboard?.writeText(i.value).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); }).catch(() => {}); });
     $('f-wa').onsubmit = async (e) => {
       e.preventDefault(); $('e-wa').textContent = '';
       const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Revisando con Meta…';
-      try { await api('whatsapp', { body: { phone_number_id: $('pid').value, waba_id: $('waba').value, token: $('tok').value } }); verWhatsapp(); }
+      try { await api('whatsapp', { body: { phone_number_id: $('pid').value, waba_id: $('waba').value, token: $('tok').value, app_secret: $('appsec').value } }); verWhatsapp(); }
       catch (err) { $('e-wa').textContent = err.message; b.disabled = false; b.textContent = 'Revisar y conectar'; }
     };
   }
