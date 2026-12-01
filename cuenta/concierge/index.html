@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concierge · Mi cuenta</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F5F8FA; --card:#FFFFFF; --soft:#EEF4F8; --fg:#0F2233; --muted:#5F7482; --line:#E1E9EF;
+  --navy:#1B4F72; --blue:#2196D0; --sky:#0EA5E9; --ok:#1F9D55; --bad:#B42318; --okbg:#E7F6EE; --warnbg:#FEF3C7; --warn:#92400E;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5;min-height:100vh}
+h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.15}
+h1{font-size:1.5rem}h2{font-size:1.12rem}
+p{margin:0}a{color:var(--blue)}button,input,select,textarea{font:inherit}
+.cabeza{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.marca{font-family:var(--display);font-weight:700;color:var(--navy);text-decoration:none}
+.marca span{background:var(--sky);color:#fff;border-radius:999px;padding:0 .45em;margin-left:.2em}
+main{max-width:860px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:16px}
+.tarjeta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.fino{font-size:.86rem;color:var(--muted)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:11px 12px;font-weight:400;width:100%}
+textarea{min-height:90px;resize:vertical}
+input[type=color]{padding:3px;height:44px;width:70px}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.fila>*{flex:1;min-width:160px}
+.btn{border:0;border-radius:999px;background:var(--sky);color:#fff;font-weight:700;padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:8px}
+.btn.sec{background:var(--soft);color:var(--fg)}.btn:disabled{opacity:.6;cursor:wait}
+.code{background:#0B1520;color:#CFE3F0;border-radius:12px;padding:14px;font:500 .86rem/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dato{background:var(--soft);border-radius:12px;padding:14px}.dato b{display:block;font-family:var(--display);font-size:1.5rem;color:var(--fg)}
+.aviso{border-radius:12px;padding:12px 14px;background:var(--warnbg);color:var(--warn)}.aviso.ok{background:var(--okbg);color:var(--ok)}.aviso.mal{background:#FDECEC;color:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:.85rem}
+.zona{display:flex;gap:8px}.zona input:first-child{flex:2}.zona input:nth-child(2){flex:1}.zona button{flex:none}
+.pedido{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pedido .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pedido select{width:auto;padding:6px 10px}
+details summary{cursor:pointer;font-weight:600}
+@media (max-width:560px){.datos{grid-template-columns:1fr 1fr}.datos .dato:last-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+<header class="cabeza">
+  <a class="marca" href="/cuenta/">Innova<span>Labs</span> · Concierge</a>
+  <a class="fino" href="/cuenta/">← Mi cuenta</a>
+</header>
+<main>
+  <div id="cargando" class="tarjeta"><p class="fino">Cargando…</p></div>
+
+  <section id="sinSesion" class="tarjeta" hidden>
+    <h1>Entre a su cuenta</h1>
+    <p class="fino">Concierge se maneja desde su cuenta de Innova Labs.</p>
+    <a class="btn" href="/cuenta/">Entrar</a>
+  </section>
+
+  <section id="sinPlan" class="tarjeta" hidden>
+    <h1>Active Concierge</h1>
+    <p>Un vendedor con IA dentro de su web: contesta, cotiza con envío y toma el pedido. US$9 o ₡3.900 al mes, con 1.000 chats. 14 días gratis.</p>
+    <a class="btn" href="/suscribirse/?modulo=concierge">Probar 14 días gratis</a>
+  </section>
+
+  <section id="alta" class="tarjeta" hidden>
+    <h1 id="altaTitulo">Conecte su web</h1>
+    <p class="fino">Ponga la dirección de su tienda. Nosotros vemos solos la plataforma, el nombre, el color, la moneda y el catálogo.</p>
+    <div class="fila">
+      <label>Su web<input id="url" inputmode="url" autocomplete="url" placeholder="mitienda.com"></label>
+      <label style="max-width:220px">Plataforma<select id="plat"><option value="">La detectamos solos</option><option value="shopify">Shopify</option><option value="woocommerce">WooCommerce</option><option value="propia">Web propia</option></select></label>
+    </div>
+    <div><button class="btn" id="btnAlta" type="button">Conectar</button></div>
+    <div id="altaMsg" hidden></div>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="tarjeta" style="margin-bottom:16px">
+      <h1 id="tNombre"></h1>
+      <div class="chips" id="tChips"></div>
+      <div class="datos">
+        <div class="dato"><b id="mChats">0</b><span class="fino">chats este mes</span></div>
+        <div class="dato"><b id="mPedidos">0</b><span class="fino">pedidos este mes</span></div>
+        <div class="dato"><b id="mVendido">0</b><span class="fino">vendido por el chat</span></div>
+      </div>
+    </div>
+
+    <div class="tarjeta" style="margin-bottom:16px">
+      <h2>Su línea de código</h2>
+      <p class="fino">Péguela una sola vez en su web, antes de <code>&lt;/body&gt;</code>. La burbuja sale sola, con sus colores.</p>
+      <div class="code" id="linea"></div>
+      <div><button class="btn" id="btnCopiar" type="button">Copiar</button></div>
+      <details id="como"><summary>Cómo pegarla en <span id="comoPlat"></span></summary><p class="fino" id="comoTxt" style="margin-top:8px"></p></details>
+    </div>
+
+    <div class="tarjeta" style="margin-bottom:16px">
+      <h2>Pedidos del chat</h2>
+      <div id="pedidos"><p class="fino">Todavía no hay pedidos.</p></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Ajustes del chat</h2>
+      <div class="fila">
+        <label style="max-width:110px">Color<input type="color" id="aColor"></label>
+        <label>Nombre del chat<input id="aPersona" maxlength="40"></label>
+      </div>
+      <label>Saludo<input id="aSaludo" maxlength="300" placeholder="👋 Hola, ¿en qué le ayudo?"></label>
+      <div class="fila">
+        <label>WhatsApp para pasar a una persona<input id="aWhats" inputmode="tel"></label>
+        <label>Correo para los pedidos<input id="aCorreo" type="email"></label>
+      </div>
+      <div>
+        <label style="margin-bottom:6px">Envíos por zona</label>
+        <div id="zonas" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button class="btn sec" id="btnZona" type="button" style="margin-top:8px">+ Zona</button>
+        <p class="fino" style="margin-top:6px">Si no pone zonas, el chat usa las de «Mi tienda» en su cuenta.</p>
+      </div>
+      <label>Lo que el chat debe saber: formas de pago, garantía, horario<textarea id="aConoce" maxlength="4000"></textarea></label>
+      <label style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="aActivo" style="width:auto"> Chat encendido en su web</label>
+      <div class="fila"><div><button class="btn" id="btnGuardar" type="button">Guardar</button></div><div><button class="btn sec" id="btnRedetectar" type="button">Volver a leer mi web</button></div></div>
+      <div id="ajMsg" hidden></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var API = (LOCAL ? 'http://127.0.0.1:8799' : 'https://innova-labs-concierge.innovazone-cr.workers.dev') + '/api/cuenta/concierge/';
+  var $ = function (id) { return document.getElementById(id); };
+  var sesion = null; try { sesion = localStorage.getItem('closer_sesion'); } catch (e) {}
+  var T = null;
+  var COMO = {
+    shopify: 'En Shopify: Tienda online, Temas, los tres puntos, Editar código, theme.liquid. Pegue la línea justo antes de </body> y guarde.',
+    woocommerce: 'En WordPress: Apariencia, Editor de archivos del tema, footer.php, antes de </body>. O con un plugin de código en el pie, como WPCode.',
+    propia: 'En su web propia: péguela en la plantilla de todas las páginas, justo antes de </body>.'
+  };
+  var NOMBRE = { shopify: 'Shopify', woocommerce: 'WooCommerce', propia: 'su web' };
+
+  function api(ruta, cuerpo) {
+    return fetch(API + ruta, { method: cuerpo ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + sesion }, cuerpo ? { 'Content-Type': 'application/json' } : {}), body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._s = r.status; return j; }); });
+  }
+  function ver(id) { ['cargando', 'sinSesion', 'sinPlan', 'alta', 'panel'].forEach(function (x) { $(x).hidden = x !== id && !(id === 'panel' && x === 'panel'); }); }
+  function msg(el, txt, tipo) { el.hidden = !txt; el.className = 'aviso' + (tipo ? ' ' + tipo : ''); el.textContent = txt || ''; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function plata(n, m) { var s = String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return m === 'CRC' ? '₡' + s : m === 'USD' ? 'US$' + s : s + ' ' + m; }
+
+  function zonaFila(z) {
+    var d = document.createElement('div'); d.className = 'zona';
+    d.innerHTML = '<input placeholder="Zona, ej. GAM" maxlength="60"><input type="number" min="0" placeholder="Precio"><button class="btn sec" type="button" aria-label="Quitar">×</button>';
+    d.children[0].value = z ? z.nombre : ''; d.children[1].value = z ? z.precio : '';
+    d.children[2].onclick = function () { d.remove(); };
+    $('zonas').appendChild(d);
+  }
+  function pintar(t, mes) {
+    T = t;
+    $('tNombre').textContent = t.nombre;
+    $('tChips').innerHTML = [NOMBRE[t.plataforma] === 'su web' ? 'Web propia' : NOMBRE[t.plataforma], t.moneda, t.dominios.join(' · '), t.activo ? 'Encendido' : 'Apagado'].map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+    $('linea').textContent = t.linea;
+    $('comoPlat').textContent = NOMBRE[t.plataforma]; $('comoTxt').textContent = COMO[t.plataforma];
+    $('aColor').value = t.color; $('aPersona').value = t.persona; $('aSaludo').value = t.saludo || '';
+    $('aWhats').value = t.whatsapp || ''; $('aCorreo').value = t.correo_aviso || ''; $('aConoce').value = t.conocimiento || ''; $('aActivo').checked = t.activo;
+    $('zonas').innerHTML = ''; (t.envios || []).forEach(zonaFila);
+    if (mes) { $('mChats').textContent = mes.chats; $('mPedidos').textContent = mes.pedidos; $('mVendido').textContent = plata(mes.vendido, t.moneda); }
+    ver('panel'); pedidos();
+  }
+  function pedidos() {
+    api('pedidos').then(function (j) {
+      if (!j.pedidos || !j.pedidos.length) { $('pedidos').innerHTML = '<p class="fino">Todavía no hay pedidos. Cuando el chat tome uno, aparece aquí.</p>'; return; }
+      $('pedidos').innerHTML = j.pedidos.map(function (p) {
+        var est = ['nuevo', 'confirmado', 'enviado', 'entregado', 'cancelado'].map(function (e) { return '<option' + (e === p.estado ? ' selected' : '') + '>' + e + '</option>'; }).join('');
+        return '<div class="pedido"><div class="top"><b>Pedido #' + p.id + ' · ' + esc(p.total_texto) + '</b><select data-id="' + p.id + '">' + est + '</select></div>' +
+          '<span>' + p.items.map(function (i) { return i.cantidad + ' × ' + esc(i.titulo); }).join(', ') + (p.zona ? ' · envío ' + esc(p.zona) : '') + '</span>' +
+          '<span class="fino">' + esc(p.nombre) + ' · <a href="tel:' + esc(p.telefono) + '">' + esc(p.telefono) + '</a> · ' + esc(p.direccion) + (p.pago ? ' · ' + esc(p.pago) : '') + '</span>' +
+          '<span class="fino">' + new Date(p.creado).toLocaleString('es-CR') + '</span></div>';
+      }).join('');
+      [].forEach.call($('pedidos').querySelectorAll('select'), function (s) { s.onchange = function () { api('pedido', { id: +s.dataset.id, estado: s.value }); }; });
+    });
+  }
+  function alta(url, plat) {
+    var b = $('btnAlta'); b.disabled = true; b.textContent = 'Leyendo su web…'; msg($('altaMsg'), '');
+    return api('alta', { url: url, plataforma: plat || null }).then(function (j) {
+      b.disabled = false; b.textContent = 'Conectar';
+      if (!j.ok) { msg(T ? $('ajMsg') : $('altaMsg'), j.error || 'No se pudo. Intente de nuevo.', 'mal'); return; }
+      var d = j.deteccion;
+      cargar('Listo. Detectamos ' + (NOMBRE[d.plataforma] === 'su web' ? 'una web propia' : NOMBRE[d.plataforma]) + (d.productos ? ', ' + d.productos + ' productos' : '') + ', moneda ' + d.moneda + ' y su color. Copie su línea y péguela.');
+    });
+  }
+  function cargar(aviso) {
+    if (!sesion) return ver('sinSesion');
+    api('estado').then(function (j) {
+      if (j._s === 401) return ver('sinSesion');
+      if (j._s >= 400) { ver('alta'); return msg($('altaMsg'), j.error || 'Algo falló. Recargue la página.', 'mal'); }
+      if (!j.activo) return ver('sinPlan');
+      if (!j.tienda) return ver('alta');
+      pintar(j.tienda, j.mes);
+      if (aviso) msg($('ajMsg'), aviso, 'ok');
+    });
+  }
+  $('btnAlta').onclick = function () { alta($('url').value, $('plat').value); };
+  $('url').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnAlta').click(); });
+  $('btnZona').onclick = function () { zonaFila(null); };
+  $('btnCopiar').onclick = function () { var b = this; navigator.clipboard.writeText($('linea').textContent).then(function () { b.textContent = 'Copiada ✓'; setTimeout(function () { b.textContent = 'Copiar'; }, 2000); }); };
+  $('btnRedetectar').onclick = function () { $('url').value = T.url_tienda; alta(T.url_tienda, T.plataforma); };
+  $('btnGuardar').onclick = function () {
+    var envios = [].map.call($('zonas').children, function (d) { return { nombre: d.children[0].value.trim(), precio: Number(d.children[1].value) }; }).filter(function (z) { return z.nombre; });
+    api('ajustes', { color: $('aColor').value, persona: $('aPersona').value, saludo: $('aSaludo').value, whatsapp: $('aWhats').value, correo_aviso: $('aCorreo').value, conocimiento: $('aConoce').value, envios: envios, activo: $('aActivo').checked })
+      .then(function (j) { if (j.ok) { pintar(j.tienda); msg($('ajMsg'), 'Guardado. El chat ya usa estos datos.', 'ok'); } else msg($('ajMsg'), j.error || 'No se pudo guardar.', 'mal'); });
+  };
+  cargar();
+})();
+</script>
+</body>
+</html>
