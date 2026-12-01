@@ -250,6 +250,132 @@ details summary{cursor:pointer;font-weight:600}
   var desc = function (u) { return u + (u.indexOf('?') < 0 ? '?d=1' : '&d=1'); };
   function figura(url, pie) { return '<figure><img src="' + esc(url) + '" alt="' + esc(pie) + '" loading="lazy"><a class="btn sec" href="' + esc(desc(url)) + '">Descargar ' + esc(pie) + '</a></figure>'; }
 
+
+  // ---------- Compositor: la IA da la imagen SIN texto y aquí se escribe encima, sin errores de ortografía y con ₡ real ----------
+  var FUENTES = (document.fonts ? Promise.all([document.fonts.load('700 80px "Space Grotesk"'), document.fonts.load('600 40px Inter'), document.fonts.load('500 40px Inter')]) : Promise.resolve()).catch(function () {});
+  function lineas(g, texto, ancho, max) {
+    var ps = String(texto || '').split(/\s+/), out = [], l = '';
+    ps.forEach(function (p) { var t = l ? l + ' ' + p : p; if (g.measureText(t).width > ancho && l) { out.push(l); l = p; } else l = t; });
+    if (l) out.push(l);
+    return out.length > max ? null : out;
+  }
+  // Busca el tamaño más grande con el que el texto cabe en `max` líneas.
+  function ajustar(g, texto, peso, familia, desde, hasta, ancho, max) {
+    for (var t = desde; t >= hasta; t -= 2) { g.font = peso + ' ' + t + 'px ' + familia; var ls = lineas(g, texto, ancho, max); if (ls) return { t: t, ls: ls }; }
+    g.font = peso + ' ' + hasta + 'px ' + familia; return { t: hasta, ls: (lineas(g, texto, ancho, 99) || [texto]).slice(0, max) };
+  }
+  function redondo(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  var SG = '"Space Grotesk", system-ui, sans-serif', IN = 'Inter, system-ui, sans-serif';
+  function tachado(g, texto, x, y, color) { var w = g.measureText(texto).width; g.fillStyle = color; g.fillText(texto, x, y); g.strokeStyle = color; g.lineWidth = 4; g.beginPath(); var yy = y - parseInt(g.font.match(/(\d+)px/)[1], 10) * 0.32; g.moveTo(x - 4, yy); g.lineTo(x + w + 4, yy); g.stroke(); return w; }
+
+  // Diseño fijo (Kevin: el producto JAMÁS tapado): texto arriba, producto abajo a la izquierda, precio y confianza en la
+  // columna derecha. El fondo se arma con los colores de la propia base, así la unión no se nota.
+  function colorMedio(g, x, y, w, h) { var d = g.getImageData(x, y, w, h).data, r = 0, gg = 0, b = 0, n = d.length / 4; for (var i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } return 'rgb(' + Math.round(r / n) + ',' + Math.round(gg / n) + ',' + Math.round(b / n) + ')'; }
+  // Dónde está el producto en la base: lo que se aparta del color de fondo (interpolado entre las esquinas). Devuelve un
+  // cuadrado con aire alrededor, para agrandarlo sin cortarlo.
+  function cajaProducto(mg, Wi, Hi) {
+    Hi = Hi || Wi;
+    var N = 120, t = document.createElement('canvas'); t.width = N; t.height = N; var tg = t.getContext('2d'); tg.drawImage(mg.canvas, 0, 0, N, N);
+    var d = tg.getImageData(0, 0, N, N).data, px = function (x, y) { var i = (y * N + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    var a = px(2, 2), b = px(N - 3, N - 3), c2 = px(N - 3, 2), e = px(2, N - 3), x0 = N, y0 = N, x1 = -1, y1 = -1;
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var u = x / (N - 1), v = y / (N - 1), q = px(x, y), dist = 0;
+      for (var ch = 0; ch < 3; ch++) { var bg = (1 - u) * (1 - v) * a[ch] + u * (1 - v) * c2[ch] + (1 - u) * v * e[ch] + u * v * b[ch]; dist += Math.abs(q[ch] - bg); }
+      if (dist > 70) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+    }
+    var lmax = Math.min(Wi, Hi);
+    if (x1 < 0 || (x1 - x0) * (y1 - y0) < N * N * 0.04) return { x: (Wi - lmax) / 2, y: (Hi - lmax) / 2, l: lmax };
+    var kx = Wi / N, ky = Hi / N, l = Math.min(lmax, Math.max((x1 - x0) * kx, (y1 - y0) * ky) * 1.18);
+    var cx = (x0 + x1) / 2 * kx, cy = (y0 + y1) / 2 * ky;
+    return { x: Math.max(0, Math.min(Wi - l, cx - l / 2)), y: Math.max(0, Math.min(Hi - l, cy - l / 2)), l: l };
+  }
+  function componerAnuncio(base, d) {
+    return FUENTES.then(function () { return cargarImg(base); }).then(function (img) {
+      var W = 1080, c = document.createElement('canvas'); c.width = W; c.height = W; var g = c.getContext('2d');
+      var m = document.createElement('canvas'); m.width = W; m.height = W; var mg = m.getContext('2d'); mg.drawImage(img, 0, 0, W, W);
+      var fondo = g.createLinearGradient(0, 0, W, W); fondo.addColorStop(0, colorMedio(mg, 0, 0, 60, 60)); fondo.addColorStop(1, colorMedio(mg, W - 60, W - 60, 60, 60));
+      g.fillStyle = fondo; g.fillRect(0, 0, W, W);
+      // 1. Texto de arriba: tienda, titular, nombre y beneficios en una fila.
+      g.textBaseline = 'alphabetic';
+      g.fillStyle = 'rgba(232,241,247,.85)'; g.font = '600 30px ' + IN; g.fillText(d.tienda, 60, 84);
+      var titular = d.beneficios[0] || d.nombre, f = ajustar(g, titular, '700', SG, 80, 52, W - 120, 2);
+      g.fillStyle = '#FFFFFF'; f.ls.forEach(function (l, i) { g.fillText(l, 60, 162 + i * f.t * 1.05); });
+      var y = 162 + (f.ls.length - 1) * f.t * 1.05;
+      if (titular !== d.nombre) { var sn = ajustar(g, d.nombre, '500', IN, 34, 24, W - 120, 1); g.fillStyle = '#9FD8F5'; y += 52; g.fillText(sn.ls[0], 60, y); }
+      y += 34; g.font = '600 28px ' + IN; var x = 60;
+      d.beneficios.slice(1, 4).forEach(function (t) {
+        var w = g.measureText(t).width + 78; if (x + w > W - 60) { x = 60; y += 70; } if (w > W - 120) return;
+        g.fillStyle = 'rgba(255,255,255,.12)'; redondo(g, x, y, w, 56, 28); g.fill();
+        g.fillStyle = '#0EA5E9'; g.beginPath(); g.arc(x + 30, y + 28, 9, 0, 7); g.fill();
+        g.fillStyle = '#FFFFFF'; g.fillText(t, x + 52, y + 38); x += w + 14;
+      });
+      var arriba = y + 56 + 24;
+      // 2. Producto: la base completa, en el cuadro que queda abajo a la izquierda, con bordes que se funden.
+      var S = Math.min(W - arriba, 700), px = 0, py = W - S;
+      var cr = cajaProducto(mg, W);
+      var p = document.createElement('canvas'); p.width = S; p.height = S; var pg = p.getContext('2d'); pg.drawImage(m, cr.x, cr.y, cr.l, cr.l, 0, 0, S, S);
+      pg.globalCompositeOperation = 'destination-in';
+      var fa = pg.createLinearGradient(0, 0, 0, 90); fa.addColorStop(0, 'rgba(0,0,0,0)'); fa.addColorStop(1, 'rgba(0,0,0,1)'); pg.fillStyle = fa; pg.fillRect(0, 0, S, S);
+      pg.globalCompositeOperation = 'destination-in';
+      var fd = pg.createLinearGradient(S - 90, 0, S, 0); fd.addColorStop(0, 'rgba(0,0,0,1)'); fd.addColorStop(1, 'rgba(0,0,0,0)'); pg.fillStyle = fd; pg.fillRect(0, 0, S, S);
+      g.drawImage(p, px, py);
+      // 3. Columna derecha: confianza y precio, fuera del producto.
+      var cx = S + 10, cw = W - 50 - cx;
+      if (d.precio) {
+        var fp = ajustar(g, d.precio, '700', SG, 84, 44, cw - 48, 1), bh = d.antes ? 170 : 124, by = W - 60 - bh;
+        g.fillStyle = '#FFFFFF'; redondo(g, cx, by, cw, bh, 24); g.fill();
+        if (d.antes) { g.font = '500 36px ' + IN; tachado(g, d.antes, cx + 24, by + 54, '#7A8C99'); }
+        g.font = '700 ' + fp.t + 'px ' + SG; g.fillStyle = '#0B6FA4'; g.fillText(d.precio, cx + 24, by + bh - 30);
+        var yc = by - 34;
+      } else var yc = W - 70;
+      g.fillStyle = '#FFFFFF';
+      (d.extras || []).slice(0, 3).reverse().forEach(function (t) { var e = ajustar(g, '✓ ' + t, '600', IN, 28, 20, cw, 2); e.ls.slice().reverse().forEach(function (l) { g.fillText(l, cx, yc); yc -= e.t * 1.25; }); yc -= 10; });
+      return c;
+    });
+  }
+
+  function componerInfografia(base, d) {
+    return FUENTES.then(function () { return cargarImg(base); }).then(function (img) {
+      var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#0EA5E9'; g.fillRect(0, 0, W, 14);
+      // TOP-LEFT: título
+      var f = ajustar(g, d.nombre, '700', SG, 92, 56, W - 140, 3); g.fillStyle = '#1B4F72';
+      f.ls.forEach(function (l, i) { g.fillText(l, 70, 170 + i * f.t * 1.08); });
+      var yT = 170 + (f.ls.length - 1) * f.t * 1.08 + 40; g.fillStyle = '#0EA5E9'; g.fillRect(70, yT, 140, 8);
+      // RIGHT SIDE: producto, contenido sin recortar
+      // Recorte al producto y «multiplicar»: el casi-blanco de la IA se vuelve el blanco de la página, sin cuadro visible.
+      var m = document.createElement('canvas'); m.width = img.naturalWidth; m.height = img.naturalHeight; var mg = m.getContext('2d'); mg.drawImage(img, 0, 0);
+      var cr = cajaProducto(mg, m.width, m.height);
+      var bx = 430, by = yT + 60, bw = W - bx - 30, bh = 1060, k = Math.min(bw / cr.l, bh / cr.l), lado = cr.l * k;
+      g.globalCompositeOperation = 'multiply'; g.drawImage(m, cr.x, cr.y, cr.l, cr.l, bx + (bw - lado) / 2, by + (bh - lado) / 2, lado, lado); g.globalCompositeOperation = 'source-over';
+      // LEFT COLUMN: beneficios
+      var yb = by + 40;
+      d.beneficios.slice(0, 5).forEach(function (t, i) {
+        g.fillStyle = '#E6F4FB'; g.beginPath(); g.arc(110, yb, 40, 0, 7); g.fill();
+        g.fillStyle = '#0B6FA4'; g.font = '700 38px ' + SG; g.textAlign = 'center'; g.fillText(String(i + 1), 110, yb + 13); g.textAlign = 'left';
+        var l = ajustar(g, t, '600', IN, 38, 28, 290, 3); g.fillStyle = '#0F2233';
+        var y = yb - (l.ls.length - 1) * l.t * 0.6 + l.t * 0.35; l.ls.forEach(function (x, j) { g.fillText(x, 168, y + j * l.t * 1.2); });
+        yb += 200;
+      });
+      // BOTTOM: precio, franja de confianza y tienda
+      var yp = by + bh + 120;
+      if (d.precio) {
+        var x = 70; if (d.antes) { g.font = '500 50px ' + IN; x += tachado(g, d.antes, x, yp, '#8A9BA8') + 36; }
+        g.font = '700 120px ' + SG; g.fillStyle = '#0B6FA4'; g.fillText(d.precio, x, yp + 8);
+      }
+      var ex = (d.extras || []).slice(0, 3);
+      if (ex.length) { g.fillStyle = '#2196D0'; g.fillRect(0, H - 230, W, 110); g.fillStyle = '#FFFFFF'; var e = ajustar(g, ex.join('   ·   '), '600', IN, 36, 24, W - 100, 1); g.textAlign = 'center'; g.fillText(e.ls[0], W / 2, H - 162); g.textAlign = 'left'; }
+      g.fillStyle = '#1B4F72'; g.font = '600 34px ' + IN; g.textAlign = 'center'; g.fillText(d.tienda, W / 2, H - 60); g.textAlign = 'left';
+      return c;
+    });
+  }
+  if (LOCAL) window.__estudio = { componerAnuncio: componerAnuncio, componerInfografia: function (b, d) { return componerInfografia(b, d); } };
+  function subirFinal(trabajo, pieza, canvas) {
+    var data = canvas.toDataURL('image/jpeg', 0.92);
+    return api(API_E, '/api/estudio/final', { body: { trabajo: trabajo, pieza: pieza, imagen: data } }).then(function (r) { return { data: data, url: r.url }; });
+  }
+
   // ---------- Studio ----------
   $('s-ir').onclick = function () {
     var b = this;
@@ -259,9 +385,15 @@ details summary{cursor:pointer;font-weight:600}
     b.disabled = true; trabajando('s-out', 'Creando sus imágenes. Tarda unos 30 segundos…');
     api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: $('s-moneda').value, beneficios: $('s-benef').value, confianza: $('s-conf').value, piezas: piezas } })
       .then(function (r) {
-        $('s-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') + (r.devueltos ? '<p class="aviso">Una imagen no salió y le devolvimos ese crédito.</p>' : '') +
-          '<div class="res">' + (r.imagenes.anuncio ? figura(r.imagenes.anuncio, 'anuncio') : '') + (r.imagenes.infografia ? figura(r.imagenes.infografia, 'infografía') : '') + '</div>';
-        return refrescar();
+        trabajando('s-out', 'Escribiendo el texto encima…');
+        var hechos = [];
+        if (r.bases.anuncio) hechos.push(componerAnuncio(r.bases.anuncio, r.datos).then(function (c) { return subirFinal(r.trabajo, 'anuncio', c); }).then(function (x) { return figura(x.url, 'anuncio'); }));
+        if (r.bases.infografia) hechos.push(componerInfografia(r.bases.infografia, r.datos).then(function (c) { return subirFinal(r.trabajo, 'infografia', c); }).then(function (x) { return figura(x.url, 'infografía'); }));
+        return Promise.all(hechos).then(function (figs) {
+          $('s-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') + (r.devueltos ? '<p class="aviso">Una imagen no salió y le devolvimos ese crédito.</p>' : '') +
+            '<div class="res">' + figs.join('') + '</div>';
+          return refrescar();
+        });
       }).catch(function (e) { fallo('s-out', e); }).then(function () { b.disabled = false; });
   };
 
@@ -290,16 +422,21 @@ details summary{cursor:pointer;font-weight:600}
     b.disabled = true; trabajando('l-out', 'Leyendo el proveedor, revisando fotos, escribiendo la ficha y creando el anuncio. Tarda menos de un minuto…');
     api(API_E, '/api/estudio/launcher', { body: { url: $('l-url').value.trim() || undefined, fotos: fotos.l.map(function (x) { return x.data; }), nombre: $('l-nombre').value, costo: $('l-costo').value, moneda: $('l-moneda').value } })
       .then(function (r) {
-        var f = r.ficha;
-        $('l-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') +
-          (r.shopify && r.shopify.admin ? '<p class="aviso ok">Listo en su Shopify como borrador. <a href="' + esc(r.shopify.admin) + '" target="_blank" rel="noopener">Abrirlo y publicarlo</a></p>'
-            : r.shopify && r.shopify.error ? '<p class="aviso mal">' + esc(r.shopify.error) + '</p>' : '') +
-          '<div class="ficha"><h3>' + esc(f.titulo) + '</h3>' +
-          (f.precio ? '<p><b>Precio sugerido: ' + plata(f.precio, f.moneda) + '</b> · antes ' + plata(f.antes, f.moneda) + '</p>' : '<p class="fino">Ponga su costo para sugerirle precio.</p>') +
-          '<div>' + f.descripcion_html + '</div><p class="fino">' + esc(f.tipo) + ' · ' + esc(f.tags.join(', ')) + '</p></div>' +
-          '<div class="res">' + r.fotos.map(function (u, i) { return figura(u, i ? 'foto ' + i : 'anuncio'); }).join('') + '</div>' +
-          '<a class="btn sec" href="' + esc(r.csv) + '?d=1" style="align-self:flex-start">Descargar archivo para Shopify</a>';
-        return refrescar();
+        trabajando('l-out', 'Escribiendo el anuncio y subiendo a Shopify…');
+        return componerAnuncio(r.bases.anuncio, r.datos).then(function (c) {
+          return api(API_E, '/api/estudio/launcher/publicar', { body: { trabajo: r.trabajo, anuncio: c.toDataURL('image/jpeg', 0.92) } });
+        }).then(function (p) {
+          var f = r.ficha;
+          $('l-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') +
+            (p.shopify && p.shopify.admin ? '<p class="aviso ok">Listo en su Shopify como borrador. <a href="' + esc(p.shopify.admin) + '" target="_blank" rel="noopener">Abrirlo y publicarlo</a></p>'
+              : p.shopify && p.shopify.error ? '<p class="aviso mal">' + esc(p.shopify.error) + '</p>' : '') +
+            '<div class="ficha"><h3>' + esc(f.titulo) + '</h3>' +
+            (f.precio ? '<p><b>Precio sugerido: ' + plata(f.precio, f.moneda) + '</b> · antes ' + plata(f.antes, f.moneda) + '</p>' : '<p class="fino">Ponga su costo para sugerirle precio.</p>') +
+            '<div>' + f.descripcion_html + '</div><p class="fino">' + esc(f.tipo) + ' · ' + esc(f.tags.join(', ')) + '</p></div>' +
+            '<div class="res">' + p.fotos.map(function (u, i) { return figura(u, i ? 'foto ' + i : 'anuncio'); }).join('') + '</div>' +
+            '<a class="btn sec" href="' + esc(p.csv) + '?d=1" style="align-self:flex-start">Descargar archivo para Shopify</a>';
+          return refrescar();
+        });
       }).catch(function (e) { fallo('l-out', e); if (e.datos && e.datos.pedir_fotos) $('l-fotos').parentNode.scrollIntoView({ behavior: 'smooth' }); })
       .then(function () { b.disabled = false; });
   };
@@ -397,7 +534,7 @@ details summary{cursor:pointer;font-weight:600}
     var ts = (est.trabajos || []).filter(function (t) { return t.producto === actual && t.salida && actual !== 'showcase'; }).slice(0, 6);
     $('historial-caja').hidden = !ts.length;
     $('historial').innerHTML = ts.map(function (t) {
-      var s = t.salida, u = s.anuncio || s.infografia || s.ad || s.retoque;
+      var s = t.salida, fi = s.finales || {}, u = fi.anuncio || fi.infografia || s.retoque;
       return u ? '<figure><img src="' + esc(u) + '" alt="" loading="lazy"><span class="fino">' + esc(new Date(t.creado).toLocaleString('es-CR')) + '</span></figure>' : '';
     }).join('');
   }
