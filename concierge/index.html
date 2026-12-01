@@ -264,7 +264,7 @@ footer a{text-decoration:none}
     <p class="lead rv" style="margin-top:20px">Se pega antes de cerrar la página, igual que el código de Google o de Meta. La burbuja sale con los colores de su tienda y funciona en celular y computadora.</p>
     <div class="code rv">
       <div class="top"><span>Su código</span><button class="copiar" id="copiar" type="button">Copiar</button></div>
-      <pre id="linea"><span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://concierge.labs.innovazone.shop/w.js"</span> <span class="a">data-tienda</span>=<span class="s">"su-tienda"</span> <span class="a">async</span><span class="t">&gt;&lt;/script&gt;</span></pre>
+      <pre id="linea"><span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://labs.innovazone.shop/concierge/w.js"</span> <span class="a">data-tienda</span>=<span class="s">"su-tienda"</span> <span class="a">async</span><span class="t">&gt;&lt;/script&gt;</span></pre>
     </div>
     <div class="plataformas">
       <div class="plat rv"><b>Shopify</b><span>Leemos su catálogo público solos</span></div>
@@ -386,11 +386,12 @@ footer a{text-decoration:none}
 
 <script>
 // Dónde vive el Worker: en local, wrangler dev; publicado, el subdominio de Concierge.
-window.CONCIERGE_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799' : 'https://concierge.labs.innovazone.shop';
+// En local, el widget lo sirve wrangler dev; publicado, labs.innovazone.shop/concierge/w.js y la API es el Worker.
+window.CONCIERGE_W = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799/w.js' : '/concierge/w.js';
 (function () {
   function cargar(extra) {
     var s = document.createElement('script');
-    s.src = window.CONCIERGE_API + '/w.js'; s.async = true; s.setAttribute('data-tienda', 'innova-labs');
+    s.src = window.CONCIERGE_W; s.async = true; s.setAttribute('data-tienda', 'innova-labs');
     for (var k in extra) s.setAttribute(k, extra[k]);
     document.body.appendChild(s);
   }
