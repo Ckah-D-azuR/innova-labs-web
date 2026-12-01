@@ -512,8 +512,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       cobro: `<label>SINPE Móvil<input id="f-sinpe" inputmode="tel" value="${esc(cob.sinpe)}" placeholder="8888 7777"></label>
         <label>A nombre de<input id="f-tit" value="${esc(cob.titular)}" placeholder="Nombre que sale en el SINPE"></label>
         <label>Enlace de pago con tarjeta, si tiene<input id="f-enl" inputmode="url" value="${esc(cob.enlace)}" placeholder="https://"></label>
-        <label>Llave de Innova Labs Pagos, para cobrar con tarjeta y en cuotas<input id="f-llave" autocomplete="off" spellcheck="false" placeholder="${d.llave_pagos ? 'Guardada. Pegue otra para cambiarla.' : 'il_…'}"></label>
-        <p class="fino">Con la llave, Closer manda un enlace de pago con tarjeta y cuotas, y revisa solo la foto del comprobante. La crea en <a href="#cobros">Cobros</a>. Sin llave, Closer manda su SINPE.</p>`,
+        <p class="fino">${d.llave_pagos ? '✓ Conectado a Innova Labs Pagos: Closer manda un enlace de pago con tarjeta y cuotas, y revisa solo la foto del comprobante.' : 'Para cobrar con tarjeta y en cuotas, y que Closer revise solo los comprobantes, active Innova Labs Pagos en <a href="#cobros">Cobros</a>: se conecta solo. Mientras tanto, Closer manda su SINPE.'}</p>`,
     };
     const tarjeta = (f) => `<section class="tarjeta">
         <div class="fila"><h2>${esc(f.nombre)}</h2>${f.activa ? '<span class="chip ok">Activa</span>' : `<span class="chip">${yo && yo.moneda === 'CRC' ? crc(f.crc) : usd(f.usd)} al mes</span>`}</div>
@@ -536,7 +535,6 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         await api('funciones', { method: 'PUT', body: {
           garantia: $('f-gar') ? val('f-gar') : c.garantia,
           cobro: $('f-sinpe') ? { sinpe: val('f-sinpe'), titular: val('f-tit'), enlace: val('f-enl') } : cob,
-          ...(val('f-llave') ? { llave_pagos: val('f-llave') } : {}),
           plantillas: { seguimiento: $('pl-seg') ? plantilla('pl-seg') : pl.seguimiento, recompra: $('pl-rec') ? (rec ? { ...rec, dias: Number(val('pl-dias')) || 30 } : null) : pl.recompra },
         } });
         $('ok-fun').textContent = 'Guardado. Closer lo usa desde el próximo mensaje.';
