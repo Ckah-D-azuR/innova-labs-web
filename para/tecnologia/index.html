@@ -427,6 +427,22 @@ html.c-c2 .guarantee.cv-c2{display:flex}
 .cfine{font-size:.82rem;color:var(--muted)}
 .combo .btn{align-self:flex-start;margin-top:6px;background:var(--navy);color:#fff}
 @media (max-width:900px){.combo{grid-template-columns:1fr}}
+.tile .solo{display:inline-block;align-self:flex-start;margin-top:14px;font-family:var(--display);font-weight:600;font-size:.78rem;color:#7DD3FC;border:1px solid rgba(14,165,233,.35);border-radius:999px;padding:.3em .8em}
+.sueltos-h{margin-top:46px;font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--navy)}
+.sueltos-h span{color:var(--blue)}
+.sueltos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.suelto{border:1.5px solid var(--pline);border-radius:22px;padding:20px;background:#fff;display:flex;flex-direction:column}
+.suelto .si{font-size:1.5rem}
+.suelto .sn{font-family:var(--display);font-weight:700;font-size:1.12rem;color:var(--navy);margin-top:8px}
+.suelto .sd{color:var(--muted);font-size:.88rem;margin-top:4px;flex:1}
+.suelto .sp{font-family:var(--display);font-weight:700;font-size:2rem;letter-spacing:-.04em;color:var(--pink);margin:12px 0;line-height:1}
+.suelto .sp small{font-size:.85rem;color:var(--muted);font-weight:500;letter-spacing:0}
+.suelto .btn{border:1.5px solid var(--pline);color:var(--navy);text-align:center}
+.suelto .btn:hover{border-color:var(--sky)}
+.suma{margin-top:16px;border-radius:18px;padding:16px 20px;background:#ECF8F1;color:var(--pink);font-size:1.02rem}
+.suma b{color:var(--money)}
+@media (max-width:900px){.sueltos{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.sueltos{grid-template-columns:1fr}}
 </style>
 <script>
 /* Torneo: confianza ?c=. Si no vienen en la URL, se reparte al azar y se recuerda. */
@@ -612,15 +628,15 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
     <div class="eyebrow">Todo lo que incluye</div>
     <h2>No es un bot que contesta. Es todo un equipo de ventas.</h2>
     <div class="tiles">
-      <div class="tile t-big"><div class="ic">💬</div><h3>Vendedor con IA</h3><p>Contesta, cotiza con envío, da la fecha de entrega y toma el pedido. Entiende fotos y audios. Atiende de día y de madrugada.</p></div>
-      <div class="tile"><div class="ic">🔁</div><h3>Seguimiento a quien no compró</h3><p>Vuelve a escribirle al que preguntó y se quedó callado.</p></div>
-      <div class="tile"><div class="ic">🛍️</div><h3>Recompra</h3><p>Le vuelve a vender a quien ya le compró.</p></div>
-      <div class="tile"><div class="ic">🛡️</div><h3>Atención y garantías</h3><p>Atiende dudas, reclamos y garantías por el mismo WhatsApp.</p></div>
-      <div class="tile"><div class="ic">📈</div><h3>Reporte de ventas</h3><p>Cuántos chats entraron, cuántos compraron y cuánto vendió.</p></div>
-      <div class="tile"><div class="ic">📍</div><h3>Botón de ubicación</h3><p>Pide la ubicación con el botón nativo de WhatsApp. El cliente la manda con un toque.</p></div>
-      <div class="tile"><div class="ic">💳</div><h3>Cobra desde el chat</h3><p>Contra entrega por SINPE Móvil, tarjeta con enlace seguro o 4 pagos semanales.</p></div>
-      <div class="tile"><div class="ic">🗂️</div><h3>Panel de chats y pedidos</h3><p>Todo lo que dijo el bot y cada pedido, en un solo lugar.</p></div>
-      <div class="tile t-wide"><div class="ic">🔌</div><h3>Conexión con Shopify o Kommo</h3><p>Lee su catálogo y sus precios, y deja los pedidos donde usted ya trabaja.</p></div>
+      <div class="tile t-big"><div class="ic">💬</div><h3>Vendedor con IA</h3><p>Contesta, cotiza con envío, da la fecha de entrega y toma el pedido. Entiende fotos y audios. Atiende de día y de madrugada.</p><span class="solo" data-usd="También se vende sola · US$15" data-crc="También se vende sola · ₡6.900">También se vende sola · US$15</span></div>
+      <div class="tile"><div class="ic">🔁</div><h3>Seguimiento a quien no compró</h3><p>Vuelve a escribirle al que preguntó y se quedó callado.</p><span class="solo" data-usd="También se vende sola · US$9" data-crc="También se vende sola · ₡3.900">También se vende sola · US$9</span></div>
+      <div class="tile"><div class="ic">🛍️</div><h3>Recompra</h3><p>Le vuelve a vender a quien ya le compró.</p><span class="solo" data-usd="También se vende sola · US$9" data-crc="También se vende sola · ₡3.900">También se vende sola · US$9</span></div>
+      <div class="tile"><div class="ic">🛡️</div><h3>Atención y garantías</h3><p>Atiende dudas, reclamos y garantías por el mismo WhatsApp.</p><span class="solo" data-usd="También se vende sola · US$9" data-crc="También se vende sola · ₡3.900">También se vende sola · US$9</span></div>
+      <div class="tile"><div class="ic">📈</div><h3>Reporte de ventas</h3><p>Cuántos chats entraron, cuántos compraron y cuánto vendió.</p><span class="solo" data-usd="También se vende sola · US$5" data-crc="También se vende sola · ₡2.500">También se vende sola · US$5</span></div>
+      <div class="tile"><div class="ic">📍</div><h3>Botón de ubicación</h3><p>Pide la ubicación con el botón nativo de WhatsApp. El cliente la manda con un toque.</p><span class="solo" data-usd="También se vende sola · US$5" data-crc="También se vende sola · ₡2.500">También se vende sola · US$5</span></div>
+      <div class="tile"><div class="ic">💳</div><h3>Cobra desde el chat</h3><p>Contra entrega por SINPE Móvil, tarjeta con enlace seguro o 4 pagos semanales.</p><span class="solo" data-usd="También se vende sola · US$9" data-crc="También se vende sola · ₡3.900">También se vende sola · US$9</span></div>
+      <div class="tile"><div class="ic">🗂️</div><h3>Panel de chats y pedidos</h3><p>Todo lo que dijo el bot y cada pedido, en un solo lugar.</p><span class="solo" data-usd="También se vende sola · US$5" data-crc="También se vende sola · ₡2.500">También se vende sola · US$5</span></div>
+      <div class="tile t-wide"><div class="ic">🔌</div><h3>Conexión con Shopify o Kommo</h3><p>Lee su catálogo y sus precios, y deja los pedidos donde usted ya trabaja.</p><span class="solo" data-usd="También se vende sola · US$9" data-crc="También se vende sola · ₡3.900">También se vende sola · US$9</span></div>
     </div>
   </div>
 </section>
@@ -759,6 +775,9 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
         <a class="btn btn-navy" href="/suscribirse/?plan=crecer">Probar 14 días gratis</a>
       </div>
     </div>
+<div class="sueltos-h">¿Solo ocupa una parte? <span>Llévese solo esa.</span></div>
+    <div class="sueltos"><div class="suelto"><div class="si">💬</div><div class="sn">Vendedor con IA</div><div class="sd">Solo contesta y cotiza. 300 chats al mes.</div><div class="sp"><span data-usd="US$15" data-crc="₡6.900">US$15</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=vendedor">Probar 14 días gratis</a></div><div class="suelto"><div class="si">🔁</div><div class="sn">Seguimiento a quien no compró</div><div class="sd">Le vuelve a escribir al que se quedó callado.</div><div class="sp"><span data-usd="US$9" data-crc="₡3.900">US$9</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=seguimiento">Probar 14 días gratis</a></div><div class="suelto"><div class="si">🛍️</div><div class="sn">Recompra</div><div class="sd">Le vuelve a vender a quien ya le compró.</div><div class="sp"><span data-usd="US$9" data-crc="₡3.900">US$9</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=recompra">Probar 14 días gratis</a></div><div class="suelto"><div class="si">🛡️</div><div class="sn">Atención y garantías</div><div class="sd">Dudas, reclamos y garantías por WhatsApp.</div><div class="sp"><span data-usd="US$9" data-crc="₡3.900">US$9</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=atencion">Probar 14 días gratis</a></div><div class="suelto"><div class="si">💳</div><div class="sn">Cobra desde el chat</div><div class="sd">SINPE Móvil, tarjeta con enlace o 4 pagos.</div><div class="sp"><span data-usd="US$9" data-crc="₡3.900">US$9</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=cobro">Probar 14 días gratis</a></div><div class="suelto"><div class="si">🔌</div><div class="sn">Conexión con Shopify o Kommo</div><div class="sd">Lee su catálogo y deja ahí los pedidos.</div><div class="sp"><span data-usd="US$9" data-crc="₡3.900">US$9</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=conexion">Probar 14 días gratis</a></div><div class="suelto"><div class="si">📈</div><div class="sn">Reporte de ventas</div><div class="sd">Chats, compras y cuánto vendió.</div><div class="sp"><span data-usd="US$5" data-crc="₡2.500">US$5</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=reporte">Probar 14 días gratis</a></div><div class="suelto"><div class="si">📍</div><div class="sn">Botón de ubicación</div><div class="sd">El cliente manda su ubicación con un toque.</div><div class="sp"><span data-usd="US$5" data-crc="₡2.500">US$5</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=ubicacion">Probar 14 días gratis</a></div><div class="suelto"><div class="si">🗂️</div><div class="sn">Panel de chats y pedidos</div><div class="sd">Todo el chat y cada pedido en un lugar.</div><div class="sp"><span data-usd="US$5" data-crc="₡2.500">US$5</span> <small>al mes</small></div><a class="btn btn-line" href="/suscribirse/?modulo=panel">Probar 14 días gratis</a></div></div>
+    <div class="suma"><span data-usd="Las 9 sueltas suman US$75 al mes. Closer completo: US$29." data-crc="Las 9 sueltas suman ₡33.900 al mes. Closer completo: ₡12.900.">Las 9 sueltas suman US$75 al mes. Closer completo: US$29.</span> <b data-usd="Ahorra 61 %." data-crc="Ahorra 62 %.">Ahorra 61 %.</b></div>
     <div class="combo">
       <div class="cl">
         <span class="cbadge">Combo</span>
@@ -1054,7 +1073,7 @@ if(!RM) gsap.from('.guarantee',{scale:.92,opacity:0,duration:.9,ease:'back.out(1
 document.querySelectorAll('[data-hablar]').forEach(a=>a.addEventListener('click',e=>{ if(window.LabsChat&&LabsChat.abrir){ e.preventDefault(); LabsChat.abrir('Quiero el combo Closer + Kommo'); } }));
 
 /* precios y paquetes: colones en Costa Rica, dólares en el resto */
-if((navigator.languages||[navigator.language]).some(l=>/^es-CR/i.test(l))) document.querySelectorAll('#precios [data-crc]').forEach(e=>e.textContent=e.dataset.crc);
+if((navigator.languages||[navigator.language]).some(l=>/^es-CR/i.test(l))) document.querySelectorAll('#precios [data-crc], #incluye [data-crc]').forEach(e=>e.textContent=e.dataset.crc);
 
 /* salario: colones en Costa Rica, dólares en el resto */
 (function(){
@@ -1139,13 +1158,13 @@ gsap.from('.final .box',{scale:.9,opacity:0,duration:1,ease:'power3.out',scrollT
   var q=new URLSearchParams(location.search), utm={};
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if(q.get(k)) utm[k]=q.get(k).slice(0,80); });
   var sid; try{ sid=sessionStorage.getItem('labs_sid'); if(!sid){ sid=Math.random().toString(36).slice(2,12); sessionStorage.setItem('labs_sid',sid);} }catch(e){ sid='x'; }
-  function ev(t){ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; try{ var b=JSON.stringify({v:V,p:window.LABS_P,c:window.LABS_C,ev:t,utm:utm,sid:sid,path:location.pathname}); if(navigator.sendBeacon) navigator.sendBeacon(EP,b); else fetch(EP,{method:'POST',body:b,keepalive:true,mode:'no-cors'}); }catch(e){} }
+  function ev(t,mod){ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; try{ var b=JSON.stringify({v:V,p:window.LABS_P,c:window.LABS_C,ev:t,modulo:mod||null,utm:utm,sid:sid,path:location.pathname}); if(navigator.sendBeacon) navigator.sendBeacon(EP,b); else fetch(EP,{method:'POST',body:b,keepalive:true,mode:'no-cors'}); }catch(e){} }
   ev('visita');
   document.querySelectorAll('a[href^="/suscribirse"]').forEach(function(a){
     var u=new URL(a.getAttribute('href'),location.origin); u.searchParams.set('v',V); u.searchParams.set('p',window.LABS_P); u.searchParams.set('c',window.LABS_C);
     Object.keys(utm).forEach(function(k){ u.searchParams.set(k,utm[k]); });
     a.setAttribute('href',u.pathname+u.search);
-    a.addEventListener('click',function(){ ev('clic_suscribirse'); });
+    a.addEventListener('click',function(){ ev('clic_suscribirse',u.searchParams.get('modulo')); });
   });
   var hit=false; addEventListener('scroll',function(){ if(!hit && scrollY>document.body.scrollHeight*0.5){ hit=true; ev('scroll_50'); } },{passive:true});
 })();
