@@ -50,3 +50,4 @@ iframe.rep{width:100%;height:900px;border:1px solid var(--line);border-radius:12
 .costo{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .chk{flex-direction:row!important;align-items:center;gap:10px;font-weight:500!important}.chk input{width:auto}
 @media (max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+.item select{width:auto;padding:4px 8px;font-size:.84rem;margin-left:4px}

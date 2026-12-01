@@ -193,9 +193,9 @@
       '<div class="fila"><div><button class="btn sec" id="bEtq" type="button">Imprimir etiquetas de hoy</button></div><div><button class="btn sec" id="bCsv" type="button">Lista de carga de hoy</button></div></div><div class="lista" id="le"></div>');
     var sin = tarjeta('<h2>Pedidos sin envío</h2><div class="lista" id="ls"></div>');
     cargas = tarjeta('<div class="fila" style="align-items:center"><h2>Cargas a Istmo</h2><div style="flex:none"><button class="btn sec" id="bSubir" type="button">Subir carga ahora</button></div></div><p class="fino">Cada hora, de 7 a 17, los pedidos nuevos suben solos al portal de Istmo en una sola carga. Istmo le manda el PDF de etiquetas a su correo.</p><div class="lista" id="lcg"></div><div id="cgMsg" hidden></div>');
-    cargas.hidden = elegido !== 'istmo';
     cargas.querySelector('#bSubir').onclick = function () { var b = this; b.disabled = true; api('dispatch/istmo', {}).then(function (j) { b.disabled = false; aviso(cargas.querySelector('#cgMsg'), j.error ? j.error : j.estado === 'nada' ? 'No hay envíos nuevos para subir.' : j.estado === 'seco' ? 'Carga armada con ' + n(j.envios, 'envío', 'envíos') + '. En modo de prueba no se sube al portal.' : 'Carga subida con ' + n(j.envios, 'envío', 'envíos') + '.', j.error ? 'mal' : 'ok'); traer(); }); };
     function verCargas() {
+      cargas.hidden = elegido !== 'istmo';
       if (elegido !== 'istmo') return;
       api('dispatch/istmo').then(function (j) {
         var EST = { lista: 'Lista', subida: 'Subida', fallo: 'Falló, se reintenta sola', rechazada: 'Istmo la rechazó', seco: 'Armada, sin subir: modo de prueba' };
@@ -222,7 +222,7 @@
     };
     function formCourier() {
       cou.querySelector('#cs').innerHTML = E.couriers.map(function (k) { return '<button type="button" data-c="' + k.clave + '"' + (k.clave === elegido ? ' class="on"' : '') + '>' + esc(k.nombre) + '</button>'; }).join('');
-      [].forEach.call(cou.querySelectorAll('#cs button'), function (b) { b.onclick = function () { elegido = b.dataset.c; if (cargas) cargas.hidden = elegido !== 'istmo'; formCourier(); verCargas(); }; });
+      [].forEach.call(cou.querySelectorAll('#cs button'), function (b) { b.onclick = function () { elegido = b.dataset.c; formCourier(); verCargas(); }; });
       var info = E.couriers.filter(function (k) { return k.clave === elegido; })[0];
       cou.querySelector('#cf').innerHTML = '<p class="fino">' + esc(info.texto) + '</p>' + FORM[elegido];
       var guardado = datos && datos.couriers.filter(function (k) { return k.courier === elegido; })[0];
