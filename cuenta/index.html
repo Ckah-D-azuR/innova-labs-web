@@ -44,10 +44,11 @@ button{font:inherit}
 .cabeza .tienda{font-weight:600;font-size:.9rem;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .contenido{flex:1;min-width:0;display:flex;flex-direction:column}
 main{padding:18px 16px calc(96px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;max-width:860px;width:100%;margin:0 auto}
-.abajo{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.abajo{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
 .abajo a,.lado a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;font-size:.72rem;color:var(--muted);text-decoration:none;font-weight:500}
 .abajo a svg,.lado a svg{width:22px;height:22px}
 .abajo a[aria-current="page"],.lado a[aria-current="page"]{color:var(--blue)}
+.abajo a{font-size:.64rem;letter-spacing:-.01em}
 @media(min-width:900px){
   .abajo{display:none}
   .lado{display:flex;flex-direction:column;gap:4px;width:232px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh}
@@ -147,6 +148,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   <symbol id="i-chats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
   <symbol id="i-tienda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></symbol>
   <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+  <symbol id="i-func" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 1c-1-.4-1.9-1.3-2.3-2.3l1-1-1-2L9 9.5z"/></symbol>
   <symbol id="logo" viewBox="0 0 330 80"><text x="0" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="42" font-weight="700" fill="currentColor" letter-spacing="-1.2">Innova</text><rect x="152" y="14" width="118" height="52" rx="26" fill="#0EA5E9"/><text x="211" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">Labs</text></symbol>
 </svg>
@@ -192,6 +194,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <a href="#inicio" data-sec="inicio"><svg><use href="#i-inicio"/></svg>Inicio</a>
     <a href="#chats" data-sec="chats"><svg><use href="#i-chats"/></svg>Conversaciones</a>
     <a href="#tienda" data-sec="tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a>
+    <a href="#funciones" data-sec="funciones"><svg><use href="#i-func"/></svg>Funciones</a>
     <a href="#plan" data-sec="plan"><svg><use href="#i-plan"/></svg>Plan y cobro</a>
     <a href="#whatsapp" data-sec="whatsapp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
     <a href="/cuenta/concierge/"><svg><use href="#i-chats"/></svg>Concierge</a>
@@ -214,6 +217,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <a href="#inicio" data-sec="inicio"><svg><use href="#i-inicio"/></svg>Inicio</a>
     <a href="#chats" data-sec="chats"><svg><use href="#i-chats"/></svg>Chats</a>
     <a href="#tienda" data-sec="tienda"><svg><use href="#i-tienda"/></svg>Tienda</a>
+    <a href="#funciones" data-sec="funciones"><svg><use href="#i-func"/></svg>Funciones</a>
     <a href="#plan" data-sec="plan"><svg><use href="#i-plan"/></svg>Plan</a>
     <a href="#whatsapp" data-sec="whatsapp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
     <a href="/cuenta/concierge/"><svg><use href="#i-chats"/></svg>Concierge</a>
@@ -339,11 +343,11 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   // Cobros (1-dic): Conciliador, Paylink, Doorstep y Bridge viven en cobros.js. #shopify/ok y #shopify/error vuelven del OAuth de Shopify.
   const ctxCobros = () => ({ vista, esc, confirmar, sesion: () => sesion, yo: () => yo });
   const verCobros = (sub) => window.CuentaCobros ? window.CuentaCobros.ver(ctxCobros(), sub) : Promise.reject(new Error('No cargó la sección de cobros. Recargue.'));
-  const SECS = { inicio: verInicio, chats: verChats, chat: verChat, tienda: verTienda, plan: verPlan, whatsapp: verWhatsapp, cobros: verCobros, shopify: (r) => verCobros('shopify-' + r) };
+  const SECS = { inicio: verInicio, chats: verChats, chat: verChat, pedidos: verPedidos, tienda: verTienda, funciones: verFunciones, plan: verPlan, whatsapp: verWhatsapp, cobros: verCobros, shopify: (r) => verCobros('shopify-' + r) };
   function ir() {
     const [sec, ...resto] = (location.hash.slice(1) || 'inicio').split('/');
     const fn = SECS[sec] || verInicio;
-    const marca = sec === 'chat' ? 'chats' : sec === 'shopify' ? 'cobros' : (SECS[sec] ? sec : 'inicio');
+    const marca = sec === 'chat' || sec === 'pedidos' ? 'chats' : sec === 'shopify' ? 'cobros' : (SECS[sec] ? sec : 'inicio');
     document.querySelectorAll('[data-sec]').forEach((a) => a.dataset.sec === marca ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     vista.innerHTML = '<p class="cargando">Cargando…</p>';
     window.scrollTo(0, 0);
@@ -420,9 +424,13 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         <span class="vista">${esc(c.vista) || '…'}</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${c.venta ? '<span class="chip ok">Venta</span>' : ''}${c.pedido ? '<span class="chip ok">Pedido</span>' : ''}${c.con_persona ? '<span class="chip aviso">Con una persona</span>' : ''}</div>
       </a>`;
+    const pestanas = '<div class="fila" style="justify-content:flex-start;gap:8px"><a class="btn" href="#chats">Conversaciones</a><a class="btn sec" href="#pedidos">Pedidos</a></div>';
+    const bloqueo = d.bloqueado === 'panel'
+      ? '<div class="tarjeta"><h2>Vea cada chat y cada pedido</h2><p class="muted">Con «Panel de chats y pedidos» ve todo lo que Closer habló y cada pedido con nombre, dirección y total. Aquí solo aparecen los chats que usted pasó a una persona, para devolvérselos a Closer.</p><a class="btn" href="#funciones">Activar el panel</a></div>' : '';
     vista.innerHTML = `<div><h1>Conversaciones</h1><p class="muted" style="margin-top:4px">Lo que Closer habló con sus clientes. Solo lectura.</p></div>
+      ${d.bloqueado ? bloqueo : pestanas}
       ${d.chats.length ? `<div class="lista" id="lista">${d.chats.map(fila).join('')}</div>${d.mas ? '<button class="btn sec" id="mas">Ver más</button>' : ''}`
-        : '<div class="tarjeta"><p class="muted">Todavía no hay conversaciones.</p><a class="btn wa" href="#whatsapp">Conectar WhatsApp</a></div>'}`;
+        : d.bloqueado ? '' : '<div class="tarjeta"><p class="muted">Todavía no hay conversaciones.</p><a class="btn wa" href="#whatsapp">Conectar WhatsApp</a></div>'}`;
     let ultimo = d.chats.length ? d.chats[d.chats.length - 1].ultimo : null;
     const mas = $('mas');
     if (mas) mas.onclick = async () => {
@@ -456,10 +464,88 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     pintar();
   }
 
+  // ================= PEDIDOS (Panel de chats y pedidos) =================
+  async function verPedidos() {
+    let d;
+    try { d = await api('pedidos'); }
+    catch (err) {
+      vista.innerHTML = `<div><h1>Pedidos</h1></div><div class="tarjeta"><p class="muted">${esc(err.message)}</p><a class="btn" href="#funciones">Ver funciones</a></div>`;
+      return;
+    }
+    const estado = (p) => p.estado === 'pago_reportado' ? '<span class="chip ok">Mandó comprobante</span>' : '<span class="chip">Pedido tomado</span>';
+    vista.innerHTML = `<div><h1>Pedidos</h1><p class="muted" style="margin-top:4px">Cada pedido que Closer tomó, con lo que el cliente dijo.</p></div>
+      <div class="fila" style="justify-content:flex-start;gap:8px"><a class="btn sec" href="#chats">Conversaciones</a><a class="btn" href="#pedidos">Pedidos</a></div>
+      ${d.pedidos.length ? `<div class="lista">${d.pedidos.map((p) => `<a href="#chat/${encodeURIComponent(p.chat_id)}">
+          <div class="fila"><b>${esc(p.producto || 'Pedido')}${p.cantidad && p.cantidad !== '1' ? ' × ' + esc(p.cantidad) : ''}</b><span class="num">${esc(p.total || '')}</span></div>
+          <span class="vista">${esc(p.nombre || '')}${p.direccion ? ' · ' + esc(p.direccion) : ''}${p.pago ? ' · ' + esc(p.pago) : ''}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${estado(p)}${p.ubicacion ? '<span class="chip">Mandó ubicación</span>' : ''}<span class="fino">${esc(hora(p.creado))}</span></div>
+        </a>`).join('')}</div>` : '<div class="tarjeta"><p class="muted">Todavía no hay pedidos.</p></div>'}`;
+  }
+
+  // ================= FUNCIONES =================
+  const QUE_HACE = {
+    vendedor: 'Contesta, cotiza con sus precios y toma el pedido.',
+    seguimiento: 'Al que preguntó y se quedó callado le escribe solo a las 20 horas. A los 3 días, otra vez con una plantilla aprobada de su WhatsApp.',
+    recompra: 'Al que ya le compró le vuelve a escribir con una plantilla aprobada, los días después de la compra que usted elija.',
+    atencion: 'Atiende reclamos, cambios y garantías con su política, junta los datos y le manda el caso por correo.',
+    cobro: 'Al confirmar el pedido manda sus datos de SINPE Móvil o su enlace de pago con el total exacto, y anota cuando el cliente manda el comprobante.',
+    conexion: 'Vuelve a leer su web cada 6 horas: precios, fotos y agotados al día.',
+    reporte: 'Cada lunes a las 8 de la mañana le llega un correo con chats, pedidos y cuánto vendió.',
+    ubicacion: 'Pide la dirección con el botón nativo de WhatsApp: el cliente la manda con un toque.',
+    panel: 'Ve cada chat y cada pedido con nombre, dirección y total.',
+  };
+  async function verFunciones() {
+    const d = await api('funciones');
+    const c = d.config || {};
+    const cob = c.cobro || {}, pl = c.plantillas || {};
+    const tiene = (k) => d.pagadas.includes(k);
+    const necesitaPlantilla = tiene('seguimiento') || tiene('recompra');
+    const pls = necesitaPlantilla ? await api('plantillas').catch(() => ({ plantillas: [] })) : { plantillas: [] };
+    const opciones = (sel) => `<option value="">Ninguna${sel ? '' : ' (elegida)'}</option>` + (pls.plantillas || []).map((p) => `<option value="${esc(p.nombre + '|' + p.idioma)}" ${sel && sel.nombre === p.nombre ? 'selected' : ''}>${esc(p.nombre)}: ${esc(p.texto.slice(0, 60))}</option>`).join('');
+    const avisoPl = pls.falta ? `<p class="fino">${esc(pls.falta)}</p>` : !(pls.plantillas || []).length ? '<p class="fino">No hay plantillas aprobadas sin variables en su WhatsApp. Cree una en el Administrador de WhatsApp de Meta y vuelva aquí.</p>' : '';
+    const extra = {
+      seguimiento: `<label>Plantilla para el segundo recordatorio<select id="pl-seg">${opciones(pl.seguimiento)}</select></label>${avisoPl}`,
+      recompra: `<label>Plantilla de recompra<select id="pl-rec">${opciones(pl.recompra)}</select></label>
+        <label>Días después de la compra<input id="pl-dias" inputmode="numeric" value="${esc((pl.recompra && pl.recompra.dias) || 30)}"></label>${avisoPl}`,
+      atencion: `<label>Su política de garantía y cambios<textarea id="f-gar" rows="4" placeholder="Ej.: cambio gratis en 30 días por defecto de fábrica, con la factura. No cubre golpes ni mal uso.">${esc(c.garantia)}</textarea></label>`,
+      cobro: `<label>SINPE Móvil<input id="f-sinpe" inputmode="tel" value="${esc(cob.sinpe)}" placeholder="8888 7777"></label>
+        <label>A nombre de<input id="f-tit" value="${esc(cob.titular)}" placeholder="Nombre que sale en el SINPE"></label>
+        <label>Enlace de pago con tarjeta, si tiene<input id="f-enl" inputmode="url" value="${esc(cob.enlace)}" placeholder="https://"></label>`,
+    };
+    const tarjeta = (f) => `<section class="tarjeta">
+        <div class="fila"><h2>${esc(f.nombre)}</h2>${f.activa ? '<span class="chip ok">Activa</span>' : `<span class="chip">${yo && yo.moneda === 'CRC' ? crc(f.crc) : usd(f.usd)} al mes</span>`}</div>
+        <p class="muted">${esc(QUE_HACE[f.clave] || '')}</p>
+        ${f.activa ? (extra[f.clave] || '') : '<a class="btn sec" href="#plan" style="align-self:flex-start">Activar en Plan y cobro</a>'}
+      </section>`;
+    const conConfig = ['seguimiento', 'recompra', 'atencion', 'cobro'].some(tiene);
+    vista.innerHTML = `<div><h1>Funciones</h1><p class="muted" style="margin-top:4px">Lo que Closer hace por usted. Cada función trabaja sola mientras esté activa; si la quita, se apaga sola.</p></div>
+      <form id="f-fun" novalidate style="display:flex;flex-direction:column;gap:16px">
+        ${d.todas.slice().sort((a, b) => (b.activa - a.activa)).map(tarjeta).join('')}
+        ${conConfig ? '<div class="fila" style="justify-content:flex-start;gap:10px"><button class="btn" type="submit" id="g-fun">Guardar</button><span class="fino" id="ok-fun" role="status"></span></div><p class="error" id="e-fun" role="alert"></p>' : ''}
+      </form>`;
+    const val = (id) => ($(id) ? $(id).value.trim() : '');
+    const plantilla = (id) => { const v = val(id); if (!v) return null; const [nombre, idioma] = v.split('|'); return { nombre, idioma }; };
+    $('f-fun').onsubmit = async (ev) => {
+      ev.preventDefault();
+      $('e-fun').textContent = ''; $('ok-fun').textContent = ''; $('g-fun').disabled = true;
+      const rec = plantilla('pl-rec');
+      try {
+        await api('funciones', { method: 'PUT', body: {
+          garantia: $('f-gar') ? val('f-gar') : c.garantia,
+          cobro: $('f-sinpe') ? { sinpe: val('f-sinpe'), titular: val('f-tit'), enlace: val('f-enl') } : cob,
+          plantillas: { seguimiento: $('pl-seg') ? plantilla('pl-seg') : pl.seguimiento, recompra: $('pl-rec') ? (rec ? { ...rec, dias: Number(val('pl-dias')) || 30 } : null) : pl.recompra },
+        } });
+        $('ok-fun').textContent = 'Guardado. Closer lo usa desde el próximo mensaje.';
+      } catch (err) { $('e-fun').textContent = err.message; }
+      $('g-fun').disabled = false;
+    };
+  }
+
   // ================= MI TIENDA =================
   const DIAS = [['lun', 'Lun'], ['mar', 'Mar'], ['mie', 'Mié'], ['jue', 'Jue'], ['vie', 'Vie'], ['sab', 'Sáb'], ['dom', 'Dom']];
   async function verTienda() {
-    const f = await api('tienda');
+    const [f, fun] = await Promise.all([api('tienda'), api('funciones').catch(() => null)]);
+    const conexion = Boolean(fun && fun.pagadas.includes('conexion'));
     let version = f.version;
     const prod = (p = {}) => `<div class="prod">
         ${p.fuente === 'web' || p.fuente === 'editado' || p.foto ? `<div class="origen">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}${p.fuente === 'web' ? '<span class="chip">De su web</span>' : p.fuente === 'editado' ? '<span class="chip aviso">De su web, editado por usted</span>' : ''}${p.moneda === 'USD' ? '<span class="chip">En dólares</span>' : ''}</div>` : ''}
@@ -480,7 +566,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     const cat = f.catalogo || {};
     const plat = { shopify: 'Shopify', woocommerce: 'WooCommerce', propia: 'su web' };
     const estadoCat = cat.activo
-      ? `<p class="fino">${cat.ultimo_ok ? `Última lectura de ${esc(plat[cat.plataforma] || 'su web')}: ${esc(hora(cat.ultimo_ok))}, ${miles(cat.productos)} productos.` : ''} Se vuelve a leer sola cada 6 horas: precios, fotos y agotados quedan al día.${cat.recortados ? ` ${miles(cat.recortados)} productos no entraron: el máximo es 300.` : ''}</p>
+      ? `<p class="fino">${cat.ultimo_ok ? `Última lectura de ${esc(plat[cat.plataforma] || 'su web')}: ${esc(hora(cat.ultimo_ok))}, ${miles(cat.productos)} productos.` : ''} ${conexion ? 'Se vuelve a leer sola cada 6 horas: precios, fotos y agotados quedan al día.' : 'Para que se vuelva a leer sola cada 6 horas, active <a href="#funciones">Conexión con Shopify o Kommo</a>; si no, toque «Leer de nuevo» cuando cambie algo.'}${cat.recortados ? ` ${miles(cat.recortados)} productos no entraron: el máximo es 300.` : ''}</p>
          ${cat.error ? `<p class="error">${esc(cat.error)}</p>` : ''}`
       : '<p class="fino">Pegue la dirección de su tienda en línea y Closer trae solo sus productos, precios y fotos. Sirve con Shopify, WooCommerce y la mayoría de webs. Lo que usted escriba o cambie a mano se respeta.</p>';
     vista.innerHTML = `<div><h1>Mi tienda</h1><p class="muted" style="margin-top:4px">Lo que Closer sabe de su tienda. Lo que no esté aquí, Closer no lo promete.</p></div>
