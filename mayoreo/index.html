@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mayoreo · Innova Labs</title>
+<title>Supply · Innova Labs</title>
 <meta name="description" content="Productos reales de InnovaZone por mayor y por dropshipping para su tienda en Costa Rica. Pedido automático, despacho a su cliente con su marca.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
 </head>
 <body>
 <header class="barra"><div class="envoltura">
-  <a class="marca" href="/"><i></i><span><span id="nombre-prod">Mayoreo</span><br><small>by Innova Labs</small></span></a>
+  <a class="marca" href="/"><i></i><span><span id="nombre-prod">Supply</span><br><small>by Innova Labs</small></span></a>
   <div><a class="btn s" id="b-entrar" href="/cuenta/">Entrar</a><button class="btn s" id="b-mio" hidden>Mi mayoreo</button></div>
 </div></header>
 
@@ -108,7 +108,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
 
   <section id="mio" hidden>
     <h2>Mi mayoreo</h2>
-    <p class="aviso" id="aviso-membresia" hidden>Por mayor, 5 o más de cada producto, ya puede pedir gratis. Para dropshipping a sus clientes active la membresía en <a href="/cuenta/#plan">su cuenta</a>.</p>
+    <div class="tarjeta" id="aviso-membresia" hidden>
+      <p>Por mayor, 5 o más de cada producto, ya puede pedir gratis. Para vender desde 1 unidad y que despachemos a sus clientes con su marca, active <b>Supply</b> por <b class="num" id="precio-supply">₡2.500 al mes</b>.</p>
+      <button class="btn p" id="b-supply">Activar Supply</button>
+      <div id="sdk-supply"></div><button class="btn p" id="b-pagar-supply" hidden>Guardar tarjeta y activar</button>
+      <p class="err" id="e-supply"></p>
+    </div>
     <div class="mio">
       <div class="tarjeta">
         <div class="fila"><h3>Saldo</h3><b class="num" id="saldo">₡0</b></div>
@@ -287,6 +292,29 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
       $('modo').textContent = d.modo_prueba ? 'Modo de prueba: no se cobra plata real.' : '';
     } catch (_) { /* sesión vencida: se ve como visitante */ }
   }
+  // Supply: la membresía sale por el mismo camino de /cuenta (pago/iniciar con modulo «mayoreo»). Con tarjeta guardada se
+  // activa directo; sin tarjeta, ONVO la captura en su formulario y /pago/confirmar la aplica.
+  const CUENTA = BASE + '/api/cuenta/';
+  async function cuentaApi(ruta, body) {
+    const r = await fetch(CUENTA + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesion }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'No se pudo activar. Intente de nuevo.'); return d;
+  }
+  $('b-supply').onclick = async () => {
+    const b = $('b-supply'); $('e-supply').textContent = ''; b.disabled = true;
+    try {
+      const d = await cuentaApi('pago/iniciar', { modulo: 'mayoreo' });
+      if (!d.pagar) { await miMayoreo(); return; }
+      const onvo = await sdkOnvo();
+      const pago = onvo.pay({
+        manualSubmit: true, publicKey: d.pagar.publicKey, paymentType: 'subscription', subscriptionId: d.pagar.subscriptionId, customerId: d.pagar.customerId, locale: 'es',
+        onError: (x) => { $('e-supply').textContent = (x && x.message) || 'La tarjeta no pasó. Pruebe otra.'; $('b-pagar-supply').disabled = false; },
+        onSuccess: async () => { await cuentaApi('pago/confirmar', { subscriptionId: d.pagar.subscriptionId }); $('sdk-supply').innerHTML = ''; $('b-pagar-supply').hidden = true; miMayoreo(); },
+      });
+      $('sdk-supply').innerHTML = ''; pago.render('#sdk-supply');
+      const g = $('b-pagar-supply'); g.hidden = false; g.disabled = false; b.hidden = true;
+      g.onclick = () => { g.disabled = true; pago.submitPayment(); };
+    } catch (err) { $('e-supply').textContent = err.message; b.disabled = false; }
+  };
   $('b-mio').onclick = () => $('mio').scrollIntoView({ behavior: 'smooth' });
   $('b-guardar').onclick = async () => { await api('ajustes', { body: { shopify_secreto: $('secreto').value, margen_pct: Number($('margen').value) } }); $('secreto').value = ''; miMayoreo(); };
   $('b-remitente').onclick = async () => { await api('ajustes', { body: { remitente: $('remitente').value } }); miMayoreo(); };
