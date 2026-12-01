@@ -472,7 +472,8 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       vista.innerHTML = `<div><h1>Pedidos</h1></div><div class="tarjeta"><p class="muted">${esc(err.message)}</p><a class="btn" href="#funciones">Ver funciones</a></div>`;
       return;
     }
-    const estado = (p) => p.estado === 'pago_reportado' ? '<span class="chip ok">Mandó comprobante</span>' : '<span class="chip">Pedido tomado</span>';
+    const estado = (p) => p.estado === 'pago_verificado' ? '<span class="chip ok">Pago verificado</span>'
+      : p.estado === 'pago_reportado' ? `<span class="chip ${p.pago_estado && p.pago_estado !== 'conciliado' ? 'aviso' : 'ok'}">Mandó comprobante${p.pago_estado === 'dudoso' || p.pago_estado === 'falso' || p.pago_estado === 'repetido' ? ', revíselo' : ''}</span>` : '<span class="chip">Pedido tomado</span>';
     vista.innerHTML = `<div><h1>Pedidos</h1><p class="muted" style="margin-top:4px">Cada pedido que Closer tomó, con lo que el cliente dijo.</p></div>
       <div class="fila" style="justify-content:flex-start;gap:8px"><a class="btn sec" href="#chats">Conversaciones</a><a class="btn" href="#pedidos">Pedidos</a></div>
       ${d.pedidos.length ? `<div class="lista">${d.pedidos.map((p) => `<a href="#chat/${encodeURIComponent(p.chat_id)}">
@@ -510,7 +511,9 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       atencion: `<label>Su política de garantía y cambios<textarea id="f-gar" rows="4" placeholder="Ej.: cambio gratis en 30 días por defecto de fábrica, con la factura. No cubre golpes ni mal uso.">${esc(c.garantia)}</textarea></label>`,
       cobro: `<label>SINPE Móvil<input id="f-sinpe" inputmode="tel" value="${esc(cob.sinpe)}" placeholder="8888 7777"></label>
         <label>A nombre de<input id="f-tit" value="${esc(cob.titular)}" placeholder="Nombre que sale en el SINPE"></label>
-        <label>Enlace de pago con tarjeta, si tiene<input id="f-enl" inputmode="url" value="${esc(cob.enlace)}" placeholder="https://"></label>`,
+        <label>Enlace de pago con tarjeta, si tiene<input id="f-enl" inputmode="url" value="${esc(cob.enlace)}" placeholder="https://"></label>
+        <label>Llave de Innova Labs Pagos, para cobrar con tarjeta y en cuotas<input id="f-llave" autocomplete="off" spellcheck="false" placeholder="${d.llave_pagos ? 'Guardada. Pegue otra para cambiarla.' : 'il_…'}"></label>
+        <p class="fino">Con la llave, Closer manda un enlace de pago con tarjeta y cuotas, y revisa solo la foto del comprobante. La crea en <a href="#cobros">Cobros</a>. Sin llave, Closer manda su SINPE.</p>`,
     };
     const tarjeta = (f) => `<section class="tarjeta">
         <div class="fila"><h2>${esc(f.nombre)}</h2>${f.activa ? '<span class="chip ok">Activa</span>' : `<span class="chip">${yo && yo.moneda === 'CRC' ? crc(f.crc) : usd(f.usd)} al mes</span>`}</div>
@@ -533,6 +536,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         await api('funciones', { method: 'PUT', body: {
           garantia: $('f-gar') ? val('f-gar') : c.garantia,
           cobro: $('f-sinpe') ? { sinpe: val('f-sinpe'), titular: val('f-tit'), enlace: val('f-enl') } : cob,
+          ...(val('f-llave') ? { llave_pagos: val('f-llave') } : {}),
           plantillas: { seguimiento: $('pl-seg') ? plantilla('pl-seg') : pl.seguimiento, recompra: $('pl-rec') ? (rec ? { ...rec, dias: Number(val('pl-dias')) || 30 } : null) : pl.recompra },
         } });
         $('ok-fun').textContent = 'Guardado. Closer lo usa desde el próximo mensaje.';
