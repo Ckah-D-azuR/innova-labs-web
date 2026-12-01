@@ -512,7 +512,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       cobro: `<label>SINPE Móvil<input id="f-sinpe" inputmode="tel" value="${esc(cob.sinpe)}" placeholder="8888 7777"></label>
         <label>A nombre de<input id="f-tit" value="${esc(cob.titular)}" placeholder="Nombre que sale en el SINPE"></label>
         <label>Enlace de pago con tarjeta, si tiene<input id="f-enl" inputmode="url" value="${esc(cob.enlace)}" placeholder="https://"></label>
-        <p class="fino">${d.llave_pagos ? '✓ Conectado a Innova Labs Pagos: Closer manda un enlace de pago con tarjeta y cuotas, y revisa solo la foto del comprobante.' : 'Para cobrar con tarjeta y en cuotas, y que Closer revise solo los comprobantes, active Innova Labs Pagos en <a href="#cobros">Cobros</a>: se conecta solo. Mientras tanto, Closer manda su SINPE.'}</p>`,
+        <p class="fino">${d.llave_pagos ? '✓ Conectado a Innova Labs Pagos: si tiene Paylink, Closer manda un enlace con tarjeta y cuotas; si tiene Conciliador, revisa solo la foto del comprobante.' : '¿Quiere cobrar con tarjeta y en cuotas, o que Closer revise solo los comprobantes? Son Paylink y Conciliador, US$5 cada uno, en <a href="#cobros">Cobros</a>; se conectan solos. Sin ellos, Closer manda su SINPE.'}</p>`,
     };
     const tarjeta = (f) => `<section class="tarjeta">
         <div class="fila"><h2>${esc(f.nombre)}</h2>${f.activa ? '<span class="chip ok">Activa</span>' : `<span class="chip">${yo && yo.moneda === 'CRC' ? crc(f.crc) : usd(f.usd)} al mes</span>`}</div>
