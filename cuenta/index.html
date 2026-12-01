@@ -479,7 +479,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       ${d.pedidos.length ? `<div class="lista">${d.pedidos.map((p) => `<a href="#chat/${encodeURIComponent(p.chat_id)}">
           <div class="fila"><b>${esc(p.producto || 'Pedido')}${p.cantidad && p.cantidad !== '1' ? ' × ' + esc(p.cantidad) : ''}</b><span class="num">${esc(p.total || '')}</span></div>
           <span class="vista">${esc(p.nombre || '')}${p.direccion ? ' · ' + esc(p.direccion) : ''}${p.pago ? ' · ' + esc(p.pago) : ''}</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${estado(p)}${p.ubicacion ? '<span class="chip">Mandó ubicación</span>' : ''}<span class="fino">${esc(hora(p.creado))}</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${estado(p)}${p.ubicacion ? '<span class="chip">Mandó ubicación</span>' : ''}${p.crm_destino === 'shopify' ? (p.crm_id ? `<span class="chip ok">En Shopify ${esc(p.crm_id)}</span>` : '<span class="chip aviso">No entró a Shopify</span>') : ''}<span class="fino">${esc(hora(p.creado))}</span></div>
         </a>`).join('')}</div>` : '<div class="tarjeta"><p class="muted">Todavía no hay pedidos.</p></div>'}`;
   }
 
