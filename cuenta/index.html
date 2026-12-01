@@ -129,6 +129,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none}
 .copiar{display:flex;gap:8px}
 .copiar input{font-size:.82rem;font-family:ui-monospace,Menlo,monospace}
 .cargando{color:var(--muted);padding:30px 0;text-align:center}
+.origen{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:0}
+.origen img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--soft);flex:none}
+.importar{display:flex;gap:8px;flex-wrap:wrap}
+.importar input{flex:1 1 220px}
+.activar{display:grid;gap:12px}
+@media(min-width:640px){.activar{grid-template-columns:repeat(3,1fr)}}
+.activar .op{gap:8px}
+.activar .op .btn{margin-top:auto}
 dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--fg)}
 dialog::backdrop{background:rgba(7,16,25,.55)}
 </style>
@@ -147,9 +155,19 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
 <section id="entrar" hidden>
   <a class="logo" href="/" aria-label="Innova Labs"><svg height="34" width="140" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
   <div>
-    <h1>Entrar a su cuenta de Closer</h1>
+    <h1 id="t-entrar">Entrar a su cuenta de Closer</h1>
     <p class="muted" style="margin-top:6px">Sin contraseña: le mandamos un código.</p>
   </div>
+  <form class="tarjeta" id="f-nueva" novalidate hidden>
+    <h2>Crear su cuenta gratis</h2>
+    <p class="fino">Sin tarjeta. Después elige qué activar: Closer Gratis con 50 chats al mes, Concierge o una función suelta.</p>
+    <label class="c">Nombre de la tienda<input id="n-nombre" autocomplete="organization" required></label>
+    <label class="c">Correo<input id="n-correo" type="email" autocomplete="email" inputmode="email" required placeholder="tienda@correo.com"></label>
+    <label class="c">WhatsApp de la tienda, si quiere<input id="n-wa" inputmode="tel" autocomplete="tel" placeholder="8888 8888"></label>
+    <p class="error" id="e-nueva" role="alert"></p>
+    <button class="btn ancho" type="submit">Crear cuenta y mandarme el código</button>
+    <button class="btn sec ancho" type="button" id="ya-tengo">Ya tengo cuenta</button>
+  </form>
   <form class="tarjeta" id="f-destino" novalidate>
     <label class="c">Correo o WhatsApp de la tienda<input name="destino" id="destino" autocomplete="email" inputmode="email" required placeholder="tienda@correo.com o 8888 8888"></label>
     <p class="error" id="e-destino" role="alert"></p>
@@ -164,7 +182,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <button class="btn ancho" type="submit">Entrar</button>
     <button class="btn sec ancho" type="button" id="otro-dato">Usar otro correo o número</button>
   </form>
-  <p class="fino">¿Todavía no tiene Closer? <a href="/suscribirse/">Pruébelo 14 días gratis</a>.</p>
+  <p class="fino" id="pie-entrar">¿Todavía no tiene cuenta? <a href="#nueva" id="ir-nueva">Créela gratis, sin tarjeta</a>.</p>
 </section>
 
 <!-- ================= CUENTA ================= -->
@@ -202,7 +220,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
 <script>
 (() => {
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const API = (LOCAL ? 'http://localhost:8787' : 'https://innova-labs-cobro.innovazone-cr.workers.dev') + '/api/cuenta/';
+  const API = (LOCAL ? (new URLSearchParams(location.search).get('api') || 'http://localhost:8787') : 'https://innova-labs-cobro.innovazone-cr.workers.dev') + '/api/cuenta/';
   const $ = (id) => document.getElementById(id);
   const vista = $('vista');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -240,6 +258,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   let destinoActual = '';
   function mostrarEntrar() {
     $('app').hidden = true; $('entrar').hidden = false;
+    if (location.hash === '#nueva') verNueva(true);
     api('canales').then((c) => {
       $('canales-txt').textContent = c.whatsapp && c.correo ? 'El código le llega por correo o por WhatsApp, según lo que escriba.'
         : c.correo ? 'Por ahora el código le llega por correo.' : 'Por ahora el código le llega por WhatsApp.';
@@ -263,8 +282,23 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     try {
       const r = await api('entrar', { body: { destino: destinoActual, codigo: $('codigo').value } });
       sesion = r.sesion; guardar('closer_sesion', sesion);
-      $('codigo').value = ''; arrancar();
+      $('codigo').value = ''; if (location.hash === '#nueva') history.replaceState(null, '', '#inicio'); arrancar();
     } catch (err) { $('e-codigo').textContent = err.message; }
+    b.disabled = false;
+  });
+  const verNueva = (si) => { $('t-entrar').textContent = si ? 'Su cuenta de Innova Labs' : 'Entrar a su cuenta de Closer'; $('f-nueva').hidden = !si; $('f-destino').hidden = si; $('f-codigo').hidden = true; $('pie-entrar').hidden = si; (si ? $('n-nombre') : $('destino')).focus(); };
+  $('ir-nueva').onclick = (e) => { e.preventDefault(); verNueva(true); };
+  $('ya-tengo').onclick = () => verNueva(false);
+  $('f-nueva').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('e-nueva').textContent = '';
+    const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+    try {
+      const r = await api('nueva', { body: { nombre: $('n-nombre').value, correo: $('n-correo').value, whatsapp: $('n-wa').value } });
+      destinoActual = $('n-correo').value.trim();
+      $('codigo-txt').textContent = `Le mandamos un código a ${destinoActual}. Escríbalo para entrar.`;
+      $('codigo-local').hidden = !r.codigo_local; $('codigo-local').textContent = r.codigo_local ? `Prueba local, sin correo: su código es ${r.codigo_local}` : '';
+      $('f-nueva').hidden = true; $('f-codigo').hidden = false; $('codigo').focus();
+    } catch (err) { $('e-nueva').textContent = err.message; }
     b.disabled = false;
   });
   $('otro-dato').onclick = () => { $('f-codigo').hidden = true; $('f-destino').hidden = false; $('destino').focus(); };
@@ -297,17 +331,46 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     window.scrollTo(0, 0);
     fn(decodeURIComponent(resto.join('/'))).catch((err) => { vista.innerHTML = `<div class="tarjeta"><p class="error">${esc(err.message)}</p><button class="btn sec" onclick="location.reload()">Reintentar</button></div>`; });
   }
-  const etiquetaPlan = () => yo.plan.modulo ? yo.plan.nombre : 'Plan ' + yo.plan.nombre;
+  const etiquetaPlan = () => yo.plan.clave === 'ninguno' ? 'Sin producto' : yo.plan.modulo ? yo.plan.nombre : 'Plan ' + yo.plan.nombre;
+  async function refrescarYo() { yo = await api('yo'); $('cab-tienda').textContent = yo.nombre; $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`; }
   const avisoPrueba = () => yo && yo.modo !== 'live' ? '<p class="aviso-prueba">Modo de prueba: no se cobra nada real.</p>' : '';
 
   // ================= INICIO =================
+  // Qué activar: lo ve una cuenta sin Closer (nueva, o solo con Concierge). Gratis sin tarjeta; lo pago pide la tarjeta a ONVO en ese momento.
+  function tarjetasActivar(prod) {
+    const enCRC = yo.moneda === 'CRC';
+    return `<section class="tarjeta"><h2>¿Qué quiere activar?</h2>
+      <div class="activar">
+        ${yo.closer ? '' : `<div class="op"><b>Closer Gratis</b><span class="precio">${enCRC ? '₡0' : 'US$0'}<small> /mes</small></span><span class="fino">Vendedor con IA en su WhatsApp. 50 chats al mes. Sin tarjeta.</span><button class="btn wa" id="act-gratis">Activar gratis</button></div>`}
+        ${prod.concierge ? '<div class="op"><b>Concierge</b><span class="chip ok" style="align-self:flex-start">Activo</span><a class="btn sec" href="/cuenta/concierge/">Abrir Concierge</a></div>'
+          : `<div class="op"><b>Concierge</b><span class="precio">${enCRC ? '₡3.900' : 'US$9'}<small> /mes</small></span><span class="fino">Chat con IA en su web. 1.000 chats al mes. 14 días gratis.</span><button class="btn sec" id="act-concierge">Probar 14 días</button></div>`}
+        <div class="op"><b>Una función suelta</b><span class="precio">${enCRC ? 'desde ₡2.500' : 'desde US$5'}<small> /mes</small></span><span class="fino">Solo lo que necesita: reporte de ventas, seguimiento, recompra y más.</span><a class="btn sec" href="#plan">Ver funciones</a></div>
+      </div><p class="error" id="e-act" role="alert"></p></section>`;
+  }
+  function enlazarActivar() {
+    const g = $('act-gratis');
+    if (g) g.onclick = async () => {
+      g.disabled = true; $('e-act').textContent = '';
+      try { await api('gratis', { body: {} }); await refrescarYo(); location.hash = '#tienda'; }
+      catch (err) { $('e-act').textContent = err.message; g.disabled = false; }
+    };
+    const c = $('act-concierge');
+    if (c) c.onclick = () => { location.hash = '#plan/concierge'; };
+  }
+
   async function verInicio() {
     const d = await api('inicio');
+    if (!yo.closer) {
+      vista.innerHTML = `${avisoPrueba()}<div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted" style="margin-top:4px">Su cuenta ya está lista. Active lo que quiera; lo gratis no pide tarjeta.</p></div>${tarjetasActivar(d.productos || {})}`;
+      enlazarActivar();
+      return;
+    }
     const pct = d.chats_tope ? Math.min(100, (d.chats_usados / d.chats_tope) * 100) : 0;
     const max = Math.max(1, ...d.por_dia.map((x) => x.chats));
     const mesNombre = new Date(d.mes + '-15').toLocaleDateString('es-CR', { month: 'long' });
     vista.innerHTML = `${avisoPrueba()}
       <div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted" style="margin-top:4px">Así va Closer en ${esc(mesNombre)}.</p></div>
+      ${d.apagado_tope ? `<p class="aviso-prueba"><b>Closer está en pausa:</b> usó todos sus chats del mes. Sume un paquete y se enciende solo. <a href="#plan">Sumar chats</a></p>` : ''}
       <section class="tarjeta">
         <div class="fila"><h2>Chats del mes</h2><span class="chip">${esc(etiquetaPlan())}</span></div>
         <p><b class="num" style="font-family:var(--display);font-size:2rem">${miles(d.chats_usados)}</b> <span class="muted num">de ${miles(d.chats_tope)}</span></p>
@@ -379,8 +442,10 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     const f = await api('tienda');
     let version = f.version;
     const prod = (p = {}) => `<div class="prod">
+        ${p.fuente === 'web' || p.fuente === 'editado' || p.foto ? `<div class="origen">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}${p.fuente === 'web' ? '<span class="chip">De su web</span>' : p.fuente === 'editado' ? '<span class="chip aviso">De su web, editado por usted</span>' : ''}${p.moneda === 'USD' ? '<span class="chip">En dólares</span>' : ''}</div>` : ''}
+        <input type="hidden" data-k="foto" value="${esc(p.foto)}"><input type="hidden" data-k="fuente" value="${esc(p.fuente || 'manual')}"><input type="hidden" data-k="ref" value="${esc(p.ref)}"><input type="hidden" data-k="moneda" value="${p.moneda === 'USD' ? 'USD' : 'CRC'}">
         <input aria-label="Producto" placeholder="Producto" value="${esc(p.nombre)}" data-k="nombre">
-        <input aria-label="Precio en colones" placeholder="₡ precio" inputmode="numeric" value="${p.precio != null ? miles(p.precio) : ''}" data-k="precio">
+        <input aria-label="${p.moneda === 'USD' ? 'Precio en dólares' : 'Precio en colones'}" placeholder="${p.moneda === 'USD' ? 'US$ precio' : '₡ precio'}" inputmode="decimal" value="${p.precio == null ? '' : p.moneda === 'USD' ? String(p.precio).replace('.', ',') : miles(p.precio)}" data-k="precio">
         <button type="button" class="quitar" aria-label="Quitar producto" data-quitar>×</button>
         <input class="det" aria-label="Detalle" placeholder="Detalle: tallas, colores, garantía…" value="${esc(p.detalle)}" data-k="detalle">
         <label class="fino" style="display:flex;gap:6px;align-items:center;grid-column:3;justify-self:center" title="Disponible"><input type="checkbox" data-k="disponible" ${p.disponible === false ? '' : 'checked'} style="width:20px;min-height:20px" aria-label="Disponible"></label>
@@ -392,7 +457,18 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         <input class="det" aria-label="Tiempo de entrega" placeholder="Tiempo de entrega, ej. 1 a 2 días" value="${esc(z.dias)}" data-k="dias">
       </div>`;
     const h = (f.horario && f.horario.dias) || {};
+    const cat = f.catalogo || {};
+    const plat = { shopify: 'Shopify', woocommerce: 'WooCommerce', propia: 'su web' };
+    const estadoCat = cat.activo
+      ? `<p class="fino">${cat.ultimo_ok ? `Última lectura de ${esc(plat[cat.plataforma] || 'su web')}: ${esc(hora(cat.ultimo_ok))}, ${miles(cat.productos)} productos.` : ''} Se vuelve a leer sola cada 6 horas: precios, fotos y agotados quedan al día.${cat.recortados ? ` ${miles(cat.recortados)} productos no entraron: el máximo es 300.` : ''}</p>
+         ${cat.error ? `<p class="error">${esc(cat.error)}</p>` : ''}`
+      : '<p class="fino">Pegue la dirección de su tienda en línea y Closer trae solo sus productos, precios y fotos. Sirve con Shopify, WooCommerce y la mayoría de webs. Lo que usted escriba o cambie a mano se respeta.</p>';
     vista.innerHTML = `<div><h1>Mi tienda</h1><p class="muted" style="margin-top:4px">Lo que Closer sabe de su tienda. Lo que no esté aquí, Closer no lo promete.</p></div>
+      <section class="tarjeta"><div class="fila"><h2>Traer productos de su web</h2>${cat.activo ? '<span class="chip ok">Automático</span>' : ''}</div>
+        <form class="importar" id="f-cat" novalidate><input id="cat-url" inputmode="url" autocomplete="url" placeholder="mitienda.com" value="${esc(cat.url ? cat.url.replace(/^https:\/\//, '') : '')}" aria-label="Dirección de su web"><button class="btn" type="submit">${cat.activo ? 'Leer de nuevo' : 'Traer productos'}</button></form>
+        ${estadoCat}
+        ${cat.activo ? '<button class="btn sec" id="cat-apagar" type="button" style="align-self:flex-start">Dejar de leer mi web</button>' : ''}
+        <p class="error" id="e-cat" role="alert"></p></section>
       <form id="f-tienda" style="display:flex;flex-direction:column;gap:16px" novalidate>
         <section class="tarjeta"><div class="fila"><h2>Productos y precios</h2><span class="fino">✓ = disponible</span></div>
           <div id="prods">${(f.productos.length ? f.productos : [{}]).map(prod).join('')}</div>
@@ -413,6 +489,21 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
           <label class="c">Otros datos que Closer debe saber<textarea id="notas" placeholder="Garantía, cambios, dirección, redes…">${esc(f.notas)}</textarea></label></section>
         <div class="guardar tarjeta" style="padding:12px 14px"><div class="fila"><span class="fino" id="t-estado">${f.actualizada ? 'Guardado el ' + esc(hora(f.actualizada)) : 'Sin guardar todavía'}</span><button class="btn" type="submit">Guardar</button></div><p class="error" id="e-tienda" role="alert"></p></div>
       </form>`;
+    $('f-cat').onsubmit = async (e) => {
+      e.preventDefault(); $('e-cat').textContent = '';
+      const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Leyendo su web…';
+      try {
+        const r = await api('catalogo', { body: { url: $('cat-url').value } });
+        if (r.error && !r.ultimo_ok) { $('e-cat').textContent = r.error; b.disabled = false; b.textContent = 'Traer productos'; return; }
+        await verTienda();
+      } catch (err) { $('e-cat').textContent = err.message; b.disabled = false; b.textContent = 'Traer productos'; }
+    };
+    const ap = $('cat-apagar');
+    if (ap) ap.onclick = async () => {
+      if (!(await confirmar('Dejar de leer su web', 'Los productos que ya trajimos se quedan. Ya no se actualizan solos.', 'Dejar de leer'))) return;
+      ap.disabled = true;
+      try { await api('catalogo/apagar', { body: {} }); await verTienda(); } catch (err) { $('e-cat').textContent = err.message; ap.disabled = false; }
+    };
     const quitar = (e) => { if (e.target.matches('[data-quitar]')) e.target.closest('.prod').remove(); };
     $('prods').onclick = quitar; $('zonas').onclick = quitar;
     $('mas-prod').onclick = () => { $('prods').insertAdjacentHTML('beforeend', prod()); $('prods').lastElementChild.querySelector('input').focus(); };
@@ -429,35 +520,62 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
           envios: { zonas: filas('zonas').filter((z) => z.nombre.trim()), contra_entrega: $('contra').checked, retiro: $('retiro').value, nota: $('nota-envio').value },
           horario: { dias, fuera_de_horario: $('fuera').value },
         } });
-        version = r.version; $('t-estado').innerHTML = '<span class="ok-msg">Guardado. Closer lo usa desde el próximo mensaje.</span>';
+        version = r.version; await verTienda(); $('t-estado').innerHTML = '<span class="ok-msg">Guardado. Closer lo usa desde el próximo mensaje.</span>';
       } catch (err) { $('e-tienda').textContent = err.message; }
       b.disabled = false; b.textContent = 'Guardar';
     };
   }
 
   // ================= PLAN Y COBRO =================
-  async function verPlan() {
+  // Pasar a pago sin tarjeta guardada: el Worker abre el cargo y aquí el SDK de ONVO pide la tarjeta. Hoy no se cobra: hay días de prueba.
+  async function pagarConOnvo(pagar, titulo) {
+    await sdkOnvo();
+    const caja = $('caja-pago');
+    caja.hidden = false; caja.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('pago-titulo').textContent = titulo;
+    $('pago-txt').textContent = `${pagar.dias_prueba > 1 ? `${pagar.dias_prueba} días gratis.` : 'Arranca mañana.'} La tarjeta la guarda ONVO Pay; hoy no se cobra nada. Puede cancelar cuando quiera desde aquí.`;
+    $('e-pago').textContent = '';
+    const g = $('pago-guardar');
+    const pago = onvo.pay({
+      manualSubmit: true, publicKey: pagar.publicKey, paymentType: 'subscription', subscriptionId: pagar.subscriptionId, customerId: pagar.customerId, locale: 'es',
+      onError: (x) => { $('e-pago').textContent = (x && x.message) || 'La tarjeta no pasó. Pruebe otra.'; g.disabled = false; g.textContent = 'Activar'; },
+      onSuccess: async () => {
+        try { await api('pago/confirmar', { body: { subscriptionId: pagar.subscriptionId } }); await refrescarYo(); location.hash = '#plan'; verPlan(); }
+        catch (err) { $('e-pago').textContent = err.message; g.disabled = false; g.textContent = 'Activar'; }
+      },
+    });
+    $('sdk-pago').innerHTML = ''; pago.render('#sdk-pago');
+    g.disabled = false; g.textContent = 'Activar';
+    g.onclick = () => { $('e-pago').textContent = ''; g.disabled = true; g.textContent = 'Activando…'; pago.submitPayment(); };
+    $('pago-cancelar').onclick = () => { caja.hidden = true; };
+  }
+
+  async function verPlan(sub) {
     const d = await api('plan');
+    const sinPlan = d.plan.clave === 'ninguno';
     const enCRC = d.plan.moneda === 'CRC';
     const precioPlan = (p) => enCRC ? `${crc(p.crc)}<small> /mes</small>` : `${usd(p.usd)}<small> /mes</small>`;
     const PL = [{ clave: 'inicio', nombre: 'Inicio', usd: 29, crc: 12900, chats: 500, txt: '500 chats al mes · las 9 funciones de Closer' }, { clave: 'crecer', nombre: 'Crecer', usd: 99, crc: 44900, chats: 1000, txt: '1.000 chats al mes · todo lo de Inicio' }];
     const estadoTxt = d.estado === 'trialing' ? `<span class="chip">En prueba hasta el ${esc(fecha(d.prueba_hasta))}</span>`
       : d.estado === 'active' ? '<span class="chip ok">Al día</span>' : d.estado === 'past_due' ? '<span class="chip aviso">Cobro pendiente</span>'
-      : d.estado === 'canceled' || d.plan.clave === 'gratis' ? '<span class="chip">Gratis</span>' : `<span class="chip">${esc(d.estado)}</span>`;
+      : d.estado === 'canceled' || d.plan.clave === 'gratis' ? '<span class="chip">Gratis</span>'
+      : d.plan.clave === 'ninguno' ? '<span class="chip">Sin cobro</span>' : `<span class="chip">${esc(d.estado)}</span>`;
     const t = d.tarjeta;
     const incl = d.funciones.incluidas === 'todas';
     vista.innerHTML = `${d.modo_prueba ? '<p class="aviso-prueba">Modo de prueba: no se cobra nada real.</p>' : ''}
       <h1>Plan y cobro</h1>
       <section class="tarjeta">
         <div class="fila"><div><p class="fino">Su plan</p><h2 style="font-size:1.4rem">${esc(d.plan.nombre)}</h2></div>${estadoTxt}</div>
-        <p class="precio">${d.plan.clave === 'gratis' ? 'US$0<small> /mes</small>' : precioPlan(d.plan)}</p>
-        <p class="muted">${miles(d.plan.chats)} chats al mes${incl ? ' · las 9 funciones de Closer' : ''}</p>
+        <p class="precio">${d.plan.clave === 'gratis' || sinPlan ? (enCRC ? '₡0' : 'US$0') + '<small> /mes</small>' : precioPlan(d.plan)}</p>
+        <p class="muted">${sinPlan ? 'Todavía no tiene Closer activo.' : `${miles(d.plan.chats)} chats al mes${incl ? ' · las 9 funciones de Closer' : ''}`}${d.closer_gratis ? ' · Closer Gratis con 50 chats al mes' : ''}</p>
+        ${!d.closer ? '<button class="btn wa" id="plan-gratis" style="align-self:flex-start">Activar Closer Gratis, sin tarjeta</button>' : ''}
         ${d.cancela_al_final ? `<p class="aviso-prueba">Pidió cancelar. Closer sigue igual hasta el ${esc(fecha(d.estado === 'trialing' ? d.prueba_hasta : d.proximo_cobro?.fecha || d.prueba_hasta))} y después pasa a Gratis.</p>` : ''}
         ${d.proximo_cobro ? `<p>Próximo cobro: <b>${enCRC ? crc(d.plan.crc) : usd(d.proximo_cobro.usd)}</b> el <b>${esc(fecha(d.proximo_cobro.fecha))}</b>.</p>` : ''}
-        ${(() => { const ex = d.modulos_extra.filter((m) => !m.cancela_al_final); const s = ex.reduce((a, m) => a + (m.usd || 0), 0); return ex.length ? `<p class="muted">Más ${usd(s)} al mes de ${ex.length === 1 ? 'la función aparte' : ex.length + ' funciones aparte'}, cada una con su fecha.</p>` : ''; })()}
+        ${(() => { const ex = d.modulos_extra.filter((m) => !m.cancela_al_final); const s = ex.reduce((a, m) => a + ((enCRC ? m.crc : m.usd) || 0), 0); return ex.length ? `<p class="muted">Más ${enCRC ? crc(s) : usd(s)} al mes de ${ex.length === 1 ? 'lo que tiene aparte' : ex.length + ' cosas aparte'}, cada una con su fecha.</p>` : ''; })()}
         ${d.falla_desde ? '<p class="error">El último cobro no pasó. Revise su tarjeta: a los 7 días sin pago, la cuenta pasa a Gratis.</p>' : ''}
         <div class="fila" style="border-top:1px solid var(--line);padding-top:12px"><span id="tarjeta-txt">${t ? `Tarjeta ${esc((t.marca || '').toUpperCase())} •••• ${esc(t.ultimos4)}${t.vence ? ' · vence ' + esc(t.vence) : ''}` : 'Sin tarjeta guardada'}</span>
-          ${d.plan.clave !== 'gratis' && d.estado !== 'canceled' ? '<button class="btn sec" id="cambiar-tarjeta">Cambiar tarjeta</button>' : ''}</div>
+          ${!d.sin_cargo && d.plan.clave !== 'gratis' && d.estado !== 'canceled' ? '<button class="btn sec" id="cambiar-tarjeta">Cambiar tarjeta</button>' : ''}</div>
+        ${d.sin_tarjeta ? '<p class="fino">Lo gratis no pide tarjeta. La pedimos solo cuando elija algo de pago.</p>' : ''}
         <div id="caja-tarjeta" hidden style="display:flex;flex-direction:column;gap:10px">
           <p class="fino">La tarjeta nueva la guarda ONVO Pay. Hoy no se cobra nada: el próximo cobro sale de esta tarjeta.</p>
           <div id="sdk-tarjeta" style="min-height:220px"></div>
@@ -467,7 +585,21 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         <p class="ok-msg" id="tarjeta-ok" hidden></p>
       </section>
 
+      <section class="tarjeta" id="caja-pago" hidden>
+        <h2 id="pago-titulo"></h2><p class="fino" id="pago-txt"></p>
+        <div id="sdk-pago" style="min-height:220px"></div>
+        <p class="error" id="e-pago" role="alert"></p>
+        <div class="fila"><button class="btn sec" id="pago-cancelar" type="button">Cancelar</button><button class="btn" id="pago-guardar" type="button">Activar</button></div>
+      </section>
+
       <section class="tarjeta">
+        <h2>Concierge</h2>
+        ${d.concierge && d.concierge.tiene ? '<p class="muted">Chat con IA en su web, activo.</p><a class="btn sec" href="/cuenta/concierge/" style="align-self:flex-start">Abrir Concierge</a>'
+          : `<p class="muted">Chat con IA en su web: contesta, cotiza y toma pedidos. 1.000 chats al mes por ${enCRC ? crc(3900) : usd(9)}. 14 días gratis.</p><button class="btn" data-mod-x="concierge" style="align-self:flex-start">Probar Concierge</button>`}
+        <p class="error" id="e-conc" role="alert"></p>
+      </section>
+
+      ${d.closer ? `<section class="tarjeta">
         <div class="fila"><h2>Chats de este mes</h2><span class="num muted">${miles(d.saldo.chats_total)} en total</span></div>
         <p class="fino">${miles(d.saldo.chats_plan)} del plan${d.saldo.chats_extra ? ` + ${miles(d.saldo.chats_extra)} de paquetes` : ''}. Los paquetes valen solo el mes en que se pagan.</p>
         <div class="opciones tres">${d.paquetes.map((p) => `<div class="op"><b>+${miles(p.chats)} chats</b><span class="precio">${enCRC ? crc(p.crc) : usd(p.usd)}</span>
@@ -475,13 +607,13 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
           <button class="btn sec" data-paq="${p.chats}">Comprar</button></div>`).join('')}</div>
         <p class="error" id="e-paq" role="alert"></p>
         ${d.paquetes_comprados.length ? `<p class="fino">Comprados: ${d.paquetes_comprados.map((x) => `+${miles(x.chats)} el ${esc(fecha(x.pagado_en))}`).join(' · ')}</p>` : ''}
-      </section>
+      </section>` : ''}
 
       <section class="tarjeta">
-        <h2>Cambiar de plan</h2>
+        <h2>${d.closer ? 'Cambiar de plan' : 'Closer completo'}</h2>
         <div class="opciones">${PL.map((p) => `<div class="op ${d.plan.clave === p.clave ? 'actual' : ''}"><b>${p.nombre}</b><span class="precio">${precioPlan(p)}</span><span class="fino">${p.txt}</span>
           ${d.plan.clave === p.clave ? '<span class="chip ok" style="align-self:flex-start">Su plan</span>' : `<button class="btn ${p.clave === 'inicio' && !incl ? '' : 'sec'}" data-plan="${p.clave}">Pasar a ${p.nombre}</button>`}</div>`).join('')}</div>
-        <p class="fino">El cambio rige ya. El precio nuevo se cobra cuando termina lo que ya pagó o su prueba: nunca se cobra doble.</p>
+        <p class="fino">${d.sin_tarjeta ? 'Trae 14 días gratis si es su primer plan de pago. La tarjeta se pide al elegir.' : 'El cambio rige ya. El precio nuevo se cobra cuando termina lo que ya pagó o su prueba: nunca se cobra doble.'}</p>
         <p class="error" id="e-plan" role="alert"></p>
       </section>
 
@@ -490,13 +622,13 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         ${incl ? '<p class="muted">Su plan trae las 9 funciones de Closer.</p>' : `
           <p class="muted">Tiene: ${d.funciones.incluidas.map((k) => esc((d.catalogo_modulos.find((m) => m.clave === k) || {}).nombre || k)).join(', ') || 'ninguna'}. Cada función suelta trae 14 días gratis.</p>
           <div class="opciones">${d.catalogo_modulos.filter((m) => d.funciones.pueden_sumarse.includes(m.clave)).map((m) => `<div class="op"><b>${esc(m.nombre)}</b><span class="precio">${enCRC ? crc(m.crc) : usd(m.usd)}<small> /mes</small></span><button class="btn sec" data-mod="${m.clave}">Agregar</button></div>`).join('')}</div>
-          ${d.modulos_extra.length ? `<div class="pasos">${d.modulos_extra.map((m) => `<div class="fila" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(m.nombre)} · ${usd(m.usd)}/mes${m.cancela_al_final ? ' · <span class="chip aviso">se quita al final del mes</span>' : m.estado === 'trialing' ? ` · <span class="chip">prueba hasta ${esc(fecha(m.prueba_hasta))}</span>` : ''}</span>
+          ${d.modulos_extra.length ? `<div class="pasos">${d.modulos_extra.map((m) => `<div class="fila" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(m.nombre)} · ${enCRC && m.crc ? crc(m.crc) : usd(m.usd)}/mes${m.cancela_al_final ? ' · <span class="chip aviso">se quita al final del mes</span>' : m.estado === 'trialing' ? ` · <span class="chip">prueba hasta ${esc(fecha(m.prueba_hasta))}</span>` : ''}</span>
             ${m.cancela_al_final ? `<button class="btn sec" data-modq="${m.modulo}" data-deshacer="1">Mantener</button>` : `<button class="btn peligro" data-modq="${m.modulo}">Quitar</button>`}</div>`).join('')}</div>` : ''}
           <p class="fino">Closer completo, con las 9, es el plan Inicio: ${enCRC ? crc(12900) : usd(29)} al mes.</p>`}
         <p class="error" id="e-mod" role="alert"></p>
       </section>
 
-      ${d.plan.clave === 'gratis' ? '' : `<section class="tarjeta">
+      ${d.plan.clave === 'gratis' || sinPlan || d.sin_cargo ? '' : `<section class="tarjeta">
         <h2>Cancelar</h2>
         ${d.cancela_al_final
           ? '<p class="muted">Ya pidió cancelar. ¿Cambió de idea?</p><button class="btn sec" id="cancelar" data-deshacer="1">Seguir con Closer</button>'
@@ -511,16 +643,38 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     });
     vista.querySelectorAll('[data-plan]').forEach((b) => b.onclick = async () => {
       const p = PL.find((x) => x.clave === b.dataset.plan);
-      if (!(await confirmar(`Pasar a ${p.nombre}`, `Desde hoy tiene ${miles(p.chats)} chats al mes. El primer cobro de ${enCRC ? crc(p.crc) : usd(p.usd)} es cuando termine lo que ya pagó o su prueba.`, 'Cambiar'))) return;
+      if (!(await confirmar(`Pasar a ${p.nombre}`, d.sin_tarjeta ? `${miles(p.chats)} chats al mes. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `Desde hoy tiene ${miles(p.chats)} chats al mes. El primer cobro de ${enCRC ? crc(p.crc) : usd(p.usd)} es cuando termine lo que ya pagó o su prueba.`, 'Seguir'))) return;
       b.disabled = true; $('e-plan').textContent = '';
-      try { await api('cambiar', { body: { plan: p.clave } }); yo = await api('yo'); $('cab-tienda').textContent = yo.nombre; $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`; verPlan(); }
-      catch (err) { $('e-plan').textContent = err.message; b.disabled = false; }
+      try {
+        const r = await api('cambiar', { body: { plan: p.clave } });
+        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `Plan ${p.nombre}: ${enCRC ? crc(p.crc) : usd(p.usd)} al mes`); }
+        await refrescarYo(); verPlan();
+      } catch (err) { $('e-plan').textContent = err.message; b.disabled = false; }
     });
+    const pg = $('plan-gratis');
+    if (pg) pg.onclick = async () => {
+      pg.disabled = true;
+      try { await api('gratis', { body: {} }); await refrescarYo(); location.hash = '#tienda'; } catch (err) { $('e-plan').textContent = err.message; pg.disabled = false; }
+    };
+    const pedirConcierge = async (b) => {
+      b.disabled = true; $('e-conc').textContent = '';
+      try {
+        const r = await api('modulo', { body: { modulo: 'concierge' } });
+        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `Concierge: ${enCRC ? crc(3900) : usd(9)} al mes`); }
+        verPlan();
+      } catch (err) { $('e-conc').textContent = err.message; b.disabled = false; }
+    };
+    vista.querySelectorAll('[data-mod-x]').forEach((b) => b.onclick = () => pedirConcierge(b));
+    if (sub === 'concierge') { const b = vista.querySelector('[data-mod-x]'); if (b) pedirConcierge(b); }
     vista.querySelectorAll('[data-mod]').forEach((b) => b.onclick = async () => {
       const m = d.catalogo_modulos.find((x) => x.clave === b.dataset.mod);
-      if (!(await confirmar(`Agregar ${m.nombre}`, `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes con su tarjeta guardada. Puede quitarla cuando quiera.`, 'Agregar'))) return;
+      if (!(await confirmar(`Agregar ${m.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes con su tarjeta guardada. Puede quitarla cuando quiera.`, 'Agregar'))) return;
       b.disabled = true; $('e-mod').textContent = '';
-      try { await api('modulo', { body: { modulo: m.clave } }); verPlan(); } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
+      try {
+        const r = await api('modulo', { body: { modulo: m.clave } });
+        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `${m.nombre}: ${enCRC ? crc(m.crc) : usd(m.usd)} al mes`); }
+        verPlan();
+      } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
     });
     vista.querySelectorAll('[data-modq]').forEach((b) => b.onclick = async () => {
       const deshacer = b.dataset.deshacer === '1';
@@ -562,7 +716,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     };
   }
 
-  // SDK de ONVO, solo cuando se cambia la tarjeta.
+  // SDK de ONVO, solo cuando se cambia la tarjeta o se pasa a pago.
   let sdkCargado = null;
   function sdkOnvo() {
     if (window.onvo) return Promise.resolve();
