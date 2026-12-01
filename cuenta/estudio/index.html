@@ -257,6 +257,8 @@ details summary{cursor:pointer;font-weight:600}
     var ps = String(texto || '').split(/\s+/), out = [], l = '';
     ps.forEach(function (p) { var t = l ? l + ' ' + p : p; if (g.measureText(t).width > ancho && l) { out.push(l); l = p; } else l = t; });
     if (l) out.push(l);
+    // Una palabra sola más ancha que el espacio (un precio largo) tampoco cabe: se achica la letra.
+    if (out.some(function (x) { return g.measureText(x).width > ancho; })) return null;
     return out.length > max ? null : out;
   }
   // Busca el tamaño más grande con el que el texto cabe en `max` líneas.
