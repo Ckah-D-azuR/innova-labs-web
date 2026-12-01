@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mayoreo · Innova Labs</title>
+<meta name="description" content="Productos reales de InnovaZone por mayor y por dropshipping para su tienda en Costa Rica. Pedido automático, despacho a su cliente con su marca.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F5F8FA; --card:#FFFFFF; --soft:#EEF4F8; --fg:#0F2233; --muted:#5F7482; --line:#E1E9EF;
+  --navy:#1B4F72; --blue:#2196D0; --sky:#0EA5E9; --ok:#1F9D55; --bad:#B42318; --okbg:#E7F6EE; --warnbg:#FEF3C7; --warn:#92400E;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;margin:0}
+h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0} a{color:var(--blue)} button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums} .muted{color:var(--muted)} .fino{font-size:.85rem;color:var(--muted)}
+.envoltura{max-width:1160px;margin:0 auto;padding:0 16px}
+header.barra{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.barra .envoltura{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-family:var(--display);font-weight:700}
+.marca i{display:block;width:34px;height:20px;border-radius:10px;background:var(--sky)}
+.marca small{font-family:var(--body);font-weight:500;color:var(--muted);font-size:.78rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;text-decoration:none;min-height:44px}
+.btn.p{background:var(--blue);color:#fff} .btn.p:hover{filter:brightness(1.07)}
+.btn.s{background:var(--soft);color:var(--navy)} .btn.f{background:transparent;color:var(--blue);padding:8px 10px;min-height:36px}
+.btn:disabled{opacity:.55;cursor:default}
+.hero{padding:44px 0 28px;display:grid;gap:22px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);max-width:17ch}
+.hero p.lead{font-size:1.1rem;color:var(--muted);max-width:58ch}
+.pasos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.paso{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px}
+.paso b{font-family:var(--display);color:var(--navy)}
+.escalones{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.escalon{background:var(--soft);border-radius:14px;padding:12px 14px}
+.escalon .n{font-family:var(--display);font-weight:700;color:var(--navy);font-size:1.05rem}
+.aviso{border-radius:12px;padding:12px 14px;background:var(--warnbg);color:var(--warn);font-size:.92rem}
+.aviso.ok{background:var(--okbg);color:var(--ok)}
+.filtros{position:sticky;top:60px;z-index:10;background:var(--bg);padding:12px 0;display:grid;gap:10px}
+.busca{display:flex;gap:8px} .busca input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:11px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:.85rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rejilla{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));padding-bottom:120px}
+@media(min-width:700px){.rejilla{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.prod img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--soft);display:block}
+.prod .cuerpo{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.prod h3{font-family:var(--body);font-weight:600;font-size:.92rem;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.precios{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.84rem}
+.precios span:nth-child(odd){color:var(--muted)} .precios span:nth-child(even){text-align:right;font-weight:600}
+.precios .det{grid-column:1/-1;color:var(--muted);font-size:.78rem;text-align:left!important;font-weight:400!important}
+.cant{display:flex;align-items:center;gap:6px;margin-top:auto}
+.cant input{width:64px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px;background:var(--card);color:var(--fg)}
+.cant .btn{flex:1;padding:8px 10px;min-height:40px}
+.bloqueo{font-size:.84rem;color:var(--muted)}
+.carrito-boton{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);color:var(--fg)}
+dialog::backdrop{background:rgba(5,15,25,.5)}
+.panel{padding:20px;display:grid;gap:14px}
+.fila{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.linea{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.linea img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+.campos{display:grid;gap:10px;grid-template-columns:1fr 1fr} .campos .todo{grid-column:1/-1}
+.campos label{display:grid;gap:4px;font-size:.84rem;color:var(--muted)}
+.campos input,.campos select{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--fg);font-size:1rem}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipos label{border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;display:grid;gap:2px}
+.tipos input{position:absolute;opacity:0} .tipos label:has(input:checked){border-color:var(--blue);background:var(--soft)}
+.tarjeta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.mio{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));padding:8px 0 28px}
+.mio .busca{flex-wrap:wrap} .mio .busca input{flex:1 1 160px} .tarjeta{min-width:0}
+code.copia{display:block;background:var(--soft);border-radius:10px;padding:10px;font-size:.8rem;word-break:break-all}
+.err{color:var(--bad);font-size:.9rem}
+footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header class="barra"><div class="envoltura">
+  <a class="marca" href="/"><i></i><span><span id="nombre-prod">Mayoreo</span><br><small>by Innova Labs</small></span></a>
+  <div><a class="btn s" id="b-entrar" href="/cuenta/">Entrar</a><button class="btn s" id="b-mio" hidden>Mi mayoreo</button></div>
+</div></header>
+
+<main class="envoltura">
+  <section class="hero">
+    <h1>Venda productos reales sin tener inventario</h1>
+    <p class="lead">Elija de <b class="num" id="n-total">miles de</b> productos de InnovaZone con 5 o más unidades en bodega. Cómprelos por mayor para su tienda o véndalos con su marca y nosotros se los entregamos a su cliente en todo Costa Rica.</p>
+    <div class="pasos">
+      <div class="paso"><b>1. Elija</b><span class="muted">Fotos listas para vender y precio por cantidad. Entre gratis, sin tarjeta.</span></div>
+      <div class="paso"><b>2. Súbalos a su tienda</b><span class="muted">Un botón para pasarlos a su Shopify con su margen. Closer y Concierge los venden solos.</span></div>
+      <div class="paso"><b>3. Nosotros despachamos</b><span class="muted">Cada pedido entra solo, se paga de su saldo y sale con Istmo a nombre de su tienda, sin precios en el paquete.</span></div>
+    </div>
+    <div class="escalones" id="escalones"></div>
+    <p class="aviso" id="aviso-precios">Los precios de mayoreo se ven al entrar con su cuenta gratis de Innova Labs.</p>
+  </section>
+
+  <section id="mio" hidden>
+    <h2>Mi mayoreo</h2>
+    <p class="aviso" id="aviso-membresia" hidden>Por mayor, 5 o más de cada producto, ya puede pedir gratis. Para dropshipping a sus clientes active la membresía en <a href="/cuenta/#plan">su cuenta</a>.</p>
+    <div class="mio">
+      <div class="tarjeta">
+        <div class="fila"><h3>Saldo</h3><b class="num" id="saldo">₡0</b></div>
+        <p class="fino">Cada pedido se paga de aquí al instante. Si no alcanza, queda esperando y se paga solo al recargar.</p>
+        <div class="busca"><input id="monto" inputmode="numeric" placeholder="Monto en colones, desde ₡5.000"><button class="btn p" id="b-recargar">Recargar</button></div>
+        <div id="sdk-recarga"></div><button class="btn p" id="b-pagar-recarga" hidden>Pagar</button>
+        <p class="err" id="e-recarga"></p>
+      </div>
+      <div class="tarjeta">
+        <h3>Su Shopify</h3>
+        <p class="fino">1. Descargue los productos con su margen e impórtelos en Shopify, en Productos, Importar. Entran en borrador para que usted los revise.</p>
+        <div class="busca"><input id="margen" inputmode="numeric" placeholder="Su margen %"><a class="btn s" id="b-csv">Descargar productos</a></div>
+        <p class="fino">2. Para que cada venta nos llegue sola: en Shopify, Configuración, Notificaciones, Webhooks, cree uno de Creación de pedido en JSON con esta dirección y pegue aquí la clave de firma que Shopify le muestra.</p>
+        <code class="copia" id="webhook">Guarde primero para ver su dirección.</code>
+        <div class="busca"><input id="secreto" placeholder="Clave de firma de Shopify"><button class="btn s" id="b-guardar">Guardar</button></div>
+        <p class="fino" id="shopify-estado"></p>
+      </div>
+      <div class="tarjeta">
+        <h3>Su marca en el paquete y la API</h3>
+        <div class="busca"><input id="remitente" placeholder="Nombre de su tienda en la guía"><button class="btn s" id="b-remitente">Guardar</button></div>
+        <p class="fino">Closer, Concierge o su propio sistema mandan pedidos con esta llave a la API de mayoreo.</p>
+        <button class="btn s" id="b-token">Sacar llave de la API</button>
+        <code class="copia" id="token" hidden></code>
+      </div>
+      <div class="tarjeta">
+        <h3>Pedidos</h3>
+        <div id="pedidos" class="fino">Todavía no hay pedidos.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="filtros">
+    <div class="busca"><input id="q" type="search" placeholder="Buscar audífonos, relojes, juguetes…" aria-label="Buscar"><button class="btn p" id="b-buscar">Buscar</button></div>
+    <div class="chips" id="cats"></div>
+    <p class="fino num" id="cuenta"></p>
+  </section>
+  <section class="rejilla" id="rejilla" aria-live="polite"></section>
+  <div style="text-align:center;padding-bottom:40px"><button class="btn s" id="b-mas" hidden>Ver más</button></div>
+</main>
+
+<button class="btn p carrito-boton" id="b-carrito" hidden>Pedido · <span class="num" id="n-carrito">0</span></button>
+
+<dialog id="d-carrito"><div class="panel">
+  <div class="fila"><h2>Su pedido</h2><button class="btn f" id="b-cerrar">Cerrar</button></div>
+  <div class="tipos">
+    <label><input type="radio" name="tipo" value="dropship" checked><b>A mi cliente</b><span class="fino">Dropshipping, desde 1 unidad, con su marca</span></label>
+    <label><input type="radio" name="tipo" value="mayoreo"><b>A mi tienda</b><span class="fino">Por mayor, 5 o más de cada uno</span></label>
+  </div>
+  <div id="lineas"></div>
+  <div class="campos" id="dest">
+    <label>Quién recibe<input id="d-nombre" autocomplete="name"></label>
+    <label>Teléfono<input id="d-tel" inputmode="tel" autocomplete="tel"></label>
+    <label>Provincia<select id="d-prov"><option>San José</option><option>Alajuela</option><option>Heredia</option><option>Cartago</option><option>Puntarenas</option><option>Guanacaste</option><option>Limón</option></select></label>
+    <label>Cantón<input id="d-canton"></label>
+    <label class="todo">Señas<input id="d-senas" placeholder="Del parque 200 m norte, casa verde"></label>
+  </div>
+  <div id="totales" class="fino"></div>
+  <p class="err" id="e-pedido"></p>
+  <button class="btn p" id="b-pedir">Hacer el pedido</button>
+</div></dialog>
+
+<footer><div class="envoltura">Productos y despacho de InnovaZone S.R.L., Costa Rica. Precios en colones, impuestos incluidos. <span id="modo"></span></div></footer>
+
+<script>
+(() => {
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const BASE = (LOCAL ? (new URLSearchParams(location.search).get('api') || 'http://localhost:8787') : 'https://innova-labs-cobro.innovazone-cr.workers.dev');
+  const API = BASE + '/api/mayoreo/';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const leer = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+  const miles = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const crc = (n) => '₡' + miles(n);
+  const sesion = leer('closer_sesion');
+  let carrito = {}; try { carrito = JSON.parse(leer('mayoreo_carrito') || '{}') || {}; } catch (_) { carrito = {}; }
+  let pag = 1, q = '', cat = '', conPrecios = false, vistos = {};
+
+  async function api(ruta, op = {}) {
+    const h = { 'Content-Type': 'application/json' };
+    if (sesion) h.Authorization = 'Bearer ' + sesion;
+    const r = await fetch(API + ruta, { method: op.body ? 'POST' : 'GET', headers: h, body: op.body ? JSON.stringify(op.body) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error === 'sesion' ? 'Entre con su cuenta para seguir.' : (d.error || 'Algo falló. Intente de nuevo.'));
+    return d;
+  }
+  const precioDe = (p, c) => c >= 50 ? p.p50 : c >= 12 ? p.p12 : c >= 5 ? p.p5 : p.p1;
+
+  function tarjeta(p) {
+    vistos[p.variant_id] = p;
+    const enCarro = carrito[p.variant_id]?.c || '';
+    const precios = conPrecios ? `<div class="precios num">
+        <span>1 a 4</span><span>${crc(p.p1)}</span><span>5 a 11</span><span>${crc(p.p5)}</span>
+        <span>12 a 49</span><span>${crc(p.p12)}</span><span>50 o más</span><span>${crc(p.p50)}</span>
+        <span class="det">Al detalle se vende en ${crc(p.precio_detalle)}</span></div>`
+      : `<p class="bloqueo">Entre para ver el precio por cantidad.</p>`;
+    return `<article class="prod"><img loading="lazy" src="${esc(p.imagen)}&width=480" alt="${esc(p.titulo)}">
+      <div class="cuerpo"><h3>${esc(p.titulo)}${p.variante ? ' · ' + esc(p.variante) : ''}</h3>
+      <p class="fino num">${p.stock} unidades en bodega</p>${precios}
+      <div class="cant"><input type="number" min="1" max="${p.stock}" value="${enCarro || (conPrecios ? 1 : '')}" aria-label="Cantidad" data-c="${p.variant_id}">
+      <button class="btn ${enCarro ? 's' : 'p'}" data-a="${p.variant_id}">${enCarro ? 'Cambiar' : 'Agregar'}</button></div></div></article>`;
+  }
+
+  async function cargar(mas) {
+    if (!mas) { pag = 1; $('rejilla').innerHTML = ''; }
+    const d = await api(`catalogo?pag=${pag}&q=${encodeURIComponent(q)}&cat=${encodeURIComponent(cat)}`);
+    conPrecios = d.con_precios;
+    $('aviso-precios').hidden = conPrecios;
+    if (d.categorias) {
+      $('cats').innerHTML = `<button class="chip" aria-pressed="${!cat}" data-cat="">Todo</button>` + d.categorias.map((c) => `<button class="chip" data-cat="${esc(c.categoria)}" aria-pressed="${cat === c.categoria}">${esc(c.categoria)}</button>`).join('');
+      if (!q && !cat) $('n-total').textContent = miles(d.total);
+      $('escalones').innerHTML = d.escalones.map((e) => `<div class="escalon"><div class="n">${esc(e.nombre.split(',')[0])}</div><div class="fino">${esc(e.nombre.split(',')[1] || '')}</div></div>`).join('')
+        + `<div class="escalon"><div class="n">Envío Istmo</div><div class="fino">${crc(d.envio.GAM)} GAM · ${crc(d.envio.FUERA)} fuera · manejo dropshipping ${crc(d.manejo_dropship)}</div></div>`;
+    }
+    $('rejilla').insertAdjacentHTML('beforeend', d.productos.map(tarjeta).join(''));
+    $('cuenta').textContent = `${miles(d.total)} productos`;
+    $('b-mas').hidden = pag * d.por_pagina >= d.total;
+  }
+
+  function pintarCarro() {
+    const n = Object.values(carrito).reduce((s, x) => s + x.c, 0);
+    $('n-carrito').textContent = n; $('b-carrito').hidden = !n;
+    guardar('mayoreo_carrito', JSON.stringify(carrito));
+  }
+  $('rejilla').addEventListener('click', (e) => {
+    const id = e.target?.dataset?.a; if (!id) return;
+    if (!conPrecios) { location.href = '/cuenta/'; return; }
+    const c = Math.max(0, Math.floor(Number(document.querySelector(`input[data-c="${id}"]`).value) || 0));
+    if (c) carrito[id] = { c, p: vistos[id] }; else delete carrito[id];
+    e.target.textContent = c ? 'Cambiar' : 'Agregar'; e.target.className = 'btn ' + (c ? 's' : 'p');
+    pintarCarro();
+  });
+  $('cats').addEventListener('click', (e) => { if (e.target.dataset.cat === undefined) return; cat = e.target.dataset.cat; q = ''; $('q').value = ''; cargar().then(() => document.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)))); });
+  $('b-buscar').onclick = () => { q = $('q').value.trim(); cat = ''; cargar(); };
+  $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('b-buscar').click(); });
+  $('b-mas').onclick = () => { pag++; cargar(true); };
+
+  // ---------- pedido ----------
+  const tipo = () => document.querySelector('input[name="tipo"]:checked').value;
+  const dest = () => tipo() === 'dropship' ? { nombre: $('d-nombre').value, telefono: $('d-tel').value, provincia: $('d-prov').value, canton: $('d-canton').value, distrito: '', senas: $('d-senas').value } : null;
+  const lineas = () => Object.entries(carrito).map(([variant_id, x]) => ({ variant_id, cantidad: x.c }));
+  function pintarLineas() {
+    $('lineas').innerHTML = Object.entries(carrito).map(([id, x]) => `<div class="linea"><img src="${esc(x.p.imagen)}&width=96" alt=""><div><div>${esc(x.p.titulo)}</div><div class="fino num">${x.c} × ${crc(precioDe(x.p, x.c))}</div></div><b class="num">${crc(precioDe(x.p, x.c) * x.c)}</b></div>`).join('');
+    $('dest').hidden = tipo() !== 'dropship';
+    const sub = Object.values(carrito).reduce((s, x) => s + precioDe(x.p, x.c) * x.c, 0);
+    $('totales').innerHTML = `Productos <b class="num">${crc(sub)}</b>${tipo() === 'dropship' ? ' · más manejo y envío Istmo según la provincia' : ' · el envío a su tienda se coordina aparte'}`;
+  }
+  $('b-carrito').onclick = () => { pintarLineas(); $('e-pedido').textContent = ''; $('d-carrito').showModal(); };
+  $('b-cerrar').onclick = () => $('d-carrito').close();
+  document.querySelectorAll('input[name="tipo"]').forEach((r) => r.onchange = pintarLineas);
+  $('b-pedir').onclick = async () => {
+    const b = $('b-pedir'); $('e-pedido').textContent = ''; b.disabled = true;
+    try {
+      const r = await api('pedido', { body: { tipo: tipo(), lineas: lineas(), destinatario: dest() } });
+      const p = r.pedido;
+      $('totales').innerHTML = p.estado === 'pagado'
+        ? `<p class="aviso ok">Listo, pedido M${p.id} por ${crc(p.total)} pagado de su saldo. Ya va para despacho.</p>`
+        : `<p class="aviso">Pedido M${p.id} por ${crc(p.total)} guardado. Para pagar todo lo que espera saldo faltan ${crc(r.falta)}: recargue en Mi mayoreo y se paga solo, en orden de llegada.</p>`;
+      carrito = {}; pintarCarro(); $('lineas').innerHTML = ''; miMayoreo();
+    } catch (err) { $('e-pedido').textContent = err.message; }
+    b.disabled = false;
+  };
+
+  // ---------- mi mayoreo ----------
+  async function miMayoreo() {
+    if (!sesion) return;
+    try {
+      const d = await api('cuenta');
+      $('mio').hidden = false; $('b-entrar').hidden = true; $('b-mio').hidden = false;
+      $('saldo').textContent = crc(d.saldo);
+      if (d.falta && !$('monto').value) $('monto').value = d.falta;
+      $('aviso-membresia').hidden = d.membresia;
+      $('margen').value = d.margen_pct; $('remitente').value = d.remitente;
+      if (d.shopify) { $('webhook').textContent = d.shopify.webhook; $('shopify-estado').textContent = d.shopify.conectada ? 'Su Shopify ya manda los pedidos solos.' : 'Falta pegar la clave de firma.'; }
+      $('pedidos').innerHTML = d.pedidos.length ? d.pedidos.map((p) => `<div class="fila"><span>M${p.id} · ${p.tipo === 'dropship' ? 'a su cliente' : 'por mayor'} · ${esc(p.estado.replace('_', ' '))}</span><b class="num">${crc(p.total)}</b></div>`).join('') : 'Todavía no hay pedidos.';
+      $('modo').textContent = d.modo_prueba ? 'Modo de prueba: no se cobra plata real.' : '';
+    } catch (_) { /* sesión vencida: se ve como visitante */ }
+  }
+  $('b-mio').onclick = () => $('mio').scrollIntoView({ behavior: 'smooth' });
+  $('b-guardar').onclick = async () => { await api('ajustes', { body: { shopify_secreto: $('secreto').value, margen_pct: Number($('margen').value) } }); $('secreto').value = ''; miMayoreo(); };
+  $('b-remitente').onclick = async () => { await api('ajustes', { body: { remitente: $('remitente').value } }); miMayoreo(); };
+  $('b-token').onclick = async () => { const r = await api('token', { body: {} }); $('token').hidden = false; $('token').textContent = r.token + ' · ' + r.aviso; };
+  $('b-csv').onclick = async (e) => {
+    e.preventDefault();
+    const ids = Object.keys(carrito).join(',');
+    const r = await fetch(`${API}exportar.csv?margen=${encodeURIComponent($('margen').value || 60)}${ids ? '&ids=' + ids : cat ? '&cat=' + encodeURIComponent(cat) : ''}`, { headers: { Authorization: 'Bearer ' + sesion } });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'productos-mayoreo.csv'; a.click();
+  };
+
+  function sdkOnvo() {
+    return window.onvo ? Promise.resolve(window.onvo) : new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://sdk.onvopay.com/sdk.js'; s.onload = () => ok(window.onvo); s.onerror = () => mal(new Error('No cargó ONVO. Revise su internet.')); document.head.appendChild(s); });
+  }
+  $('b-recargar').onclick = async () => {
+    $('e-recarga').textContent = '';
+    try {
+      const { pagar } = await api('recarga/iniciar', { body: { monto: Number(String($('monto').value).replace(/\D/g, '')) } });
+      const onvo = await sdkOnvo();
+      const pago = onvo.pay({
+        manualSubmit: true, publicKey: pagar.publicKey, paymentType: 'one_time', paymentIntentId: pagar.paymentIntentId, locale: 'es',
+        onError: (x) => { $('e-recarga').textContent = (x && x.message) || 'La tarjeta no pasó. Pruebe otra.'; $('b-pagar-recarga').disabled = false; },
+        onSuccess: async () => { await api('recarga/confirmar', { body: { paymentIntentId: pagar.paymentIntentId } }); $('sdk-recarga').innerHTML = ''; $('b-pagar-recarga').hidden = true; miMayoreo(); },
+      });
+      $('sdk-recarga').innerHTML = ''; pago.render('#sdk-recarga');
+      const b = $('b-pagar-recarga'); b.hidden = false; b.textContent = 'Pagar ' + crc(pagar.monto); b.disabled = false;
+      b.onclick = () => { b.disabled = true; pago.submitPayment(); };
+    } catch (err) { $('e-recarga').textContent = err.message; }
+  };
+
+  pintarCarro();
+  cargar().catch((e) => { $('rejilla').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  miMayoreo();
+})();
+</script>
+</body>
+</html>
