@@ -129,7 +129,10 @@ input:focus{border-color:var(--blue);outline:none}
   // Funciones sueltas: las landings mandan a /suscribirse/?modulo=<clave>. Sin modulo, la página sigue con Inicio y Crecer.
   const MODULOS = { vendedor: ['Vendedor con IA', 15], seguimiento: ['Seguimiento a quien no compró', 9], recompra: ['Recompra', 9],
     atencion: ['Atención y garantías', 9], cobro: ['Cobra desde el chat', 9], conexion: ['Conexión con Shopify o Kommo', 9],
-    reporte: ['Reporte de ventas', 5], ubicacion: ['Botón de ubicación', 5], panel: ['Panel de chats y pedidos', 5] };
+    reporte: ['Reporte de ventas', 5], ubicacion: ['Botón de ubicación', 5], panel: ['Panel de chats y pedidos', 5],
+    // Producto 2 de Innova Labs, se vende solo (Kevin 1-dic): mismo camino de alta, su propio nombre.
+    concierge: ['Concierge', 9] };
+  const PROPIOS = { concierge: { titulo: 'Concierge, by Innova Labs', texto: 'Chat con IA para su web · 1.000 chats al mes · ', enlace: ['/concierge/', 'ver Concierge'] } };
   const qs0 = new URLSearchParams(location.search);
   const mq = String(qs0.get('modulo') || '').toLowerCase();
   const modulo = MODULOS[mq] ? mq : null;
@@ -140,6 +143,13 @@ input:focus{border-color:var(--blue);outline:none}
     $('m-nombre').textContent = n; $('m-precio').textContent = 'US$' + usd;
     document.querySelector('#paso1 h1').textContent = 'Active ' + n;
     document.title = 'Suscribirse a ' + n + ' · Closer';
+    const pr = PROPIOS[modulo];
+    if (pr) {
+      document.querySelector('#paso1 h1').textContent = 'Active ' + pr.titulo;
+      document.title = 'Suscribirse a ' + pr.titulo;
+      const sp = document.querySelector('#modulo-caja .plan > span:last-child');
+      sp.textContent = pr.texto; const a = document.createElement('a'); a.href = pr.enlace[0]; a.textContent = pr.enlace[1]; sp.appendChild(a);
+    }
   }
   const q = qs0.get('plan');
   if (!modulo && q && PLANES[q]) form.querySelector(`input[value="${q}"]`).checked = true;
