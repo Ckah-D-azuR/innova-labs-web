@@ -30,9 +30,9 @@
   var M = function () { return (E && E.tienda && E.tienda.moneda) || 'CRC'; };
 
   var TXT = {
-    margin: { nombre: 'Margin', que: 'Su ganancia real: lo cobrado contra lo caído, con el costo de cada producto. Por día, por producto y por anuncio.', precio: 'US$9 o ₡3.900 al mes' },
-    board: { nombre: 'Board', que: 'Cada mañana le llega un correo con lo que pasó ayer y las 3 decisiones que más plata mueven, según sus números.', precio: 'US$9 o ₡3.900 al mes' },
-    dispatch: { nombre: 'Dispatch', que: 'Cada pedido sale solo al courier, sale la guía y los envíos que se caen se rescatan solos.', precio: 'US$15 o ₡6.900 al mes' },
+    margin: { nombre: 'Margin', que: 'Su ganancia real: lo cobrado contra lo caído, con el costo de cada producto. Por día, por producto y por anuncio.', precio: 'US$5 o ₡2.500 al mes' },
+    board: { nombre: 'Board', que: 'Cada mañana le llega un correo con lo que pasó ayer y las 3 decisiones que más plata mueven, según sus números.', precio: 'US$5 o ₡2.500 al mes' },
+    dispatch: { nombre: 'Dispatch', que: 'Cada pedido sale solo al courier, sale la guía y los envíos que se caen se rescatan solos.', precio: 'US$5 o ₡2.500 al mes' },
   }[P];
 
   // ---------- Conectar la tienda ----------
@@ -187,24 +187,42 @@
   var RESCATE = { avisado: 'cliente avisado', reintentar: 'el cliente pidió reintentar', corregido: 'el cliente corrigió datos', cancelar: 'el cliente canceló', sin_respuesta: 'el cliente no respondió' };
   function dispatch() {
     var t = E.tienda, a = (t.ajustes && t.ajustes.dispatch) || {};
+    var cargas = null;
     var c = tarjeta('<div class="fila" style="align-items:center"><h1>Envíos</h1><div style="flex:none"><button class="btn" id="bCorrer" type="button">Revisar pedidos ahora</button></div></div><div id="dMsg" hidden></div>' +
       '<div class="tabs" id="filtro"><button type="button" data-e="" class="on">Todos</button><button type="button" data-e="creado">Guía lista</button><button type="button" data-e="en_ruta">En camino</button><button type="button" data-e="fallido">No se entregó</button><button type="button" data-e="entregado">Entregados</button></div>' +
       '<div class="fila"><div><button class="btn sec" id="bEtq" type="button">Imprimir etiquetas de hoy</button></div><div><button class="btn sec" id="bCsv" type="button">Lista de carga de hoy</button></div></div><div class="lista" id="le"></div>');
     var sin = tarjeta('<h2>Pedidos sin envío</h2><div class="lista" id="ls"></div>');
+    cargas = tarjeta('<div class="fila" style="align-items:center"><h2>Cargas a Istmo</h2><div style="flex:none"><button class="btn sec" id="bSubir" type="button">Subir carga ahora</button></div></div><p class="fino">Cada hora, de 7 a 17, los pedidos nuevos suben solos al portal de Istmo en una sola carga. Istmo le manda el PDF de etiquetas a su correo.</p><div class="lista" id="lcg"></div><div id="cgMsg" hidden></div>');
+    cargas.hidden = elegido !== 'istmo';
+    cargas.querySelector('#bSubir').onclick = function () { var b = this; b.disabled = true; api('dispatch/istmo', {}).then(function (j) { b.disabled = false; aviso(cargas.querySelector('#cgMsg'), j.error ? j.error : j.estado === 'nada' ? 'No hay envíos nuevos para subir.' : j.estado === 'seco' ? 'Carga armada con ' + n(j.envios, 'envío', 'envíos') + '. En modo de prueba no se sube al portal.' : 'Carga subida con ' + n(j.envios, 'envío', 'envíos') + '.', j.error ? 'mal' : 'ok'); traer(); }); };
+    function verCargas() {
+      if (elegido !== 'istmo') return;
+      api('dispatch/istmo').then(function (j) {
+        var EST = { lista: 'Lista', subida: 'Subida', fallo: 'Falló, se reintenta sola', rechazada: 'Istmo la rechazó', seco: 'Armada, sin subir: modo de prueba' };
+        cargas.querySelector('#lcg').innerHTML = (j.cargas || []).length ? j.cargas.map(function (x) {
+          return '<div class="item"><span class="n">Carga ' + x.id + ' · ' + n(x.envios, 'envío', 'envíos') + '</span><span class="v">' + (EST[x.estado] || x.estado) + '</span><span class="d">' + fecha(x.creada) + (x.error ? ' · ' + esc(x.error) : '') + ' · <a href="#" data-cg="' + x.id + '">Bajar el archivo</a></span></div>';
+        }).join('') : '<p class="fino">Todavía no hay cargas.</p>';
+        [].forEach.call(cargas.querySelectorAll('[data-cg]'), function (a2) { a2.onclick = function (ev) { ev.preventDefault(); bajar('dispatch/istmo?p=dispatch&carga=' + a2.dataset.cg, 'carga-istmo-' + a2.dataset.cg + '.xlsx'); }; });
+      });
+    }
     var cou = tarjeta('<h2>Su courier</h2><p class="fino">El courier le cobra a usted, con sus propias llaves. Dispatch solo manda los pedidos.</p><div class="tabs" id="cs"></div><div id="cf" style="display:flex;flex-direction:column;gap:10px"></div>' +
       '<label class="chk"><input type="checkbox" id="oAuto"> Mandar solos los pedidos nuevos</label><label class="chk"><input type="checkbox" id="oCod"> Mandar también los de pago contra entrega</label><label class="chk"><input type="checkbox" id="oTienda"> Poner la guía en mi tienda, y avisarle al cliente</label>' +
       '<div><button class="btn" id="bCou" type="button">Guardar</button></div><div id="kMsg" hidden></div>');
     cou.querySelector('#oAuto').checked = a.automatico !== false; cou.querySelector('#oCod').checked = a.contra_entrega !== false; cou.querySelector('#oTienda').checked = a.escribir_en_tienda !== false;
-    var elegido = a.courier || 'propia', datos = null;
+    var elegido = a.courier || 'istmo', datos = null;
     var ORI = '<div class="fila"><label>Retiro: nombre<input data-o="nombre"></label><label>Teléfono<input data-o="telefono"></label></div><label>Dirección de retiro<input data-o="linea1"></label><div class="fila"><label>Ciudad<input data-o="ciudad"></label><label>Provincia o estado<input data-o="provincia"></label><label>País<input data-o="pais" placeholder="CR"></label><label>Código postal<input data-o="codigo_postal"></label></div>';
     var FORM = {
+      istmo: '<div class="fila"><label>Usuario del portal de carga de Istmo<input data-k="usuario" autocomplete="off"></label><label>Clave<input data-k="clave" type="password" autocomplete="off"></label></div>' +
+        '<p class="fino">Es el usuario de cargaclientes.istmocenter.com. Lo probamos antes de guardarlo y queda cifrado.</p>' +
+        '<div class="fila"><label>Guías desde<input data-c="rango_desde" type="number" min="1" placeholder="Rango que le dio Istmo"></label><label>Guías hasta<input data-c="rango_hasta" type="number" min="1"></label></div>' +
+        '<div class="fila"><label>Costo por envío en el GAM<input data-c="costo_fijo" type="number" min="0"></label><label>Costo fuera del GAM<input data-c="costo_fuera" type="number" min="0"></label><label>Su SINPE para cobrar, opcional<input data-c="sinpe" placeholder="8888-8888"></label></div>',
       propia: '<p class="fino">Para Correos de Costa Rica, su mensajero o cualquier courier sin API. Cada pedido sale con guía y código de barras; el mensajero marca «entregado» o «no contestó» desde el enlace de la etiqueta, sin cuenta.</p><label>Lo que le cuesta cada envío<input data-c="costo_fijo" type="number" min="0"></label>',
       uber: '<div class="fila"><label>Customer ID<input data-k="customer_id" autocomplete="off"></label><label>Client ID<input data-k="client_id" autocomplete="off"></label><label>Client Secret<input data-k="client_secret" type="password" autocomplete="off"></label></div><label class="chk"><input type="checkbox" data-k="prueba"> Llaves de prueba de Uber</label>' + ORI,
       envia: '<label>API key de Envia.com<input data-k="token" type="password" autocomplete="off"></label><label class="chk"><input type="checkbox" data-k="prueba"> Llave de prueba, sandbox</label><div class="fila"><label>Courier<input data-c="carrier" placeholder="fedex, dhl, estafeta…"></label><label>Servicio<input data-c="servicio" placeholder="ground, express…"></label><label>Peso por paquete, kg<input data-c="peso" type="number" min="0.1" step="0.1"></label></div>' + ORI,
     };
     function formCourier() {
       cou.querySelector('#cs').innerHTML = E.couriers.map(function (k) { return '<button type="button" data-c="' + k.clave + '"' + (k.clave === elegido ? ' class="on"' : '') + '>' + esc(k.nombre) + '</button>'; }).join('');
-      [].forEach.call(cou.querySelectorAll('#cs button'), function (b) { b.onclick = function () { elegido = b.dataset.c; formCourier(); }; });
+      [].forEach.call(cou.querySelectorAll('#cs button'), function (b) { b.onclick = function () { elegido = b.dataset.c; if (cargas) cargas.hidden = elegido !== 'istmo'; formCourier(); verCargas(); }; });
       var info = E.couriers.filter(function (k) { return k.clave === elegido; })[0];
       cou.querySelector('#cf').innerHTML = '<p class="fino">' + esc(info.texto) + '</p>' + FORM[elegido];
       var guardado = datos && datos.couriers.filter(function (k) { return k.courier === elegido; })[0];
@@ -238,12 +256,15 @@
           return '<div class="item"><span class="n">' + esc(e.numero || e.pedido_id) + ' · ' + esc(e.destino.nombre) + ' <span class="chip ' + e.estado + '">' + (ESTADO[e.estado] || e.estado) + '</span></span><span class="v">' + (e.monto_cobrar > 0 ? 'Cobrar ' + plata(e.monto_cobrar, m) : 'Pagado') + '</span>' +
             '<span class="d">Guía ' + esc(e.guia || '—') + ' · ' + esc(e.courier) + (e.costo != null ? ' · ' + plata(e.costo, m) : '') + (e.detalle ? ' · ' + esc(e.detalle) : '') + (e.rescate ? ' · ' + (RESCATE[e.rescate] || e.rescate) + (e.toques ? ', ' + e.toques + ' aviso' + (e.toques > 1 ? 's' : '') : '') : '') + '<br>' +
             (e.etiqueta ? '<a href="' + esc(e.etiqueta) + '" target="_blank" rel="noopener">Etiqueta</a> · ' : e.courier === 'propia' ? '<a href="' + esc(e.etiqueta_propia) + '" target="_blank" rel="noopener">Etiqueta</a> · <a href="' + esc(e.mensajero) + '" target="_blank" rel="noopener">Enlace del mensajero</a> · ' : '') +
-            (e.rastreo ? '<a href="' + esc(e.rastreo) + '" target="_blank" rel="noopener">Rastreo</a> · ' : '') + fecha(e.actualizado) + '</span></div>';
+            (e.rastreo ? '<a href="' + esc(e.rastreo) + '" target="_blank" rel="noopener">Rastreo</a> · ' : '') + fecha(e.actualizado) +
+            (['entregado', 'devuelto', 'cancelado'].indexOf(e.estado) < 0 && e.guia ? ' · <select data-marca="' + e.id + '" aria-label="Marcar estado"><option value="">Marcar…</option><option value="en_ruta">Salió a entregar</option><option value="entregado">Entregado</option><option value="no_contesto">No contestó</option><option value="no_encuentra">No encontró la dirección</option><option value="reprogramar">Pidió otro día</option><option value="rechazo">Lo rechazó</option></select>' : '') + '</span></div>';
         }).join('') : '<p class="fino">Todavía no hay envíos' + (filtro ? ' en este estado' : '') + '.</p>';
         sin.querySelector('#ls').innerHTML = (j.sin_envio || []).length ? j.sin_envio.map(function (p) {
           var motivo = p.cancelado ? 'cancelado' : p.enviado ? 'ya lo envió su tienda' : !p.direccion || !p.direccion.linea1 ? 'sin dirección' : p.estado_pago === 'pendiente' ? 'contra entrega' : '';
           return '<div class="item"><span class="n">' + esc(p.numero) + ' · ' + esc(p.cliente.nombre || '') + '</span><span class="v">' + plata(p.total, m) + '</span><span class="d">' + fecha(p.creado) + (motivo ? ' · ' + motivo : '') + (p.cancelado || p.enviado ? '' : ' · <a href="#" data-env="' + esc(p.id_externo) + '">Enviar ya</a>') + '</span></div>';
         }).join('') : '<p class="fino">Todos los pedidos de la semana ya tienen envío.</p>';
+        [].forEach.call(c.querySelectorAll('[data-marca]'), function (sel) { sel.onchange = function () { if (!sel.value) return; api('dispatch/marcar', { id: +sel.dataset.marca, marca: sel.value }).then(traer); }; });
+        verCargas();
         [].forEach.call(sin.querySelectorAll('[data-env]'), function (x) { x.onclick = function (ev) { ev.preventDefault(); api('dispatch/enviar', { pedido: x.dataset.env }).then(function (r) { aviso(c.querySelector('#dMsg'), r.error ? r.error : 'Guía creada.', r.error ? 'mal' : 'ok'); traer(); }); }; });
       });
     }
@@ -262,11 +283,12 @@
       if (!tks.length) return aviso(c.querySelector('#dMsg'), 'No hay etiquetas propias de hoy por imprimir.', '');
       window.open(BASE + '/g/' + tks.join(','), '_blank', 'noopener');
     };
-    c.querySelector('#bCsv').onclick = function () {
-      fetch(API + 'dispatch/carga?p=dispatch', { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) { return r.blob(); }).then(function (b) {
-        var u = URL.createObjectURL(b), x = document.createElement('a'); x.href = u; x.download = 'carga-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(x); x.click(); x.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+    function bajar(ruta, nombre) {
+      fetch(API + ruta, { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) { return r.blob(); }).then(function (b) {
+        var u = URL.createObjectURL(b), x = document.createElement('a'); x.href = u; x.download = nombre; document.body.appendChild(x); x.click(); x.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
       });
-    };
+    }
+    c.querySelector('#bCsv').onclick = function () { bajar('dispatch/carga?p=dispatch', 'carga-' + new Date().toISOString().slice(0, 10) + '.csv'); };
     traer();
   }
 
