@@ -862,32 +862,121 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   }
 
   // ================= WHATSAPP =================
+  // Botón de Meta: registro integrado («Embedded Signup»). FB.login devuelve el code; la ventana de Meta manda por postMessage
+  // el número y la cuenta (WA_EMBEDDED_SIGNUP). Con los dos, el Worker hace el resto. Lo manual queda como plan B, escondido.
+  let sdkFb = null;
+  function cargarFb(meta) {
+    if (window.FB) return Promise.resolve();
+    return sdkFb ||= new Promise((ok, mal) => {
+      window.fbAsyncInit = () => { FB.init({ appId: meta.app_id, autoLogAppEvents: true, xfbml: false, version: meta.version }); ok(); };
+      const s = document.createElement('script'); s.src = 'https://connect.facebook.net/es_LA/sdk.js'; s.async = true; s.defer = true; s.crossOrigin = 'anonymous';
+      s.onerror = () => { sdkFb = null; mal(new Error('No cargó Facebook. Revise su internet o desactive el bloqueador de anuncios.')); };
+      document.head.appendChild(s);
+    });
+  }
+  function registroMeta(meta) {
+    // FB.login tiene que salir en el mismo clic: si antes hay que esperar el SDK, el navegador bloquea la ventana de Meta.
+    if (!window.FB) return cargarFb(meta).then(() => { throw new Error('Facebook terminó de cargar. Toque el botón otra vez.'); });
+    return new Promise((ok, mal) => {
+      let code = null, datos = null, listo = false, espera = null;
+      const fin = (err) => { if (listo) return; listo = true; window.removeEventListener('message', oir); clearTimeout(espera); err ? mal(err) : ok({ code, ...datos }); };
+      const probar = () => { if (code && datos) fin(); };
+      function oir(ev) {
+        let h; try { h = new URL(ev.origin).hostname; } catch (_) { return; }
+        if (!(h === 'facebook.com' || h.endsWith('.facebook.com'))) return;
+        let m; try { m = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch (_) { return; }
+        if (!m || m.type !== 'WA_EMBEDDED_SIGNUP') return;
+        const d = m.data || {};
+        if (m.event === 'FINISH' || m.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') { datos = { phone_number_id: d.phone_number_id, waba_id: d.waba_id, coexistencia: m.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING' }; probar(); }
+        else if (m.event === 'FINISH_ONLY_WABA') fin(new Error('Quedó creada la cuenta, pero falta elegir un número. Toque el botón otra vez y elija o agregue su número.'));
+        else if (m.event === 'CANCEL') fin(new Error('Se cerró la ventana de Meta antes de terminar. Toque el botón otra vez cuando guste.'));
+        else if (m.event === 'ERROR') fin(new Error('Meta dio un error: ' + (d.error_message || 'sin detalle') + '. Toque «Lo conectamos por usted» y lo resolvemos.'));
+      }
+      window.addEventListener('message', oir);
+      FB.login((r) => {
+        code = r && r.authResponse && r.authResponse.code;
+        if (!code) return fin(new Error('No se terminó el inicio de sesión con Facebook. Toque el botón otra vez.'));
+        // El mensaje con el número a veces llega un poco después del code.
+        espera = setTimeout(() => fin(datos ? null : new Error('Meta no nos dijo qué número eligió. Toque el botón otra vez.')), 8000);
+        probar();
+      }, { config_id: meta.config_id, response_type: 'code', override_default_response_type: true, extras: { setup: {}, sessionInfoVersion: '3' } });
+    });
+  }
+
   async function verWhatsapp() {
     const d = await api('whatsapp');
     const ok = Object.fromEntries(d.pasos.map((p) => [p.clave, p.listo]));
+    const meta = d.meta || { listo: false };
+    const conectado = ok.datos;
     const chip = d.estado === 'activo' ? '<span class="chip ok">Closer contesta</span>' : d.estado === 'conectado' ? '<span class="chip">Conectado, sin activar</span>' : '<span class="chip aviso">Sin conectar</span>';
     const paso = (n, listo, titulo, cuerpo) => `<div class="paso ${listo ? 'listo' : ''}"><span class="bola">${listo ? '✓' : n}</span><div style="display:flex;flex-direction:column;gap:8px"><h3>${titulo}</h3>${cuerpo}</div></div>`;
     const copiar = (id, v) => `<div class="copiar"><input id="${id}" readonly value="${esc(v)}" aria-label="Para copiar"><button type="button" class="btn sec" data-copiar="${id}">Copiar</button></div>`;
-    vista.innerHTML = `<div class="fila"><h1>Conectar WhatsApp</h1>${chip}</div>
-      ${d.numero ? `<p class="muted">Número conectado: <b class="num">${esc(d.numero)}</b>${d.nombre ? ' · ' + esc(d.nombre) : ''}</p>` : '<p class="muted">Closer contesta desde el WhatsApp de siempre de su tienda. Son 4 pasos.</p>'}
-      <section class="tarjeta pasos">
-        ${paso(1, ok.datos, 'Su número en WhatsApp Business de Meta', `<p class="muted">En <a href="https://business.facebook.com/wa/manage/phone-numbers/" target="_blank" rel="noopener">WhatsApp Manager</a> abra su número y copie el «Identificador del número de teléfono» y el de la cuenta. En <a href="https://business.facebook.com/settings/system-users" target="_blank" rel="noopener">Usuarios del sistema</a> genere un token con permiso whatsapp_business_messaging.</p>
+    const ayuda = d.ayuda_pedida_en
+      ? `<p class="ok-msg" id="ayuda-ok">Ya nos avisó el ${esc(hora(d.ayuda_pedida_en))}. Innova Labs le escribe al ${esc(yo?.whatsapp || 'WhatsApp de su cuenta')} para conectarlo con usted.</p>`
+      : `<div id="ayuda-caja" style="display:flex;flex-direction:column;gap:8px">
+          <label class="c">¿Algo que debamos saber? Opcional<input id="ayuda-nota" maxlength="400" placeholder="Ej. llámeme después de las 2"></label>
+          <p class="error" id="e-ayuda" role="alert"></p>
+          <button type="button" class="btn sec" id="b-ayuda">Lo conectamos por usted</button>
+        </div>`;
+    const conectar = `
+      <section class="tarjeta" style="display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0">Conéctelo en un minuto</h2>
+        ${meta.listo ? `<p class="muted">Entre con su Facebook, elija su cuenta de WhatsApp Business y su número. Si todavía no tiene cuenta, Meta se la crea ahí mismo.</p>
+          <button type="button" class="btn wa ancho" id="b-meta">Conectar con Facebook</button>
+          <p class="error" id="e-meta" role="alert">${d.ultimo_error && d.metodo === 'meta' && !conectado ? 'El último intento no terminó. Pruebe otra vez o pídanos ayuda.' : ''}</p>
+          <p class="fino">Meta le pide una tarjeta en WhatsApp Manager para los mensajes que usted inicie. Responderles a sus clientes no tiene costo de Meta.</p>
+          <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+          <p class="muted">¿Prefiere que lo hagamos con usted?</p>`
+        : '<p class="muted">Nosotros conectamos su WhatsApp con usted, en una llamada corta. Toque el botón y le escribimos.</p>'}
+        ${ayuda}
+      </section>`;
+    const manual = `
+      <details class="tarjeta" ${conectado && d.metodo === 'manual' ? 'open' : ''}>
+        <summary class="fino" style="cursor:pointer">Plan B: conectar a mano con los datos de Meta</summary>
+        <div class="pasos" style="margin-top:10px">
+        ${paso('A', ok.datos && d.metodo !== 'meta', 'Su número en WhatsApp Business de Meta', `<p class="muted">En <a href="https://business.facebook.com/wa/manage/phone-numbers/" target="_blank" rel="noopener">WhatsApp Manager</a> abra su número y copie el «Identificador del número de teléfono» y el de la cuenta. En <a href="https://business.facebook.com/settings/system-users" target="_blank" rel="noopener">Usuarios del sistema</a> genere un token con permiso whatsapp_business_messaging.</p>
           <form id="f-wa" style="display:flex;flex-direction:column;gap:10px" novalidate>
             <label class="c">Identificador del número<input id="pid" inputmode="numeric" value="${esc(d.phone_number_id)}" placeholder="Ej. 1234567890123456"></label>
             <label class="c">Identificador de la cuenta de WhatsApp Business<input id="waba" inputmode="numeric" value="${esc(d.waba_id)}"></label>
             <label class="c">Token de Meta<input id="tok" type="password" autocomplete="off" placeholder="${ok.token ? 'Ya guardado. Pegue otro solo para cambiarlo.' : 'Pegue aquí el token'}"></label>
             <label class="c">Clave secreta de la app<input id="appsec" type="password" autocomplete="off" placeholder="${d.app_secret ? 'Ya guardada. Pegue otra solo para cambiarla.' : 'En su app de Meta: Configuración → Básica'}"></label>
             <p class="fino">El token se guarda aparte, solo para que Closer conteste, y esta página no lo vuelve a mostrar.</p>
-            <p class="error" id="e-wa" role="alert">${d.ultimo_error && !ok.datos ? 'Meta no aceptó los últimos datos.' : ''}</p>
-            <button class="btn wa" type="submit">Revisar y conectar</button>
+            <p class="error" id="e-wa" role="alert">${d.ultimo_error && !ok.datos && d.metodo !== 'meta' ? 'Meta no aceptó los últimos datos.' : ''}</p>
+            <button class="btn sec" type="submit">Revisar y conectar</button>
           </form>`)}
-        ${paso(2, ok.token && ok.datos, 'Webhook en su app de Meta', ok.token && d.verify_token
+        ${paso('B', ok.token && ok.datos && d.metodo !== 'meta', 'Webhook en su app de Meta', ok.token && d.verify_token && d.metodo !== 'meta'
           ? `<p class="muted">En su app de Meta, en WhatsApp → Configuración, pegue esta URL y este token de verificación, y suscríbase a «messages».</p>${copiar('wh-url', d.webhook_url)}${copiar('wh-tok', d.verify_token)}`
-          : '<p class="muted">Aparece cuando termine el paso 1.</p>')}
-        ${paso(3, ok.webhook, 'Primer mensaje', ok.webhook ? `<p class="muted">Último mensaje recibido el ${esc(hora(d.ultimo_mensaje))}</p>` : '<p class="muted">Escríbale un «hola» a su número desde otro celular. Cuando llegue, este paso queda listo.</p>')}
-        ${paso(4, ok.activo, 'Closer contestando', ok.activo ? `<p class="muted">Closer ya contesta a sus clientes${d.encendido_en ? ' desde el ' + esc(hora(d.encendido_en)) : ''}</p>` : `<p class="muted">Closer se enciende solo apenas esté todo. Falta: ${esc((d.falta || []).join(', ') || 'nada')}.</p>${(d.falta || []).includes('al menos un producto en Mi tienda') ? '<a class="btn sec" href="#tienda">Llenar Mi tienda</a>' : ''}`)}
-      </section>`;
+          : '<p class="muted">Aparece cuando termine el paso A.</p>')}
+        </div>
+      </details>`;
+    vista.innerHTML = `<div class="fila"><h1>Conectar WhatsApp</h1>${chip}</div>
+      ${d.numero ? `<p class="muted">Número conectado: <b class="num">${esc(d.numero)}</b>${d.nombre ? ' · ' + esc(d.nombre) : ''}</p>` : '<p class="muted">Closer contesta desde el WhatsApp de siempre de su tienda.</p>'}
+      ${conectado ? '' : conectar}
+      <section class="tarjeta pasos">
+        ${paso(1, conectado, 'Número conectado', conectado ? `<p class="muted">${d.metodo === 'meta' ? 'Conectado con Facebook.' : 'Conectado con los datos de Meta.'}${d.coexistencia ? ' Puede seguir usando la app WhatsApp Business en su celular.' : ''}</p>` : '<p class="muted">Con el botón de arriba o con nuestra ayuda.</p>')}
+        ${paso(2, ok.webhook, 'Primer mensaje', ok.webhook ? `<p class="muted">Último mensaje recibido el ${esc(hora(d.ultimo_mensaje))}</p>` : '<p class="muted">Escríbale un «hola» a su número desde otro celular. Cuando llegue, este paso queda listo.</p>')}
+        ${paso(3, ok.activo, 'Closer contestando', ok.activo ? `<p class="muted">Closer ya contesta a sus clientes${d.encendido_en ? ' desde el ' + esc(hora(d.encendido_en)) : ''}</p>` : `<p class="muted">Closer se enciende solo apenas esté todo. Falta: ${esc((d.falta || []).join(', ') || 'nada')}.</p>${(d.falta || []).includes('al menos un producto en Mi tienda') ? '<a class="btn sec" href="#tienda">Llenar Mi tienda</a>' : ''}`)}
+      </section>
+      ${manual}`;
     vista.querySelectorAll('[data-copiar]').forEach((b) => b.onclick = () => { const i = $(b.dataset.copiar); i.select(); navigator.clipboard?.writeText(i.value).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); }).catch(() => {}); });
+    if ($('b-meta')) cargarFb(meta).catch(() => {}); // se precarga para que el clic abra la ventana de Meta sin bloqueo
+    if ($('b-meta')) $('b-meta').onclick = async () => {
+      const b = $('b-meta'); $('e-meta').textContent = ''; b.disabled = true; b.textContent = 'Abriendo Facebook…';
+      // Si el navegador bloqueó la ventana, FB.login nunca contesta: a los 10 s se vuelve a dejar tocar el botón.
+      const bloqueo = setTimeout(() => { if (b.textContent === 'Abriendo Facebook…') { b.disabled = false; b.textContent = 'Abrir Facebook otra vez'; $('e-meta').textContent = '¿No se abrió la ventana de Facebook? Permita las ventanas emergentes de esta página y toque otra vez.'; } }, 10000);
+      try {
+        const r = await registroMeta(meta);
+        clearTimeout(bloqueo); $('e-meta').textContent = ''; b.disabled = true;
+        b.textContent = 'Conectando su número…';
+        await api('whatsapp/meta', { body: r });
+        verWhatsapp();
+      } catch (err) { clearTimeout(bloqueo); $('e-meta').textContent = err.message; b.disabled = false; b.textContent = 'Conectar con Facebook'; }
+    };
+    if ($('b-ayuda')) $('b-ayuda').onclick = async () => {
+      const b = $('b-ayuda'); $('e-ayuda').textContent = ''; b.disabled = true; b.textContent = 'Avisando…';
+      try { await api('whatsapp/ayuda', { body: { nota: $('ayuda-nota').value } }); verWhatsapp(); }
+      catch (err) { $('e-ayuda').textContent = err.message; b.disabled = false; b.textContent = 'Lo conectamos por usted'; }
+    };
     $('f-wa').onsubmit = async (e) => {
       e.preventDefault(); $('e-wa').textContent = '';
       const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Revisando con Meta…';
