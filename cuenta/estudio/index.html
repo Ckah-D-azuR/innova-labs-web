@@ -175,11 +175,21 @@ details summary{cursor:pointer;font-weight:600}
 
   if (!sesion) { $('sin-sesion').hidden = false; $('ir-cuenta').href = '/cuenta/?volver=' + encodeURIComponent(location.pathname + location.search) + '#nueva'; return; }
 
+  // Toda llamada que genera o cobra lleva una llave idem por clic. Si la red se cae a medio camino se reintenta con la MISMA
+  // llave: el servidor devuelve el mismo resultado y no cobra dos veces (Kevin 1-dic: «que no pueda fallar»).
+  var GENERA = /\/api\/estudio\/(studio|launcher|showcase|retouch|launcher\/publicar)$/;
+  function nuevaLlave() { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); }
   function api(base, ruta, op) {
     op = op || {};
-    return fetch(base + ruta, { method: op.body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesion }, body: op.body ? JSON.stringify(op.body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+    if (op.body && GENERA.test(ruta) && !op.body.idem) op.body.idem = nuevaLlave();
+    var intento = 0;
+    function una() {
+      return fetch(base + ruta, { method: op.body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesion }, body: op.body ? JSON.stringify(op.body) : undefined })
+        .catch(function (e) { if (intento++ < 2) return new Promise(function (r) { setTimeout(r, 1500 * intento); }).then(una); throw new Error('Sin conexión. Revise su internet e intente de nuevo.'); });
+    }
+    return una().then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
         if (r.status === 401) { try { localStorage.removeItem('closer_sesion'); } catch (e) {} location.href = '/cuenta/'; throw new Error('sesion'); }
+        if (r.status === 409 && op.body && op.body.idem && intento++ < 20) return new Promise(function (ok) { setTimeout(ok, 4000); }).then(function () { return api(base, ruta, op); });
         if (!r.ok) { var e = new Error(d.error || 'Algo falló. Intente de nuevo.'); e.datos = d; e.status = r.status; throw e; }
         return d; }); });
   }
@@ -431,6 +441,7 @@ details summary{cursor:pointer;font-weight:600}
           var f = r.ficha;
           $('l-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') +
             (p.shopify && p.shopify.admin ? '<p class="aviso ok">Listo en su Shopify como borrador. <a href="' + esc(p.shopify.admin) + '" target="_blank" rel="noopener">Abrirlo y publicarlo</a></p>'
+              : p.shopify && p.shopify.en_cola ? '<p class="aviso">' + esc(p.shopify.error) + '</p>'
               : p.shopify && p.shopify.error ? '<p class="aviso mal">' + esc(p.shopify.error) + '</p>' : '') +
             '<div class="ficha"><h3>' + esc(f.titulo) + '</h3>' +
             (f.precio ? '<p><b>Precio sugerido: ' + plata(f.precio, f.moneda) + '</b> · antes ' + plata(f.antes, f.moneda) + '</p>' : '<p class="fino">Ponga su costo para sugerirle precio.</p>') +
