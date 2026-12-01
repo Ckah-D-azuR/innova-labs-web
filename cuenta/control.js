@@ -4,7 +4,7 @@
   'use strict';
   var P = window.PRODUCTO;
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var BASE = LOCAL ? 'http://127.0.0.1:8871' : 'https://innova-labs-control.innovazone-cr.workers.dev';
+  var BASE = LOCAL ? 'http://127.0.0.1:8891' : 'https://innova-labs-control.innovazone-cr.workers.dev';
   var API = BASE + '/api/control/';
   var $ = function (id) { return document.getElementById(id); };
   var sesion = null; try { sesion = localStorage.getItem('closer_sesion'); } catch (e) {}
@@ -23,6 +23,7 @@
     s = m === 'CRC' ? '₡' + s : m === 'USD' ? 'US$' + s : s + ' ' + m;
     return v < 0 ? '−' + s : s;
   }
+  function n(x, uno, varios) { return x + ' ' + (x === 1 ? uno : varios); }
   function aviso(el, txt, tipo) { el.hidden = !txt; el.className = 'aviso' + (tipo ? ' ' + tipo : ''); el.textContent = txt || ''; }
   function tarjeta(html) { var d = document.createElement('section'); d.className = 'tarjeta'; d.innerHTML = html; main.appendChild(d); return d; }
   function fecha(s) { return s ? new Date(s).toLocaleString('es-CR', { dateStyle: 'medium', timeStyle: 'short' }) : '—'; }
@@ -40,7 +41,7 @@
     var d = tarjeta('<h2>' + (t && t.conectada ? 'Su tienda' : '1. Conecte su tienda') + '</h2><div id="cx"></div><div id="cxMsg" hidden></div>');
     var cx = d.querySelector('#cx');
     if (t && t.conectada) {
-      cx.innerHTML = '<div class="chips"><span>' + (t.plataforma === 'shopify' ? 'Shopify' : 'WooCommerce') + '</span><span>' + esc(t.dominio) + '</span><span>' + esc(t.moneda) + '</span><span>Leído: ' + fecha(t.ultimo_sync) + '</span></div>' +
+      cx.innerHTML = '<div class="chips"><span>' + (t.plataforma === 'shopify' ? 'Shopify' : 'WooCommerce') + '</span><span>' + esc(t.dominio) + '</span><span>' + esc(t.moneda) + '</span><span>Último pedido leído: ' + fecha(t.ultimo_sync) + '</span></div>' +
         (t.sync_error ? '<div class="aviso mal" style="margin-top:8px">' + esc(t.sync_error) + '</div>' : '') +
         '<div class="fila" style="margin-top:10px"><div><button class="btn sec" id="bSync" type="button">Leer pedidos ahora</button></div><div><button class="btn sec" id="bDesc" type="button">Desconectar</button></div></div>';
       d.querySelector('#bSync').onclick = function () {
@@ -115,7 +116,7 @@
           (L.falta_cambio ? '<div class="aviso">Sus anuncios cobran en otra moneda: ponga el tipo de cambio abajo para restarlos.</div>' : '') +
           barras(L.dias, m);
         prod.querySelector('#lp').innerHTML = L.productos.length ? L.productos.slice(0, 30).map(function (p) {
-          return '<div class="item"><span class="n">' + esc(p.titulo) + '</span><span class="v ' + (p.ganancia < 0 ? 'mal' : 'bien') + '">' + plata(p.ganancia, m) + '</span><span class="d">' + p.unidades + ' vendidos · ' + plata(p.cobrado, m) + ' cobrado · ' + plata(p.costo, m) + ' de costo' + (p.caidas ? ' · ' + p.caidas + ' caídos' : '') + (p.sin_costo ? ' · sin costo cargado' : p.aprox ? ' · costo aproximado' : '') + '</span></div>';
+          return '<div class="item"><span class="n">' + esc(p.titulo) + '</span><span class="v ' + (p.ganancia < 0 ? 'mal' : 'bien') + '">' + plata(p.ganancia, m) + '</span><span class="d">' + p.unidades + ' vendidos · ' + plata(p.cobrado, m) + ' cobrado · ' + plata(p.costo, m) + ' de costo' + (p.caidas ? ' · ' + p.caidas + (p.caidas === 1 ? ' caído' : ' caídos') : '') + (p.sin_costo ? ' · sin costo cargado' : p.aprox ? ' · costo aproximado' : '') + '</span></div>';
         }).join('') : '<p class="fino">Sin ventas en este rango.</p>';
         anu.querySelector('#la').innerHTML = L.anuncios.length ? L.anuncios.slice(0, 30).map(function (a) {
           return '<div class="item"><span class="n">' + esc(a.nombre) + '</span><span class="v ' + (a.ganancia != null && a.ganancia < 0 ? 'mal' : 'bien') + '">' + (a.ganancia == null ? '—' : plata(a.ganancia, m)) + '</span><span class="d">' + a.pedidos + ' pedidos · ' + plata(a.cobrado, m) + ' cobrado' + (a.gasto != null && a.id !== '(sin anuncio)' ? ' · ' + plata(a.gasto, m) + ' gastado' : '') + (a.roas ? ' · ROAS ' + a.roas : '') + '</span></div>';
@@ -140,9 +141,10 @@
   function barras(ds, m) {
     if (!ds || ds.length < 2) return '';
     var max = Math.max.apply(null, ds.map(function (d) { return Math.abs(d.ganancia); }).concat([1]));
-    var w = Math.max(14, Math.floor(640 / ds.length)), h = 140, mid = h / 2;
+    var neg = ds.some(function (d) { return d.ganancia < 0; }), pos = ds.some(function (d) { return d.ganancia > 0; });
+    var w = Math.max(14, Math.floor(640 / ds.length)), h = 140, mid = neg && pos ? h / 2 : neg ? 4 : h - 4;
     var bs = ds.map(function (d, i) {
-      var alto = Math.round((Math.abs(d.ganancia) / max) * (mid - 8));
+      var alto = Math.round((Math.abs(d.ganancia) / max) * ((d.ganancia >= 0 ? mid : h - mid) - 8));
       var y = d.ganancia >= 0 ? mid - alto : mid;
       return '<rect x="' + (i * w + 2) + '" y="' + y + '" width="' + (w - 4) + '" height="' + Math.max(1, alto) + '" rx="3" fill="' + (d.ganancia >= 0 ? 'var(--ok)' : 'var(--bad)') + '"><title>' + d.fecha + ': ' + plata(d.ganancia, m) + '</title></rect>';
     }).join('');
@@ -250,7 +252,7 @@
       api('dispatch/correr', {}).then(function (j) {
         b.disabled = false; b.textContent = 'Revisar pedidos ahora';
         var sal = Object.keys(j.saltados || {}).map(function (k) { return j.saltados[k] + ' ' + k; }).join(', ');
-        aviso(c.querySelector('#dMsg'), j.error ? j.error : j.creados + ' guías nuevas, ' + j.cambios + ' cambios de estado, ' + j.avisados + ' clientes avisados.' + (sal ? ' Sin enviar: ' + sal + '.' : ''), j.error ? 'mal' : 'ok');
+        aviso(c.querySelector('#dMsg'), j.error ? j.error : n(j.creados, 'guía nueva', 'guías nuevas') + ', ' + n(j.cambios, 'cambio de estado', 'cambios de estado') + ', ' + n(j.avisados, 'cliente avisado', 'clientes avisados') + '.' + (sal ? ' Sin enviar: ' + sal + '.' : ''), j.error ? 'mal' : 'ok');
         traer();
       });
     };
@@ -281,7 +283,7 @@
         return;
       }
       if (/conectada=1/.test(location.search)) history.replaceState(null, '', location.pathname);
-      if (j.modo !== 'vivo') tarjeta('<div class="aviso">Modo de prueba: ' + (P === 'board' ? 'el reporte se arma pero no se manda por correo.' : P === 'dispatch' ? 'las guías se arman, pero no se escribe en su tienda ni se le escribe al cliente.' : 'todo se calcula con sus datos reales.') + '</div>');
+      if (j.modo !== 'vivo' && P !== 'margin') tarjeta('<div class="aviso">Modo de prueba: ' + (P === 'board' ? 'el reporte se arma pero no se manda por correo.' : 'las guías se arman, pero no se escribe en su tienda ni se le escribe al cliente.') + '</div>');
       conectarTienda();
       if (!j.tienda || !j.tienda.conectada) return;
       ({ margin: margin, board: board, dispatch: dispatch })[P]();

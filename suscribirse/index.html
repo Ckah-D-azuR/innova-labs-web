@@ -128,7 +128,8 @@ input:focus{border-color:var(--blue);outline:none}
 <script src="https://sdk.onvopay.com/sdk.js"></script>
 <script>
 (() => {
-  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://innova-labs-cobro.innovazone-cr.workers.dev';
+  // En local, ?api= elige el cobro de prueba (como /cuenta), por si el 8787 lo usa otra sesión.
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (new URLSearchParams(location.search).get('api') || 'http://localhost:8787') : 'https://innova-labs-cobro.innovazone-cr.workers.dev';
   const $ = (id) => document.getElementById(id);
   const form = $('form');
   const qs0 = new URLSearchParams(location.search);
