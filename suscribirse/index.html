@@ -59,6 +59,11 @@ input:focus{border-color:var(--blue);outline:none}
 .fino{font-size:.82rem;color:var(--muted)}
 .listo{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .listo .ok{font-size:2.6rem;line-height:1}
+.moneda{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+.moneda label{border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--fg)}
+.moneda label:has(input:checked){border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.moneda input{position:absolute;opacity:0;pointer-events:none}
+.nota-cuenta{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:.92rem}
 </style>
 </head>
 <body>
@@ -67,98 +72,152 @@ input:focus{border-color:var(--blue);outline:none}
 <text x="0" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="42" font-weight="700" fill="#1B4F72" letter-spacing="-1.2">Innova</text>
 <rect x="152" y="14" width="118" height="52" rx="26" fill="#0EA5E9"/>
 <text x="211" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">Labs</text></svg></a>
-<a class="volver" href="/#precios">Ver planes</a>
+<a class="volver" href="/#precios" data-t="verPlanes">Ver planes</a>
 </div></nav>
 
 <main><div class="in">
-  <p class="prueba" id="aviso-prueba" hidden>Modo de prueba: no se cobra nada real.</p>
-
+  <p class="prueba" id="aviso-prueba" hidden data-t="modoPrueba">Modo de prueba: no se cobra nada real.</p>
   <!-- Paso 1: plan y datos -->
   <section id="paso1">
-    <h1>Active Closer</h1>
-    <p class="sub" style="margin-top:8px">14 días gratis. Hoy no se cobra nada. Sin permanencia: cancela cuando quiera.</p>
+    <h1 id="titulo">Active Closer</h1>
+    <p class="sub" style="margin-top:8px" data-t="sub">14 días gratis. Hoy no se cobra nada. Sin permanencia: cancela cuando quiera.</p>
     <form id="form" novalidate style="margin-top:22px">
-      <div class="planes" id="planes" role="radiogroup" aria-label="Plan">
-        <label class="plan"><input type="radio" name="plan" value="inicio" checked><b>Inicio</b><span class="p">US$29<small> /mes</small></span><span>500 chats al mes · precio de fundador de por vida</span></label>
-        <label class="plan"><input type="radio" name="plan" value="crecer"><b>Crecer</b><span class="p">US$99<small> /mes</small></span><span>1.000 chats al mes · Kommo o Shopify</span></label>
+      <div class="moneda" role="radiogroup" aria-label="Moneda"><span data-t="pagarEn">Pagar en</span>
+        <label><input type="radio" name="moneda" value="USD" checked>US$ dólares</label>
+        <label><input type="radio" name="moneda" value="CRC">₡ colones</label>
       </div>
-      <div class="planes" id="modulo-caja" hidden style="grid-template-columns:1fr"><div class="plan" style="cursor:default;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)"><b id="m-nombre"></b><span class="p"><span id="m-precio"></span><small> /mes</small></span><span>Función suelta de Closer · <a href="/#precios">ver Closer completo por US$29</a></span></div></div>
-      <label class="c">Nombre de la tienda<input type="text" name="nombre" autocomplete="organization" required maxlength="120"></label>
-      <label class="c">Correo<input type="email" name="correo" autocomplete="email" required maxlength="160"></label>
-      <label class="c">WhatsApp de la tienda<input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="8888 8888" required></label>
+      <div class="planes" id="planes" role="radiogroup" aria-label="Plan">
+        <label class="plan"><input type="radio" name="plan" value="inicio" checked><b>Inicio</b><span class="p"><span data-precio="inicio">US$29</span><small data-t="mes"> /mes</small></span><span data-t="inicioTxt">500 chats al mes · precio de fundador de por vida</span></label>
+        <label class="plan"><input type="radio" name="plan" value="crecer"><b>Crecer</b><span class="p"><span data-precio="crecer">US$99</span><small data-t="mes"> /mes</small></span><span data-t="crecerTxt">1.000 chats al mes · Kommo o Shopify</span></label>
+      </div>
+      <div class="planes" id="modulo-caja" hidden style="grid-template-columns:1fr"><div class="plan" style="cursor:default;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)"><b id="m-nombre"></b><span class="p"><span id="m-precio"></span><small data-t="mes"> /mes</small></span><span id="m-txt"></span></div></div>
+      <label class="c"><span data-t="nombre">Nombre de la tienda</span><input type="text" name="nombre" autocomplete="organization" required maxlength="120"></label>
+      <label class="c"><span data-t="correo">Correo</span><input type="email" name="correo" autocomplete="email" required maxlength="160"></label>
+      <label class="c"><span data-t="whatsapp">WhatsApp de la tienda</span><input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="8888 8888" required></label>
       <p class="error" id="error1" role="alert"></p>
-      <button class="btn" id="seguir" type="submit">Seguir a la tarjeta</button>
-      <p class="fino">¿Prefiere empezar sin tarjeta? Vea el <a href="/#precios">plan Gratis</a>.</p>
+      <p class="nota-cuenta" id="ya-cuenta" hidden></p>
+      <button class="btn" id="seguir" type="submit" data-t="seguir">Seguir a la tarjeta</button>
+      <p class="fino" data-t="gratis">¿Prefiere empezar sin tarjeta? Vea el <a href="/#precios">plan Gratis</a>.</p>
+      <p class="fino" data-t="yaTiene">¿Ya tiene cuenta? <a href="/cuenta/">Entre aquí</a> y sume lo que quiera desde «Plan y cobro».</p>
     </form>
   </section>
-
   <!-- Paso 2: tarjeta con el SDK de ONVO -->
   <section id="paso2" hidden>
-    <h1>Su tarjeta</h1>
+    <h1 data-t="suTarjeta">Su tarjeta</h1>
     <div class="resumen" style="margin-top:16px">
       <b id="r-plan"></b>
       <span id="r-cobro"></span>
-      <span class="fino">La tarjeta la guarda ONVO Pay, procesador certificado PCI. Innova Labs nunca ve el número.</span>
+      <span class="fino" data-t="pci">La tarjeta la guarda ONVO Pay, procesador certificado PCI. Innova Labs nunca ve el número.</span>
     </div>
     <div id="tarjeta" style="margin-top:18px"></div>
     <p class="error" id="error2" role="alert"></p>
-    <button class="btn" id="guardar" type="button">Guardar tarjeta y empezar la prueba</button>
-    <p class="fino" style="margin-top:10px;text-align:center">Hoy no se cobra nada. Puede cancelar antes del primer cobro.</p>
+    <button class="btn" id="guardar" type="button" data-t="guardar">Guardar tarjeta y empezar la prueba</button>
+    <p class="fino" style="margin-top:10px;text-align:center" data-t="hoyNada">Hoy no se cobra nada. Puede cancelar antes del primer cobro.</p>
   </section>
-
   <!-- Paso 3: listo -->
   <section id="paso3" hidden>
     <div class="listo">
       <span class="ok" aria-hidden="true">✓</span>
-      <h1>¡Listo!</h1>
+      <h1 data-t="listo">¡Listo!</h1>
       <p class="sub" id="l-texto"></p>
-      <p class="sub">En unos minutos le escribimos al WhatsApp para conectar su vendedor.</p>
-      <a class="btn" id="l-cuenta" href="/cuenta/#whatsapp" hidden style="width:auto;margin-top:6px">Ir a mi cuenta</a>
+      <p class="sub" id="l-sigue"></p>
+      <a class="btn" id="l-cuenta" href="/cuenta/" hidden style="width:auto;margin-top:6px" data-t="irCuenta">Ir a mi cuenta</a>
     </div>
   </section>
 </div></main>
-
 <script src="https://sdk.onvopay.com/sdk.js"></script>
 <script>
 (() => {
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://innova-labs-cobro.innovazone-cr.workers.dev';
-  const PLANES = { inicio: { nombre: 'Inicio', usd: 29 }, crecer: { nombre: 'Crecer', usd: 99 } };
   const $ = (id) => document.getElementById(id);
   const form = $('form');
-
-  // Funciones sueltas: las landings mandan a /suscribirse/?modulo=<clave>. Sin modulo, la página sigue con Inicio y Crecer.
-  const MODULOS = { vendedor: ['Vendedor con IA', 15], seguimiento: ['Seguimiento a quien no compró', 9], recompra: ['Recompra', 9],
-    atencion: ['Atención y garantías', 9], cobro: ['Cobra desde el chat', 9], conexion: ['Conexión con Shopify o Kommo', 9],
-    reporte: ['Reporte de ventas', 5], ubicacion: ['Botón de ubicación', 5], panel: ['Panel de chats y pedidos', 5],
-    // Producto 2 de Innova Labs, se vende solo (Kevin 1-dic): mismo camino de alta, su propio nombre.
-    concierge: ['Concierge', 9] };
-  const PROPIOS = { concierge: { titulo: 'Concierge, by Innova Labs', texto: 'Chat con IA para su web · 1.000 chats al mes · ', enlace: ['/concierge/', 'ver Concierge'] } };
   const qs0 = new URLSearchParams(location.search);
+
+  // Idioma (simulación 1-dic: un cliente de afuera no entendía la página). ?lang=en, o el navegador en inglés fuera de Costa Rica.
+  let zona = ''; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+  const enCR = zona === 'America/Costa_Rica';
+  const EN = qs0.get('lang') === 'en' || (qs0.get('lang') !== 'es' && !enCR && /^en/i.test(navigator.language || ''));
+  const T = EN ? {
+    verPlanes: 'See plans', gratis: 'Prefer to start without a card? See the <a href="/#precios">Free plan</a>.', modoPrueba: 'Test mode: nothing real is charged.', sub: '14 days free. Nothing is charged today. No contract: cancel anytime.',
+    pagarEn: 'Pay in', mes: ' /mo', inicioTxt: '500 chats a month · founder price for life', crecerTxt: '1,000 chats a month · Kommo or Shopify',
+    nombre: 'Store name', correo: 'Email', whatsapp: 'Store WhatsApp, with country code', seguir: 'Continue to card',
+    yaTiene: 'Already have an account? <a href="/cuenta/">Sign in here</a> and add what you need from «Plan y cobro».',
+    suTarjeta: 'Your card', pci: 'Your card is stored by ONVO Pay, a PCI-certified processor. Innova Labs never sees the number.',
+    guardar: 'Save card and start the trial', hoyNada: 'Nothing is charged today. You can cancel before the first charge.', listo: 'All set!', irCuenta: 'Go to my account',
+    activar: 'Activate', completa: 'Fill in the three fields.', espera: 'One moment…', guardando: 'Saving…', sinRed: 'No connection. Try again.',
+    noPaso: 'The card did not go through. Try another one.', lento: 'The payment processor is not answering. Check your internet and try again.',
+    hoy: (p, f) => `Today: ${p.replace(/[0-9.,]+/, '0')}. First charge of ${p} on ${f}.`, corre: (c, p, f) => `Your 14-day trial ${c} has started. The first charge of ${p} is on ${f}.`,
+    del: (n) => `of the ${n} plan`, de: (n) => `of ${n}`, plan: (n) => `${n} plan`, alMes: 'a month',
+    sigueCloser: 'Next: connect your WhatsApp in your account. It takes about 5 minutes and Closer turns on by itself.',
+    sigueConcierge: 'Next: paste your website address in your account. Concierge reads it and gives you one line to paste.',
+    sigueModulo: 'Next: connect your WhatsApp in your account so it starts working.',
+    yaCuenta: (u) => `That email already has an account. <a href="${u}">Sign in to your account</a> and add it there, so everything stays in one place.`,
+    suelta: 'Single Closer feature · ', verCompleto: 'see full Closer', fecha: 'in 14 days', ph: '+1 415 555 0101',
+  } : {
+    activar: 'Active', completa: 'Complete los tres datos.', espera: 'Un momento…', guardando: 'Guardando…', sinRed: 'Sin conexión. Intente de nuevo.',
+    noPaso: 'La tarjeta no pasó. Pruebe otra.', lento: 'El procesador de pagos no responde. Revise su internet e intente de nuevo.',
+    hoy: (p, f) => `Hoy: ${p.replace(/[0-9.,]+/, '0')}. Primer cobro de ${p} el ${f}.`, corre: (c, p, f) => `Su prueba de 14 días ${c} ya corre. El primer cobro de ${p} es el ${f}.`,
+    del: (n) => `del plan ${n}`, de: (n) => `de ${n}`, plan: (n) => `Plan ${n}`, alMes: 'al mes',
+    sigueCloser: 'Lo llevamos a su cuenta para conectar su WhatsApp: son unos 5 minutos y Closer se enciende solo.',
+    sigueConcierge: 'Lo llevamos a su cuenta: pegue la dirección de su web y Concierge le da una línea para pegar.',
+    sigueModulo: 'Lo llevamos a su cuenta para conectar su WhatsApp y que empiece a trabajar.',
+    yaCuenta: (u) => `Ese correo ya tiene cuenta. <a href="${u}">Entre a su cuenta</a> y súmelo ahí, así todo queda en un solo lugar.`,
+    suelta: 'Función suelta de Closer · ', verCompleto: 'ver Closer completo', fecha: 'dentro de 14 días', ph: '8888 8888',
+  };
+  if (EN) {
+    document.documentElement.lang = 'en';
+    document.querySelectorAll('[data-t]').forEach((e) => { const v = T[e.dataset.t]; if (typeof v === 'string') e.innerHTML = v; });
+    form.whatsapp.placeholder = T.ph;
+  }
+
+  // Precios: los mismos de wrangler.jsonc (PRECIO_*_CRC y PRECIOS_MODULOS). La moneda elegida viaja al alta y el cargo sale en esa moneda.
+  const PLANES = { inicio: { nombre: 'Inicio', usd: 29, crc: 12900 }, crecer: { nombre: 'Crecer', usd: 99, crc: 44900 } };
+  const MODULOS = { vendedor: ['Vendedor con IA', 15, 6900], seguimiento: ['Seguimiento a quien no compró', 9, 3900], recompra: ['Recompra', 9, 3900],
+    atencion: ['Atención y garantías', 9, 3900], cobro: ['Cobra desde el chat', 9, 3900], conexion: ['Conexión con Shopify o Kommo', 9, 3900],
+    reporte: ['Reporte de ventas', 5, 2500], ubicacion: ['Botón de ubicación', 5, 2500], panel: ['Panel de chats y pedidos', 5, 2500],
+    // Producto 2 de Innova Labs, se vende solo (Kevin 1-dic): mismo camino de alta, su propio nombre.
+    concierge: ['Concierge', 9, 3900] };
+  const PROPIOS = { concierge: { titulo: 'Concierge, by Innova Labs', texto: EN ? 'AI chat for your website · 1,000 chats a month · ' : 'Chat con IA para su web · 1.000 chats al mes · ', enlace: ['/concierge/', EN ? 'see Concierge' : 'ver Concierge'] } };
   const mq = String(qs0.get('modulo') || '').toLowerCase();
   const modulo = MODULOS[mq] ? mq : null;
+  // Colones por defecto a quien está en Costa Rica; ?moneda= manda.
+  const mUrl = String(qs0.get('moneda') || '').toUpperCase();
+  const monedaIni = mUrl === 'CRC' || mUrl === 'USD' ? mUrl : (enCR && !EN ? 'CRC' : 'USD');
+  form.querySelector(`input[name=moneda][value=${monedaIni}]`).checked = true;
+  const moneda = () => form.querySelector('input[name=moneda]:checked').value;
+  const plata = (p) => moneda() === 'CRC' ? '₡' + p.crc.toLocaleString('es-CR').replace(/\s/g, '.') : 'US$' + p.usd;
+
   if (modulo) {
-    const [n, usd] = MODULOS[modulo];
-    PLANES['m_' + modulo] = { nombre: n, usd, modulo: true };
+    const [n, usd, crc] = MODULOS[modulo];
+    PLANES['m_' + modulo] = { nombre: n, usd, crc, modulo: true };
     $('planes').hidden = true; $('modulo-caja').hidden = false;
-    $('m-nombre').textContent = n; $('m-precio').textContent = 'US$' + usd;
-    document.querySelector('#paso1 h1').textContent = 'Active ' + n;
-    document.title = 'Suscribirse a ' + n + ' · Closer';
+    $('m-nombre').textContent = n;
+    $('titulo').textContent = `${T.activar} ${n}`;
+    document.title = (EN ? 'Subscribe to ' : 'Suscribirse a ') + n + ' · Closer';
     const pr = PROPIOS[modulo];
+    const sp = $('m-txt');
     if (pr) {
-      document.querySelector('#paso1 h1').textContent = 'Active ' + pr.titulo;
-      document.title = 'Suscribirse a ' + pr.titulo;
-      const sp = document.querySelector('#modulo-caja .plan > span:last-child');
+      $('titulo').textContent = `${T.activar} ${pr.titulo}`;
+      document.title = (EN ? 'Subscribe to ' : 'Suscribirse a ') + pr.titulo;
       sp.textContent = pr.texto; const a = document.createElement('a'); a.href = pr.enlace[0]; a.textContent = pr.enlace[1]; sp.appendChild(a);
+    } else {
+      sp.textContent = T.suelta; const a = document.createElement('a'); a.href = '/#precios'; a.textContent = T.verCompleto; sp.appendChild(a);
     }
   }
   const q = qs0.get('plan');
-  if (!modulo && q && PLANES[q]) form.querySelector(`input[value="${q}"]`).checked = true;
+  if (!modulo && q && PLANES[q]) form.querySelector(`input[name=plan][value="${q}"]`).checked = true;
+  const pintarPrecios = () => {
+    document.querySelectorAll('[data-precio]').forEach((e) => { e.textContent = plata(PLANES[e.dataset.precio]); });
+    if (modulo) $('m-precio').textContent = plata(PLANES['m_' + modulo]);
+  };
+  form.querySelectorAll('input[name=moneda]').forEach((i) => i.addEventListener('change', pintarPrecios));
+  pintarPrecios();
 
-  const fecha = (iso) => iso ? new Date(iso).toLocaleDateString('es-CR', { day: 'numeric', month: 'long' }) : 'dentro de 14 días';
+  const fecha = (iso) => iso ? new Date(iso).toLocaleDateString(EN ? 'en-US' : 'es-CR', { day: 'numeric', month: 'long' }) : T.fecha;
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    $('error1').textContent = '';
+    $('error1').textContent = ''; $('ya-cuenta').hidden = true;
     const datos = Object.fromEntries(new FormData(form));
     if (modulo) { datos.plan = undefined; datos.modulo = modulo; }
     // Torneo de páginas: la variante y las utm_* con que llegó quedan atribuidas a la prueba y al pago.
@@ -169,56 +228,69 @@ input:focus{border-color:var(--blue);outline:none}
     const utm = {}; ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach((k) => { if (qs.get(k)) utm[k] = qs.get(k); });
     if (Object.keys(utm).length) datos.utm = utm;
     if (!datos.nombre.trim() || !datos.correo.trim() || !datos.whatsapp.trim()) {
-      $('error1').textContent = 'Complete los tres datos.'; return;
+      $('error1').textContent = T.completa; return;
     }
-    const b = $('seguir'); b.disabled = true; b.textContent = 'Un momento…';
+    const b = $('seguir'); const txtSeguir = b.textContent; b.disabled = true; b.textContent = T.espera;
     let r;
     try {
       const res = await fetch(API + '/api/suscribir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
       r = await res.json();
-      if (!res.ok) throw new Error(r.error || 'No se pudo seguir.');
+      // Ese correo ya tiene cuenta con tarjeta: se suma desde la cuenta, no se abre otra (si no, al entrar aparece la cuenta nueva y no la de siempre).
+      if (res.status === 409 && r.cuenta) {
+        $('ya-cuenta').innerHTML = T.yaCuenta(modulo === 'concierge' ? '/cuenta/#plan/concierge' : '/cuenta/#plan');
+        $('ya-cuenta').hidden = false; b.disabled = false; b.textContent = txtSeguir; return;
+      }
+      if (!res.ok) throw new Error(r.error || T.sinRed);
     } catch (err) {
-      $('error1').textContent = err.message || 'Sin conexión. Intente de nuevo.';
-      b.disabled = false; b.textContent = 'Seguir a la tarjeta'; return;
+      $('error1').textContent = err.message || T.sinRed;
+      b.disabled = false; b.textContent = txtSeguir; return;
     }
     const p = modulo ? PLANES['m_' + modulo] : PLANES[datos.plan];
-    const cual = p.modulo ? `de ${p.nombre}` : `del plan ${p.nombre}`;
+    const precio = plata(p);
+    const cual = p.modulo ? T.de(p.nombre) : T.del(p.nombre);
     $('aviso-prueba').hidden = !String(r.publicKey).startsWith('onvo_test_');
-    $('r-plan').textContent = `${p.modulo ? p.nombre : 'Plan ' + p.nombre} · US$${p.usd} al mes`;
-    $('r-cobro').textContent = `Hoy: US$0. Primer cobro de US$${p.usd} el ${fecha(r.trialEnd)}.`;
+    $('r-plan').textContent = `${p.modulo ? p.nombre : T.plan(p.nombre)} · ${precio} ${T.alMes}`;
+    $('r-cobro').textContent = T.hoy(precio, fecha(r.trialEnd));
     $('paso1').hidden = true; $('paso2').hidden = false;
     window.scrollTo(0, 0);
 
     const g = $('guardar');
-    const listoParaOtra = () => { g.disabled = false; g.textContent = 'Guardar tarjeta y empezar la prueba'; };
+    const txtGuardar = g.textContent;
+    let reloj = null;
+    const listoParaOtra = () => { clearTimeout(reloj); g.disabled = false; g.textContent = txtGuardar; };
     const pago = onvo.pay({
       manualSubmit: true,
       publicKey: r.publicKey,
       paymentType: 'subscription',
       subscriptionId: r.subscriptionId,
       customerId: r.customerId,
-      locale: 'es',
-      onError: (d) => { $('error2').textContent = (d && d.message) || 'La tarjeta no pasó. Pruebe otra.'; listoParaOtra(); },
+      locale: EN ? 'en' : 'es',
+      onError: (d) => { $('error2').textContent = (d && d.message) || T.noPaso; listoParaOtra(); },
       onSuccess: async () => {
+        clearTimeout(reloj);
         $('error2').textContent = '';
         let estado = {};
         try {
           const res = await fetch(API + '/api/confirmado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: r.subscriptionId, altaToken: r.altaToken }) });
           estado = await res.json();
         } catch (_) { /* el webhook y Kevin lo ven igual */ }
-        $('l-texto').textContent = `Su prueba de 14 días ${cual} ya corre. El primer cobro de US$${p.usd} es el ${fecha(estado.trialEnd || r.trialEnd)}.`;
-        // Alta → su cuenta de Closer con la sesión ya abierta, en el paso de conectar WhatsApp.
+        $('l-texto').textContent = T.corre(cual, precio, fecha(estado.trialEnd || r.trialEnd));
+        // Alta → su cuenta con la sesión ya abierta, en el paso que sigue: WhatsApp para Closer, su web para Concierge. Nadie le escribe a mano.
+        const destino = modulo === 'concierge' ? '/cuenta/concierge/' : '/cuenta/#whatsapp';
+        $('l-sigue').textContent = modulo === 'concierge' ? T.sigueConcierge : modulo ? T.sigueModulo : T.sigueCloser;
+        $('l-cuenta').href = destino;
         if (estado.sesion) {
           try { localStorage.setItem('closer_sesion', estado.sesion); } catch (_) {}
-          $('l-cuenta').hidden = false;
-          setTimeout(() => { location.href = '/cuenta/#whatsapp'; }, 2500);
+          setTimeout(() => { location.href = destino; }, 3500);
         }
+        $('l-cuenta').hidden = false;
         $('paso2').hidden = true; $('paso3').hidden = false;
         window.scrollTo(0, 0);
       },
     });
     pago.render('#tarjeta');
-    g.onclick = () => { $('error2').textContent = ''; g.disabled = true; g.textContent = 'Guardando…'; pago.submitPayment(); };
+    // Si ONVO no contesta en 40 s (red mala o el procesador ocupado), el botón vuelve con un aviso en vez de quedarse en «Guardando…».
+    g.onclick = () => { $('error2').textContent = ''; g.disabled = true; g.textContent = T.guardando; clearTimeout(reloj); reloj = setTimeout(() => { $('error2').textContent = T.lento; listoParaOtra(); }, 40000); pago.submitPayment(); };
   });
 })();
 </script>
