@@ -397,6 +397,11 @@ window.CONCIERGE_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'h
   // Uno incrustado en la demo y la burbuja flotante, como la tendría cualquier tienda.
   cargar({ 'data-contenedor': '#demoChat', 'data-sugerencias': '' });
   setTimeout(function () { cargar({ 'data-globo': 'no' }); }, 50);
+  // Mientras la demo está en pantalla, la burbuja flotante se esconde: en celular tapaba el botón de enviar.
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    var flot = [].filter.call(document.querySelectorAll('[data-concierge]'), function (h) { return h.parentElement === document.body; })[0];
+    if (flot) flot.style.display = es[0].isIntersecting ? 'none' : '';
+  }, { threshold: 0.15 }).observe(document.getElementById('demoChat'));
 })();
 document.querySelectorAll('.preg button').forEach(function (b) {
   b.addEventListener('click', function () { if (window.ConciergeIncrustado) window.ConciergeIncrustado.enviar(b.dataset.q); });
