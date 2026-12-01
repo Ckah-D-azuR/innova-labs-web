@@ -181,11 +181,18 @@ input:focus{border-color:var(--blue);outline:none}
     // Producto 2 de Innova Labs, se vende solo (Kevin 1-dic): mismo camino de alta, su propio nombre.
     concierge: ['Concierge', 9, 3900],
     // Productos 3, 4 y 5 (Kevin 1-dic): Margin, Board y Dispatch. Se conectan a Shopify o WooCommerce desde su panel.
-    margin: ['Margin', 5, 2500], board: ['Board', 5, 2500], dispatch: ['Dispatch', 5, 2500] };
+    margin: ['Margin', 5, 2500], board: ['Board', 5, 2500], dispatch: ['Dispatch', 5, 2500],
+    // Cobros (Kevin 1-dic): Conciliador, Paylink, Doorstep y Bridge, US$5 / ₡2.500. Supply, la membresía de mayoreo, igual.
+    conciliador: ['Conciliador', 5, 2500], paylink: ['Paylink', 5, 2500], doorstep: ['Doorstep', 5, 2500], bridge: ['Bridge', 5, 2500], mayoreo: ['Supply', 5, 2500] };
   const PROPIOS = { concierge: { titulo: 'Concierge, by Innova Labs', texto: EN ? 'AI chat for your website · 1,000 chats a month · ' : 'Chat con IA para su web · 1.000 chats al mes · ', enlace: ['/concierge/', EN ? 'see Concierge' : 'ver Concierge'] },
     margin: { titulo: 'Margin, by Innova Labs', texto: EN ? 'Real profit: collected vs. lost, with product cost · ' : 'Ganancia real: lo cobrado contra lo caído, con costo de producto · ', enlace: ['/margin/', EN ? 'see Margin' : 'ver Margin'] },
     board: { titulo: 'Board, by Innova Labs', texto: EN ? 'Every morning, the decisions that move the most money · ' : 'Cada mañana, las decisiones que más plata mueven · ', enlace: ['/board/', EN ? 'see Board' : 'ver Board'] },
-    dispatch: { titulo: 'Dispatch, by Innova Labs', texto: EN ? 'Every order to your courier, with label and rescue of failed deliveries · ' : 'Cada pedido al courier, con guía y rescate de envíos caídos · ', enlace: ['/dispatch/', EN ? 'see Dispatch' : 'ver Dispatch'] } };
+    dispatch: { titulo: 'Dispatch, by Innova Labs', texto: EN ? 'Every order to your courier, with label and rescue of failed deliveries · ' : 'Cada pedido al courier, con guía y rescate de envíos caídos · ', enlace: ['/dispatch/', EN ? 'see Dispatch' : 'ver Dispatch']  },
+    conciliador: { titulo: 'Conciliador, by Innova Labs', texto: EN ? 'Every payment receipt checked before you ship · ' : 'Cada comprobante revisado antes de despachar · ', enlace: ['/conciliador/', EN ? 'see Conciliador' : 'ver Conciliador'] },
+    paylink: { titulo: 'Paylink, by Innova Labs', texto: EN ? 'Card payments in installments with no surcharge · ' : 'Cobre con tarjeta, en cuotas sin recargo · ', enlace: ['/paylink/', EN ? 'see Paylink' : 'ver Paylink'] },
+    doorstep: { titulo: 'Doorstep, by Innova Labs', texto: EN ? 'Buy now, pay on delivery, in your Shopify · ' : 'Comprar y pagar al recibir, en su Shopify · ', enlace: ['/doorstep/', EN ? 'see Doorstep' : 'ver Doorstep'] },
+    bridge: { titulo: 'Bridge, by Innova Labs', texto: EN ? 'Chat sales as orders in your Shopify · ' : 'Lo que vende por chat, como orden en su Shopify · ', enlace: ['/bridge/', EN ? 'see Bridge' : 'ver Bridge'] },
+    mayoreo: { titulo: 'Supply, by Innova Labs', texto: EN ? 'Wholesale and dropshipping from 1 unit · ' : 'Mayoreo y dropshipping desde 1 unidad · ', enlace: ['/mayoreo/', EN ? 'see Supply' : 'ver Supply'] } };
   const mq = String(qs0.get('modulo') || '').toLowerCase();
   const modulo = MODULOS[mq] ? mq : null;
   // Colones por defecto a quien está en Costa Rica; ?moneda= manda.
@@ -284,7 +291,7 @@ input:focus{border-color:var(--blue);outline:none}
         } catch (_) { /* el webhook y Kevin lo ven igual */ }
         $('l-texto').textContent = T.corre(cual, precio, fecha(estado.trialEnd || r.trialEnd));
         // Alta → su cuenta con la sesión ya abierta, en el paso que sigue: WhatsApp para Closer, su web para Concierge. Nadie le escribe a mano.
-        const destino = PROPIOS[modulo] ? `/cuenta/${modulo}/` : '/cuenta/#whatsapp';
+        const destino = ['conciliador', 'paylink', 'doorstep', 'bridge'].includes(modulo) ? '/cuenta/#cobros' : modulo === 'mayoreo' ? '/mayoreo/' : PROPIOS[modulo] ? `/cuenta/${modulo}/` : '/cuenta/#whatsapp';
         $('l-sigue').textContent = modulo === 'concierge' ? T.sigueConcierge : PROPIOS[modulo] ? T.sigueTienda : modulo ? T.sigueModulo : T.sigueCloser;
         $('l-cuenta').href = destino;
         if (estado.sesion) {
