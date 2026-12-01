@@ -113,6 +113,7 @@ input:focus{border-color:var(--blue);outline:none}
       <h1>¡Listo!</h1>
       <p class="sub" id="l-texto"></p>
       <p class="sub">En unos minutos le escribimos al WhatsApp para conectar su vendedor.</p>
+      <a class="btn" id="l-cuenta" href="/cuenta/#whatsapp" hidden style="width:auto;margin-top:6px">Ir a mi cuenta</a>
     </div>
   </section>
 </div></main>
@@ -120,7 +121,7 @@ input:focus{border-color:var(--blue);outline:none}
 <script src="https://sdk.onvopay.com/sdk.js"></script>
 <script>
 (() => {
-  const API = 'https://innova-labs-cobro.innovazone-cr.workers.dev';
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://innova-labs-cobro.innovazone-cr.workers.dev';
   const PLANES = { inicio: { nombre: 'Inicio', usd: 29 }, crecer: { nombre: 'Crecer', usd: 99 } };
   const $ = (id) => document.getElementById(id);
   const form = $('form');
@@ -192,10 +193,16 @@ input:focus{border-color:var(--blue);outline:none}
         $('error2').textContent = '';
         let estado = {};
         try {
-          const res = await fetch(API + '/api/confirmado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: r.subscriptionId }) });
+          const res = await fetch(API + '/api/confirmado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: r.subscriptionId, altaToken: r.altaToken }) });
           estado = await res.json();
         } catch (_) { /* el webhook y Kevin lo ven igual */ }
         $('l-texto').textContent = `Su prueba de 14 días ${cual} ya corre. El primer cobro de US$${p.usd} es el ${fecha(estado.trialEnd || r.trialEnd)}.`;
+        // Alta → su cuenta de Closer con la sesión ya abierta, en el paso de conectar WhatsApp.
+        if (estado.sesion) {
+          try { localStorage.setItem('closer_sesion', estado.sesion); } catch (_) {}
+          $('l-cuenta').hidden = false;
+          setTimeout(() => { location.href = '/cuenta/#whatsapp'; }, 2500);
+        }
         $('paso2').hidden = true; $('paso3').hidden = false;
         window.scrollTo(0, 0);
       },

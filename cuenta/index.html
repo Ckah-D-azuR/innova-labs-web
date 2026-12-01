@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi cuenta · Closer</title>
+<meta name="description" content="Su cuenta de Closer: chats, pedidos, su tienda, su plan y su WhatsApp.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F5F8FA; --card:#FFFFFF; --soft:#EEF4F8; --fg:#0F2233; --muted:#5F7482; --line:#E1E9EF;
+  --navy:#1B4F72; --blue:#2196D0; --sky:#0EA5E9; --wa:#1F9D55; --bad:#B42318; --warn:#92400E; --warnbg:#FEF3C7; --okbg:#E7F6EE;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --wa:#3DCB7A; --bad:#F97066; --warn:#FCD34D; --warnbg:#3A2A06; --okbg:#0E2E1E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --wa:#3DCB7A; --bad:#F97066; --warn:#FCD34D; --warnbg:#3A2A06; --okbg:#0E2E1E; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;margin:0;min-height:100vh}
+h1,h2,h3{font-family:var(--display);margin:0;color:var(--navy);text-wrap:balance;line-height:1.15}
+h1{font-size:1.55rem} h2{font-size:1.15rem} h3{font-size:1rem}
+p{margin:0}
+a{color:var(--blue)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .fino{font-size:.84rem;color:var(--muted)}
+.logo{display:inline-flex;align-items:center;color:var(--navy)}
+.lado a.logo svg{width:124px;height:30px}
+/* ---------- entrar ---------- */
+#entrar{max-width:440px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 16px 40px;display:flex;flex-direction:column;gap:22px}
+#entrar .tarjeta{gap:16px}
+/* ---------- marco ---------- */
+.marco{display:flex;min-height:100vh}
+.lado{display:none}
+.cabeza{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cabeza .tienda{font-weight:600;font-size:.9rem;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contenido{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:18px 16px calc(96px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;max-width:860px;width:100%;margin:0 auto}
+.abajo{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.abajo a,.lado a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;font-size:.72rem;color:var(--muted);text-decoration:none;font-weight:500}
+.abajo a svg,.lado a svg{width:22px;height:22px}
+.abajo a[aria-current="page"],.lado a[aria-current="page"]{color:var(--blue)}
+@media(min-width:900px){
+  .abajo{display:none}
+  .lado{display:flex;flex-direction:column;gap:4px;width:232px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh}
+  .lado .logo{padding:4px 10px 18px}
+  .lado a{flex-direction:row;gap:12px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .lado a[aria-current="page"]{background:var(--soft)}
+  .lado .pie{margin-top:auto;padding:10px 12px}
+  .cabeza .logo{display:none}
+  main{padding:28px 32px 48px}
+  h1{font-size:1.8rem}
+}
+/* ---------- piezas ---------- */
+.tarjeta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cifras{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:640px){.cifras{grid-template-columns:repeat(4,1fr)}}
+.cifra{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.cifra b{font-family:var(--display);font-size:1.7rem;color:var(--fg);font-variant-numeric:tabular-nums;line-height:1.1}
+.cifra span{font-size:.8rem;color:var(--muted)}
+.barra{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.barra.alta i{background:#D97706}
+.barras{display:flex;align-items:flex-end;gap:3px;height:70px}
+.barras i{flex:1;background:var(--sky);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:var(--blue);color:#fff;font-weight:600;padding:12px 18px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;min-height:44px}
+.btn.wa{background:var(--wa)}
+.btn.sec{background:transparent;color:var(--blue);border:1.5px solid var(--line)}
+.btn.peligro{background:transparent;color:var(--bad);border:1.5px solid var(--line)}
+.btn.ancho{width:100%}
+.btn[disabled]{opacity:.55;cursor:wait}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--navy);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--wa)} .chip.aviso{background:var(--warnbg);color:var(--warn)}
+.aviso-prueba{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:.85rem}
+label.c{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:.9rem}
+input,textarea,select{font:inherit;padding:11px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);width:100%;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none}
+.error{color:var(--bad);font-size:.9rem;min-height:1.2em}
+.ok-msg{color:var(--wa);font-size:.9rem}
+.codigo{letter-spacing:.5em;font-family:var(--display);font-size:1.6rem;text-align:center}
+/* chats */
+.lista{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lista a{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.lista a:last-child{border-bottom:0}
+.lista a:hover{background:var(--soft)}
+.lista .vista{color:var(--muted);font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hilo{display:flex;flex-direction:column;gap:8px;background:var(--soft);border-radius:16px;padding:14px}
+.m{max-width:86%;padding:9px 12px;border-radius:14px;font-size:.93rem;white-space:pre-wrap;word-wrap:break-word}
+.m.cliente{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-top-left-radius:4px}
+.m.closer{align-self:flex-end;background:#DCF3FD;color:#0F2233;border-top-right-radius:4px}
+:root[data-theme="dark"] .m.closer{background:#0E3A52;color:#E6EEF3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .m.closer{background:#0E3A52;color:#E6EEF3}}
+.m time{display:block;font-size:.7rem;color:var(--muted);margin-top:3px}
+.persona{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:3}
+@media(min-width:900px){.persona{bottom:16px}}
+/* tienda */
+.prod{display:grid;grid-template-columns:1fr 112px 40px;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.prod .det{grid-column:1/3}
+.quitar{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.3rem;min-height:44px}
+.horario{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;align-items:center}
+.horario label{font-size:.88rem;display:flex;gap:6px;align-items:center}
+.horario input[type=checkbox]{width:20px;min-height:20px}
+.guardar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:3}
+@media(min-width:900px){.guardar{bottom:16px}}
+/* plan */
+.opciones{display:grid;gap:10px}
+@media(min-width:640px){.opciones{grid-template-columns:1fr 1fr}.opciones.tres{grid-template-columns:repeat(3,1fr)}}
+.op{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.op.actual{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.op b{font-family:var(--display)}
+.precio{font-family:var(--display);font-weight:700;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.precio small{font-size:.8rem;color:var(--muted);font-weight:500}
+/* whatsapp */
+.pasos{display:flex;flex-direction:column;gap:0;counter-reset:p}
+.paso{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.paso:last-child{border-bottom:0}
+.paso .bola{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:var(--soft);color:var(--navy)}
+.paso.listo .bola{background:var(--wa);color:#fff}
+.copiar{display:flex;gap:8px}
+.copiar input{font-size:.82rem;font-family:ui-monospace,Menlo,monospace}
+.cargando{color:var(--muted);padding:30px 0;text-align:center}
+dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--fg)}
+dialog::backdrop{background:rgba(7,16,25,.55)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-inicio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></symbol>
+  <symbol id="i-chats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-tienda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 1c-1-.4-1.9-1.3-2.3-2.3l1-1-1-2L9 9.5z"/></symbol>
+  <symbol id="logo" viewBox="0 0 330 80"><text x="0" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="42" font-weight="700" fill="currentColor" letter-spacing="-1.2">Innova</text><rect x="152" y="14" width="118" height="52" rx="26" fill="#0EA5E9"/><text x="211" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">Labs</text></symbol>
+</svg>
+
+<!-- ================= ENTRAR ================= -->
+<section id="entrar" hidden>
+  <a class="logo" href="/" aria-label="Innova Labs"><svg height="34" width="140" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
+  <div>
+    <h1>Entrar a su cuenta de Closer</h1>
+    <p class="muted" style="margin-top:6px">Sin contraseña: le mandamos un código.</p>
+  </div>
+  <form class="tarjeta" id="f-destino" novalidate>
+    <label class="c">Correo o WhatsApp de la tienda<input name="destino" id="destino" autocomplete="email" inputmode="email" required placeholder="tienda@correo.com o 8888 8888"></label>
+    <p class="error" id="e-destino" role="alert"></p>
+    <button class="btn ancho" type="submit">Mandarme el código</button>
+    <p class="fino" id="canales-txt"></p>
+  </form>
+  <form class="tarjeta" id="f-codigo" novalidate hidden>
+    <p id="codigo-txt"></p>
+    <label class="c">Código de 6 números<input name="codigo" id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
+    <p class="aviso-prueba" id="codigo-local" hidden></p>
+    <p class="error" id="e-codigo" role="alert"></p>
+    <button class="btn ancho" type="submit">Entrar</button>
+    <button class="btn sec ancho" type="button" id="otro-dato">Usar otro correo o número</button>
+  </form>
+  <p class="fino">¿Todavía no tiene Closer? <a href="/suscribirse/">Pruébelo 14 días gratis</a>.</p>
+</section>
+
+<!-- ================= CUENTA ================= -->
+<div class="marco" id="app" hidden>
+  <nav class="lado" aria-label="Secciones">
+    <a class="logo" href="/" aria-label="Innova Labs"><svg height="30" width="124" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
+    <a href="#inicio" data-sec="inicio"><svg><use href="#i-inicio"/></svg>Inicio</a>
+    <a href="#chats" data-sec="chats"><svg><use href="#i-chats"/></svg>Conversaciones</a>
+    <a href="#tienda" data-sec="tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a>
+    <a href="#plan" data-sec="plan"><svg><use href="#i-plan"/></svg>Plan y cobro</a>
+    <a href="#whatsapp" data-sec="whatsapp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
+    <div class="pie"><p class="fino" id="lado-tienda"></p><button class="btn sec" style="margin-top:10px;width:100%" data-salir>Salir</button></div>
+  </nav>
+  <div class="contenido">
+    <header class="cabeza">
+      <a class="logo" href="/" aria-label="Innova Labs"><svg height="26" width="108" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
+      <span class="tienda" id="cab-tienda"></span>
+      <button class="btn sec" style="min-height:36px;padding:6px 12px;font-size:.85rem" data-salir>Salir</button>
+    </header>
+    <main id="vista" aria-live="polite"></main>
+  </div>
+  <nav class="abajo" aria-label="Secciones">
+    <a href="#inicio" data-sec="inicio"><svg><use href="#i-inicio"/></svg>Inicio</a>
+    <a href="#chats" data-sec="chats"><svg><use href="#i-chats"/></svg>Chats</a>
+    <a href="#tienda" data-sec="tienda"><svg><use href="#i-tienda"/></svg>Tienda</a>
+    <a href="#plan" data-sec="plan"><svg><use href="#i-plan"/></svg>Plan</a>
+    <a href="#whatsapp" data-sec="whatsapp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
+  </nav>
+</div>
+
+<dialog id="confirmar"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2 id="c-titulo"></h2><p id="c-texto" class="muted"></p><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no">Volver</button><button class="btn" value="si" id="c-si"></button></div></form></dialog>
+
+<script>
+(() => {
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const API = (LOCAL ? 'http://localhost:8787' : 'https://innova-labs-cobro.innovazone-cr.workers.dev') + '/api/cuenta/';
+  const $ = (id) => document.getElementById(id);
+  const vista = $('vista');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const leer = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+  let sesion = leer('closer_sesion');
+  let yo = null;
+
+  const miles = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const usd = (n) => 'US$' + (Number.isInteger(+n) ? n : Number(n).toFixed(2).replace('.', ','));
+  const crc = (n) => '₡' + miles(n);
+  const fecha = (iso, op) => iso ? new Date(iso).toLocaleDateString('es-CR', op || { day: 'numeric', month: 'long', timeZone: 'America/Costa_Rica' }) : '';
+  const hora = (iso) => iso ? new Date(iso).toLocaleString('es-CR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Costa_Rica' }) : '';
+
+  async function api(ruta, op = {}) {
+    const h = { 'Content-Type': 'application/json' };
+    if (sesion) h.Authorization = 'Bearer ' + sesion;
+    let res;
+    try { res = await fetch(API + ruta, { method: op.method || (op.body ? 'POST' : 'GET'), headers: h, body: op.body ? JSON.stringify(op.body) : undefined }); }
+    catch (_) { throw new Error('Sin conexión. Revise su internet e intente de nuevo.'); }
+    const d = await res.json().catch(() => ({}));
+    if (res.status === 401 && d.error === 'sesion') { salir(true); throw new Error('Su sesión venció. Entre de nuevo.'); }
+    if (!res.ok) throw new Error(d.error || 'Algo falló. Intente de nuevo.');
+    return d;
+  }
+
+  function confirmar(titulo, texto, si) {
+    const d = $('confirmar');
+    $('c-titulo').textContent = titulo; $('c-texto').textContent = texto; $('c-si').textContent = si;
+    d.showModal();
+    return new Promise((ok) => d.addEventListener('close', () => ok(d.returnValue === 'si'), { once: true }));
+  }
+
+  // ================= ENTRAR =================
+  let destinoActual = '';
+  function mostrarEntrar() {
+    $('app').hidden = true; $('entrar').hidden = false;
+    api('canales').then((c) => {
+      $('canales-txt').textContent = c.whatsapp && c.correo ? 'El código le llega por correo o por WhatsApp, según lo que escriba.'
+        : c.correo ? 'Por ahora el código le llega por correo.' : 'Por ahora el código le llega por WhatsApp.';
+    }).catch(() => {});
+  }
+  $('f-destino').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('e-destino').textContent = '';
+    const b = e.submitter || e.target.querySelector('button'); b.disabled = true;
+    destinoActual = $('destino').value.trim();
+    try {
+      const r = await api('codigo', { body: { destino: destinoActual } });
+      $('codigo-txt').textContent = r.canal === 'correo' ? `Si ${destinoActual} tiene una cuenta, le llegó un código al correo.` : `Si ${destinoActual} tiene una cuenta, le llegó un código por WhatsApp.`;
+      $('codigo-local').hidden = !r.codigo_local; $('codigo-local').textContent = r.codigo_local ? `Prueba local, sin correo: su código es ${r.codigo_local}` : '';
+      $('f-destino').hidden = true; $('f-codigo').hidden = false; $('codigo').focus();
+    } catch (err) { $('e-destino').textContent = err.message; }
+    b.disabled = false;
+  });
+  $('f-codigo').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('e-codigo').textContent = '';
+    const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+    try {
+      const r = await api('entrar', { body: { destino: destinoActual, codigo: $('codigo').value } });
+      sesion = r.sesion; guardar('closer_sesion', sesion);
+      $('codigo').value = ''; arrancar();
+    } catch (err) { $('e-codigo').textContent = err.message; }
+    b.disabled = false;
+  });
+  $('otro-dato').onclick = () => { $('f-codigo').hidden = true; $('f-destino').hidden = false; $('destino').focus(); };
+
+  async function salir(local) {
+    if (!local && sesion) api('salir', { body: {} }).catch(() => {});
+    sesion = null; yo = null; guardar('closer_sesion', null);
+    mostrarEntrar();
+  }
+  document.querySelectorAll('[data-salir]').forEach((b) => b.onclick = () => salir(false));
+
+  // ================= MARCO =================
+  async function arrancar() {
+    if (!sesion) return mostrarEntrar();
+    try { yo = await api('yo'); } catch (_) { return; }
+    $('entrar').hidden = true; $('app').hidden = false;
+    $('cab-tienda').textContent = yo.nombre;
+    $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`;
+    ir();
+  }
+  window.addEventListener('hashchange', () => { if (yo) ir(); });
+
+  const SECS = { inicio: verInicio, chats: verChats, chat: verChat, tienda: verTienda, plan: verPlan, whatsapp: verWhatsapp };
+  function ir() {
+    const [sec, ...resto] = (location.hash.slice(1) || 'inicio').split('/');
+    const fn = SECS[sec] || verInicio;
+    const marca = sec === 'chat' ? 'chats' : (SECS[sec] ? sec : 'inicio');
+    document.querySelectorAll('[data-sec]').forEach((a) => a.dataset.sec === marca ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    vista.innerHTML = '<p class="cargando">Cargando…</p>';
+    window.scrollTo(0, 0);
+    fn(decodeURIComponent(resto.join('/'))).catch((err) => { vista.innerHTML = `<div class="tarjeta"><p class="error">${esc(err.message)}</p><button class="btn sec" onclick="location.reload()">Reintentar</button></div>`; });
+  }
+  const etiquetaPlan = () => yo.plan.modulo ? yo.plan.nombre : 'Plan ' + yo.plan.nombre;
+  const avisoPrueba = () => yo && yo.modo !== 'live' ? '<p class="aviso-prueba">Modo de prueba: no se cobra nada real.</p>' : '';
+
+  // ================= INICIO =================
+  async function verInicio() {
+    const d = await api('inicio');
+    const pct = d.chats_tope ? Math.min(100, (d.chats_usados / d.chats_tope) * 100) : 0;
+    const max = Math.max(1, ...d.por_dia.map((x) => x.chats));
+    const mesNombre = new Date(d.mes + '-15').toLocaleDateString('es-CR', { month: 'long' });
+    vista.innerHTML = `${avisoPrueba()}
+      <div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted" style="margin-top:4px">Así va Closer en ${esc(mesNombre)}.</p></div>
+      <section class="tarjeta">
+        <div class="fila"><h2>Chats del mes</h2><span class="chip">${esc(etiquetaPlan())}</span></div>
+        <p><b class="num" style="font-family:var(--display);font-size:2rem">${miles(d.chats_usados)}</b> <span class="muted num">de ${miles(d.chats_tope)}</span></p>
+        <div class="barra ${pct >= 80 ? 'alta' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="${d.chats_tope}" aria-valuenow="${d.chats_usados}"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <p class="fino">${miles(d.chats_plan)} del plan${d.chats_extra ? ` + ${miles(d.chats_extra)} de paquetes` : ''}. ${pct >= 80 ? '<b style="color:var(--warn)">Le queda poco.</b> <a href="#plan">Sumar chats</a>' : 'Se reinicia el 1 de cada mes.'}</p>
+      </section>
+      <div class="cifras">
+        <div class="cifra"><b>${miles(d.pedidos)}</b><span>Pedidos tomados</span></div>
+        <div class="cifra"><b>${miles(d.ventas)}</b><span>Ventas cerradas</span></div>
+        <div class="cifra"><b>${d.respuesta_mediana_s == null ? '—' : String(d.respuesta_mediana_s).replace('.', ',') + ' s'}</b><span>Tiempo de respuesta</span></div>
+        <div class="cifra"><b>${miles(d.respuestas)}</b><span>Respuestas enviadas</span></div>
+      </div>
+      <section class="tarjeta">
+        <h2>Chats por día</h2>
+        ${d.por_dia.length ? `<div class="barras" role="img" aria-label="Chats por día en los últimos 30 días">${d.por_dia.map((x) => `<i title="${esc(x.dia)}: ${x.chats}" style="height:${(x.chats / max) * 100}%"></i>`).join('')}</div>
+        <div class="fila fino"><span>${esc(fecha(d.por_dia[0].dia + 'T12:00:00Z', { day: 'numeric', month: 'short' }))}</span><span>hoy</span></div>`
+        : '<p class="muted">Todavía no hay chats. Cuando conecte su WhatsApp, aquí verá cada día.</p> <a class="btn wa" href="#whatsapp">Conectar WhatsApp</a>'}
+      </section>
+      <p class="fino">Tiempo de respuesta: la mitad de las respuestas salió en ese tiempo o menos, desde que Closer toma el mensaje.</p>`;
+  }
+
+  // ================= CONVERSACIONES =================
+  async function verChats() {
+    const d = await api('chats');
+    const fila = (c) => `<a href="#chat/${encodeURIComponent(c.id)}">
+        <div class="fila"><b class="num">${esc(c.telefono)}</b><span class="fino">${esc(hora(c.ultimo))}</span></div>
+        <span class="vista">${esc(c.vista) || '…'}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${c.venta ? '<span class="chip ok">Venta</span>' : ''}${c.pedido ? '<span class="chip ok">Pedido</span>' : ''}${c.con_persona ? '<span class="chip aviso">Con una persona</span>' : ''}</div>
+      </a>`;
+    vista.innerHTML = `<div><h1>Conversaciones</h1><p class="muted" style="margin-top:4px">Lo que Closer habló con sus clientes. Solo lectura.</p></div>
+      ${d.chats.length ? `<div class="lista" id="lista">${d.chats.map(fila).join('')}</div>${d.mas ? '<button class="btn sec" id="mas">Ver más</button>' : ''}`
+        : '<div class="tarjeta"><p class="muted">Todavía no hay conversaciones.</p><a class="btn wa" href="#whatsapp">Conectar WhatsApp</a></div>'}`;
+    let ultimo = d.chats.length ? d.chats[d.chats.length - 1].ultimo : null;
+    const mas = $('mas');
+    if (mas) mas.onclick = async () => {
+      mas.disabled = true;
+      const m = await api('chats?antes=' + encodeURIComponent(ultimo));
+      $('lista').insertAdjacentHTML('beforeend', m.chats.map(fila).join(''));
+      if (m.chats.length) ultimo = m.chats[m.chats.length - 1].ultimo;
+      if (!m.mas) mas.remove(); else mas.disabled = false;
+    };
+  }
+  async function verChat(id) {
+    const d = await api('chat?id=' + encodeURIComponent(id));
+    const pintar = () => {
+      vista.innerHTML = `<a href="#chats" class="fino" style="text-decoration:none">← Conversaciones</a>
+        <div class="fila"><h1 class="num">${esc(d.telefono)}</h1>${d.con_persona ? '<span class="chip aviso">Con una persona</span>' : '<span class="chip ok">Closer contesta</span>'}</div>
+        <div class="hilo">${d.mensajes.map((m) => `<div class="m ${m.de}">${esc(m.texto)}<time>${m.de === 'closer' ? 'Closer · ' : ''}${esc(hora(m.ts))}</time></div>`).join('')}</div>
+        <div class="persona tarjeta">
+          ${d.con_persona
+            ? `<p>Desde el ${esc(hora(d.persona_desde))} Closer no le contesta a este cliente. Escríbale usted desde su WhatsApp.</p><button class="btn sec ancho" id="pers">Devolver el chat a Closer</button>`
+            : `<p class="muted">¿Quiere atender este chat usted? Closer deja de contestarle hasta que lo devuelva.</p><button class="btn ancho" id="pers">Pasar a una persona</button>`}
+          <p class="error" id="e-pers" role="alert"></p>
+        </div>`;
+      $('pers').onclick = async () => {
+        const activar = !d.con_persona;
+        if (activar && !(await confirmar('Pasar a una persona', 'Closer deja de contestarle a este cliente. Usted le escribe desde el WhatsApp de la tienda.', 'Pasar'))) return;
+        $('pers').disabled = true;
+        try { const r = await api('persona', { body: { chat_id: id, activo: activar } }); d.con_persona = r.con_persona; d.persona_desde = new Date().toISOString(); pintar(); }
+        catch (err) { $('e-pers').textContent = err.message; $('pers').disabled = false; }
+      };
+    };
+    pintar();
+  }
+
+  // ================= MI TIENDA =================
+  const DIAS = [['lun', 'Lun'], ['mar', 'Mar'], ['mie', 'Mié'], ['jue', 'Jue'], ['vie', 'Vie'], ['sab', 'Sáb'], ['dom', 'Dom']];
+  async function verTienda() {
+    const f = await api('tienda');
+    let version = f.version;
+    const prod = (p = {}) => `<div class="prod">
+        <input aria-label="Producto" placeholder="Producto" value="${esc(p.nombre)}" data-k="nombre">
+        <input aria-label="Precio en colones" placeholder="₡ precio" inputmode="numeric" value="${p.precio != null ? miles(p.precio) : ''}" data-k="precio">
+        <button type="button" class="quitar" aria-label="Quitar producto" data-quitar>×</button>
+        <input class="det" aria-label="Detalle" placeholder="Detalle: tallas, colores, garantía…" value="${esc(p.detalle)}" data-k="detalle">
+        <label class="fino" style="display:flex;gap:6px;align-items:center;grid-column:3;justify-self:center" title="Disponible"><input type="checkbox" data-k="disponible" ${p.disponible === false ? '' : 'checked'} style="width:20px;min-height:20px" aria-label="Disponible"></label>
+      </div>`;
+    const zona = (z = {}) => `<div class="prod">
+        <input aria-label="Zona" placeholder="Zona, ej. GAM" value="${esc(z.nombre)}" data-k="nombre">
+        <input aria-label="Costo del envío" placeholder="₡ costo" inputmode="numeric" value="${z.precio != null ? miles(z.precio) : ''}" data-k="precio">
+        <button type="button" class="quitar" aria-label="Quitar zona" data-quitar>×</button>
+        <input class="det" aria-label="Tiempo de entrega" placeholder="Tiempo de entrega, ej. 1 a 2 días" value="${esc(z.dias)}" data-k="dias">
+      </div>`;
+    const h = (f.horario && f.horario.dias) || {};
+    vista.innerHTML = `<div><h1>Mi tienda</h1><p class="muted" style="margin-top:4px">Lo que Closer sabe de su tienda. Lo que no esté aquí, Closer no lo promete.</p></div>
+      <form id="f-tienda" style="display:flex;flex-direction:column;gap:16px" novalidate>
+        <section class="tarjeta"><div class="fila"><h2>Productos y precios</h2><span class="fino">✓ = disponible</span></div>
+          <div id="prods">${(f.productos.length ? f.productos : [{}]).map(prod).join('')}</div>
+          <button type="button" class="btn sec" id="mas-prod">Agregar producto</button></section>
+        <section class="tarjeta"><h2>Envíos</h2>
+          <div id="zonas">${((f.envios.zonas || []).length ? f.envios.zonas : [{}]).map(zona).join('')}</div>
+          <button type="button" class="btn sec" id="mas-zona">Agregar zona</button>
+          <label class="fino" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="contra" ${f.envios.contra_entrega ? 'checked' : ''} style="width:20px;min-height:20px"> Aceptamos pago contra entrega</label>
+          <label class="c">Retiro en tienda<input id="retiro" placeholder="Dirección, si se puede retirar" value="${esc(f.envios.retiro)}"></label>
+          <label class="c">Algo más de los envíos<input id="nota-envio" value="${esc(f.envios.nota)}"></label></section>
+        <section class="tarjeta"><h2>Horario de atención</h2><p class="fino">Cuándo hay una persona en la tienda. Closer contesta siempre.</p>
+          <div class="horario">${DIAS.map(([k, n]) => `<label><input type="checkbox" data-dia="${k}" ${h[k] ? 'checked' : ''}>${n}</label>
+            <input aria-label="${n} desde" data-desde="${k}" value="${esc(h[k] ? h[k][0] : '8:00')}" inputmode="numeric">
+            <input aria-label="${n} hasta" data-hasta="${k}" value="${esc(h[k] ? h[k][1] : '17:00')}" inputmode="numeric">`).join('')}</div>
+          <label class="c">Fuera de horario, Closer dice<input id="fuera" placeholder="Ej. una persona le escribe mañana a partir de las 8" value="${esc(f.horario.fuera_de_horario)}"></label></section>
+        <section class="tarjeta"><h2>Pagos y otros datos</h2>
+          <label class="c">Formas de pago<input id="pagos" placeholder="SINPE Móvil, tarjeta, efectivo…" value="${esc(f.pagos)}"></label>
+          <label class="c">Otros datos que Closer debe saber<textarea id="notas" placeholder="Garantía, cambios, dirección, redes…">${esc(f.notas)}</textarea></label></section>
+        <div class="guardar tarjeta" style="padding:12px 14px"><div class="fila"><span class="fino" id="t-estado">${f.actualizada ? 'Guardado el ' + esc(hora(f.actualizada)) : 'Sin guardar todavía'}</span><button class="btn" type="submit">Guardar</button></div><p class="error" id="e-tienda" role="alert"></p></div>
+      </form>`;
+    const quitar = (e) => { if (e.target.matches('[data-quitar]')) e.target.closest('.prod').remove(); };
+    $('prods').onclick = quitar; $('zonas').onclick = quitar;
+    $('mas-prod').onclick = () => { $('prods').insertAdjacentHTML('beforeend', prod()); $('prods').lastElementChild.querySelector('input').focus(); };
+    $('mas-zona').onclick = () => { $('zonas').insertAdjacentHTML('beforeend', zona()); $('zonas').lastElementChild.querySelector('input').focus(); };
+    const filas = (cont) => [...$(cont).querySelectorAll('.prod')].map((r) => Object.fromEntries([...r.querySelectorAll('[data-k]')].map((i) => [i.dataset.k, i.type === 'checkbox' ? i.checked : i.value])));
+    $('f-tienda').onsubmit = async (e) => {
+      e.preventDefault(); $('e-tienda').textContent = '';
+      const b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Guardando…';
+      const dias = {};
+      DIAS.forEach(([k]) => { dias[k] = vista.querySelector(`[data-dia="${k}"]`).checked ? [vista.querySelector(`[data-desde="${k}"]`).value.trim(), vista.querySelector(`[data-hasta="${k}"]`).value.trim()] : null; });
+      try {
+        const r = await api('tienda', { method: 'PUT', body: {
+          version, productos: filas('prods').filter((p) => p.nombre.trim()), pagos: $('pagos').value, notas: $('notas').value,
+          envios: { zonas: filas('zonas').filter((z) => z.nombre.trim()), contra_entrega: $('contra').checked, retiro: $('retiro').value, nota: $('nota-envio').value },
+          horario: { dias, fuera_de_horario: $('fuera').value },
+        } });
+        version = r.version; $('t-estado').innerHTML = '<span class="ok-msg">Guardado. Closer lo usa desde el próximo mensaje.</span>';
+      } catch (err) { $('e-tienda').textContent = err.message; }
+      b.disabled = false; b.textContent = 'Guardar';
+    };
+  }
+
+  // ================= PLAN Y COBRO =================
+  async function verPlan() {
+    const d = await api('plan');
+    const enCRC = d.plan.moneda === 'CRC';
+    const precioPlan = (p) => enCRC ? `${crc(p.crc)}<small> /mes</small>` : `${usd(p.usd)}<small> /mes</small>`;
+    const PL = [{ clave: 'inicio', nombre: 'Inicio', usd: 29, crc: 12900, chats: 500, txt: '500 chats al mes · las 9 funciones de Closer' }, { clave: 'crecer', nombre: 'Crecer', usd: 99, crc: 44900, chats: 1000, txt: '1.000 chats al mes · todo lo de Inicio' }];
+    const estadoTxt = d.estado === 'trialing' ? `<span class="chip">En prueba hasta el ${esc(fecha(d.prueba_hasta))}</span>`
+      : d.estado === 'active' ? '<span class="chip ok">Al día</span>' : d.estado === 'past_due' ? '<span class="chip aviso">Cobro pendiente</span>'
+      : d.estado === 'canceled' || d.plan.clave === 'gratis' ? '<span class="chip">Gratis</span>' : `<span class="chip">${esc(d.estado)}</span>`;
+    const t = d.tarjeta;
+    const incl = d.funciones.incluidas === 'todas';
+    vista.innerHTML = `${d.modo_prueba ? '<p class="aviso-prueba">Modo de prueba: no se cobra nada real.</p>' : ''}
+      <h1>Plan y cobro</h1>
+      <section class="tarjeta">
+        <div class="fila"><div><p class="fino">Su plan</p><h2 style="font-size:1.4rem">${esc(d.plan.nombre)}</h2></div>${estadoTxt}</div>
+        <p class="precio">${d.plan.clave === 'gratis' ? 'US$0<small> /mes</small>' : precioPlan(d.plan)}</p>
+        <p class="muted">${miles(d.plan.chats)} chats al mes${incl ? ' · las 9 funciones de Closer' : ''}</p>
+        ${d.cancela_al_final ? `<p class="aviso-prueba">Pidió cancelar. Closer sigue igual hasta el ${esc(fecha(d.estado === 'trialing' ? d.prueba_hasta : d.proximo_cobro?.fecha || d.prueba_hasta))} y después pasa a Gratis.</p>` : ''}
+        ${d.proximo_cobro ? `<p>Próximo cobro: <b>${enCRC ? crc(d.plan.crc) : usd(d.proximo_cobro.usd)}</b> el <b>${esc(fecha(d.proximo_cobro.fecha))}</b>.</p>` : ''}
+        ${(() => { const ex = d.modulos_extra.filter((m) => !m.cancela_al_final); const s = ex.reduce((a, m) => a + (m.usd || 0), 0); return ex.length ? `<p class="muted">Más ${usd(s)} al mes de ${ex.length === 1 ? 'la función aparte' : ex.length + ' funciones aparte'}, cada una con su fecha.</p>` : ''; })()}
+        ${d.falla_desde ? '<p class="error">El último cobro no pasó. Revise su tarjeta: a los 7 días sin pago, la cuenta pasa a Gratis.</p>' : ''}
+        <div class="fila" style="border-top:1px solid var(--line);padding-top:12px"><span>${t ? `Tarjeta ${esc((t.marca || '').toUpperCase())} •••• ${esc(t.ultimos4)}${t.vence ? ' · vence ' + esc(t.vence) : ''}` : 'Sin tarjeta guardada'}</span></div>
+      </section>
+
+      <section class="tarjeta">
+        <div class="fila"><h2>Chats de este mes</h2><span class="num muted">${miles(d.saldo.chats_total)} en total</span></div>
+        <p class="fino">${miles(d.saldo.chats_plan)} del plan${d.saldo.chats_extra ? ` + ${miles(d.saldo.chats_extra)} de paquetes` : ''}. Los paquetes valen solo el mes en que se pagan.</p>
+        <div class="opciones tres">${d.paquetes.map((p) => `<div class="op"><b>+${miles(p.chats)} chats</b><span class="precio">${enCRC ? crc(p.crc) : usd(p.usd)}</span>
+          ${p.antes_usd && !enCRC ? `<span class="fino"><s>${usd(p.antes_usd)}</s> · ahorra ${p.ahorro_pct} %</span>` : ''}
+          <button class="btn sec" data-paq="${p.chats}">Comprar</button></div>`).join('')}</div>
+        <p class="error" id="e-paq" role="alert"></p>
+        ${d.paquetes_comprados.length ? `<p class="fino">Comprados: ${d.paquetes_comprados.map((x) => `+${miles(x.chats)} el ${esc(fecha(x.pagado_en))}`).join(' · ')}</p>` : ''}
+      </section>
+
+      <section class="tarjeta">
+        <h2>Cambiar de plan</h2>
+        <div class="opciones">${PL.map((p) => `<div class="op ${d.plan.clave === p.clave ? 'actual' : ''}"><b>${p.nombre}</b><span class="precio">${precioPlan(p)}</span><span class="fino">${p.txt}</span>
+          ${d.plan.clave === p.clave ? '<span class="chip ok" style="align-self:flex-start">Su plan</span>' : `<button class="btn ${p.clave === 'inicio' && !incl ? '' : 'sec'}" data-plan="${p.clave}">Pasar a ${p.nombre}</button>`}</div>`).join('')}</div>
+        <p class="fino">El cambio rige ya. El precio nuevo se cobra cuando termina lo que ya pagó o su prueba: nunca se cobra doble.</p>
+        <p class="error" id="e-plan" role="alert"></p>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Funciones</h2>
+        ${incl ? '<p class="muted">Su plan trae las 9 funciones de Closer.</p>' : `
+          <p class="muted">Tiene: ${d.funciones.incluidas.map((k) => esc((d.catalogo_modulos.find((m) => m.clave === k) || {}).nombre || k)).join(', ') || 'ninguna'}. Cada función suelta trae 14 días gratis.</p>
+          <div class="opciones">${d.catalogo_modulos.filter((m) => d.funciones.pueden_sumarse.includes(m.clave)).map((m) => `<div class="op"><b>${esc(m.nombre)}</b><span class="precio">${enCRC ? crc(m.crc) : usd(m.usd)}<small> /mes</small></span><button class="btn sec" data-mod="${m.clave}">Agregar</button></div>`).join('')}</div>
+          ${d.modulos_extra.length ? `<div class="pasos">${d.modulos_extra.map((m) => `<div class="fila" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(m.nombre)} · ${usd(m.usd)}/mes${m.cancela_al_final ? ' · <span class="chip aviso">se quita al final del mes</span>' : m.estado === 'trialing' ? ` · <span class="chip">prueba hasta ${esc(fecha(m.prueba_hasta))}</span>` : ''}</span>
+            ${m.cancela_al_final ? `<button class="btn sec" data-modq="${m.modulo}" data-deshacer="1">Mantener</button>` : `<button class="btn peligro" data-modq="${m.modulo}">Quitar</button>`}</div>`).join('')}</div>` : ''}
+          <p class="fino">Closer completo, con las 9, es el plan Inicio: ${enCRC ? crc(12900) : usd(29)} al mes.</p>`}
+        <p class="error" id="e-mod" role="alert"></p>
+      </section>
+
+      ${d.plan.clave === 'gratis' ? '' : `<section class="tarjeta">
+        <h2>Cancelar</h2>
+        ${d.cancela_al_final
+          ? '<p class="muted">Ya pidió cancelar. ¿Cambió de idea?</p><button class="btn sec" id="cancelar" data-deshacer="1">Seguir con Closer</button>'
+          : `<p class="muted">Sin permanencia. Closer sigue hasta el ${esc(fecha(d.estado === 'trialing' ? d.prueba_hasta : d.proximo_cobro?.fecha))} y después su cuenta pasa a Gratis, con 50 chats al mes. No se le cobra más.</p><button class="btn peligro" id="cancelar">Cancelar mi plan</button>`}
+        <p class="error" id="e-cancelar" role="alert"></p>
+      </section>`}`;
+
+    vista.querySelectorAll('[data-paq]').forEach((b) => b.onclick = async () => {
+      b.disabled = true; $('e-paq').textContent = '';
+      try { const r = await api('paquete', { body: { chats: Number(b.dataset.paq) } }); location.href = r.url; }
+      catch (err) { $('e-paq').textContent = err.message; b.disabled = false; }
+    });
+    vista.querySelectorAll('[data-plan]').forEach((b) => b.onclick = async () => {
+      const p = PL.find((x) => x.clave === b.dataset.plan);
+      if (!(await confirmar(`Pasar a ${p.nombre}`, `Desde hoy tiene ${miles(p.chats)} chats al mes. El primer cobro de ${enCRC ? crc(p.crc) : usd(p.usd)} es cuando termine lo que ya pagó o su prueba.`, 'Cambiar'))) return;
+      b.disabled = true; $('e-plan').textContent = '';
+      try { await api('cambiar', { body: { plan: p.clave } }); yo = await api('yo'); $('cab-tienda').textContent = yo.nombre; $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`; verPlan(); }
+      catch (err) { $('e-plan').textContent = err.message; b.disabled = false; }
+    });
+    vista.querySelectorAll('[data-mod]').forEach((b) => b.onclick = async () => {
+      const m = d.catalogo_modulos.find((x) => x.clave === b.dataset.mod);
+      if (!(await confirmar(`Agregar ${m.nombre}`, `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes con su tarjeta guardada. Puede quitarla cuando quiera.`, 'Agregar'))) return;
+      b.disabled = true; $('e-mod').textContent = '';
+      try { await api('modulo', { body: { modulo: m.clave } }); verPlan(); } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
+    });
+    vista.querySelectorAll('[data-modq]').forEach((b) => b.onclick = async () => {
+      const deshacer = b.dataset.deshacer === '1';
+      if (!deshacer && !(await confirmar('Quitar función', 'Sigue activa hasta el final del mes que ya pagó. Después no se le cobra más.', 'Quitar'))) return;
+      b.disabled = true; $('e-mod').textContent = '';
+      try { await api('modulo', { body: { modulo: b.dataset.modq, accion: 'quitar', deshacer } }); verPlan(); } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
+    });
+    const c = $('cancelar');
+    if (c) c.onclick = async () => {
+      const deshacer = c.dataset.deshacer === '1';
+      if (!deshacer && !(await confirmar('Cancelar su plan', 'Closer sigue igual hasta el final de lo que ya pagó o de su prueba. Después su cuenta pasa a Gratis y no se le cobra más.', 'Sí, cancelar'))) return;
+      c.disabled = true; $('e-cancelar').textContent = '';
+      try { await api('cancelar', { body: { deshacer } }); verPlan(); } catch (err) { $('e-cancelar').textContent = err.message; c.disabled = false; }
+    };
+  }
+
+  // ================= WHATSAPP =================
+  async function verWhatsapp() {
+    const d = await api('whatsapp');
+    const ok = Object.fromEntries(d.pasos.map((p) => [p.clave, p.listo]));
+    const chip = d.estado === 'activo' ? '<span class="chip ok">Closer contesta</span>' : d.estado === 'conectado' ? '<span class="chip">Conectado, sin activar</span>' : '<span class="chip aviso">Sin conectar</span>';
+    const paso = (n, listo, titulo, cuerpo) => `<div class="paso ${listo ? 'listo' : ''}"><span class="bola">${listo ? '✓' : n}</span><div style="display:flex;flex-direction:column;gap:8px"><h3>${titulo}</h3>${cuerpo}</div></div>`;
+    const copiar = (id, v) => `<div class="copiar"><input id="${id}" readonly value="${esc(v)}" aria-label="Para copiar"><button type="button" class="btn sec" data-copiar="${id}">Copiar</button></div>`;
+    vista.innerHTML = `<div class="fila"><h1>Conectar WhatsApp</h1>${chip}</div>
+      ${d.numero ? `<p class="muted">Número conectado: <b class="num">${esc(d.numero)}</b>${d.nombre ? ' · ' + esc(d.nombre) : ''}</p>` : '<p class="muted">Closer contesta desde el WhatsApp de siempre de su tienda. Son 4 pasos.</p>'}
+      <section class="tarjeta pasos">
+        ${paso(1, ok.datos, 'Su número en WhatsApp Business de Meta', `<p class="muted">En <a href="https://business.facebook.com/wa/manage/phone-numbers/" target="_blank" rel="noopener">WhatsApp Manager</a> abra su número y copie el «Identificador del número de teléfono» y el de la cuenta. En <a href="https://business.facebook.com/settings/system-users" target="_blank" rel="noopener">Usuarios del sistema</a> genere un token con permiso whatsapp_business_messaging.</p>
+          <form id="f-wa" style="display:flex;flex-direction:column;gap:10px" novalidate>
+            <label class="c">Identificador del número<input id="pid" inputmode="numeric" value="${esc(d.phone_number_id)}" placeholder="Ej. 1234567890123456"></label>
+            <label class="c">Identificador de la cuenta de WhatsApp Business<input id="waba" inputmode="numeric" value="${esc(d.waba_id)}"></label>
+            <label class="c">Token de Meta<input id="tok" type="password" autocomplete="off" placeholder="${ok.token ? 'Ya guardado. Pegue otro solo para cambiarlo.' : 'Pegue aquí el token'}"></label>
+            <p class="fino">El token se guarda aparte, solo para que Closer conteste, y esta página no lo vuelve a mostrar.</p>
+            <p class="error" id="e-wa" role="alert">${d.ultimo_error && !ok.datos ? 'Meta no aceptó los últimos datos.' : ''}</p>
+            <button class="btn wa" type="submit">Revisar y conectar</button>
+          </form>`)}
+        ${paso(2, ok.token && ok.datos, 'Webhook en su app de Meta', ok.token && d.verify_token
+          ? `<p class="muted">En su app de Meta, en WhatsApp → Configuración, pegue esta URL y este token de verificación, y suscríbase a «messages».</p>${copiar('wh-url', d.webhook_url)}${copiar('wh-tok', d.verify_token)}`
+          : '<p class="muted">Aparece cuando termine el paso 1.</p>')}
+        ${paso(3, ok.webhook, 'Primer mensaje', ok.webhook ? `<p class="muted">Último mensaje recibido el ${esc(hora(d.ultimo_mensaje))}</p>` : '<p class="muted">Escríbale un «hola» a su número desde otro celular. Cuando llegue, este paso queda listo.</p>')}
+        ${paso(4, ok.activo, 'Closer contestando', ok.activo ? '<p class="muted">Closer ya contesta a sus clientes.</p>' : '<p class="muted">Revisamos que todo esté bien y encendemos Closer. Le avisamos por WhatsApp. Mientras tanto, llene <a href="#tienda">Mi tienda</a>.</p>')}
+      </section>`;
+    vista.querySelectorAll('[data-copiar]').forEach((b) => b.onclick = () => { const i = $(b.dataset.copiar); i.select(); navigator.clipboard?.writeText(i.value).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); }).catch(() => {}); });
+    $('f-wa').onsubmit = async (e) => {
+      e.preventDefault(); $('e-wa').textContent = '';
+      const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Revisando con Meta…';
+      try { await api('whatsapp', { body: { phone_number_id: $('pid').value, waba_id: $('waba').value, token: $('tok').value } }); verWhatsapp(); }
+      catch (err) { $('e-wa').textContent = err.message; b.disabled = false; b.textContent = 'Revisar y conectar'; }
+    };
+  }
+
+  arrancar();
+})();
+</script>
+</body>
+</html>
