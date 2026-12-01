@@ -151,6 +151,7 @@ input:focus{border-color:var(--blue);outline:none}
     sigueCloser: 'Next: connect your WhatsApp in your account. It takes about 5 minutes and Closer turns on by itself.',
     sigueConcierge: 'Next: paste your website address in your account. Concierge reads it and gives you one line to paste.',
     sigueModulo: 'Next: connect your WhatsApp in your account so it starts working.',
+    sigueTienda: 'Next: connect your Shopify or WooCommerce store in your account. One click and it starts working.',
     yaCuenta: (u) => `That email already has an account. <a href="${u}">Sign in to your account</a> and add it there, so everything stays in one place.`,
     suelta: 'Single Closer feature · ', verCompleto: 'see full Closer', fecha: 'in 14 days', ph: '+1 415 555 0101',
   } : {
@@ -161,6 +162,7 @@ input:focus{border-color:var(--blue);outline:none}
     sigueCloser: 'Lo llevamos a su cuenta para conectar su WhatsApp: son unos 5 minutos y Closer se enciende solo.',
     sigueConcierge: 'Lo llevamos a su cuenta: pegue la dirección de su web y Concierge le da una línea para pegar.',
     sigueModulo: 'Lo llevamos a su cuenta para conectar su WhatsApp y que empiece a trabajar.',
+    sigueTienda: 'Lo llevamos a su cuenta para conectar su Shopify o WooCommerce. Con un toque empieza a trabajar.',
     yaCuenta: (u) => `Ese correo ya tiene cuenta. <a href="${u}">Entre a su cuenta</a> y súmelo ahí, así todo queda en un solo lugar.`,
     suelta: 'Función suelta de Closer · ', verCompleto: 'ver Closer completo', fecha: 'dentro de 14 días', ph: '8888 8888',
   };
@@ -176,8 +178,13 @@ input:focus{border-color:var(--blue);outline:none}
     atencion: ['Atención y garantías', 9, 3900], cobro: ['Cobra desde el chat', 9, 3900], conexion: ['Conexión con Shopify o Kommo', 9, 3900],
     reporte: ['Reporte de ventas', 5, 2500], ubicacion: ['Botón de ubicación', 5, 2500], panel: ['Panel de chats y pedidos', 5, 2500],
     // Producto 2 de Innova Labs, se vende solo (Kevin 1-dic): mismo camino de alta, su propio nombre.
-    concierge: ['Concierge', 9, 3900] };
-  const PROPIOS = { concierge: { titulo: 'Concierge, by Innova Labs', texto: EN ? 'AI chat for your website · 1,000 chats a month · ' : 'Chat con IA para su web · 1.000 chats al mes · ', enlace: ['/concierge/', EN ? 'see Concierge' : 'ver Concierge'] } };
+    concierge: ['Concierge', 9, 3900],
+    // Productos 3, 4 y 5 (Kevin 1-dic): Margin, Board y Dispatch. Se conectan a Shopify o WooCommerce desde su panel.
+    margin: ['Margin', 9, 3900], board: ['Board', 9, 3900], dispatch: ['Dispatch', 15, 6900] };
+  const PROPIOS = { concierge: { titulo: 'Concierge, by Innova Labs', texto: EN ? 'AI chat for your website · 1,000 chats a month · ' : 'Chat con IA para su web · 1.000 chats al mes · ', enlace: ['/concierge/', EN ? 'see Concierge' : 'ver Concierge'] },
+    margin: { titulo: 'Margin, by Innova Labs', texto: EN ? 'Real profit: collected vs. lost, with product cost · ' : 'Ganancia real: lo cobrado contra lo caído, con costo de producto · ', enlace: ['/margin/', EN ? 'see Margin' : 'ver Margin'] },
+    board: { titulo: 'Board, by Innova Labs', texto: EN ? 'Every morning, the decisions that move the most money · ' : 'Cada mañana, las decisiones que más plata mueven · ', enlace: ['/board/', EN ? 'see Board' : 'ver Board'] },
+    dispatch: { titulo: 'Dispatch, by Innova Labs', texto: EN ? 'Every order to your courier, with label and rescue of failed deliveries · ' : 'Cada pedido al courier, con guía y rescate de envíos caídos · ', enlace: ['/dispatch/', EN ? 'see Dispatch' : 'ver Dispatch'] } };
   const mq = String(qs0.get('modulo') || '').toLowerCase();
   const modulo = MODULOS[mq] ? mq : null;
   // Colones por defecto a quien está en Costa Rica; ?moneda= manda.
@@ -237,7 +244,7 @@ input:focus{border-color:var(--blue);outline:none}
       r = await res.json();
       // Ese correo ya tiene cuenta con tarjeta: se suma desde la cuenta, no se abre otra (si no, al entrar aparece la cuenta nueva y no la de siempre).
       if (res.status === 409 && r.cuenta) {
-        $('ya-cuenta').innerHTML = T.yaCuenta(modulo === 'concierge' ? '/cuenta/#plan/concierge' : '/cuenta/#plan');
+        $('ya-cuenta').innerHTML = T.yaCuenta(PROPIOS[modulo] ? '/cuenta/#plan/' + modulo : '/cuenta/#plan');
         $('ya-cuenta').hidden = false; b.disabled = false; b.textContent = txtSeguir; return;
       }
       if (!res.ok) throw new Error(r.error || T.sinRed);
@@ -276,8 +283,8 @@ input:focus{border-color:var(--blue);outline:none}
         } catch (_) { /* el webhook y Kevin lo ven igual */ }
         $('l-texto').textContent = T.corre(cual, precio, fecha(estado.trialEnd || r.trialEnd));
         // Alta → su cuenta con la sesión ya abierta, en el paso que sigue: WhatsApp para Closer, su web para Concierge. Nadie le escribe a mano.
-        const destino = modulo === 'concierge' ? '/cuenta/concierge/' : '/cuenta/#whatsapp';
-        $('l-sigue').textContent = modulo === 'concierge' ? T.sigueConcierge : modulo ? T.sigueModulo : T.sigueCloser;
+        const destino = PROPIOS[modulo] ? `/cuenta/${modulo}/` : '/cuenta/#whatsapp';
+        $('l-sigue').textContent = modulo === 'concierge' ? T.sigueConcierge : PROPIOS[modulo] ? T.sigueTienda : modulo ? T.sigueModulo : T.sigueCloser;
         $('l-cuenta').href = destino;
         if (estado.sesion) {
           try { localStorage.setItem('closer_sesion', estado.sesion); } catch (_) {}

@@ -197,6 +197,9 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <a href="/cuenta/concierge/"><svg><use href="#i-chats"/></svg>Concierge</a>
     <a href="#cobros" data-sec="cobros"><svg><use href="#i-plan"/></svg>Cobros</a>
     <a href="/cuenta/estudio/"><svg><use href="#i-tienda"/></svg>Estudio</a>
+    <a href="/cuenta/margin/"><svg><use href="#i-plan"/></svg>Margin</a>
+    <a href="/cuenta/board/"><svg><use href="#i-inicio"/></svg>Board</a>
+    <a href="/cuenta/dispatch/"><svg><use href="#i-tienda"/></svg>Dispatch</a>
     <div class="pie"><p class="fino" id="lado-tienda"></p><button class="btn sec" style="margin-top:10px;width:100%" data-salir>Salir</button></div>
   </nav>
   <div class="contenido">
@@ -360,6 +363,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         ${prod.concierge ? '<div class="op"><b>Concierge</b><span class="chip ok" style="align-self:flex-start">Activo</span><a class="btn sec" href="/cuenta/concierge/">Abrir Concierge</a></div>'
           : `<div class="op"><b>Concierge</b><span class="precio">${enCRC ? '₡3.900' : 'US$9'}<small> /mes</small></span><span class="fino">Chat con IA en su web. 1.000 chats al mes. 14 días gratis.</span><button class="btn sec" id="act-concierge">Probar 14 días</button></div>`}
         <div class="op"><b>Studio, Launcher, Showcase y Retouch</b><span class="precio">${enCRC ? 'desde ₡500' : 'desde US$1'}<small> el paquete</small></span><span class="fino">Anuncios e infografías, fichas en Shopify, páginas de venta y retoque de fotos. Pago único, sin mensualidad.</span><a class="btn sec" href="/cuenta/estudio/">Abrir Estudio</a></div>
+        <div class="op"><b>Margin, Board o Dispatch</b><span class="precio">${enCRC ? 'desde ₡3.900' : 'desde US$9'}<small> /mes</small></span><span class="fino">Ganancia real, reporte de cada mañana y guías automáticas. 14 días gratis.</span><a class="btn sec" href="#plan">Ver productos</a></div>
         <div class="op"><b>Una función suelta</b><span class="precio">${enCRC ? 'desde ₡2.500' : 'desde US$5'}<small> /mes</small></span><span class="fino">Solo lo que necesita: reporte de ventas, seguimiento, recompra y más.</span><a class="btn sec" href="#plan">Ver funciones</a></div>
       </div><p class="error" id="e-act" role="alert"></p></section>`;
   }
@@ -556,7 +560,11 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       manualSubmit: true, publicKey: pagar.publicKey, paymentType: 'subscription', subscriptionId: pagar.subscriptionId, customerId: pagar.customerId, locale: 'es',
       onError: (x) => { $('e-pago').textContent = (x && x.message) || 'La tarjeta no pasó. Pruebe otra.'; g.disabled = false; g.textContent = 'Activar'; },
       onSuccess: async () => {
-        try { await api('pago/confirmar', { body: { subscriptionId: pagar.subscriptionId } }); await refrescarYo(); if (cobrosDespues) { cobrosDespues = false; location.hash = '#cobros'; return; } location.hash = '#plan'; verPlan(); }
+        try {
+          const r = await api('pago/confirmar', { body: { subscriptionId: pagar.subscriptionId } });
+          if (['margin', 'board', 'dispatch'].includes(r && r.destino)) { location.href = `/cuenta/${r.destino}/`; return; }
+          await refrescarYo(); if (cobrosDespues) { cobrosDespues = false; location.hash = '#cobros'; return; } location.hash = '#plan'; verPlan();
+        }
         catch (err) { $('e-pago').textContent = err.message; g.disabled = false; g.textContent = 'Activar'; }
       },
     });
@@ -615,6 +623,15 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         <p class="error" id="e-conc" role="alert"></p>
       </section>
 
+      ${(d.aparte || []).some((x) => x.clave !== 'concierge') ? `<section class="tarjeta">
+        <h2>Para controlar su tienda</h2>
+        <p class="muted">Se conectan a su Shopify o WooCommerce. Cada uno se paga aparte y trae 14 días gratis.</p>
+        ${d.aparte.filter((x) => x.clave !== 'concierge').map((x) => `<div class="fila" style="justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px">
+          <div><b>${x.nombre}</b> · ${enCRC ? crc(x.crc) : usd(x.usd)} al mes<br><span class="fino">${({ margin: 'Ganancia real: lo cobrado contra lo caído, con el costo de cada producto.', board: 'Cada mañana, por correo, las decisiones que más plata mueven.', dispatch: 'Cada pedido sale solo al courier y se rescatan los envíos caídos.' })[x.clave] || ''}</span></div>
+          ${x.tiene ? `<a class="btn sec" href="/cuenta/${x.clave}/">Abrir ${x.nombre}</a>` : `<button class="btn" data-mod-x="${x.clave}">Probar ${x.nombre}</button>`}</div>`).join('')}
+        <p class="error" id="e-ctrl" role="alert"></p>
+      </section>` : ''}
+
       ${d.closer ? `<section class="tarjeta">
         <div class="fila"><h2>Chats de este mes</h2><span class="num muted">${miles(d.saldo.chats_total)} en total</span></div>
         <p class="fino">${miles(d.saldo.chats_plan)} del plan${d.saldo.chats_extra ? ` + ${miles(d.saldo.chats_extra)} de paquetes` : ''}. Los paquetes valen solo el mes en que se pagan.</p>
@@ -672,16 +689,21 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       pg.disabled = true;
       try { await api('gratis', { body: {} }); await refrescarYo(); location.hash = '#tienda'; } catch (err) { $('e-plan').textContent = err.message; pg.disabled = false; }
     };
+    // Productos aparte de Closer: Concierge, Margin, Board y Dispatch. Mismo camino: tarjeta guardada o SDK de ONVO.
     const pedirConcierge = async (b) => {
-      b.disabled = true; $('e-conc').textContent = '';
+      const k = b.dataset.modX || 'concierge';
+      const x = (d.aparte || []).find((y) => y.clave === k) || { nombre: 'Concierge', crc: 3900, usd: 9 };
+      const err = $(k === 'concierge' ? 'e-conc' : 'e-ctrl');
+      b.disabled = true; err.textContent = '';
       try {
-        const r = await api('modulo', { body: { modulo: 'concierge' } });
-        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `Concierge: ${enCRC ? crc(3900) : usd(9)} al mes`); }
+        const r = await api('modulo', { body: { modulo: k } });
+        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `${x.nombre}: ${enCRC ? crc(x.crc) : usd(x.usd)} al mes`); }
+        if (k !== 'concierge') { location.href = `/cuenta/${k}/`; return; }
         verPlan();
-      } catch (err) { $('e-conc').textContent = err.message; b.disabled = false; }
+      } catch (e) { err.textContent = e.message; b.disabled = false; }
     };
     vista.querySelectorAll('[data-mod-x]').forEach((b) => b.onclick = () => pedirConcierge(b));
-    if (sub === 'concierge') { const b = vista.querySelector('[data-mod-x]'); if (b) pedirConcierge(b); }
+    if (sub) { const b = vista.querySelector(`[data-mod-x="${sub}"]`); if (b) pedirConcierge(b); }
     const pc = window.CuentaCobros && window.CuentaCobros.PRODS[sub];
     if (pc) (async () => {
       const prod = (d.catalogo_productos || []).find((x) => x.clave === sub);
