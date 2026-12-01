@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Borrar datos · Closer</title>
+<meta name="description" content="Cómo borrar sus datos de Closer de Innova Labs, sin llamadas ni correos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F5F8FA; --card:#FFFFFF; --soft:#EEF4F8; --fg:#0F2233; --muted:#5F7482; --line:#E1E9EF;
+  --navy:#1B4F72; --blue:#2196D0; --sky:#0EA5E9; --wa:#1F9D55; --bad:#B42318; --warn:#92400E; --warnbg:#FEF3C7; --okbg:#E7F6EE;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --wa:#3DCB7A; --bad:#F97066; --warn:#FCD34D; --warnbg:#3A2A06; --okbg:#0E2E1E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --wa:#3DCB7A; --bad:#F97066; --warn:#FCD34D; --warnbg:#3A2A06; --okbg:#0E2E1E; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;margin:0;min-height:100vh}
+h1,h2,h3{font-family:var(--display);margin:0;color:var(--navy);text-wrap:balance;line-height:1.15}
+h1{font-size:1.55rem} h2{font-size:1.15rem} h3{font-size:1rem}
+p{margin:0}
+a{color:var(--blue)}
+header{display:flex;align-items:center;gap:8px;padding:16px;max-width:760px;margin:0 auto}
+.marca{font-family:var(--display);font-weight:700;color:var(--navy);text-decoration:none;font-size:1.1rem;display:flex;align-items:center;gap:6px}
+.marca span{background:var(--sky);color:#fff;border-radius:99px;padding:1px 10px;font-size:.9rem}
+main{max-width:760px;margin:0 auto;padding:8px 16px 64px;display:flex;flex-direction:column;gap:22px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.muted{color:var(--muted)} .fino{font-size:.86rem;color:var(--muted)}
+.btn{display:inline-flex;align-self:flex-start;align-items:center;background:var(--blue);color:#fff;font-weight:600;padding:12px 18px;border-radius:999px;text-decoration:none;min-height:44px}
+</style>
+</head>
+<body>
+<header><a class="marca" href="/">Innova <span>Labs</span></a></header>
+<main>
+<div style="display:flex;flex-direction:column;gap:6px"><h1>Borrar sus datos de Closer</h1>
+<p class="muted">Sin llamadas ni correos: se hace solo, desde su cuenta.</p></div>
+<section><h2>Si usted es una tienda</h2>
+<ol>
+<li>Entre a <a href="/cuenta/">labs.innovazone.shop/cuenta</a> con su correo.</li>
+<li>Abra la sección <b>WhatsApp</b> y, al final, toque <b>Borrar mis datos</b>.</li>
+<li>Confirme.</li>
+</ol>
+<p>Al confirmar, su WhatsApp se desconecta de Closer al instante: Closer deja de contestar y se borra el permiso de acceso que Meta nos dio. Las conversaciones de sus clientes, sus productos y su ficha se borran en menos de 24 horas.</p>
+<p class="fino">Su cuenta y su plan siguen hasta que usted cancele el plan en «Plan y cobro». Los registros de cobro se guardan lo que exige la ley.</p>
+<a class="btn" href="/cuenta/#whatsapp">Ir a mi cuenta</a></section>
+<section><h2>Quitar el acceso desde Facebook</h2>
+<p>También puede quitarle el acceso a Closer desde Meta: en la configuración de su negocio en Facebook, abra <b>Integraciones</b>, luego <b>Apps conectadas</b>, elija <b>Closer by Innova Labs</b> y quítela. Desde ese momento Closer ya no puede leer ni enviar mensajes en su número.</p></section>
+<section><h2>Si usted es cliente de una tienda</h2>
+<p>Escríbanos desde el chat de <a href="/">labs.innovazone.shop</a> con el nombre de la tienda y su número de WhatsApp, y borramos su conversación. También puede pedírselo a la tienda por el mismo WhatsApp.</p></section>
+<p class="fino">Más detalles en la <a href="/privacidad/">política de privacidad</a>.</p>
+</main>
+</body>
+</html>

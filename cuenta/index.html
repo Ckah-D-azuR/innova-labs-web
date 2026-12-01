@@ -957,7 +957,19 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         ${paso(2, ok.webhook, 'Primer mensaje', ok.webhook ? `<p class="muted">Último mensaje recibido el ${esc(hora(d.ultimo_mensaje))}</p>` : '<p class="muted">Escríbale un «hola» a su número desde otro celular. Cuando llegue, este paso queda listo.</p>')}
         ${paso(3, ok.activo, 'Closer contestando', ok.activo ? `<p class="muted">Closer ya contesta a sus clientes${d.encendido_en ? ' desde el ' + esc(hora(d.encendido_en)) : ''}</p>` : `<p class="muted">Closer se enciende solo apenas esté todo. Falta: ${esc((d.falta || []).join(', ') || 'nada')}.</p>${(d.falta || []).includes('al menos un producto en Mi tienda') ? '<a class="btn sec" href="#tienda">Llenar Mi tienda</a>' : ''}`)}
       </section>
-      ${manual}`;
+      ${manual}
+      <section class="tarjeta" style="display:flex;flex-direction:column;gap:8px">
+        <h3>Borrar mis datos</h3>
+        <p class="fino">Desconecta su WhatsApp de Closer al instante y borra en menos de 24 horas las conversaciones, sus productos y su ficha. Su plan sigue hasta que lo cancele en Plan y cobro. <a href="/privacidad/">Privacidad</a></p>
+        <p class="error" id="e-borrar" role="alert"></p>
+        <button type="button" class="btn peligro" id="b-borrar">Borrar mis datos</button>
+      </section>`;
+    $('b-borrar').onclick = async () => {
+      if (!(await confirmar('Borrar mis datos', 'Closer deja de contestar ya y sus conversaciones se borran. No se puede deshacer.', 'Borrar'))) return;
+      const b = $('b-borrar'); b.disabled = true; b.textContent = 'Borrando…'; $('e-borrar').textContent = '';
+      try { await api('borrar-datos', { body: { confirmar: 'BORRAR' } }); b.textContent = 'Listo: desconectado y en cola para borrar'; setTimeout(verWhatsapp, 1500); }
+      catch (err) { $('e-borrar').textContent = err.message; b.disabled = false; b.textContent = 'Borrar mis datos'; }
+    };
     vista.querySelectorAll('[data-copiar]').forEach((b) => b.onclick = () => { const i = $(b.dataset.copiar); i.select(); navigator.clipboard?.writeText(i.value).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); }).catch(() => {}); });
     if ($('b-meta')) cargarFb(meta).catch(() => {}); // se precarga para que el clic abra la ventana de Meta sin bloqueo
     if ($('b-meta')) $('b-meta').onclick = async () => {
