@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paylink, by Innova Labs · Cobre con tarjeta, en cuotas sin recargo</title>
+<meta name="description" content="Paylink, by Innova Labs: enlace de pago con tarjeta para mandar por WhatsApp, con cuotas sin recargo cada 7, 15 o 30 días. Con su ONVO, su Stripe o su enlace de pago. US$5 al mes.">
+<meta property="og:title" content="Paylink, by Innova Labs">
+<meta property="og:description" content="Enlace de pago con tarjeta para WhatsApp, con cuotas sin recargo. La plata va directo a su tienda. US$5 al mes.">
+<meta name="theme-color" content="#061019">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--night:#061019;--night2:#0A1A27;--ink:#E8F1F7;--dim:#8FA6B6;--line:rgba(255,255,255,.09);--navy:#1B4F72;--blue:#2196D0;--sky:#0EA5E9;--paper:#FFFFFF;--paper2:#F2F7FA;--pink:#0F2233;--muted:#5F7482;--pline:#E1E9EF;--display:"Space Grotesk","Avenir Next",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}img,svg{max-width:100%}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.06;margin:0}
+h2{font-size:clamp(1.9rem,4.4vw,3.2rem)}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin-bottom:14px}
+.lead{color:var(--dim);font-size:clamp(1.02rem,1.6vw,1.18rem);max-width:640px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--display);font-weight:700;font-size:1.02rem;text-decoration:none;border-radius:999px;padding:.95em 1.6em;transition:transform .2s ease,box-shadow .2s ease;border:0;cursor:pointer;text-align:center}
+.btn:hover{transform:translateY(-2px)}
+.btn-sky{background:var(--sky);color:#fff;box-shadow:0 10px 40px -10px rgba(14,165,233,.8)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--sky)}
+section{position:relative}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(6,16,25,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:.4em;font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:-.04em;text-decoration:none}
+.logo .i{color:#fff}.logo .p{background:var(--sky);color:#fff;border-radius:999px;padding:.02em .5em .08em;font-size:.86em}
+.logo .prod{color:var(--dim);font-weight:600;font-size:.82em;margin-left:.3em;letter-spacing:-.01em}
+.nav-links{display:flex;align-items:center;gap:26px;font-size:.93rem;color:var(--dim)}
+.nav-links a{text-decoration:none}.nav-links a:hover{color:#fff}
+.nav .btn{padding:.65em 1.15em;font-size:.92rem}.nav .btn,.nav .btn:hover{color:#fff}
+@media (max-width:820px){.nav-links .hide-m{display:none}.logo .prod{display:none}}
+.hero{min-height:92vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-20% -10% auto auto;width:900px;height:900px;background:radial-gradient(closest-side,rgba(14,165,233,.22),transparent 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2.3rem,5.6vw,4.3rem)}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#38BDF8,#0EA5E9 40%,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin:22px 0 30px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px;color:var(--dim);font-size:.88rem}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:.35em .85em}
+.sec-link{margin-top:16px;font-size:.92rem;color:var(--dim)}.sec-link a{color:var(--sky)}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero{padding-top:96px}}
+/* ejemplo visual */
+.panel{position:relative;background:#fff;color:#0B1B26;border-radius:18px;box-shadow:0 40px 120px -30px rgba(14,165,233,.45),0 0 0 1px rgba(255,255,255,.08);padding:22px;font-size:14px}
+.panel .ej{position:absolute;top:-11px;left:16px;background:#0B1B26;color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:3px 8px;letter-spacing:.06em}
+.panel h4{font-family:var(--display);font-size:1.05rem;margin:0 0 12px;letter-spacing:-.02em}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EEF2F5}
+.row:last-child{border-bottom:0}.row span{color:#6B7F8C}.row b{text-align:right}
+.tag{display:inline-block;border-radius:999px;padding:.2em .7em;font-size:.78rem;font-weight:600}
+.t-ok{background:#E8F7EF;color:#0B5D36}.t-bad{background:#FDECEC;color:#9B1C1C}.t-warn{background:#FFF4DB;color:#7A5200}.t-info{background:#E3F3FC;color:#0B5C86}
+.foto{background:linear-gradient(135deg,#F1F5F8,#DCE6EC);border-radius:12px;padding:14px;margin-bottom:12px;font-size:13px;color:#33495A}
+.foto b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6B7F8C;margin-bottom:4px}
+.msg{background:#E8F7EF;color:#0B3D26;border-radius:12px 12px 12px 3px;padding:10px 12px;margin-top:10px;line-height:1.4}
+.cuotas{display:flex;gap:8px;margin:6px 0 12px}
+.cuotas span{flex:1;text-align:center;border:1.5px solid #D5DDE3;border-radius:10px;padding:8px 4px;font-weight:600}
+.cuotas span.on{border-color:var(--sky);background:#E3F3FC;color:#0B5C86}
+.pbtn{background:#0B1B26;color:#fff;border-radius:10px;text-align:center;padding:11px;font-weight:600}
+.pbtn.alt{background:var(--sky);margin-top:8px}
+.paper{background:var(--paper);color:var(--pink)}
+.paper .lead{color:var(--muted)}
+.pad{padding:clamp(70px,11vw,130px) 0}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.tres.dos{grid-template-columns:repeat(2,1fr)}
+.caja{background:var(--paper2);border:1px solid var(--pline);border-radius:18px;padding:22px;font-size:1.02rem}
+.caja b{display:block;font-family:var(--display);font-size:1.25rem;margin-bottom:8px;color:var(--navy)}
+.dark .caja{background:var(--night2);border-color:var(--line);color:var(--dim)}
+.dark .caja b{color:#fff}
+.num{font-family:var(--display);color:var(--sky);font-weight:700;letter-spacing:.12em;font-size:.8rem;display:block;margin-bottom:8px}
+@media (max-width:820px){.tres,.tres.dos{grid-template-columns:1fr}}
+.alerta{margin-top:30px;padding:18px 22px;border-left:4px solid var(--sky);background:var(--paper2);border-radius:0 14px 14px 0;color:var(--pink);max-width:820px}
+.precio-sec .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.card{background:#fff;color:var(--pink);border-radius:26px;padding:34px;box-shadow:0 30px 90px -30px rgba(14,165,233,.55);border:2px solid var(--sky)}
+.card .n{font-family:var(--display);font-weight:700;font-size:1.3rem}
+.card .p{font-family:var(--display);font-weight:700;font-size:4rem;letter-spacing:-.05em;line-height:1;margin:14px 0 4px}
+.card .p small{font-size:1rem;color:var(--muted);letter-spacing:0;font-weight:500}
+.card .alt{color:var(--muted);font-size:.95rem}
+.card ul{list-style:none;padding:0;margin:22px 0 26px;display:flex;flex-direction:column;gap:10px}
+.card li:before{content:"✓";color:#178A55;font-weight:700;margin-right:10px}
+.card .btn{width:100%}
+.card .nota{text-align:center;color:var(--muted);font-size:.85rem;margin-top:12px}
+.cruce{margin-top:28px;color:var(--dim)}.cruce a{color:var(--sky)}
+@media (max-width:900px){.precio-sec .wrap{grid-template-columns:1fr}}
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--pline);padding:18px 0}
+.faq summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:1.15rem;list-style:none;display:flex;justify-content:space-between;gap:20px}
+.faq summary:after{content:"+";color:var(--sky);font-size:1.4rem;line-height:1}
+.faq details[open] summary:after{content:"–"}
+.faq p{color:var(--muted);margin:10px 0 0}
+.final{text-align:center;padding:clamp(80px,13vw,150px) 0;overflow:hidden}
+.final:before{content:"";position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(14,165,233,.2),transparent 70%);pointer-events:none}
+.final h2{font-size:clamp(2.2rem,5.6vw,4.2rem);position:relative}
+.final .lead{margin:18px auto 30px;position:relative}
+.final .ctas{justify-content:center;position:relative}
+.otros{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:30px;position:relative}
+.otros a{border:1px solid var(--line);border-radius:999px;padding:.5em 1.1em;text-decoration:none;color:var(--dim);font-size:.92rem}.otros a:hover{border-color:var(--sky);color:#fff}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{text-decoration:none}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Innova Labs"><span class="i">Innova</span><span class="p">Labs</span><span class="prod">· Paylink</span></a>
+    <nav class="nav-links">
+      <a class="hide-m" href="#como">Cómo funciona</a>
+      <a class="hide-m" href="#precio">Precio</a>
+      <a class="hide-m" href="#preguntas">Preguntas</a>
+      <a class="btn btn-sky" href="/cuenta/?activar=paylink#inicio">Probar 14 días gratis</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Paylink, by Innova Labs</div>
+      <h1>Un enlace de pago, <em>con cuotas sin recargo.</em></h1>
+      <p class="lead">Cree el enlace, péguelo en el chat y el cliente elige si paga todo o en 2, 3, 4 o 6 cuotas. La plata va directo a su tienda.</p>
+      <div class="ctas">
+        <a class="btn btn-sky" href="/cuenta/?activar=paylink#inicio">Probar 14 días gratis</a>
+        <a class="btn btn-ghost" href="#como">Ver cómo funciona</a>
+      </div>
+      <div class="sec-link">¿Prefiere pagar ya? <a href="/suscribirse/?modulo=paylink">Pagar con tarjeta ahora</a></div>
+      <div class="chips"><span>US$5 o ₡2.500 al mes</span><span>14 días gratis</span><span>Sin permanencia</span><span>Cuotas sin recargo</span></div>
+    </div>
+    <div class="panel rv" aria-hidden="true"><span class="ej">EJEMPLO</span><h4>Enlace de pago</h4><div class="row"><span>Producto</span><b>Reloj inteligente</b></div><div class="row"><span>Total</span><b>₡60.000</b></div><div style="margin-top:12px;color:#6B7F8C">El cliente elige</div><div class="cuotas"><span>1</span><span>2</span><span class="on">3</span><span>4</span><span>6</span></div><div class="row"><span>3 cuotas de</span><b>₡20.000</b></div><div class="pbtn">Pagar la primera cuota</div><div class="msg">Hola, aquí está su enlace de pago. Puede pagar todo o en cuotas sin recargo.</div></div>
+  </div>
+</section>
+
+<section class="paper pad">
+  <div class="wrap">
+    <div class="eyebrow rv">El problema</div>
+    <h2 class="rv" style="max-width:900px">Muchos clientes quieren el producto, pero no todo el pago de una vez.</h2>
+    <p class="lead rv" style="margin-top:20px">Con Paylink usted ofrece cuotas sin recargo sin pedirle nada al banco, y el cliente paga cada cuota en el mismo enlace.</p>
+    <div class="tres"><div class="caja rv"><b>«¿Se puede en cuotas?»</b>Sí. Con un enlace, el cliente elige entre 2, 3, 4 o 6 cuotas.</div><div class="caja rv"><b>«¿Cómo le pago?»</b>Le manda un enlace con tarjeta por WhatsApp. Un toque y listo.</div><div class="caja rv"><b>«Se me olvidó la segunda cuota»</b>Cada cuota se paga en el mismo enlace, cada 7, 15 o 30 días.</div></div>
+  </div>
+</section>
+
+<section class="pad dark" id="como" style="background:var(--night2)">
+  <div class="wrap">
+    <div class="eyebrow rv">Cómo funciona</div>
+    <h2 class="rv">Cree el enlace. Péguelo en el chat.</h2>
+    <div class="tres"><div class="caja rv"><span class="num">01</span><b>Cree el enlace</b>Desde su cuenta, o lo crea Closer solo por la API, con el producto, el monto y las cuotas que ofrece.</div><div class="caja rv"><span class="num">02</span><b>Péguelo en el chat</b>Trae el mensaje listo para pegar en WhatsApp. No hay que escribir nada.</div><div class="caja rv"><span class="num">03</span><b>El cliente paga</b>Elige pagar todo o en cuotas, y paga cada una en el mismo enlace. La plata va directo a su tienda.</div></div>
+  </div>
+</section>
+
+<section class="paper pad">
+  <div class="wrap">
+    <div class="eyebrow rv">Qué incluye</div>
+    <h2 class="rv" style="max-width:900px">Cuotas claras, sin sorpresas.</h2>
+    <div class="tres dos"><div class="caja rv"><b>Cuotas sin recargo</b>2, 3, 4 o 6 cuotas, una cada 7, 15 o 30 días. Usted escoge cuáles ofrece.</div><div class="caja rv"><b>Con su propia pasarela</b>Funciona con su ONVO, su Stripe o su propio enlace de pago.</div><div class="caja rv"><b>La plata no pasa por nosotros</b>El dinero va directo a su tienda. Innova Labs no lo toca.</div><div class="caja rv"><b>Lo crea usted o lo crea Closer</b>Desde su cuenta, o Closer lo crea solo cuando el cliente lo pide en el chat.</div></div>
+    <div class="alerta rv"><b>Una aclaración honesta.</b> Las cuotas de Paylink no son «Tasa Cero» del banco. Son pagos separados, sin recargo y sin intereses, que el cliente hace uno por uno en el mismo enlace.</div>
+  </div>
+</section>
+
+<section class="pad precio-sec" id="precio">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow rv">Precio</div>
+      <h2 class="rv">Un solo precio, sin letra chica.</h2>
+      <p class="lead rv" style="margin-top:20px">Pruebe 14 días gratis: hoy no se le cobra nada, y cancela cuando quiera.</p>
+      <p class="cruce rv">¿Le pagan por SINPE? <a href="/conciliador/">Conciliador</a> lee el comprobante y marca la cuota como pagada.</p>
+    </div>
+    <div class="card rv">
+      <div class="n">Paylink</div>
+      <div class="p"><span id="precioN">₡2.500</span><small> al mes</small></div>
+      <div class="alt" id="precioAlt">o US$5 al mes</div>
+      <ul><li>Enlaces de pago con tarjeta para WhatsApp</li><li>Cuotas de 2, 3, 4 o 6, cada 7, 15 o 30 días</li><li>Con su ONVO, su Stripe o su enlace de pago</li><li>Mensaje listo para pegar en el chat</li><li>Desde su cuenta o por la API con Closer</li><li>La plata va directo a su tienda</li><li>14 días gratis, sin permanencia</li></ul>
+      <a class="btn btn-sky" href="/cuenta/?activar=paylink#inicio">Probar 14 días gratis</a>
+      <div class="nota"><a href="/suscribirse/?modulo=paylink">Pagar con tarjeta ahora</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="paper pad" id="preguntas">
+  <div class="wrap">
+    <div class="eyebrow rv">Preguntas</div>
+    <h2 class="rv" style="margin-bottom:26px">Lo que más nos preguntan.</h2>
+    <div class="faq"><details><summary>¿Me cobran comisión por la plata?</summary><p>Nosotros no tocamos el dinero. Va directo a su pasarela, y ahí aplican las tarifas que usted ya tenga con ella.</p></details><details><summary>¿Las cuotas son Tasa Cero?</summary><p>No. No son una financiación del banco. Son pagos separados, sin recargo y sin intereses, y cada uno se paga en el mismo enlace.</p></details><details><summary>¿Qué pasarela necesito?</summary><p>La que ya usa: su ONVO, su Stripe o su propio enlace de pago.</p></details><details><summary>¿Puedo cobrar una cuota por SINPE?</summary><p>Sí. Si usa Conciliador, el SINPE por una cuota la marca como pagada.</p></details><details><summary>¿Se puede crear desde el chat?</summary><p>Sí. Closer puede crear el enlace solo, por la API, cuando el cliente pide pagar en cuotas.</p></details><details><summary>¿Y si quiero cancelar?</summary><p>Cancela cuando quiera, sin permanencia y sin multas. Durante los 14 días de prueba no se le cobra nada.</p></details></div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2 class="rv">Venda más, sin pedirle todo el pago de una vez.</h2>
+    <p class="lead rv">US$5 o ₡2.500 al mes. 14 días gratis.</p>
+    <div class="ctas rv"><a class="btn btn-sky" href="/cuenta/?activar=paylink#inicio">Probar 14 días gratis</a></div>
+    <div class="otros rv"><span style="color:var(--dim);align-self:center">También le sirve:</span><a href="/conciliador/">Conciliador</a><a href="/doorstep/">Doorstep</a><a href="/bridge/">Bridge</a><a href="/concierge/">Concierge</a><a href="/">Closer</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
+    <span><a href="/">Closer</a> · <a href="/concierge/">Concierge</a> · <a href="/legal/">Términos</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var cr=false; try{ cr=/-CR$/i.test(navigator.language||'')||Intl.DateTimeFormat().resolvedOptions().timeZone==='America/Costa_Rica'; }catch(e){ cr=true; }
+  if(!cr){ document.getElementById('precioN').textContent='US$5'; document.getElementById('precioAlt').textContent='o ₡2.500 al mes en Costa Rica'; }
+  var nav=document.getElementById('nav'); addEventListener('scroll',function(){ nav.classList.toggle('solid',scrollY>20); },{passive:true});
+  var els=document.querySelectorAll('.rv');
+  if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12}); els.forEach(function(e){ io.observe(e); }); }
+  else els.forEach(function(e){ e.classList.add('in'); });
+})();
+</script>
+</body>
+</html>

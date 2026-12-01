@@ -195,6 +195,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <a href="#plan" data-sec="plan"><svg><use href="#i-plan"/></svg>Plan y cobro</a>
     <a href="#whatsapp" data-sec="whatsapp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
     <a href="/cuenta/concierge/"><svg><use href="#i-chats"/></svg>Concierge</a>
+    <a href="#cobros" data-sec="cobros"><svg><use href="#i-plan"/></svg>Cobros</a>
     <div class="pie"><p class="fino" id="lado-tienda"></p><button class="btn sec" style="margin-top:10px;width:100%" data-salir>Salir</button></div>
   </nav>
   <div class="contenido">
@@ -212,11 +213,13 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <a href="#plan" data-sec="plan"><svg><use href="#i-plan"/></svg>Plan</a>
     <a href="#whatsapp" data-sec="whatsapp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
     <a href="/cuenta/concierge/"><svg><use href="#i-chats"/></svg>Concierge</a>
+    <a href="#cobros" data-sec="cobros"><svg><use href="#i-plan"/></svg>Cobros</a>
   </nav>
 </div>
 
 <dialog id="confirmar"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2 id="c-titulo"></h2><p id="c-texto" class="muted"></p><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no">Volver</button><button class="btn" value="si" id="c-si"></button></div></form></dialog>
 
+<script src="cobros.js"></script>
 <script>
 (() => {
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -228,6 +231,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
   let sesion = leer('closer_sesion');
   let yo = null;
+  let cobrosDespues = false; // tras pagar la activación de un producto de cobro, se vuelve a #cobros
 
   const miles = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const usd = (n) => 'US$' + (Number.isInteger(+n) ? n : Number(n).toFixed(2).replace('.', ','));
@@ -315,17 +319,23 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     if (!sesion) return mostrarEntrar();
     try { yo = await api('yo'); } catch (_) { return; }
     $('entrar').hidden = true; $('app').hidden = false;
+    // Landings de Conciliador, Paylink, Doorstep y Bridge: /cuenta/?activar=<clave> lleva directo a activarlo.
+    const act = new URLSearchParams(location.search).get('activar');
+    if (act && /^[a-z]{3,20}$/.test(act)) { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]activar=[a-z]+/, '').replace(/^&/, '?') + '#plan/' + act); }
     $('cab-tienda').textContent = yo.nombre;
     $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`;
     ir();
   }
   window.addEventListener('hashchange', () => { if (yo) ir(); });
 
-  const SECS = { inicio: verInicio, chats: verChats, chat: verChat, tienda: verTienda, plan: verPlan, whatsapp: verWhatsapp };
+  // Cobros (1-dic): Conciliador, Paylink, Doorstep y Bridge viven en cobros.js. #shopify/ok y #shopify/error vuelven del OAuth de Shopify.
+  const ctxCobros = () => ({ vista, esc, confirmar, sesion: () => sesion, yo: () => yo });
+  const verCobros = (sub) => window.CuentaCobros ? window.CuentaCobros.ver(ctxCobros(), sub) : Promise.reject(new Error('No cargó la sección de cobros. Recargue.'));
+  const SECS = { inicio: verInicio, chats: verChats, chat: verChat, tienda: verTienda, plan: verPlan, whatsapp: verWhatsapp, cobros: verCobros, shopify: (r) => verCobros('shopify-' + r) };
   function ir() {
     const [sec, ...resto] = (location.hash.slice(1) || 'inicio').split('/');
     const fn = SECS[sec] || verInicio;
-    const marca = sec === 'chat' ? 'chats' : (SECS[sec] ? sec : 'inicio');
+    const marca = sec === 'chat' ? 'chats' : sec === 'shopify' ? 'cobros' : (SECS[sec] ? sec : 'inicio');
     document.querySelectorAll('[data-sec]').forEach((a) => a.dataset.sec === marca ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     vista.innerHTML = '<p class="cargando">Cargando…</p>';
     window.scrollTo(0, 0);
@@ -540,7 +550,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       manualSubmit: true, publicKey: pagar.publicKey, paymentType: 'subscription', subscriptionId: pagar.subscriptionId, customerId: pagar.customerId, locale: 'es',
       onError: (x) => { $('e-pago').textContent = (x && x.message) || 'La tarjeta no pasó. Pruebe otra.'; g.disabled = false; g.textContent = 'Activar'; },
       onSuccess: async () => {
-        try { await api('pago/confirmar', { body: { subscriptionId: pagar.subscriptionId } }); await refrescarYo(); location.hash = '#plan'; verPlan(); }
+        try { await api('pago/confirmar', { body: { subscriptionId: pagar.subscriptionId } }); await refrescarYo(); if (cobrosDespues) { cobrosDespues = false; location.hash = '#cobros'; return; } location.hash = '#plan'; verPlan(); }
         catch (err) { $('e-pago').textContent = err.message; g.disabled = false; g.textContent = 'Activar'; }
       },
     });
@@ -666,6 +676,18 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     };
     vista.querySelectorAll('[data-mod-x]').forEach((b) => b.onclick = () => pedirConcierge(b));
     if (sub === 'concierge') { const b = vista.querySelector('[data-mod-x]'); if (b) pedirConcierge(b); }
+    const pc = window.CuentaCobros && window.CuentaCobros.PRODS[sub];
+    if (pc) (async () => {
+      const prod = (d.catalogo_productos || []).find((x) => x.clave === sub);
+      if (prod && prod.tiene) { location.hash = '#cobros'; return; }
+      const precio = enCRC ? crc(prod ? prod.crc : 2500) : usd(prod ? prod.usd : 5);
+      if (!(await confirmar(`Activar ${pc.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${precio} al mes. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `14 días gratis. Después, ${precio} al mes con su tarjeta guardada. Lo puede quitar cuando quiera.`, 'Activar'))) return;
+      try {
+        const r = await api('modulo', { body: { modulo: sub } });
+        if (r.pagar) { cobrosDespues = true; return pagarConOnvo(r.pagar, `${pc.nombre}: ${precio} al mes`); }
+        location.hash = '#cobros';
+      } catch (err) { $('e-mod').textContent = err.message; }
+    })();
     vista.querySelectorAll('[data-mod]').forEach((b) => b.onclick = async () => {
       const m = d.catalogo_modulos.find((x) => x.clave === b.dataset.mod);
       if (!(await confirmar(`Agregar ${m.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes con su tarjeta guardada. Puede quitarla cuando quiera.`, 'Agregar'))) return;
