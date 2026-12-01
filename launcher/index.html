@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Launcher, by Innova Labs · Del enlace del proveedor a su Shopify</title>
+<meta name="description" content="Pegue el enlace del proveedor y reciba la ficha del producto en su Shopify, en borrador, con título, descripción, precio sugerido, fotos limpias y el anuncio.">
+<meta property="og:title" content="Launcher, by Innova Labs">
+<meta property="og:description" content="Pegue el enlace del proveedor y reciba la ficha del producto en su Shopify, en borrador, con título, descripción, precio sugerido, fotos limpias y el anuncio.">
+<meta name="theme-color" content="#061019">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--night:#061019;--night2:#0A1A27;--ink:#E8F1F7;--dim:#8FA6B6;--line:rgba(255,255,255,.09);--navy:#1B4F72;--blue:#2196D0;--sky:#0EA5E9;--paper:#FFFFFF;--paper2:#F2F7FA;--pink:#0F2233;--muted:#5F7482;--pline:#E1E9EF;
+--display:"Space Grotesk","Avenir Next",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}img,svg{max-width:100%}.wrap{width:100%;max-width:1160px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.05;margin:0}
+h1{font-size:clamp(2.3rem,6vw,4.2rem)}h2{font-size:clamp(1.8rem,4.2vw,3rem)}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin-bottom:14px}
+.lead{color:var(--dim);font-size:clamp(1.02rem,1.6vw,1.18rem);max-width:600px;margin:18px 0 26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--display);font-weight:700;font-size:1.02rem;text-decoration:none;border-radius:999px;padding:.95em 1.6em;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}.btn-sky{background:var(--sky);color:#fff;box-shadow:0 10px 40px -10px rgba(14,165,233,.8)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink)}
+nav.top{display:flex;justify-content:space-between;align-items:center;padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
+.logo{font-family:var(--display);font-weight:700;text-decoration:none;font-size:1.1rem}.logo span{background:var(--sky);color:#fff;border-radius:999px;padding:0 .45em;margin-left:.2em}
+.hero{padding-block:30px 80px;background:radial-gradient(900px 500px at 80% 10%,rgba(14,165,233,.18),transparent 60%)}
+.hero .g{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--dim);font-size:.9rem;margin-top:16px}
+.ilu{width:100%;height:auto;background:var(--paper);border-radius:24px;padding:14px}.ilu .t{font:600 14px var(--body);fill:#5F7482}.ilu .t2{font:600 11px var(--body);fill:#92400E}
+.paper{background:var(--paper);color:var(--pink)}.paper h2{color:var(--navy)}.paper .lead{color:var(--muted)}
+.pad{padding-block:clamp(60px,9vw,110px)}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.paso{background:var(--paper2);border-radius:20px;padding:24px}.paso .n{font-family:var(--display);font-weight:700;color:var(--sky);font-size:.9rem}
+.paso svg,.item svg{width:30px;height:30px;stroke:var(--blue);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:10px 0}
+.paso h3{font-size:1.25rem;color:var(--navy)}.paso p{color:var(--muted);margin:6px 0 0}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.item{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--night2)}.item svg{stroke:var(--sky)}.item h3{font-size:1.15rem}.item p{color:var(--dim);margin:6px 0 0}
+.precios{display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:18px;margin-top:36px}
+.plan{border:1px solid var(--pline);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.plan .n{font-family:var(--display);font-size:1.25rem;font-weight:700;color:var(--navy)}.plan .p{font-family:var(--display);font-size:2.6rem;font-weight:700;color:var(--pink)}
+.plan .p small{font-size:1rem;color:var(--muted);font-weight:500;margin-left:8px}.plan .u{color:var(--muted)}.plan.dest{border:2px solid var(--sky)}
+details{border-top:1px solid var(--pline);padding:18px 0}details:last-child{border-bottom:1px solid var(--pline)}summary{cursor:pointer;font-weight:700;font-family:var(--display);font-size:1.1rem;color:var(--navy)}details p{color:var(--muted);margin:10px 0 0}
+.faq{max-width:760px;margin-top:30px}
+.final{padding-block:90px;text-align:center;background:radial-gradient(700px 360px at 50% 0%,rgba(14,165,233,.22),transparent 70%)}.final .lead{margin-inline:auto}
+footer{border-top:1px solid var(--line);padding-block:26px calc(26px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:.9rem}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}footer a{color:var(--dim)}
+@media (max-width:860px){.hero .g{grid-template-columns:1fr}.pasos,.items{grid-template-columns:1fr}.precios{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="hero"><div class="wrap">
+  <nav class="top"><a class="logo" href="/">Innova<span>Labs</span></a><a class="btn btn-ghost" href="/cuenta/estudio/?p=launcher">Mi cuenta</a></nav>
+  <div class="g">
+    <div>
+      <div class="eyebrow">Launcher, by Innova Labs</div>
+      <h1>Del enlace del proveedor a su Shopify, en un minuto.</h1>
+      <p class="lead">Pegue el enlace de AliExpress, Alibaba, Temu, Amazon o cualquier proveedor. Le dejamos la ficha en borrador con título, descripción, precio sugerido, fotos limpias y el anuncio de primera foto.</p>
+      <a class="btn btn-sky" href="/cuenta/estudio/?p=launcher">Empezar ahora</a>
+      <div><span class="chip">Desde ₡1.990 o US$4 · pago único, sin mensualidad</span></div>
+    </div>
+    <div><svg viewBox="0 0 520 360" class="ilu" role="img" aria-label="Un enlace del proveedor se convierte en una ficha de Shopify">
+  <rect x="10" y="40" width="300" height="44" rx="22" fill="#E9EFF4"/><text x="34" y="68" class="t" text-anchor="start">aliexpress.com/item/…</text>
+  <path d="M160 96v40" stroke="#0EA5E9" stroke-width="3" marker-end="url(#fl2)"/>
+  <rect x="10" y="150" width="500" height="196" rx="16" fill="#FFFFFF" stroke="#E1E9EF"/>
+  <rect x="28" y="168" width="150" height="150" rx="12" fill="#0B1A27"/><g transform="translate(103 243) scale(.8)"><g><rect x="-34" y="-46" width="68" height="92" rx="16" fill="#2196D0"/><rect x="-24" y="-36" width="48" height="54" rx="8" fill="#0B1A27"/><circle cx="0" cy="32" r="6" fill="#0EA5E9"/></g></g>
+  <rect x="196" y="172" width="230" height="14" rx="7" fill="#1B4F72"/><rect x="196" y="196" width="120" height="18" rx="9" fill="#0EA5E9"/>
+  <g fill="#C9D6E0"><rect x="196" y="230" width="280" height="8" rx="4"/><rect x="196" y="246" width="250" height="8" rx="4"/><rect x="196" y="262" width="265" height="8" rx="4"/><rect x="196" y="278" width="200" height="8" rx="4"/></g>
+  <rect x="196" y="300" width="70" height="20" rx="10" fill="#FEF3C7"/><text x="231" y="314" text-anchor="middle" class="t2">borrador</text>
+  <defs><marker id="fl2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0EA5E9"/></marker></defs></svg></div>
+  </div>
+</div></section>
+
+<section class="paper pad" id="como"><div class="wrap">
+  <div class="eyebrow">Cómo funciona</div><h2>Tres pasos y listo.</h2>
+  <div class="pasos"><div class="paso"><span class="n">Paso 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><h3>Pegue el enlace</h3><p>O suba fotos si el proveedor no deja leer su página.</p></div><div class="paso"><span class="n">Paso 2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V4h8l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg><h3>Ponga su costo</h3><p>Con su costo le sugerimos un precio de venta y un precio antes.</p></div><div class="paso"><span class="n">Paso 3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-4H5z"/><path d="M5 9v10h14V9"/><path d="M10 19v-5h4v5"/></svg><h3>Revise y publique</h3><p>Queda en su Shopify como borrador. Usted lo revisa y lo publica.</p></div></div>
+</div></section>
+
+<section class="pad"><div class="wrap">
+  <div class="eyebrow">Qué trae</div><h2>Hecho para vender, sin inventar nada.</h2>
+  <div class="items"><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><h3>Solo fotos limpias</h3><p>Las fotos del proveedor con precios, marcas de agua o texto ajeno no entran a su ficha.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><h3>Nada inventado</h3><p>Título y descripción salen de los datos reales del proveedor. Lo que no se sabe, no se dice.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><h3>Anuncio incluido</h3><p>Un anuncio 1:1 hecho con la foto real va de primero en la ficha.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V4h8l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg><h3>Precio sugerido</h3><p>Su costo por 2,5, cerrado en un número que vende. Usted lo cambia si quiere.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-4H5z"/><path d="M5 9v10h14V9"/><path d="M10 19v-5h4v5"/></svg><h3>Directo a Shopify</h3><p>Conecte su tienda una vez y cada producto entra solo, en borrador.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><h3>O con archivo</h3><p>Sin conectar, descarga un archivo para importarlo en Shopify.</p></div></div>
+</div></section>
+
+<section class="paper pad" id="precio"><div class="wrap">
+  <div class="eyebrow">Precio</div><h2>Paga solo lo que usa.</h2>
+  <p class="lead">Un paquete, una vez. Con tarjeta por ONVO, en colones o en dólares. Los créditos no vencen. Si algo falla, el crédito vuelve solo.</p>
+  <div class="precios"><div class="plan"><span class="n">5 productos</span><span class="p">₡1.990<small>US$4</small></span><span class="u">₡398 o US$0,80 por producto</span><a class="btn btn-sky" href="/cuenta/estudio/?p=launcher">Comprar</a></div><div class="plan dest"><span class="n">20 productos</span><span class="p">₡5.900<small>US$12</small></span><span class="u">₡295 o US$0,60 por producto</span><a class="btn btn-sky" href="/cuenta/estudio/?p=launcher">Comprar</a></div></div>
+</div></section>
+
+<section class="paper pad" id="preguntas" style="padding-top:0"><div class="wrap">
+  <div class="eyebrow">Preguntas</div><h2>Lo que casi todos preguntan.</h2>
+  <div class="faq"><details><summary>¿Funciona con AliExpress?</summary><p>Sí, y con Alibaba, Temu, Amazon y la mayoría de tiendas. Si una página no deja leerse, sube las fotos y escribe el nombre.</p></details><details><summary>¿Publica solo en mi tienda?</summary><p>No. Todo entra como borrador. Usted revisa y publica.</p></details><details><summary>¿Y si no tengo Shopify?</summary><p>Igual recibe título, descripción, fotos limpias, anuncio y precio sugerido para usarlos donde venda.</p></details><details><summary>¿Es una mensualidad?</summary><p>No. Paga un paquete una vez. Los créditos no vencen.</p></details><details><summary>¿Qué pasa si falla?</summary><p>Si la ficha no sale, el crédito vuelve solo.</p></details></div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>Del enlace del proveedor a su Shopify, en un minuto.</h2>
+  <p class="lead">Cree su cuenta gratis, sin tarjeta, y compre un paquete cuando lo vaya a usar.</p>
+  <a class="btn btn-sky" href="/cuenta/estudio/?p=launcher">Empezar ahora</a>
+</div></section>
+
+<footer><div class="wrap"><span>Launcher, by Innova Labs · InnovaZone S.R.L., Costa Rica</span><span>También: <a href="/studio/">Studio</a> · <a href="/showcase/">Showcase</a> · <a href="/retouch/">Retouch</a> · <a href="/">Closer</a> · <a href="/concierge/">Concierge</a></span></div></footer>
+</body>
+</html>

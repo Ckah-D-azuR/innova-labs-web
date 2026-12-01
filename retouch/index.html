@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Retouch, by Innova Labs · Su foto arreglada, su cara intacta</title>
+<meta name="description" content="Retoque de fotos personales con IA: luz, color, fondo, nitidez y gente que estorba. Su cara original va encima, para que siga siendo usted.">
+<meta property="og:title" content="Retouch, by Innova Labs">
+<meta property="og:description" content="Retoque de fotos personales con IA: luz, color, fondo, nitidez y gente que estorba. Su cara original va encima, para que siga siendo usted.">
+<meta name="theme-color" content="#061019">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--night:#061019;--night2:#0A1A27;--ink:#E8F1F7;--dim:#8FA6B6;--line:rgba(255,255,255,.09);--navy:#1B4F72;--blue:#2196D0;--sky:#0EA5E9;--paper:#FFFFFF;--paper2:#F2F7FA;--pink:#0F2233;--muted:#5F7482;--pline:#E1E9EF;
+--display:"Space Grotesk","Avenir Next",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}img,svg{max-width:100%}.wrap{width:100%;max-width:1160px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.05;margin:0}
+h1{font-size:clamp(2.3rem,6vw,4.2rem)}h2{font-size:clamp(1.8rem,4.2vw,3rem)}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin-bottom:14px}
+.lead{color:var(--dim);font-size:clamp(1.02rem,1.6vw,1.18rem);max-width:600px;margin:18px 0 26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--display);font-weight:700;font-size:1.02rem;text-decoration:none;border-radius:999px;padding:.95em 1.6em;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}.btn-sky{background:var(--sky);color:#fff;box-shadow:0 10px 40px -10px rgba(14,165,233,.8)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink)}
+nav.top{display:flex;justify-content:space-between;align-items:center;padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
+.logo{font-family:var(--display);font-weight:700;text-decoration:none;font-size:1.1rem}.logo span{background:var(--sky);color:#fff;border-radius:999px;padding:0 .45em;margin-left:.2em}
+.hero{padding-block:30px 80px;background:radial-gradient(900px 500px at 80% 10%,rgba(14,165,233,.18),transparent 60%)}
+.hero .g{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--dim);font-size:.9rem;margin-top:16px}
+.ilu{width:100%;height:auto;background:var(--paper);border-radius:24px;padding:14px}.ilu .t{font:600 14px var(--body);fill:#5F7482}.ilu .t2{font:600 11px var(--body);fill:#92400E}
+.paper{background:var(--paper);color:var(--pink)}.paper h2{color:var(--navy)}.paper .lead{color:var(--muted)}
+.pad{padding-block:clamp(60px,9vw,110px)}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.paso{background:var(--paper2);border-radius:20px;padding:24px}.paso .n{font-family:var(--display);font-weight:700;color:var(--sky);font-size:.9rem}
+.paso svg,.item svg{width:30px;height:30px;stroke:var(--blue);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:10px 0}
+.paso h3{font-size:1.25rem;color:var(--navy)}.paso p{color:var(--muted);margin:6px 0 0}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.item{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--night2)}.item svg{stroke:var(--sky)}.item h3{font-size:1.15rem}.item p{color:var(--dim);margin:6px 0 0}
+.precios{display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:18px;margin-top:36px}
+.plan{border:1px solid var(--pline);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.plan .n{font-family:var(--display);font-size:1.25rem;font-weight:700;color:var(--navy)}.plan .p{font-family:var(--display);font-size:2.6rem;font-weight:700;color:var(--pink)}
+.plan .p small{font-size:1rem;color:var(--muted);font-weight:500;margin-left:8px}.plan .u{color:var(--muted)}.plan.dest{border:2px solid var(--sky)}
+details{border-top:1px solid var(--pline);padding:18px 0}details:last-child{border-bottom:1px solid var(--pline)}summary{cursor:pointer;font-weight:700;font-family:var(--display);font-size:1.1rem;color:var(--navy)}details p{color:var(--muted);margin:10px 0 0}
+.faq{max-width:760px;margin-top:30px}
+.final{padding-block:90px;text-align:center;background:radial-gradient(700px 360px at 50% 0%,rgba(14,165,233,.22),transparent 70%)}.final .lead{margin-inline:auto}
+footer{border-top:1px solid var(--line);padding-block:26px calc(26px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:.9rem}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}footer a{color:var(--dim)}
+@media (max-width:860px){.hero .g{grid-template-columns:1fr}.pasos,.items{grid-template-columns:1fr}.precios{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="hero"><div class="wrap">
+  <nav class="top"><a class="logo" href="/">Innova<span>Labs</span></a><a class="btn btn-ghost" href="/cuenta/estudio/?p=retouch">Mi cuenta</a></nav>
+  <div class="g">
+    <div>
+      <div class="eyebrow">Retouch, by Innova Labs</div>
+      <h1>Su foto, arreglada. Su cara, intacta.</h1>
+      <p class="lead">Luz, color, fondo, nitidez y la gente que estorba atrás. La IA arregla la foto y después ponemos encima su cara original, para que siga siendo usted.</p>
+      <a class="btn btn-sky" href="/cuenta/estudio/?p=retouch">Empezar ahora</a>
+      <div><span class="chip">Desde ₡990 o US$2 · pago único, sin mensualidad</span></div>
+    </div>
+    <div><svg viewBox="0 0 520 360" class="ilu" role="img" aria-label="Antes y después de un retoque con la misma cara">
+  <defs><clipPath id="izq"><rect x="60" y="20" width="200" height="320"/></clipPath><clipPath id="der"><rect x="260" y="20" width="200" height="320"/></clipPath></defs>
+  <g clip-path="url(#izq)"><rect x="60" y="20" width="400" height="320" rx="18" fill="#7A6F64"/><circle cx="130" cy="90" r="22" fill="#5E554C"/><rect x="380" y="70" width="40" height="120" fill="#5E554C"/></g>
+  <g clip-path="url(#der)"><rect x="60" y="20" width="400" height="320" rx="18" fill="#DCE7F0"/></g>
+  <g><circle cx="260" cy="150" r="54" fill="#E2B48C"/><circle cx="242" cy="142" r="5" fill="#2B1D12"/><circle cx="278" cy="142" r="5" fill="#2B1D12"/><path d="M240 170c12 12 28 12 40 0" stroke="#2B1D12" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M200 340c0-70 28-110 60-110s60 40 60 110" fill="#1B4F72"/></g>
+  <rect x="258" y="20" width="4" height="320" fill="#FFFFFF"/><circle cx="260" cy="300" r="14" fill="#FFFFFF"/><path d="m254 300 -5 0m17 0 -5 0" stroke="#0F2233" stroke-width="3"/>
+  <text x="110" y="330" class="t" fill="#fff">antes</text><text x="400" y="330" class="t">después</text></svg></div>
+  </div>
+</div></section>
+
+<section class="paper pad" id="como"><div class="wrap">
+  <div class="eyebrow">Cómo funciona</div><h2>Tres pasos y listo.</h2>
+  <div class="pasos"><div class="paso"><span class="n">Paso 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><h3>Suba la foto</h3><p>Del celular, como esté.</p></div><div class="paso"><span class="n">Paso 2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><h3>Elija qué arreglar</h3><p>Luz, color, nitidez, fondo, gente atrás o arrugas de la ropa.</p></div><div class="paso"><span class="n">Paso 3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><h3>Compare y descargue</h3><p>Mueva la barra para ver el antes y el después.</p></div></div>
+</div></section>
+
+<section class="pad"><div class="wrap">
+  <div class="eyebrow">Qué trae</div><h2>Hecho para vender, sin inventar nada.</h2>
+  <div class="items"><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 15c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/></svg><h3>Su cara original</h3><p>La IA nunca le cambia la cara: la ponemos encima de la foto retocada.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><h3>Luz y color</h3><p>Sombras recuperadas y tonos de piel naturales.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><h3>Fondo de estudio</h3><p>O el mismo lugar, limpio y sin cosas que distraen.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><h3>Sin gente atrás</h3><p>Quita a quienes pasaban por detrás.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><h3>Nítida</h3><p>Menos ruido y menos borrosa.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><h3>Privada</h3><p>Sus fotos se borran solas a los 30 días.</p></div></div>
+</div></section>
+
+<section class="paper pad" id="precio"><div class="wrap">
+  <div class="eyebrow">Precio</div><h2>Paga solo lo que usa.</h2>
+  <p class="lead">Un paquete, una vez. Con tarjeta por ONVO, en colones o en dólares. Los créditos no vencen. Si algo falla, el crédito vuelve solo.</p>
+  <div class="precios"><div class="plan"><span class="n">5 fotos</span><span class="p">₡990<small>US$2</small></span><span class="u">₡198 o US$0,40 por foto</span><a class="btn btn-sky" href="/cuenta/estudio/?p=retouch">Comprar</a></div><div class="plan dest"><span class="n">20 fotos</span><span class="p">₡2.900<small>US$6</small></span><span class="u">₡145 o US$0,30 por foto</span><a class="btn btn-sky" href="/cuenta/estudio/?p=retouch">Comprar</a></div></div>
+</div></section>
+
+<section class="paper pad" id="preguntas" style="padding-top:0"><div class="wrap">
+  <div class="eyebrow">Preguntas</div><h2>Lo que casi todos preguntan.</h2>
+  <div class="faq"><details><summary>¿Me va a cambiar la cara?</summary><p>No. Detectamos su cara en la foto original y la ponemos encima del retoque, con la luz nueva.</p></details><details><summary>¿Qué pasa con mis fotos?</summary><p>Solo se usan para su retoque y se borran solas a los 30 días.</p></details><details><summary>¿Sirve para fotos de grupo?</summary><p>Sí. Se pega la cara original de cada persona que se ve de frente.</p></details><details><summary>¿Es una mensualidad?</summary><p>No. Paga un paquete una vez. Los créditos no vencen.</p></details></div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>Su foto, arreglada. Su cara, intacta.</h2>
+  <p class="lead">Cree su cuenta gratis, sin tarjeta, y compre un paquete cuando lo vaya a usar.</p>
+  <a class="btn btn-sky" href="/cuenta/estudio/?p=retouch">Empezar ahora</a>
+</div></section>
+
+<footer><div class="wrap"><span>Retouch, by Innova Labs · InnovaZone S.R.L., Costa Rica</span><span>También: <a href="/studio/">Studio</a> · <a href="/launcher/">Launcher</a> · <a href="/showcase/">Showcase</a> · <a href="/">Closer</a> · <a href="/concierge/">Concierge</a></span></div></footer>
+</body>
+</html>
