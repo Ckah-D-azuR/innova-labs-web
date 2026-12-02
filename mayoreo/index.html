@@ -51,7 +51,7 @@ header.barra .envoltura{display:flex;align-items:center;justify-content:space-be
 .escalon .n{font-family:var(--display);font-weight:700;color:var(--navy);font-size:1.02rem}
 .aviso{border-radius:12px;padding:12px 14px;background:var(--warnbg);color:var(--warn);font-size:.92rem}
 .aviso.ok{background:var(--okbg);color:var(--ok)}
-.filtros{position:sticky;top:60px;z-index:10;background:var(--bg);padding:12px 0 8px;display:grid;gap:10px}
+.filtros{position:sticky;top:var(--lm-h,0px);z-index:10;background:var(--bg);padding:12px 0 8px;display:grid;gap:10px}
 .busca{display:flex;gap:8px} .busca input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:11px 14px;font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:.85rem;cursor:pointer}
@@ -91,7 +91,9 @@ dialog::backdrop{background:rgba(5,15,25,.55)}
 .tipos input{position:absolute;opacity:0} .tipos label:has(input:checked){border-color:var(--blue);background:var(--soft)}
 .cuentas{display:grid;gap:5px;font-size:.92rem} .cuentas div{display:flex;justify-content:space-between;gap:10px}
 .cuentas .tot{font-weight:700;font-size:1.05rem;border-top:1px solid var(--line);padding-top:6px}
-#mio{padding:14px 0 6px;display:grid;gap:12px;scroll-margin-top:70px}
+/* El menú del sitio ya queda fijo arriba: la barra de Supply se desplaza con la página para no tapar el catálogo. */
+header.barra{position:static!important}
+#mio{padding:14px 0 6px;display:grid;gap:12px;scroll-margin-top:calc(var(--lm-h,0px) + 12px)}
 .resumen{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .resumen b.num{font-family:var(--display);font-size:1.35rem;color:var(--navy)}
 .tarjeta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
@@ -108,7 +110,7 @@ code.copia{display:block;background:var(--soft);border-radius:10px;padding:10px;
 .reglas details p{margin-top:8px;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:24px 0 110px;color:var(--muted);font-size:.85rem}
 @media(max-width:640px){.hero{padding:20px 0 12px;gap:12px}.pasos,.escalones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.paso{flex:0 0 76%;scroll-snap-align:start;padding:12px}.escalon{flex:0 0 58%;scroll-snap-align:start}
-  .filtros{top:60px}.hero p.lead{font-size:.98rem}#labs-wa{width:46px!important;height:46px!important;left:8px!important;bottom:8px!important}}
+  .hero p.lead{font-size:.98rem}#labs-wa{width:46px!important;height:46px!important;left:8px!important;bottom:8px!important}}
 /* Con la cuenta abierta, lo primero es su saldo y el catálogo. */
 body.con-sesion .hero{display:none}
 </style>
