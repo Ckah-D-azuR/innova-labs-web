@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Supply · Innova Labs</title>
-<meta name="description" content="Productos reales de InnovaZone por mayor y por dropshipping para su tienda en Costa Rica. Pedido automático, despacho a su cliente con su marca.">
+<meta name="description" content="Productos del catálogo de InnovaZone por mayor y por dropshipping para su tienda en Costa Rica, con despacho a su cliente a nombre de su tienda.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
@@ -96,11 +96,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
 <main class="envoltura">
   <section class="hero">
     <h1>Venda productos reales sin tener inventario</h1>
-    <p class="lead">Elija de <b class="num" id="n-total">miles de</b> productos de InnovaZone con 5 o más unidades en bodega. Cómprelos por mayor para su tienda o véndalos con su marca y nosotros se los entregamos a su cliente en todo Costa Rica.</p>
+    <p class="lead">Elija de <b class="num" id="n-total">miles de</b> productos del catálogo de InnovaZone. Cómprelos por mayor para su tienda o véndalos con su marca y nosotros se los enviamos a su cliente en Costa Rica. Antes de despachar confirmamos existencia.</p>
     <div class="pasos">
-      <div class="paso"><b>1. Elija</b><span class="muted">Fotos listas para vender y precio por cantidad. Entre gratis, sin tarjeta.</span></div>
-      <div class="paso"><b>2. Súbalos a su tienda</b><span class="muted">Un botón para pasarlos a su Shopify con su margen. Closer y Concierge los venden solos.</span></div>
-      <div class="paso"><b>3. Nosotros despachamos</b><span class="muted">Cada pedido entra solo, se paga de su saldo y sale con Istmo a nombre de su tienda, sin precios en el paquete.</span></div>
+      <div class="paso"><b>1. Elija</b><span class="muted">Fotos y precio por cantidad. Entre gratis, sin tarjeta.</span></div>
+      <div class="paso"><b>2. Pida o súbalos a su tienda</b><span class="muted">Pida desde esta página, o lleve los productos a su Shopify con su margen y conecte el aviso de pedidos.</span></div>
+      <div class="paso"><b>3. Nosotros despachamos</b><span class="muted">El pedido se paga de su saldo. Nuestro equipo confirma existencia y lo prepara para el mensajero, a nombre de su tienda y sin precios en el paquete.</span></div>
     </div>
     <div class="escalones" id="escalones"></div>
     <p class="aviso" id="aviso-precios">Los precios de mayoreo se ven al entrar con su cuenta gratis de Innova Labs.</p>
@@ -126,7 +126,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
         <h3>Su Shopify</h3>
         <p class="fino">1. Descargue los productos con su margen e impórtelos en Shopify, en Productos, Importar. Entran en borrador para que usted los revise.</p>
         <div class="busca"><input id="margen" inputmode="numeric" placeholder="Su margen %"><a class="btn s" id="b-csv">Descargar productos</a></div>
-        <p class="fino">2. Para que cada venta nos llegue sola: en Shopify, Configuración, Notificaciones, Webhooks, cree uno de Creación de pedido en JSON con esta dirección y pegue aquí la clave de firma que Shopify le muestra.</p>
+        <p class="fino">2. Para que las ventas de estos productos nos lleguen desde su Shopify: en Shopify, Configuración, Notificaciones, Webhooks, cree uno de Creación de pedido en JSON con esta dirección y pegue aquí la clave de firma que Shopify le muestra.</p>
         <code class="copia" id="webhook">Guarde primero para ver su dirección.</code>
         <div class="busca"><input id="secreto" placeholder="Clave de firma de Shopify"><button class="btn s" id="b-guardar">Guardar</button></div>
         <p class="fino" id="shopify-estado"></p>
@@ -134,7 +134,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
       <div class="tarjeta">
         <h3>Su marca en el paquete y la API</h3>
         <div class="busca"><input id="remitente" placeholder="Nombre de su tienda en la guía"><button class="btn s" id="b-remitente">Guardar</button></div>
-        <p class="fino">Closer, Concierge o su propio sistema mandan pedidos con esta llave a la API de mayoreo.</p>
+        <p class="fino">Su propio sistema puede mandar pedidos con esta llave a la API de mayoreo.</p>
         <button class="btn s" id="b-token">Sacar llave de la API</button>
         <code class="copia" id="token" hidden></code>
       </div>
@@ -212,7 +212,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
       : `<p class="bloqueo">Entre para ver el precio por cantidad.</p>`;
     return `<article class="prod"><img loading="lazy" src="${esc(p.imagen)}&width=480" alt="${esc(p.titulo)}">
       <div class="cuerpo"><h3>${esc(p.titulo)}${p.variante ? ' · ' + esc(p.variante) : ''}</h3>
-      <p class="fino num">${p.stock} unidades en bodega</p>${precios}
+      <p class="fino">Se confirma existencia antes de despachar</p>${precios}
       <div class="cant"><input type="number" min="1" max="${p.stock}" value="${enCarro || (conPrecios ? 1 : '')}" aria-label="Cantidad" data-c="${p.variant_id}">
       <button class="btn ${enCarro ? 's' : 'p'}" data-a="${p.variant_id}">${enCarro ? 'Cambiar' : 'Agregar'}</button></div></div></article>`;
   }
@@ -226,7 +226,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
       $('cats').innerHTML = `<button class="chip" aria-pressed="${!cat}" data-cat="">Todo</button>` + d.categorias.map((c) => `<button class="chip" data-cat="${esc(c.categoria)}" aria-pressed="${cat === c.categoria}">${esc(c.categoria)}</button>`).join('');
       if (!q && !cat) $('n-total').textContent = miles(d.total);
       $('escalones').innerHTML = d.escalones.map((e) => `<div class="escalon"><div class="n">${esc(e.nombre.split(',')[0])}</div><div class="fino">${esc(e.nombre.split(',')[1] || '')}</div></div>`).join('')
-        + `<div class="escalon"><div class="n">Envío Istmo</div><div class="fino">${crc(d.envio.GAM)} GAM · ${crc(d.envio.FUERA)} fuera · manejo dropshipping ${crc(d.manejo_dropship)}</div></div>`;
+        + `<div class="escalon"><div class="n">Envío</div><div class="fino">${crc(d.envio.GAM)} GAM · ${crc(d.envio.FUERA)} fuera · manejo dropshipping ${crc(d.manejo_dropship)}</div></div>`;
     }
     $('rejilla').insertAdjacentHTML('beforeend', d.productos.map(tarjeta).join(''));
     $('cuenta').textContent = `${miles(d.total)} productos`;
@@ -259,7 +259,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
     $('lineas').innerHTML = Object.entries(carrito).map(([id, x]) => `<div class="linea"><img src="${esc(x.p.imagen)}&width=96" alt=""><div><div>${esc(x.p.titulo)}</div><div class="fino num">${x.c} × ${crc(precioDe(x.p, x.c))}</div></div><b class="num">${crc(precioDe(x.p, x.c) * x.c)}</b></div>`).join('');
     $('dest').hidden = tipo() !== 'dropship';
     const sub = Object.values(carrito).reduce((s, x) => s + precioDe(x.p, x.c) * x.c, 0);
-    $('totales').innerHTML = `Productos <b class="num">${crc(sub)}</b>${tipo() === 'dropship' ? ' · más manejo y envío Istmo según la provincia' : ' · el envío a su tienda se coordina aparte'}`;
+    $('totales').innerHTML = `Productos <b class="num">${crc(sub)}</b>${tipo() === 'dropship' ? ' · más manejo y envío según la provincia' : ' · el envío a su tienda se coordina aparte'}`;
   }
   $('b-carrito').onclick = () => { pintarLineas(); $('e-pedido').textContent = ''; $('d-carrito').showModal(); };
   $('b-cerrar').onclick = () => $('d-carrito').close();
@@ -270,7 +270,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
       const r = await api('pedido', { body: { tipo: tipo(), lineas: lineas(), destinatario: dest() } });
       const p = r.pedido;
       $('totales').innerHTML = p.estado === 'pagado'
-        ? `<p class="aviso ok">Listo, pedido M${p.id} por ${crc(p.total)} pagado de su saldo. Ya va para despacho.</p>`
+        ? `<p class="aviso ok">Listo, pedido M${p.id} por ${crc(p.total)} pagado de su saldo. Nuestro equipo confirma existencia y lo prepara. Para saber cómo va, escríbanos por WhatsApp.</p>`
         : `<p class="aviso">Pedido M${p.id} por ${crc(p.total)} guardado. Para pagar todo lo que espera saldo faltan ${crc(r.falta)}: recargue en Mi mayoreo y se paga solo, en orden de llegada.</p>`;
       carrito = {}; pintarCarro(); $('lineas').innerHTML = ''; miMayoreo();
     } catch (err) { $('e-pedido').textContent = err.message; }
@@ -287,7 +287,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
       if (d.falta && !$('monto').value) $('monto').value = d.falta;
       $('aviso-membresia').hidden = d.membresia;
       $('margen').value = d.margen_pct; $('remitente').value = d.remitente;
-      if (d.shopify) { $('webhook').textContent = d.shopify.webhook; $('shopify-estado').textContent = d.shopify.conectada ? 'Su Shopify ya manda los pedidos solos.' : 'Falta pegar la clave de firma.'; }
+      if (d.shopify) { $('webhook').textContent = d.shopify.webhook; $('shopify-estado').textContent = d.shopify.conectada ? 'Su Shopify está conectada: los pedidos de estos productos nos llegan desde ahí.' : 'Falta pegar la clave de firma.'; }
       $('pedidos').innerHTML = d.pedidos.length ? d.pedidos.map((p) => `<div class="fila"><span>M${p.id} · ${p.tipo === 'dropship' ? 'a su cliente' : 'por mayor'} · ${esc(p.estado.replace('_', ' '))}</span><b class="num">${crc(p.total)}</b></div>`).join('') : 'Todavía no hay pedidos.';
       $('modo').textContent = d.modo_prueba ? 'Modo de prueba: no se cobra plata real.' : '';
     } catch (_) { /* sesión vencida: se ve como visitante */ }
