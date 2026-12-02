@@ -38,6 +38,8 @@
     });
   }
 
+  const corta = (lista, pinta, n) => lista.slice(0, n).map(pinta).join('') + (lista.length > n ? `<details><summary class="fino" style="cursor:pointer;padding:10px 0">Ver ${lista.length - n} más</summary>${lista.slice(n).map(pinta).join('')}</details>` : '');
+
   async function ver(c, sub) {
     const { vista, esc } = c;
     let aviso = sub === 'shopify-error' ? '<p class="aviso-prueba">No se pudo conectar Shopify. Pruebe de nuevo; si sigue, revise que escribió bien su tienda.</p>' : '';
@@ -119,7 +121,7 @@
         <div class="fila" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input id="np-cliente" placeholder="Nombre y apellido" style="flex:2;min-width:150px"><input id="np-tel" placeholder="WhatsApp" inputmode="tel" style="flex:1;min-width:120px"><input id="np-monto" placeholder="Total" inputmode="decimal" style="flex:1;min-width:100px"><input id="np-envio" placeholder="Envío adelantado, opcional" inputmode="decimal" style="flex:1;min-width:140px"><input id="np-correo" placeholder="Correo, opcional" type="email" style="flex:2;min-width:150px"><button class="btn sec" id="np-ok">Anotar</button></div></details>
       <p class="fino">Cada pedido tiene su propio enlace para que <b>su cliente mande el comprobante</b>: está abajo en Pedidos.</p>
       <h3 style="margin:8px 0 0">Últimos comprobantes</h3>
-      <div>${d.comprobantes.length ? d.comprobantes.map(comp).join('') : '<p class="muted">Todavía no hay comprobantes.</p>'}</div>
+      <div>${d.comprobantes.length ? corta([...d.comprobantes].sort((a, b) => (b.estado === 'por_confirmar') - (a.estado === 'por_confirmar')), comp, 8) : '<p class="muted">Todavía no hay comprobantes.</p>'}</div>
       <p class="error" id="e-conc2" role="alert"></p></section>`;
     const otraVez = async (msg) => { await conciliador(c, caja, alCambiar, msg); if (alCambiar) await alCambiar(); };
     document.getElementById('foto').onchange = async (e) => {
@@ -182,7 +184,7 @@
           <label class="c">Cada<select id="pl-cada">${[7, 15, 30].map((n) => `<option value="${n}" ${(a ? a.cada_dias : 15) === n ? 'selected' : ''}>${n} días</option>`).join('')}</select></label>
           <button class="btn sec" type="submit" style="align-self:flex-start">Guardar</button></form></details>
       <p class="error" id="e-pl" role="alert"></p>
-      ${l.length ? `<h3 style="margin:8px 0 0">Enlaces</h3><div>${l.map(enlace).join('')}</div>` : ''}</section>`;
+      ${l.length ? `<h3 style="margin:8px 0 0">Enlaces</h3><div>${corta(l, enlace, 8)}</div>` : ''}</section>`;
     const pas = document.getElementById('pl-pas');
     const vis = () => { document.getElementById('pl-k').hidden = pas.value === 'propio'; document.getElementById('pl-p').hidden = pas.value !== 'propio'; document.getElementById('pl-nota').hidden = pas.value !== 'propio'; };
     if (a) pas.value = a.pasarela; vis(); pas.onchange = vis;
@@ -297,12 +299,13 @@
   }
 
   // ---------- Pedidos: de todos los productos ----------
-  async function pedidos(c, caja, g, tiene, q = '', cuantos = 30) {
+  async function pedidos(c, caja, g, tiene, q = '', cuantos = 10) {
     const { esc } = c;
     const todos = (await api(c, 'pedidos' + (q ? '?q=' + encodeURIComponent(q) : ''))).pedidos;
     const sospechosos = todos.filter((p) => p.estado === 'por_confirmar' && p.sospechoso === 1);
     const enRafaga = todos.filter((p) => p.estado === 'por_confirmar' && p.sospechoso === 2).length;
-    const fila = (p) => {
+    let abiertos = 0; // solo los primeros que piden acción salen abiertos: la lista no se hace eterna
+    const fila = (p, puedeAbrir) => {
       const mal = !p.shopify_nombre && p.shopify_intentos >= 3 && p.estado !== 'cancelado';
       const pendiente = p.estado === 'por_confirmar';
       const adelanto = pendiente && p.envio_estado === 'pendiente';
@@ -318,7 +321,7 @@
         u ? `<button class="btn sec" data-copia="${esc(u.url)}">Copiar enlace</button>` : '',
         pendiente ? `<button class="btn peligro" data-desc="${p.id}">Descartar</button>` : '',
       ].join('');
-      return `<details style="padding:8px 0;border-bottom:1px solid var(--line)" ${pendiente && p.sospechoso !== 1 || p.cambio || mal ? 'open' : ''}><summary class="fila" style="cursor:pointer;list-style:none;flex-wrap:nowrap;gap:8px"><span style="min-width:0">${esc(p.numero || '')}${p.shopify_nombre && p.shopify_nombre !== p.numero ? ' · Shopify ' + esc(p.shopify_nombre) : ''} · ${esc(p.cliente || '')} · ${plata(p.monto_menor, p.moneda)}</span><span class="chip ${chip[0]}" style="flex:none">${chip[1]} ▾</span></summary>
+      return `<details style="padding:8px 0;border-bottom:1px solid var(--line)" ${(pendiente && p.sospechoso !== 1 || p.cambio || mal) && puedeAbrir ? 'open' : ''}><summary class="fila" style="cursor:pointer;list-style:none;flex-wrap:nowrap;gap:8px"><span style="min-width:0">${esc(p.numero || '')}${p.shopify_nombre && p.shopify_nombre !== p.numero ? ' · Shopify ' + esc(p.shopify_nombre) : ''} · ${esc(p.cliente || '')} · ${plata(p.monto_menor, p.moneda)}</span><span class="chip ${chip[0]}" style="flex:none">${chip[1]} ▾</span></summary>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><p class="fino">${esc(p.direccion || '')}${p.fecha_estimada ? ' · entrega estimada ' + esc(p.fecha_estimada.split('-').reverse().slice(0, 2).join('/')) : ''}${mal ? ' · ' + esc(p.shopify_error || '') : ''}</p>
         ${adelanto ? `<p class="fino">🚚 Falta el envío por adelantado: <b>${plata(p.envio_menor - p.pagado_menor, p.moneda)}</b></p>` : ''}
         ${p.cambio ? `<p class="fino">El cliente cambió su pedido: ${p.cambio.lineas.map((l) => esc(l.titulo) + ' x ' + esc(l.cantidad)).join(', ')} · <b>${plata(p.cambio.monto_menor, p.moneda)}</b></p>` : ''}
@@ -332,10 +335,10 @@
       ${sospechosos.length ? `<p class="aviso-prueba"><b>${sospechosos.length === 1 ? 'Un pedido por revisar' : sospechosos.length + ' pedidos por revisar'}.</b> Llegaron en ráfaga y pueden ser de un robot. No se les escribió nada. <button class="btn peligro" id="desc-sos">Descartar todos los de revisar</button></p>` : ''}
       <p class="ok-msg" id="ped-ok" hidden></p><p class="error" id="e-ped" role="alert"></p>
       <form id="ped-f" class="fila" style="gap:8px" novalidate><input id="ped-q" placeholder="Buscar por nombre, teléfono o número" value="${esc(q)}" style="flex:1;min-width:0"><button class="btn sec" type="submit">Buscar</button></form>
-      <div>${todos.length ? todos.slice(0, cuantos).map(fila).join('') : `<p class="muted">${q ? 'No encontramos ese pedido.' : 'Todavía no hay pedidos.'}</p>`}</div>
+      <div>${todos.length ? todos.slice(0, cuantos).map((p) => fila(p, p.cambio || ((p.estado === 'por_confirmar' && p.sospechoso !== 1) || (!p.shopify_nombre && p.shopify_intentos >= 3) ? abiertos++ < 3 : false))).join('') : `<p class="muted">${q ? 'No encontramos ese pedido.' : 'Todavía no hay pedidos.'}</p>`}</div>
       ${todos.length > cuantos ? '<button class="btn sec" id="ped-mas" type="button" style="align-self:flex-start">Ver más</button>' : ''}</section>`;
     document.getElementById('ped-f').onsubmit = (e) => { e.preventDefault(); pedidos(c, caja, g, tiene, document.getElementById('ped-q').value.trim()).catch((x) => { document.getElementById('e-ped').textContent = x.message; }); };
-    const mas = document.getElementById('ped-mas'); if (mas) mas.onclick = () => pedidos(c, caja, g, tiene, q, cuantos + 30);
+    const mas = document.getElementById('ped-mas'); if (mas) mas.onclick = () => pedidos(c, caja, g, tiene, q, cuantos + 20);
     const otraVez = async (msg) => { await pedidos(c, caja, g, tiene, q, cuantos); if (msg) { const x = document.getElementById('ped-ok'); x.textContent = msg; x.hidden = false; x.scrollIntoView({ block: 'center' }); } };
     caja.querySelectorAll('[data-copia]').forEach((x) => x.onclick = copiar(x));
     accion(caja, '#pv-ok', 'e-ped', async () => { const r = await api(c, 'pedidos/varios', { body: { texto: document.getElementById('pv').value } }); await otraVez(`${r.creados.length === 1 ? 'Un pedido anotado' : r.creados.length + ' pedidos anotados'}.${r.malas.length ? ' No entendimos: ' + r.malas.join(' | ') : ''}`); });
