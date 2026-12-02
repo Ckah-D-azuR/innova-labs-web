@@ -149,6 +149,19 @@
     const falta = pasos.filter((p) => !p[1]).length;
     const hayDatos = Object.values(d.kpis).some((k) => k.valor || k.antes);
     const cm = d.chats_mes;
+    // Cuenta recién nacida: en vez de una pared de ceros, por dónde empezar.
+    if (!d.closer && !d.productos.length && !hayDatos) {
+      pintar(`${prueba(yo.modo !== 'live')}
+        <div class="titulo"><div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted">Su cuenta ya está lista. ¿Por dónde quiere empezar?</p></div></div>
+        ${alertas(d.alertas)}
+        <section class="tarjeta saldo-hero"><h2>Venda por WhatsApp con Closer</h2><p class="muted">50 chats al mes gratis, sin tarjeta. Activa, pega la web de su tienda y conecta su número.</p>
+          ${esDueno() ? '<button class="btn wa" id="empezar" style="align-self:flex-start">Activar Closer Gratis</button>' : ''}<p class="error" id="e-empezar" role="alert"></p></section>
+        <div class="dos"><section class="tarjeta"><h2>Un chat en su web</h2><p class="muted">Concierge contesta y toma pedidos en su página.</p><a class="btn sec" href="${esDueno() ? '#plan/concierge' : '#productos'}" style="align-self:flex-start">Activar Concierge</a></section>
+        <section class="tarjeta"><h2>Todo lo demás</h2><p class="muted">Cobros, imágenes, ganancia, envíos y mayoreo.</p><a class="btn sec" href="#productos" style="align-self:flex-start">Ver productos</a></section></div>`);
+      const b = $('empezar');
+      if (b) b.onclick = () => correr(b, 'e-empezar', async () => { await api('gratis', { body: {} }); await C.refrescarYo(); location.hash = '#tienda'; });
+      return;
+    }
     pintar(`${prueba(yo.modo !== 'live')}
       <div class="titulo"><div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted">${esc(d.periodo.etiqueta)}, comparado con el período anterior.</p></div>
         <div class="segmento" role="group" aria-label="Período">${PERIODOS.map((p) => `<button data-p="${p[0]}" aria-pressed="${p[0] === d.periodo.clave}">${p[1]}</button>`).join('')}</div></div>
