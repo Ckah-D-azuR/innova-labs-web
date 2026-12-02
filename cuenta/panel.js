@@ -304,7 +304,7 @@
     const auto = (m) => d.auto.find((a) => a.moneda === m);
 
     pintar(`${prueba(d.modo_prueba)}
-      <div class="titulo"><div><h1>Billetera</h1><p class="muted">Recargue y use: chats extra, imágenes de Estudio y pedidos de Supply.</p></div>
+      <div class="titulo"><div><h1>Billetera</h1><p class="muted">Recargue y use: chats extra, ${d.uso ? 'imágenes' : 'créditos'} de Estudio y pedidos de Supply.</p></div>
         <div class="segmento" role="group" aria-label="Moneda"><button data-mon="CRC" aria-pressed="${moneda === 'CRC'}">Colones</button><button data-mon="USD" aria-pressed="${moneda === 'USD'}">Dólares</button></div></div>
       <section class="tarjeta saldo-hero"><p class="fino">Saldo disponible</p><p class="grande" id="saldo-num">${esc(plata(d.saldos[moneda], moneda))}</p>
         <p class="fino">${d.saldos[otra] ? `Además tiene ${esc(plata(d.saldos[otra], otra))}. ` : ''}${d.supply.saldo ? `${esc(plata(d.supply.saldo, 'CRC'))} ya apartados en Supply.` : ''}</p>
@@ -324,7 +324,7 @@
         <p class="error" id="e-recarga" role="alert"></p><button class="btn ancho" id="recargar">Recargar ${esc(plata(monto, moneda))}</button></section>
 
       <section class="tarjeta" id="s-auto" data-en="recargar"><h2>Recarga automática</h2>
-        <p class="muted">Cuando el saldo baje del tope que usted diga, recargamos solos. Como mucho 3 veces al día; si el banco rechaza 2 veces, se apaga.</p>
+        <p class="muted">Cuando el saldo baje del tope que usted diga, recargamos solos. Como mucho 3 veces al día; si el banco rechaza 2 veces, se apaga.${d.uso ? ' También se dispara si el saldo no alcanza al usar Studio, Launcher o Retouch.' : ''}</p>
         ${d.tarjetas.length ? `<label class="interruptor"><span>Recargar automáticamente en ${moneda === 'CRC' ? 'colones' : 'dólares'}</span><input type="checkbox" id="a-on" ${auto(moneda)?.activa ? 'checked' : ''}></label>
         <div id="a-campos" ${auto(moneda)?.activa ? '' : 'hidden'} class="formulario dos-col">
           <label class="c">Cuando baje de<input id="a-umbral" inputmode="numeric" value="${auto(moneda)?.umbral ?? d.limites[moneda].sugeridos[0]}"></label>
@@ -341,13 +341,13 @@
         <label class="interruptor"><span>Pagar mis pedidos de Supply con el saldo en colones</span><input type="checkbox" id="u-supply" ${d.supply_auto ? 'checked' : ''}></label>
         <p class="error" id="e-uso" role="alert"></p></section>
 
-      <section class="tarjeta" id="s-uso" data-en="usar"><h2>Imágenes, lanzamientos y fotos</h2><p class="muted">Recargue y use: se descuenta de su saldo cada vez. Si algo falla al generar, la plata vuelve sola.</p>
+      ${d.uso ? `<section class="tarjeta" id="s-uso" data-en="usar"><h2>Imágenes, lanzamientos y fotos</h2><p class="muted">Recargue y use: se descuenta de su saldo cada vez. Si algo falla al generar, la plata vuelve sola.</p>
         <div>${d.uso.precios.map((p) => `<div class="renglon"><div class="txt"><b>${esc(p.nombre)}</b></div><span class="monto">${esc(plata(p[moneda], moneda))} por ${esc(p.unidad)}</span></div>`).join('')}</div>
         <div class="formulario dos-col"><label class="c">Tope de gasto por día<input id="tope" inputmode="numeric" value="${d.uso.tope[moneda]}"></label><p class="fino" style="align-self:end">Hoy lleva ${esc(plata(d.uso.hoy[moneda], moneda))}.</p></div>
-        <p class="error" id="e-tope" role="alert"></p><button class="btn sec chico" id="tope-ok" style="align-self:flex-start">Guardar tope</button></section>
+        <p class="error" id="e-tope" role="alert"></p><button class="btn sec chico" id="tope-ok" style="align-self:flex-start">Guardar tope</button></section>` : ''}
 
-      ${cat?.a_la_venta ? `<section class="tarjeta" id="s-creditos" data-en="usar"><h2>Páginas de Showcase</h2><p class="muted">Se pagan una vez y no vencen cada mes.</p>
-        ${cat.productos.filter((p) => !d.uso.precios.some((u) => u.clave === p.clave)).map((p) => `<div class="renglon" data-cred="${p.clave}" style="flex-wrap:wrap"><div class="txt"><b>${esc(p.nombre)}</b><span>${esc(p.unidad)}</span></div><div class="fila" style="gap:8px">${p.paquetes.map((q) => `<button class="btn sec chico" data-comprar="${p.clave}" data-n="${q.creditos}" data-precio="${moneda === 'CRC' ? q.crc : q.usd}">${q.creditos} por ${esc(plata(moneda === 'CRC' ? q.crc : q.usd, moneda))}</button>`).join('')}</div></div>`).join('')}
+      ${cat?.a_la_venta ? `<section class="tarjeta" id="s-creditos" data-en="usar"><h2>${d.uso ? 'Páginas de Showcase' : 'Créditos de Estudio'}</h2><p class="muted">Se pagan una vez y no vencen cada mes.</p>
+        ${cat.productos.filter((p) => !d.uso?.precios.some((u) => u.clave === p.clave)).map((p) => `<div class="renglon" data-cred="${p.clave}" style="flex-wrap:wrap"><div class="txt"><b>${esc(p.nombre)}</b><span>${esc(p.unidad)}</span></div><div class="fila" style="gap:8px">${p.paquetes.map((q) => `<button class="btn sec chico" data-comprar="${p.clave}" data-n="${q.creditos}" data-precio="${moneda === 'CRC' ? q.crc : q.usd}">${q.creditos} por ${esc(plata(moneda === 'CRC' ? q.crc : q.usd, moneda))}</button>`).join('')}</div></div>`).join('')}
         <p class="error" id="e-cred" role="alert"></p></section>` : ''}
 
       <section class="tarjeta" data-en="tarjetas"><h2>Tarjetas guardadas</h2><p class="fino">Las guarda ONVO Pay. Aquí solo vemos los últimos 4 números.</p>
@@ -425,8 +425,8 @@
     const uso = async (cuerpo) => { try { await api('billetera/uso', { method: 'PUT', body: cuerpo }); toast('Guardado'); } catch (e) { $('e-uso').textContent = e.message; } };
     if ($('u-chats')) $('u-chats').onchange = () => uso({ chats_auto: +$('u-chats').value });
     $('u-supply').onchange = () => uso({ supply_auto: $('u-supply').checked });
-    $('tope-ok').onclick = () => correr($('tope-ok'), 'e-tope', async () => { await api('billetera/uso', { method: 'PUT', body: { moneda, tope: Number($('tope').value.replace(/\D/g, '')) } }); toast('Tope guardado'); });
-    const destino = parte === 'chats' ? 's-chats' : parte === 'auto' ? 's-auto' : parte === 'creditos' ? (d.uso.precios.some((u) => u.clave === dato) ? 's-uso' : 's-creditos') : parte === 'recargar' ? 'r-monto' : null;
+    if ($('tope-ok')) $('tope-ok').onclick = () => correr($('tope-ok'), 'e-tope', async () => { await api('billetera/uso', { method: 'PUT', body: { moneda, tope: Number($('tope').value.replace(/\D/g, '')) } }); toast('Tope guardado'); });
+    const destino = parte === 'chats' ? 's-chats' : parte === 'auto' ? 's-auto' : parte === 'creditos' ? (d.uso?.precios.some((u) => u.clave === dato) ? 's-uso' : 's-creditos') : parte === 'recargar' ? 'r-monto' : null;
     if (destino && $(destino)) setTimeout(() => (C.vista.querySelector(`[data-cred="${dato}"]`) || $(destino)).scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
     if (sugerido) rotulo();
   }
