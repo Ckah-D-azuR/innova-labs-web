@@ -615,8 +615,8 @@ body.con-sesion .hero{display:none}
           let ok = false;
           for (let i = 0; i < 5 && !ok; i++) { ok = (await api('recarga/confirmar', { body: { paymentIntentId: pagar.paymentIntentId } })).ok; if (!ok) await new Promise((r) => setTimeout(r, 1500)); }
           if (!ok) throw new Error('pendiente');
-          limpiarRecarga(); $('monto').value = ''; $('ok-recarga').hidden = false; $('ok-recarga').textContent = `✅ Recarga de ${crc(pagar.monto)} acreditada.`;
-          await miSupply();
+          limpiarRecarga(); $('monto').value = ''; await miSupply();
+          $('ok-recarga').hidden = false; $('ok-recarga').textContent = `✅ Recarga de ${crc(pagar.monto)} acreditada.`;
         });
     } catch (err) { $('e-recarga').textContent = err.message; $('b-recargar').disabled = false; }
   };
