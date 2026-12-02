@@ -15,10 +15,10 @@
   var izq = s.getAttribute('data-posicion') === 'izquierda';
   var sug = (s.getAttribute('data-sugerencias') || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4);
   var LS = 'concierge:' + tienda + (caja ? ':' + sel : '');
-  var st = { sid: '', msgs: [], visto: false };
+  var st = { sid: '', msgs: [], visto: false, botones: [], pago: null, ubic: false };
   try { var g = JSON.parse(localStorage.getItem(LS) || 'null'); if (g && g.sid) st = g; } catch (e) {}
   if (!st.sid) { var a = new Uint8Array(12); crypto.getRandomValues(a); st.sid = Array.from(a, function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
-  function guardar() { try { localStorage.setItem(LS, JSON.stringify({ sid: st.sid, msgs: st.msgs.slice(-40), visto: st.visto })); } catch (e) {} }
+  function guardar() { try { localStorage.setItem(LS, JSON.stringify({ sid: st.sid, msgs: st.msgs.slice(-40), visto: st.visto, botones: st.botones || [], pago: st.pago || null, ubic: !!st.ubic })); } catch (e) {} }
 
   var cfg = { nombre: '', persona: 'Asistente', color: s.getAttribute('data-color') || '#2196D0', saludo: '' };
   var host = document.createElement('div');
@@ -31,7 +31,24 @@
     return esc(t)
       .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
       .replace(/\*([^*\n]+)\*/g, '<b>$1</b>')
+      .replace(/\n[ \t]*\n+/g, '<i class="sp"></i>')
       .replace(/\n/g, '<br>');
+  }
+
+  // Solo enlaces https en tarjetas y botones: nada que venga del catálogo se ejecuta.
+  function url(u) { return /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : ''; }
+  function enlace(u, texto, clase) { return url(u) ? '<a class="' + clase + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(texto) + '</a>' : ''; }
+  // La tarjeta del producto, como en WhatsApp: foto, nombre, precio en negrita, ver y comprar.
+  function tarjetas(lista) {
+    var f = document.createElement('div'); f.className = 'cs' + (lista.length > 1 ? ' var' : '');
+    lista.slice(0, 3).forEach(function (c) {
+      var d = document.createElement('div'); d.className = 'c';
+      d.innerHTML = (url(c.imagen) ? '<img alt="' + esc(c.titulo) + '" src="' + esc(c.imagen) + '" loading="lazy">' : '') +
+        '<div class="ci"><span>' + esc(c.titulo) + '</span><b>' + esc(c.precioTxt) + '</b><div class="ca">' + enlace(c.url, '🔗 Ver producto', 'cv') + enlace(c.comprar, '💳 Comprar', 'cp') + '</div></div>';
+      var img = d.querySelector('img'); if (img) { img.onerror = function () { img.remove(); }; img.onload = function () { B.scrollTop = B.scrollHeight; }; }
+      f.appendChild(d);
+    });
+    B.appendChild(f); B.scrollTop = B.scrollHeight;
   }
 
   root.innerHTML =
@@ -49,12 +66,17 @@
     '.x{margin-left:auto;background:transparent;border:0;color:inherit;cursor:pointer;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1}.x:hover{background:rgba(255,255,255,.15)}' +
     '.b{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}' +
     '.m{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.45;word-wrap:break-word;animation:e .25s ease}' +
-    '.m a{color:inherit;text-decoration:underline}.bot{background:#fff;color:#0B1B26;border-bottom-left-radius:4px;align-self:flex-start;box-shadow:0 1px 2px rgba(0,0,0,.06)}' +
+    '.m .sp{display:block;height:10px}.m a{color:inherit;text-decoration:underline}.bot{background:#fff;color:#0B1B26;border-bottom-left-radius:4px;align-self:flex-start;box-shadow:0 1px 2px rgba(0,0,0,.06)}' +
     '.yo{background:var(--c);color:var(--t);border-bottom-right-radius:4px;align-self:flex-end}' +
     '@keyframes e{from{opacity:0;transform:translateY(6px)}}' +
     '.d{display:inline-flex;gap:4px;align-items:center;height:18px}.d span{width:7px;height:7px;border-radius:50%;background:#9AB0BE;animation:k 1.2s infinite}.d span:nth-child(2){animation-delay:.15s}.d span:nth-child(3){animation-delay:.3s}' +
     '@keyframes k{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}' +
-    '.s{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}.s button{border:1px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}' +
+    '.s{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}.s button{border:1px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;cursor:pointer;animation:e .25s ease;transition:background .15s,color .15s}.s button:hover{background:var(--c);color:var(--t)}' +
+    '.cs{display:flex;gap:8px;align-self:flex-start;width:85%;animation:e .25s ease;flex:none}.cs.var{width:100%;overflow-x:auto;padding-bottom:4px}' +
+    '.c{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);flex:1 0 100%;min-width:0}.cs.var .c{flex:0 0 68%}' +
+    '.c img{width:100%;height:170px;object-fit:contain;background:#fff;display:block}.ci{padding:10px 12px;color:#0B1B26;font-size:13.5px;line-height:1.35}.ci b{display:block;font-size:16px;margin-top:3px}' +
+    '.ca{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.ca a{flex:1;text-align:center;white-space:nowrap;border-radius:10px;padding:8px 10px;font-weight:600;font-size:13px;text-decoration:none;border:1px solid var(--c);color:var(--c)}.ca a.cp{background:var(--c);color:var(--t)}' +
+    '.s a{border:1px solid var(--c);background:var(--c);color:var(--t);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;text-decoration:none}.s button.ub{background:var(--c);color:var(--t)}' +
     '.f{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #E3EAEF;align-items:flex-end}' +
     '.f textarea{flex:1;resize:none;border:1px solid #D6E0E7;border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.35;max-height:110px;outline:0;background:#F8FAFB;color:#0B1B26}' +
     '.f textarea:focus{border-color:var(--c);background:#fff}' +
@@ -83,15 +105,29 @@
     $('.av').textContent = (cfg.persona || 'A').trim().charAt(0).toUpperCase();
   }
   function burbuja(t, quien) { var d = document.createElement('div'); d.className = 'm ' + quien; d.innerHTML = fmt(t); B.appendChild(d); B.scrollTop = B.scrollHeight; return d; }
+  // Antes del primer mensaje: las sugerencias de la tienda. Después: ubicación, pagar con tarjeta y las respuestas rápidas.
+  function chip(t, alTocar, clase) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (clase) b.className = clase; b.onclick = alTocar; S.appendChild(b); }
   function sugerencias() {
     S.innerHTML = '';
-    if (st.msgs.some(function (m) { return m.r === 'yo'; })) return;
-    sug.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.onclick = function () { enviar(x); }; S.appendChild(b); });
+    var yaHablo = st.msgs.some(function (m) { return m.r === 'yo'; });
+    var lista = yaHablo ? (st.botones || []) : sug;
+    if (yaHablo && st.ubic && navigator.geolocation) chip('📍 Compartir mi ubicación', ubicar, 'ub');
+    if (yaHablo && st.pago && url(st.pago.url)) { S.insertAdjacentHTML('beforeend', enlace(st.pago.url, st.pago.titulo, '')); lista = lista.filter(function (x) { return !/pagar con tarjeta|pay by card/i.test(x); }); }
+    lista.forEach(function (x) { chip(x, function () { enviar(x); }); });
+    B.scrollTop = B.scrollHeight;
   }
+  function ubicar() {
+    S.innerHTML = '';
+    navigator.geolocation.getCurrentPosition(
+      function (p) { enviar('[ubicación] https://maps.google.com/?q=' + p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6), '📍 Ubicación enviada'); },
+      function () { st.ubic = false; burbuja('No pude leer su ubicación. Escríbame su dirección con una seña, por favor.', 'bot'); sugerencias(); },
+      { enableHighAccuracy: true, timeout: 12000 });
+  }
+  function pintarMsg(m) { if (m.r === 'card') tarjetas(m.c || []); else burbuja(m.t, m.r); }
   function historia() {
     B.innerHTML = '';
     if (!st.msgs.length && cfg.saludo) st.msgs.push({ r: 'bot', t: cfg.saludo });
-    st.msgs.forEach(function (m) { burbuja(m.t, m.r); });
+    st.msgs.forEach(pintarMsg);
     sugerencias();
   }
   function abrir() {
@@ -101,11 +137,12 @@
   }
   function cerrar() { if (caja) return; abierto = false; P.classList.remove('a'); }
 
-  function enviar(t) {
+  function enviar(t, visible) {
     t = String(t || '').trim();
     if (!t || ocupado) return;
-    ocupado = true; $('.f button').disabled = true; S.innerHTML = '';
-    st.msgs.push({ r: 'yo', t: t }); guardar(); burbuja(t, 'yo');
+    ocupado = true; $('.f button').disabled = true; S.innerHTML = ''; st.botones = []; st.pago = null; st.ubic = false;
+    var ve = visible || t;
+    st.msgs.push({ r: 'yo', t: ve }); guardar(); burbuja(ve, 'yo');
     var d = burbuja('', 'bot'); d.innerHTML = '<span class="d"><span></span><span></span><span></span></span>';
     fetch(api + '/api/chat?tienda=' + encodeURIComponent(tienda), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -114,8 +151,21 @@
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         d.remove();
-        var ms = x.ok && x.j.mensajes ? x.j.mensajes : ['Perdón, se me fue la señal un momento. ¿Me lo repite?'];
-        ms.forEach(function (m, i) { setTimeout(function () { burbuja(m, 'bot'); }, i * 450); st.msgs.push({ r: 'bot', t: m }); });
+        var j = x.ok ? x.j : {};
+        var nuevos = (j.mensajes || ['Perdón, se me fue la señal un momento. ¿Me lo repite?']).map(function (m) { return { r: 'bot', t: m }; });
+        var cartas = j.tarjetas || [];
+        // En la web el enlace ya está en el botón «Ver producto» de la tarjeta: no se repite largo dentro del mensaje.
+        cartas.forEach(function (c) {
+          if (!url(c.url)) return;
+          nuevos.forEach(function (m) { m.t = m.t.split('\n').filter(function (l) { return l.replace(/^[^h]{0,4}/, '').trim() !== c.url; }).join('\n').replace(/\n{3,}/g, '\n\n').trim(); });
+        });
+        // Una tarjeta va arriba del mensaje, como la foto en WhatsApp; varias opciones van debajo.
+        if (cartas.length === 1) nuevos.unshift({ r: 'card', c: cartas });
+        else if (cartas.length > 1) nuevos.splice(1, 0, { r: 'card', c: cartas });
+        nuevos.forEach(function (m, i) { setTimeout(function () { pintarMsg(m); }, i * 350); st.msgs.push(m); });
+        st.botones = Array.isArray(j.botones) ? j.botones.slice(0, 3) : [];
+        st.pago = j.botonPago || null; st.ubic = !!j.pideUbicacion;
+        setTimeout(sugerencias, nuevos.length * 350);
         guardar();
       })
       .catch(function () { d.remove(); burbuja('Perdón, se me fue la señal un momento. ¿Me lo repite?', 'bot'); })
