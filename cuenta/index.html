@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mi cuenta · Closer</title>
-<meta name="description" content="Su cuenta de Closer: chats, pedidos, su tienda, su plan y su WhatsApp.">
+<title>Mi cuenta · Innova Labs</title>
+<meta name="description" content="Su cuenta de Innova Labs: cómo va su tienda, productos, saldo, cobros y ayuda.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
@@ -142,6 +142,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none}
 dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--fg)}
 dialog::backdrop{background:rgba(7,16,25,.55)}
 </style>
+<link rel="stylesheet" href="panel.css">
 </head>
 <body>
 <script src="/menu.js"></script>
@@ -152,6 +153,14 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
   <symbol id="i-func" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 1c-1-.4-1.9-1.3-2.3-2.3l1-1-1-2L9 9.5z"/></symbol>
+  <symbol id="i-prod" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="i-saldo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2"/><path d="M21 8h-5a4 4 0 0 0 0 8h5zM16.5 12h.01"/></symbol>
+  <symbol id="i-recibo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-enchufe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol>
+  <symbol id="i-equipo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100"/></symbol>
+  <symbol id="i-ayuda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.300c-.7.3-1 .9-1 1.700M12 17h.01"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
   <symbol id="logo" viewBox="0 0 330 80"><text x="0" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="42" font-weight="700" fill="currentColor" letter-spacing="-1.2">Innova</text><rect x="152" y="14" width="118" height="52" rx="26" fill="#0EA5E9"/><text x="211" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">Labs</text></symbol>
 </svg>
 
@@ -195,44 +204,47 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <a class="logo" href="/" aria-label="Innova Labs"><svg height="30" width="124" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
     <a href="#inicio" data-sec="inicio"><svg><use href="#i-inicio"/></svg>Inicio</a>
     <a href="#chats" data-sec="chats"><svg><use href="#i-chats"/></svg>Conversaciones</a>
+    <a href="#productos" data-sec="productos"><svg><use href="#i-prod"/></svg>Productos</a>
+    <p class="grupo" data-dueno>Su plata</p>
+    <a href="#billetera" data-sec="billetera" data-dueno><svg><use href="#i-saldo"/></svg>Billetera</a>
+    <a href="#plan" data-sec="plan" data-dueno><svg><use href="#i-plan"/></svg>Suscripción</a>
+    <a href="#facturas" data-sec="facturas" data-dueno><svg><use href="#i-recibo"/></svg>Recibos</a>
+    <p class="grupo">Su tienda</p>
     <a href="#tienda" data-sec="tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a>
-    <a href="#funciones" data-sec="funciones"><svg><use href="#i-func"/></svg>Funciones</a>
-    <a href="#plan" data-sec="plan"><svg><use href="#i-plan"/></svg>Plan y cobro</a>
-    <a href="#whatsapp" data-sec="whatsapp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
-    <a href="/cuenta/concierge/"><svg><use href="#i-chats"/></svg>Concierge</a>
-    <a href="#cobros" data-sec="cobros"><svg><use href="#i-plan"/></svg>Cobros</a>
-    <a href="/cuenta/estudio/"><svg><use href="#i-tienda"/></svg>Estudio</a>
-    <a href="/cuenta/margin/"><svg><use href="#i-plan"/></svg>Margin</a>
-    <a href="/cuenta/board/"><svg><use href="#i-inicio"/></svg>Board</a>
-    <a href="/cuenta/dispatch/"><svg><use href="#i-tienda"/></svg>Dispatch</a>
-    <a href="https://wa.me/50662578178" data-wa="soporte"><svg><use href="#i-wa"/></svg>Soporte por WhatsApp</a>
-    <div class="pie"><p class="fino" id="lado-tienda"></p><button class="btn sec" style="margin-top:10px;width:100%" data-salir>Salir</button></div>
+    <a href="#conexiones" data-sec="conexiones" data-dueno><svg><use href="#i-enchufe"/></svg>Conexiones</a>
+    <a href="#whatsapp" data-sec="whatsapp" data-dueno><svg><use href="#i-wa"/></svg>WhatsApp</a>
+    <a href="#funciones" data-sec="funciones" data-dueno><svg><use href="#i-func"/></svg>Funciones de Closer</a>
+    <a href="#cobros" data-sec="cobros" data-dueno><svg><use href="#i-plan"/></svg>Cobros</a>
+    <p class="grupo">Cuenta</p>
+    <a href="#equipo" data-sec="equipo" data-dueno><svg><use href="#i-equipo"/></svg>Equipo</a>
+    <a href="#ajustes" data-sec="ajustes" data-dueno><svg><use href="#i-ajustes"/></svg>Ajustes</a>
+    <a href="#ayuda" data-sec="ayuda"><svg><use href="#i-ayuda"/></svg>Ayuda</a>
+    <div class="pie"><p class="fino" id="lado-tienda"></p><button class="btn sec chico" style="margin-top:10px;width:100%" data-salir>Salir</button></div>
   </nav>
   <div class="contenido">
     <header class="cabeza">
       <a class="logo" href="/" aria-label="Innova Labs"><svg height="26" width="108" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
       <span class="tienda" id="cab-tienda"></span>
-      <a class="btn sec" style="min-height:36px;padding:6px 12px;font-size:.85rem;text-decoration:none" href="https://wa.me/50662578178" data-wa="soporte">Soporte</a>
-      <button class="btn sec" style="min-height:36px;padding:6px 12px;font-size:.85rem" data-salir>Salir</button>
+      <div class="acciones"><a class="btn sec chico" href="#ayuda">Ayuda</a></div>
     </header>
     <main id="vista" aria-live="polite"></main>
   </div>
   <nav class="abajo" aria-label="Secciones">
     <a href="#inicio" data-sec="inicio"><svg><use href="#i-inicio"/></svg>Inicio</a>
     <a href="#chats" data-sec="chats"><svg><use href="#i-chats"/></svg>Chats</a>
-    <a href="#tienda" data-sec="tienda"><svg><use href="#i-tienda"/></svg>Tienda</a>
-    <a href="#funciones" data-sec="funciones"><svg><use href="#i-func"/></svg>Funciones</a>
-    <a href="#plan" data-sec="plan"><svg><use href="#i-plan"/></svg>Plan</a>
-    <a href="#whatsapp" data-sec="whatsapp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
-    <a href="/cuenta/concierge/"><svg><use href="#i-chats"/></svg>Concierge</a>
-    <a href="#cobros" data-sec="cobros"><svg><use href="#i-plan"/></svg>Cobros</a>
-    <a href="/cuenta/estudio/"><svg><use href="#i-tienda"/></svg>Estudio</a>
+    <a href="#productos" data-sec="productos"><svg><use href="#i-prod"/></svg>Productos</a>
+    <a href="#billetera" data-sec="billetera" data-dueno><svg><use href="#i-saldo"/></svg>Billetera</a>
+    <a href="#tienda" data-sec="tienda" data-asistente><svg><use href="#i-tienda"/></svg>Tienda</a>
+    <button type="button" id="abrir-mas" data-sec="mas"><svg><use href="#i-mas"/></svg>Más</button>
   </nav>
 </div>
+
+<dialog id="mas" aria-label="Más secciones"><div class="fila"><h2>Más</h2><button class="btn sec chico" id="cerrar-mas">Cerrar</button></div><div class="rejilla"><a href="#plan" data-dueno><svg><use href="#i-plan"/></svg>Suscripción</a><a href="#facturas" data-dueno><svg><use href="#i-recibo"/></svg>Recibos</a><a href="#tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a><a href="#conexiones" data-dueno><svg><use href="#i-enchufe"/></svg>Conexiones</a><a href="#whatsapp" data-dueno><svg><use href="#i-wa"/></svg>WhatsApp</a><a href="#funciones" data-dueno><svg><use href="#i-func"/></svg>Funciones</a><a href="#cobros" data-dueno><svg><use href="#i-plan"/></svg>Cobros</a><a href="#equipo" data-dueno><svg><use href="#i-equipo"/></svg>Equipo</a><a href="#ajustes" data-dueno><svg><use href="#i-ajustes"/></svg>Ajustes</a><a href="#ayuda"><svg><use href="#i-ayuda"/></svg>Ayuda</a><button type="button" data-salir><svg><use href="#i-equipo"/></svg>Salir</button></div></dialog>
 
 <dialog id="confirmar"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2 id="c-titulo"></h2><p id="c-texto" class="muted"></p><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no">Volver</button><button class="btn" value="si" id="c-si"></button></div></form></dialog>
 
 <script src="cobros.js"></script>
+<script src="panel.js"></script>
 <script>
 (() => {
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -347,6 +359,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     if (act && /^[a-z]{3,20}$/.test(act)) { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]activar=[a-z]+/, '').replace(/^&/, '?') + '#plan/' + act); }
     $('cab-tienda').textContent = yo.nombre;
     $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`;
+    porRol();
     ir();
   }
   window.addEventListener('hashchange', () => { if (yo) ir(); else if (location.hash === '#nueva' || location.hash === '#entrar') verNueva(location.hash === '#nueva'); });
@@ -354,78 +367,37 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   // Cobros (1-dic): Conciliador, Paylink, Doorstep y Bridge viven en cobros.js. #shopify/ok y #shopify/error vuelven del OAuth de Shopify.
   const ctxCobros = () => ({ vista, esc, confirmar, sesion: () => sesion, yo: () => yo });
   const verCobros = (sub) => window.CuentaCobros ? window.CuentaCobros.ver(ctxCobros(), sub) : Promise.reject(new Error('No cargó la sección de cobros. Recargue.'));
-  const SECS = { inicio: verInicio, chats: verChats, chat: verChat, pedidos: verPedidos, tienda: verTienda, funciones: verFunciones, plan: verPlan, whatsapp: verWhatsapp, cobros: verCobros, shopify: (r) => verCobros('shopify-' + r) };
+  // Panel del cliente (2-dic): dashboard, productos, billetera, recibos, conexiones, equipo, ajustes y ayuda viven en panel.js.
+  const ctxPanel = () => ({ vista, esc, api, confirmar, yo: () => yo, refrescarYo, sdkOnvo, salir: () => salir(false),
+    entrarCon: (s) => { sesion = s; guardar('closer_sesion', s); yo = null; history.replaceState(null, '', location.pathname + location.search + '#inicio'); arrancar(); } });
+  const delPanel = (sec) => (sub) => window.CuentaPanel ? window.CuentaPanel.ver(ctxPanel(), sec, sub) : Promise.reject(new Error('No cargó el panel. Recargue.'));
+  const SECS = { inicio: delPanel('inicio'), productos: delPanel('productos'), billetera: delPanel('billetera'), facturas: delPanel('facturas'), conexiones: delPanel('conexiones'), ajustes: delPanel('ajustes'), equipo: delPanel('equipo'), ayuda: delPanel('ayuda'),
+    chats: verChats, chat: verChat, pedidos: verPedidos, tienda: verTienda, funciones: verFunciones, plan: verPlan, whatsapp: verWhatsapp, cobros: verCobros, shopify: (r) => verCobros('shopify-' + r) };
+  const DE_ASISTENTE = ['inicio', 'chats', 'chat', 'pedidos', 'tienda', 'productos', 'ayuda'];
+  const esAsistente = () => yo?.usuario?.rol === 'asistente';
   function ir() {
-    const [sec, ...resto] = (location.hash.slice(1) || 'inicio').split('/');
-    const fn = SECS[sec] || verInicio;
-    const marca = sec === 'chat' || sec === 'pedidos' ? 'chats' : sec === 'shopify' ? 'cobros' : (SECS[sec] ? sec : 'inicio');
+    let [sec, ...resto] = (location.hash.slice(1) || 'inicio').split('/');
+    if (!SECS[sec] || (esAsistente() && !DE_ASISTENTE.includes(sec))) { sec = 'inicio'; resto = []; }
+    const fn = SECS[sec];
+    const marca = sec === 'chat' || sec === 'pedidos' ? 'chats' : sec === 'shopify' ? 'cobros' : sec;
     document.querySelectorAll('[data-sec]').forEach((a) => a.dataset.sec === marca ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    if (!document.querySelector('.abajo [aria-current]')) $('abrir-mas').setAttribute('aria-current', 'page');
+    if ($('mas').open) $('mas').close();
     vista.innerHTML = '<p class="cargando">Cargando…</p>';
     window.scrollTo(0, 0);
     fn(decodeURIComponent(resto.join('/'))).catch((err) => { vista.innerHTML = `<div class="tarjeta"><p class="error">${esc(err.message)}</p><button class="btn sec" onclick="location.reload()">Reintentar</button></div>`; });
   }
+  function porRol() {
+    const a = esAsistente();
+    document.querySelectorAll('[data-dueno]').forEach((x) => { x.hidden = a; });
+    document.querySelectorAll('[data-asistente]').forEach((x) => { x.hidden = !a; });
+  }
+  $('abrir-mas').onclick = () => $('mas').showModal();
+  $('cerrar-mas').onclick = () => $('mas').close();
+  $('mas').addEventListener('click', (e) => { if (e.target === $('mas') || e.target.closest('a')) $('mas').close(); });
   const etiquetaPlan = () => yo.plan.clave === 'ninguno' ? 'Sin producto' : yo.plan.modulo ? yo.plan.nombre : 'Plan ' + yo.plan.nombre;
   async function refrescarYo() { yo = await api('yo'); $('cab-tienda').textContent = yo.nombre; $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`; }
   const avisoPrueba = () => yo && yo.modo !== 'live' ? '<p class="aviso-prueba">Modo de prueba: no se cobra nada real.</p>' : '';
-
-  // ================= INICIO =================
-  // Qué activar: lo ve una cuenta sin Closer (nueva, o solo con Concierge). Gratis sin tarjeta; lo pago pide la tarjeta a ONVO en ese momento.
-  function tarjetasActivar(prod) {
-    const enCRC = yo.moneda === 'CRC';
-    return `<section class="tarjeta"><h2>¿Qué quiere activar?</h2>
-      <div class="activar">
-        ${yo.closer ? '' : `<div class="op"><b>Closer Gratis</b><span class="precio">${enCRC ? '₡0' : 'US$0'}<small> /mes</small></span><span class="fino">Vendedor con IA en su WhatsApp. 50 chats al mes. Sin tarjeta.</span><button class="btn wa" id="act-gratis">Activar gratis</button></div>`}
-        ${prod.concierge ? '<div class="op"><b>Concierge</b><span class="chip ok" style="align-self:flex-start">Activo</span><a class="btn sec" href="/cuenta/concierge/">Abrir Concierge</a></div>'
-          : `<div class="op"><b>Concierge</b><span class="precio">${enCRC ? '₡3.900' : 'US$9'}<small> /mes</small></span><span class="fino">Chat con IA en su web. 1.000 chats al mes. 14 días gratis.</span><button class="btn sec" id="act-concierge">Probar 14 días</button></div>`}
-        <div class="op"><b>Studio, Launcher, Showcase y Retouch</b><span class="precio">${enCRC ? 'desde ₡500' : 'desde US$1'}<small> el paquete</small></span><span class="fino">Anuncios e infografías, fichas en Shopify, páginas de venta y retoque de fotos. Pago único, sin mensualidad.</span><a class="btn sec" href="/cuenta/estudio/">Abrir Estudio</a></div>
-        <div class="op"><b>Margin, Board o Dispatch</b><span class="precio">${enCRC ? '₡2.500' : 'US$5'}<small> /mes c/u</small></span><span class="fino">Ganancia real, reporte de cada mañana y guías automáticas. 14 días gratis.</span><a class="btn sec" href="#plan">Ver productos</a></div>
-        <div class="op"><b>Una función suelta</b><span class="precio">${enCRC ? 'desde ₡2.500' : 'desde US$5'}<small> /mes</small></span><span class="fino">Solo lo que necesita: reporte de ventas, seguimiento, recompra y más.${yo.closer ? '' : ' En una cuenta sin Closer todavía no se venden; con Closer Gratis activado sí.'}</span>${yo.closer ? '<a class="btn sec" href="#plan">Ver funciones</a>' : '<span class="chip" style="align-self:flex-start">Muy pronto</span>'}</div>
-      </div><p class="error" id="e-act" role="alert"></p></section>`;
-  }
-  function enlazarActivar() {
-    const g = $('act-gratis');
-    if (g) g.onclick = async () => {
-      g.disabled = true; $('e-act').textContent = '';
-      try { await api('gratis', { body: {} }); await refrescarYo(); location.hash = '#tienda'; }
-      catch (err) { $('e-act').textContent = err.message; g.disabled = false; }
-    };
-    const c = $('act-concierge');
-    if (c) c.onclick = () => { location.hash = '#plan/concierge'; };
-  }
-
-  async function verInicio() {
-    const d = await api('inicio');
-    if (!yo.closer) {
-      vista.innerHTML = `${avisoPrueba()}<div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted" style="margin-top:4px">Su cuenta ya está lista. Active lo que quiera; lo gratis no pide tarjeta.</p></div>${tarjetasActivar(d.productos || {})}`;
-      enlazarActivar();
-      return;
-    }
-    const pct = d.chats_tope ? Math.min(100, (d.chats_usados / d.chats_tope) * 100) : 0;
-    const max = Math.max(1, ...d.por_dia.map((x) => x.chats));
-    const mesNombre = new Date(d.mes + '-15').toLocaleDateString('es-CR', { month: 'long' });
-    vista.innerHTML = `${avisoPrueba()}
-      <div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted" style="margin-top:4px">Así va Closer en ${esc(mesNombre)}.</p></div>
-      ${d.apagado_tope ? `<p class="aviso-prueba"><b>Closer está en pausa:</b> usó todos sus chats del mes. Sume un paquete y se enciende solo. <a href="#plan">Sumar chats</a></p>` : ''}
-      <section class="tarjeta">
-        <div class="fila"><h2>Chats del mes</h2><span class="chip">${esc(etiquetaPlan())}</span></div>
-        <p><b class="num" style="font-family:var(--display);font-size:2rem">${miles(d.chats_usados)}</b> <span class="muted num">de ${miles(d.chats_tope)}</span></p>
-        <div class="barra ${pct >= 80 ? 'alta' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="${d.chats_tope}" aria-valuenow="${d.chats_usados}"><i style="width:${pct.toFixed(1)}%"></i></div>
-        <p class="fino">${miles(d.chats_plan)} del plan${d.chats_extra ? ` + ${miles(d.chats_extra)} de paquetes` : ''}. ${pct >= 80 ? '<b style="color:var(--warn)">Le queda poco.</b> <a href="#plan">Sumar chats</a>' : 'Se reinicia el 1 de cada mes.'}</p>
-      </section>
-      <div class="cifras">
-        <div class="cifra"><b>${miles(d.pedidos)}</b><span>Pedidos tomados</span></div>
-        <div class="cifra"><b>${miles(d.ventas)}</b><span>Ventas cerradas</span></div>
-        <div class="cifra"><b>${d.respuesta_mediana_s == null ? '—' : String(d.respuesta_mediana_s).replace('.', ',') + ' s'}</b><span>Tiempo de respuesta</span></div>
-        <div class="cifra"><b>${miles(d.respuestas)}</b><span>Respuestas enviadas</span></div>
-      </div>
-      <section class="tarjeta">
-        <h2>Chats por día</h2>
-        ${d.por_dia.length ? `<div class="barras" role="img" aria-label="Chats por día en los últimos 30 días">${d.por_dia.map((x) => `<i title="${esc(x.dia)}: ${x.chats}" style="height:${(x.chats / max) * 100}%"></i>`).join('')}</div>
-        <div class="fila fino"><span>${esc(fecha(d.por_dia[0].dia + 'T12:00:00Z', { day: 'numeric', month: 'short' }))}</span><span>hoy</span></div>`
-        : '<p class="muted">Todavía no hay chats. Cuando conecte su WhatsApp, aquí verá cada día.</p> <a class="btn wa" href="#whatsapp">Conectar WhatsApp</a>'}
-      </section>
-      <p class="fino">Tiempo de respuesta: la mitad de las respuestas salió en ese tiempo o menos, desde que Closer toma el mensaje.</p>`;
-  }
 
   // ================= CONVERSACIONES =================
   async function verChats() {
@@ -829,6 +801,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       b.disabled = true; $('e-mod').textContent = '';
       try { await api('modulo', { body: { modulo: b.dataset.modq, accion: 'quitar', deshacer } }); verPlan(); } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
     });
+    if (window.CuentaPanel) window.CuentaPanel.cobros(ctxPanel(), () => verPlan());
     // #plan/<clave> llega de las landings, de /suscribirse y de cada panel. Se usa una vez (recargar o volver no repite) y nunca activa sin preguntar.
     if (sub && /^[a-z]{3,20}$/.test(sub)) {
       history.replaceState(null, '', location.pathname + location.search + '#plan');
