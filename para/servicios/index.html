@@ -35,6 +35,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.02;margi
 .btn-sky:hover{box-shadow:0 16px 50px -10px rgba(14,165,233,1)}
 .btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink)}
 .btn-ghost:hover{border-color:var(--sky)}
+.btn-wa{background:#25D366;color:#fff;margin-left:8px}.btn-wa:hover{filter:brightness(1.05)}
 
 /* ---------- nav ---------- */
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
@@ -790,6 +791,7 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
         <div class="kprice">desde <span data-usd="US$15" data-crc="US$15">US$15</span> <small>por usuario al mes</small></div>
         <div class="cfine">La licencia de Kommo va a su precio oficial, con mínimo 6 meses, y se suma al plan de Closer. Como partner no podemos cambiar el precio de Kommo.</div>
         <a class="btn btn-navy" href="#hablar" data-hablar="kommo">Hablar con nosotros</a>
+        <a class="btn btn-wa" href="https://wa.me/50662578178" data-wa="Hola, quiero cotizar el combo Closer + Kommo de Innova Labs">Por WhatsApp</a>
       </div>
     </div>
     <div class="packs-h">¿Se le acabaron los chats? <span>Paquetes extra</span></div>
@@ -809,6 +811,7 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
       <h2>Su Closer no duerme.</h2>
       <p>El mismo que hoy atiende InnovaZone, trabajando para su tienda esta misma semana. Pruébelo 14 días sin pagar nada.</p>
       <a class="btn" href="/suscribirse/?plan=inicio">Probar 14 días gratis</a>
+      <a class="btn btn-wa" href="https://wa.me/50662578178" data-wa="">Véalo vender por WhatsApp</a>
     </div>
   </div>
 </section>
@@ -1180,5 +1183,6 @@ gsap.from('.final .box',{scale:.9,opacity:0,duration:1,ease:'power3.out',scrollT
   document.body.appendChild(s);
 })();
 </script>
+<script src="/wa.js" defer></script>
 </body>
 </html>

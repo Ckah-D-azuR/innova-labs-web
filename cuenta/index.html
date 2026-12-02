@@ -185,6 +185,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <button class="btn sec ancho" type="button" id="otro-dato">Usar otro correo o número</button>
   </form>
   <p class="fino" id="pie-entrar">¿Todavía no tiene cuenta? <a href="#nueva" id="ir-nueva">Créela gratis, sin tarjeta</a>.</p>
+  <p class="fino" style="text-align:center">¿No le llega el código o tiene una duda? <a href="https://wa.me/50662578178" data-wa="Soporte Innova Labs: no puedo entrar a mi cuenta">Escríbanos por WhatsApp</a></p>
 </section>
 
 <!-- ================= CUENTA ================= -->
@@ -203,12 +204,14 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     <a href="/cuenta/margin/"><svg><use href="#i-plan"/></svg>Margin</a>
     <a href="/cuenta/board/"><svg><use href="#i-inicio"/></svg>Board</a>
     <a href="/cuenta/dispatch/"><svg><use href="#i-tienda"/></svg>Dispatch</a>
+    <a href="https://wa.me/50662578178" data-wa="soporte"><svg><use href="#i-wa"/></svg>Soporte por WhatsApp</a>
     <div class="pie"><p class="fino" id="lado-tienda"></p><button class="btn sec" style="margin-top:10px;width:100%" data-salir>Salir</button></div>
   </nav>
   <div class="contenido">
     <header class="cabeza">
       <a class="logo" href="/" aria-label="Innova Labs"><svg height="26" width="108" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
       <span class="tienda" id="cab-tienda"></span>
+      <a class="btn sec" style="min-height:36px;padding:6px 12px;font-size:.85rem;text-decoration:none" href="https://wa.me/50662578178" data-wa="soporte">Soporte</a>
       <button class="btn sec" style="min-height:36px;padding:6px 12px;font-size:.85rem" data-salir>Salir</button>
     </header>
     <main id="vista" aria-live="polite"></main>
@@ -1000,5 +1003,6 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   arrancar();
 })();
 </script>
+<script src="/wa.js" defer></script>
 </body>
 </html>
