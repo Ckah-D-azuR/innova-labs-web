@@ -343,7 +343,7 @@ P(id='board', nombre='Board', ico='🧠', grupo='Control', acc=('#60A5FA', '#BFD
   rel=['margin', 'dispatch', 'closer'])
 
 P(id='dispatch', nombre='Dispatch', ico='🚚', grupo='Control', acc=('#2DD4BF', '#99F6E4'), precio=mensual('dispatch', '₡2.500', 'US$5'), pronto='control',
-  title='Dispatch, by Innova Labs · Guías solas y envíos rescatados',
+  title='Dispatch, by Innova Labs · Guías de envío y rescate de entregas',
   desc='Cada pedido con su guía y código de barras. Si la entrega falla, el cliente decide en un enlace.',
   h1='Cada pedido sale con guía. <em class="g">El que se cae, vuelve.</em>',
   lead='Dispatch arma la guía de cada pedido para su courier. Si la entrega falla, su cliente recibe un enlace para reintentar, corregir la dirección o cancelar.',

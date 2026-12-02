@@ -684,6 +684,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
   async function verPlan(sub) {
     const d = await api('plan');
+    // Quien solo compró un producto aparte (Margin, Board, Dispatch…) no ve textos de Closer en su plan.
+    const solo = /^m_/.test(d.plan.clave) ? (d.aparte || []).find((x) => 'm_' + x.clave === d.plan.clave) : null;
     const sinPlan = d.plan.clave === 'ninguno';
     const enCRC = d.plan.moneda === 'CRC';
     const precioPlan = (p) => enCRC ? `${crc(p.crc)}<small> /mes</small>` : `${usd(p.usd)}<small> /mes</small>`;
@@ -699,9 +701,9 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       <section class="tarjeta">
         <div class="fila"><div><p class="fino">Su plan</p><h2 style="font-size:1.4rem">${esc(d.plan.nombre)}</h2></div>${estadoTxt}</div>
         <p class="precio">${d.plan.clave === 'gratis' || sinPlan ? (enCRC ? '₡0' : 'US$0') + '<small> /mes</small>' : precioPlan(d.plan)}</p>
-        <p class="muted">${sinPlan ? 'Todavía no tiene Closer activo.' : `${miles(d.plan.chats)} chats al mes${incl ? ' · las 9 funciones de Closer' : ''}`}${d.closer_gratis ? ' · Closer Gratis con 50 chats al mes' : ''}</p>
-        ${!d.closer ? '<button class="btn wa" id="plan-gratis" style="align-self:flex-start">Activar Closer Gratis, sin tarjeta</button>' : ''}
-        ${d.cancela_al_final ? `<p class="aviso-prueba">Pidió cancelar. Closer sigue igual hasta el ${esc(fecha(d.estado === 'trialing' ? d.prueba_hasta : d.proximo_cobro?.fecha || d.prueba_hasta))} y después pasa a Gratis.</p>` : ''}
+        <p class="muted">${solo ? `${solo.nombre}, un producto de Innova Labs que se cobra solo.` : sinPlan ? 'Todavía no tiene Closer activo.' : `${miles(d.plan.chats)} chats al mes${incl ? ' · las 9 funciones de Closer' : ''}`}${d.closer_gratis ? ' · Closer Gratis con 50 chats al mes' : ''}</p>
+        ${!d.closer ? (solo ? '<button class="btn sec" id="plan-gratis" style="align-self:flex-start">Sumar Closer Gratis, opcional</button>' : '<button class="btn wa" id="plan-gratis" style="align-self:flex-start">Activar Closer Gratis, sin tarjeta</button>') : ''}
+        ${d.cancela_al_final ? `<p class="aviso-prueba">Pidió cancelar. ${solo ? solo.nombre : 'Closer'} sigue igual hasta el ${esc(fecha(d.estado === 'trialing' ? d.prueba_hasta : d.proximo_cobro?.fecha || d.prueba_hasta))} y después ${solo ? 'no se le cobra más' : 'pasa a Gratis'}.</p>` : ''}
         ${d.proximo_cobro ? `<p>Próximo cobro: <b>${enCRC ? crc(d.plan.crc) : usd(d.proximo_cobro.usd)}</b> el <b>${esc(fecha(d.proximo_cobro.fecha))}</b>.</p>` : ''}
         ${(() => { const ex = d.modulos_extra.filter((m) => !m.cancela_al_final); const s = ex.reduce((a, m) => a + ((enCRC ? m.crc : m.usd) || 0), 0); return ex.length ? `<p class="muted">Más ${enCRC ? crc(s) : usd(s)} al mes de ${ex.length === 1 ? 'lo que tiene aparte' : ex.length + ' cosas aparte'}, cada una con su fecha.</p>` : ''; })()}
         ${d.falla_desde ? '<p class="error">El último cobro no pasó. Revise su tarjeta: a los 7 días sin pago, la cuenta pasa a Gratis.</p>' : ''}
@@ -724,7 +726,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
         <div class="fila"><button class="btn sec" id="pago-cancelar" type="button">Cancelar</button><button class="btn" id="pago-guardar" type="button">Activar</button></div>
       </section>
 
-      ${(d.aparte || []).filter((x) => x.pronto && x.tiene && (x.clave === 'board' || x.clave === 'dispatch')).map((x) => `<section class="tarjeta" role="status"><p><b>⏳ ${x.nombre} todavía está en preparación.</b></p><p class="muted">No se le va a cobrar: antes del primer cobro cancelamos su prueba y le avisamos por correo.</p></section>`).join('')}
+      ${(d.aparte || []).filter((x) => x.sin_cobro && x.tiene).map((x) => `<section class="tarjeta" role="status"><p><b>⏳ ${x.nombre} todavía está en preparación.</b></p><p class="muted">No se le va a cobrar: antes del primer cobro cancelamos su prueba y le avisamos por correo.</p></section>`).join('')}
 
       <section class="tarjeta"><div class="fila"><div><h2>Otros productos</h2><p class="muted">Concierge, cobros, imágenes y control se activan desde Productos.</p></div><a class="btn sec chico" href="#productos">Ver productos</a></div>
         <p class="error" id="e-ctrl" role="alert"></p></section>
@@ -762,8 +764,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       ${d.plan.clave === 'gratis' || sinPlan || d.sin_cargo ? '' : `<section class="tarjeta">
         <h2>Cancelar</h2>
         ${d.cancela_al_final
-          ? '<p class="muted">Ya pidió cancelar. ¿Cambió de idea?</p><button class="btn sec" id="cancelar" data-deshacer="1">Seguir con Closer</button>'
-          : `<p class="muted">Sin permanencia. Closer sigue hasta el ${esc(fecha(d.estado === 'trialing' ? d.prueba_hasta : d.proximo_cobro?.fecha))} y después su cuenta pasa a Gratis, con 50 chats al mes. No se le cobra más.</p><button class="btn peligro" id="cancelar">Cancelar mi plan</button>`}
+          ? `<p class="muted">Ya pidió cancelar. ¿Cambió de idea?</p><button class="btn sec" id="cancelar" data-deshacer="1">Seguir con ${solo ? solo.nombre : 'Closer'}</button>`
+          : `<p class="muted">Sin permanencia. ${solo ? solo.nombre : 'Closer'} sigue hasta el ${esc(fecha(d.estado === 'trialing' ? d.prueba_hasta : d.proximo_cobro?.fecha))}${solo ? '' : ' y después su cuenta pasa a Gratis, con 50 chats al mes'}. No se le cobra más.</p><button class="btn peligro" id="cancelar">Cancelar ${solo ? solo.nombre : 'mi plan'}</button>`}
         <p class="error" id="e-cancelar" role="alert"></p>
       </section>`}`;
 
@@ -869,7 +871,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     const c = $('cancelar');
     if (c) c.onclick = async () => {
       const deshacer = c.dataset.deshacer === '1';
-      if (!deshacer && !(await confirmar('Cancelar su plan', 'Closer sigue igual hasta el final de lo que ya pagó o de su prueba. Después su cuenta pasa a Gratis y no se le cobra más.', 'Sí, cancelar'))) return;
+      if (!deshacer && !(await confirmar(`Cancelar ${solo ? solo.nombre : 'su plan'}`, solo ? `${solo.nombre} sigue igual hasta el final de lo que ya pagó o de su prueba. Después no se le cobra más.` : 'Closer sigue igual hasta el final de lo que ya pagó o de su prueba. Después su cuenta pasa a Gratis y no se le cobra más.', 'Sí, cancelar'))) return;
       c.disabled = true; $('e-cancelar').textContent = '';
       try { await api('cancelar', { body: { deshacer } }); verPlan(); } catch (err) { $('e-cancelar').textContent = err.message; c.disabled = false; }
     };

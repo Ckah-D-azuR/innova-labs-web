@@ -38,7 +38,7 @@ window.LABS_PRODUCTOS = [
     crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/margin/', activar: '/suscribirse/?modulo=margin' },
   { id: 'board', g: 'control', ico: '🧠', nombre: 'Board', que: 'Cada mañana, asesores con IA le mandan por correo qué decidir según los números de su tienda.',
     crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/board/', activar: '/suscribirse/?modulo=board', pronto: true, wa: 'Quiero que me avisen cuando esté Board de Innova Labs' },
-  { id: 'dispatch', g: 'control', ico: '🚚', nombre: 'Dispatch', que: 'Cada pedido con su guía y código de barras, y un camino para rescatar los envíos caídos.',
+  { id: 'dispatch', g: 'control', ico: '🚚', nombre: 'Dispatch', que: 'Guías para su courier sin repetidos ni cancelados, y rescate de envíos caídos.',
     crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/dispatch/', activar: '/suscribirse/?modulo=dispatch', pronto: true, wa: 'Quiero que me avisen cuando esté Dispatch de Innova Labs' },
   { id: 'supply', g: 'mayoreo', ico: '📦', nombre: 'Supply', que: 'Productos reales de InnovaZone por mayor y por dropshipping desde 1 unidad, despachados a su cliente con su marca.',
     crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/supply/', activar: '/mayoreo/', activarTxt: 'Ver productos' },

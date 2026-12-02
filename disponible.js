@@ -2,7 +2,7 @@
    confirma que funcionan. Sin respuesta, se quedan cerrados: nunca se promete ni se vende lo que no está.
    - [data-si="clave"] se ve solo si está disponible; [data-no="clave"] solo si no.
    - En /suscribirse/?modulo=board|dispatch no se muestra el formulario mientras no esté.
-   - En /cuenta: LabsDisponible.ajustar(contenedor). Une las dos versiones de las ramas nivel-iz-pagos y nivel-iz-control. */
+   - En /cuenta manda lo que dice el cobro (pronto y sin_cobro). Une las dos versiones de las ramas nivel-iz-pagos y nivel-iz-control. */
 (function () {
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var q = new URLSearchParams(location.search);
@@ -12,7 +12,17 @@
   function leer(u) { return fetch(u).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
   var listo = Promise.all([leer(PAGOS + '/disponibles'), leer(CONTROL + '/api/control/disponible')]).then(function (v) { return Object.assign({}, v[0], v[1]); });
   function ver(sel, si) { [].forEach.call(document.querySelectorAll(sel), function (e) { e.hidden = !si; }); }
+  // /productos/: Board y Dispatch nacen «muy pronto» en datos.js y se prenden solos cuando de verdad funcionan.
+  function catalogo() {
+    if (!window.LABS_PRODUCTOS) return;
+    listo.then(function (d) {
+      var cambio = false;
+      window.LABS_PRODUCTOS.forEach(function (p) { if (NOMBRE[p.id] && d[p.id] === true) { p.pronto = false; delete p.wa; cambio = true; } });
+      if (cambio) document.dispatchEvent(new Event('labs:disponibles'));
+    });
+  }
   function pagina() {
+    catalogo();
     listo.then(function (d) {
       Object.keys(d).forEach(function (k) { if (d[k] === true) { ver('[data-si="' + k + '"]', true); ver('[data-no="' + k + '"]', false); } });
     });
@@ -29,15 +39,6 @@
   window.LabsDisponible = {
     listo: listo,
     puede: function (p) { return listo.then(function (d) { return !NOMBRE[p] || !!d[p]; }); },
-    ajustar: function (cont) {
-      listo.then(function (d) {
-        Object.keys(NOMBRE).forEach(function (p) {
-          if (d[p]) return;
-          var b = cont.querySelector('[data-mod-x="' + p + '"]');
-          if (b) { b.disabled = true; b.textContent = 'Muy pronto'; }
-        });
-      });
-    },
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pagina); else pagina();
 })();
