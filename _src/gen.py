@@ -72,6 +72,31 @@ def boton(p, clase='btn btn-p', texto=None):
     return no + a.replace('<a ', '<a data-si="%s" hidden ' % clave(p), 1)
 
 
+def doble(p, etiqueta, cerrado, abierto, attrs=''):
+    """Texto que cambia solo al abrirse la venta: uno mientras está en preparación y otro cuando el servidor confirma que funciona."""
+    return '<%s%s data-no="%s">%s</%s><%s%s data-si="%s" hidden>%s</%s>' % (
+        etiqueta, attrs, clave(p), cerrado, etiqueta, etiqueta, attrs, clave(p), abierto, etiqueta)
+
+
+def sellos(p):
+    li = lambda xs, extra: ''.join('<li%s>%s</li>' % (extra, e(x)) for x in xs)
+    if not p.get('pronto'):
+        return li(p['precio']['sellos'], '')
+    return li(['Todavía no se vende', 'No se le cobra nada', 'Le avisamos cuando abra'], ' data-no="%s"' % clave(p)) + li(
+        p['precio']['sellos'], ' data-si="%s" hidden' % clave(p))
+
+
+def pregunta(p, a, b, i):
+    d = '<details class="rv"%s><summary>%s</summary><p>%s</p></details>'
+    if p.get('pronto') and a == '¿Ya se puede comprar?':
+        return d % (' data-no="%s"' % clave(p), e(a), e(b)) + d % (
+            ' data-si="%s" hidden' % clave(p), e(a), 'Sí. Toque el botón de activar y empiece sus 14 días gratis.')
+    if len(i) == 1:  # respuesta que cambia con su propia llave: (llave, respuesta cuando ya funciona)
+        llave, despues = i[0]
+        return d % (' data-no="%s"' % llave, e(a), e(b)) + d % (' data-si="%s" hidden' % llave, e(a), e(despues))
+    return d % ('', e(a), e(b))
+
+
 def telefono_chat(msgs):
     return '<div class="fono"><div class="isla"></div><div class="pant" style="background:#0B141A;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:56px 12px 18px"><span class="tag" style="align-self:center">Ejemplo</span>%s</div></div>' % ''.join(
         '<div style="max-width:88%%;padding:9px 12px;border-radius:13px;font-size:.84rem;background:%s;align-self:%s">%s</div>' % (
@@ -121,7 +146,11 @@ def landing(p):
 <div class="ctas">%s<a class="btn btn-g" href="#demo">Véalo funcionar ↓</a></div>%s%s
 <ul class="sellos">%s</ul></div>%s</div></section>''' % (
         p['ico'], p['nombre'], p.get('marca', 'by Innova Labs'), p['grupo'], p['h1'], e(p['lead']), e(pr['crc']), usd, e(pr['per']),
-        boton(p), pago, aviso, ''.join('<li>%s</li>' % e(x) for x in (['Todavía no se vende', 'No se le cobra nada', 'Le avisamos cuando abra'] if p.get('pronto') else pr['sellos'])), escena(p)))
+        boton(p), pago, aviso, sellos(p), escena(p)))
+    if p.get('aviso_hero'):
+        llave, antes, despues = p['aviso_hero']
+        extra = '<p class="nota" data-no="%s" style="margin-top:12px">%s</p><p class="nota" data-si="%s" hidden style="margin-top:12px">%s</p>' % (llave, e(antes), llave, e(despues))
+        o[-1] = o[-1].replace('<ul class="sellos">', extra + '<ul class="sellos">', 1)
     # necesidad
     o.append('''<section class="sec alt"><div class="wrap"><div class="eyebrow rv" style="margin-bottom:22px">La necesidad</div><p class="grande">%s</p>
 <div class="dolor">%s</div><div class="plata rv"><b>%s</b><p>%s</p></div></div></section>''' % (
@@ -149,7 +178,7 @@ def landing(p):
     o.append('<section class="sec prueba"><div class="wrap"><div class="head c rv"><div class="eyebrow">Nacido en una tienda real</div><h2>%s</h2><p class="lead">%s</p></div>%s</div></section>' % (e(p['prueba'][0]), e(p['prueba'][1]), CIFRAS))
     # objeción y preguntas
     o.append('<section class="sec"><div class="wrap"><div class="obj rv"><div><div class="eyebrow" style="margin-bottom:18px">La duda de siempre</div><q>%s</q></div><p>%s</p></div><div class="faq">%s</div></div></section>' % (
-        e(p['obj'][0]), e(p['obj'][1]), ''.join('<details class="rv"><summary>%s</summary><p>%s</p></details>' % (e(a), e(b)) for a, b in p['faq'])))
+        e(p['obj'][0]), e(p['obj'][1]), ''.join(pregunta(p, f[0], f[1], f[2:]) for f in p['faq'])))
     # precio
     paq = ''
     if p.get('paquetes'):
@@ -159,7 +188,8 @@ def landing(p):
         precio = '<div class="p">%s</div><div class="u">%s%s</div>' % (e(pr['crc']), (e(pr['usd']) + ' · ') if pr['usd'] else '', e(pr['per']))
     o.append('<section class="sec alt" id="precio"><div class="wrap"><div class="plan rv"><div class="eyebrow">%s</div>%s<ul>%s</ul>%s%s</div></div></section>' % (
         'Pago único, sin mensualidad' if p.get('paquetes') else 'Un precio, sin letra chica', precio, ''.join('<li>%s</li>' % e(x) for x in p['incluye']), boton(p),
-        '<p class="nota" style="margin-top:14px">%s</p>' % ('Todavía no se vende. Estas son las condiciones con las que va a salir.' if p.get('pronto') else ' · '.join(map(e, pr['sellos'])))))
+        doble(p, 'p', 'Todavía no se vende. Estas son las condiciones con las que va a salir.', ' · '.join(map(e, pr['sellos'])), ' class="nota" style="margin-top:14px"')
+        if p.get('pronto') else '<p class="nota" style="margin-top:14px">%s</p>' % ' · '.join(map(e, pr['sellos']))))
     # relacionados
     o.append('<section class="sec"><div class="wrap"><div class="head rv"><div class="eyebrow">Combina con</div></div><div class="rel">%s</div></div></section>' %
              ''.join('<a class="rv" href="%s"><i aria-hidden="true">%s</i><span><b>%s</b><small>%s</small></span></a>' % (RUTA[r], CORTO[r][0], CORTO[r][1], CORTO[r][2]) for r in p['rel']))
