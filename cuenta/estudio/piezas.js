@@ -66,7 +66,7 @@
   /* ---------- anuncio 1:1 ---------- */
   var ZONA = { x0: 30, y0: 372, x1: 650, y1: 1056 };
   // Coloca la escena de modo que el producto caiga entero en su zona. Devuelve la caja del producto en el lienzo.
-  function escena(g, img, caja) {
+  function escena(g, img, caja, ZONA) {
     var W = 1080, k = Math.max(W / img.naturalWidth, W / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k, ix = (W - iw) / 2, iy = (W - ih) / 2;
     if (!caja) { g.drawImage(img, ix, iy, iw, ih); return null; }
     var b = { x0: ix + caja[0] * iw, y0: iy + caja[1] * ih, x1: ix + caja[2] * iw, y1: iy + caja[3] * ih };
@@ -92,7 +92,7 @@
     return Promise.all([FUENTES, cargarImg(base), logoSrc ? cargarImg(logoSrc) : null]).then(function (r) {
       var img = r[1], logo = r[2], W = 1080, c = lienzo(W, W), g = c.getContext('2d');
       g.fillStyle = '#07111C'; g.fillRect(0, 0, W, W);
-      var prod = escena(g, img, caja);
+      var prod = escena(g, img, caja, d.regalia ? { x0: ZONA.x0, y0: 436, x1: ZONA.x1, y1: ZONA.y1 } : ZONA);
       // Contraste garantizado aunque la escena salga clara.
       velo(g, 0, 0, 0, 450, [[0, 0.94], [0.72, 0.78], [1, 0]], 0, 0, W, 450);
       velo(g, 600, 0, 1080, 0, [[0, 0], [0.3, 0.72], [1, 0.9]], 600, 280, 480, 800);
@@ -106,6 +106,10 @@
       var y = 190 + (f.ls.length - 1) * f.t * 1.06;
       if (titular !== d.nombre) { var sn = ajustar(g, d.nombre, '600', IN, 34, 26, ancho, 1); g.fillStyle = '#A9DCF7'; g.fillText(sn.ls[0], 56, y + 54); }
       g.shadowBlur = 0;
+      if (d.regalia) { // La promoción va bajo el nombre, arriba de la zona del producto.
+        var rg = ajustar(g, '🎁 ' + d.regalia, '700', IN, 28, 20, 560, 1), wr = g.measureText(rg.ls[0]).width + 44, yr = Math.min(368, y + 76);
+        g.fillStyle = '#FDE68A'; redondo(g, 56, yr, wr, 54, 27); g.fill(); g.fillStyle = '#5B3A00'; g.fillText(rg.ls[0], 78, yr + 37);
+      }
       // Columna derecha: nodos con icono unidos al producto.
       var nodos = d.beneficios.filter(function (b) { return b !== titular; }).slice(0, 3), ny = 420;
       nodos.forEach(function (t) {
@@ -133,10 +137,6 @@
         if (d.antes) { g.font = '500 34px ' + IN; tachado(g, d.antes, cx + 22, pyy + 50, '#7A8C99'); }
         g.font = '700 ' + fp.t + 'px ' + SG; g.fillStyle = '#0B5E8C'; g.fillText(d.precio, cx + 22, pyy + alto - 28);
         tope = pyy - 14;
-      }
-      if (d.regalia && tope - 62 > ny - 40) {
-        var rg = ajustar(g, '🎁 ' + d.regalia, '700', IN, 27, 19, cw - 32, 1);
-        g.fillStyle = '#FDE68A'; redondo(g, cx, tope - 56, cw, 56, 28); g.fill(); g.fillStyle = '#5B3A00'; g.fillText(rg.ls[0], cx + 18, tope - 19);
       }
       return c;
     });
@@ -187,8 +187,8 @@
       var altoP = abajo - arriba - 20;
       // RIGHT SIDE: producto entero, sin recortar.
       var pr = limpiarBlanco(img), bx = 430, bw = W - bx - 40, k = Math.min(bw / pr.w, altoP / pr.h), pw = pr.w * k, ph = pr.h * k, px = bx + (bw - pw) / 2, py = arriba + (altoP - ph) / 2;
-      var halo = g.createRadialGradient(px + pw / 2, py + ph / 2, 40, px + pw / 2, py + ph / 2, Math.max(pw, ph) * 0.7); halo.addColorStop(0, '#E4F3FC'); halo.addColorStop(1, '#FFFFFF');
-      g.fillStyle = halo; g.fillRect(bx - 60, arriba, W - bx + 60, altoP);
+      var radio = Math.min(bw * 0.62, altoP / 2), hx = px + pw / 2, hy = py + ph / 2, halo = g.createRadialGradient(hx, hy, 20, hx, hy, radio); halo.addColorStop(0, '#DDF0FB'); halo.addColorStop(1, '#FFFFFF');
+      g.fillStyle = halo; g.beginPath(); g.arc(hx, hy, radio, 0, 7); g.fill();
       g.globalCompositeOperation = 'multiply'; g.drawImage(pr.c, pr.x, pr.y, pr.w, pr.h, px, py, pw, ph); g.globalCompositeOperation = 'source-over';
       // LEFT COLUMN: nodos con icono unidos al producto.
       var ben = d.beneficios.slice(0, 5), paso = Math.min(190, altoP / Math.max(1, ben.length)), yb = arriba + (altoP - paso * ben.length) / 2 + paso / 2;
@@ -234,7 +234,7 @@
       }
       g.fillStyle = '#0EA5E9'; redondo(g, 150, y + 14, 780, 92, 46); g.fill();
       var cta = ajustar(g, (d.cta || 'Pídalo hoy') + '  ›', '700', SG, 44, 28, 720, 1); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.fillText(cta.ls[0], W / 2, y + 75);
-      var tn = ajustar(g, d.tienda, '600', IN, 30, 22, 900, 1); g.fillStyle = '#12395A'; g.fillText(tn.ls[0], W / 2, H - 28); g.textAlign = 'left';
+      if (logo) { var tn = ajustar(g, d.tienda, '600', IN, 30, 22, 900, 1); g.fillStyle = '#12395A'; g.fillText(tn.ls[0], W / 2, H - 28); } g.textAlign = 'left';
       return c;
     });
   }

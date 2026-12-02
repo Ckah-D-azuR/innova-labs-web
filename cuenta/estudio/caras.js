@@ -132,11 +132,34 @@
     return { ok: s >= 0.9, parecido: s, motivo: s >= 0.9 ? '' : 'la cara no quedó igual' };
   }
 
+  // El recorte de silueta del navegador solo es confiable en retratos de cerca: la cara tiene que ocupar buena parte del alto.
+  var CARA_MINIMA_FONDO = 0.17;
+  function sirveParaFondo(caras, alto) { return caras.some(function (f) { return f.h / alto >= CARA_MINIMA_FONDO; }); }
+  /** Qué tan dudoso salió el recorte: pixeles a medias contra pixeles de persona. Un recorte roto tiene muchos. PURA. */
+  function duda(alfas) { var medias = 0, persona = 0; for (var i = 0; i < alfas.length; i++) { if (alfas[i] > 0.15 && alfas[i] < 0.85) medias++; if (alfas[i] >= 0.5) persona++; } return persona ? medias / persona : 1; }
+  var DUDA_MAXIMA = 0.22; // medido: retrato bien recortado 0,18; cuerpo entero roto 0,27; grupo 0,56
+  /** De la silueta solo quedan los pedazos unidos a una cara: fuera las manchas sueltas que el modelo confunde. PURA. */
+  function soloConCara(alfa, w, h, semillas) {
+    var queda = new Uint8Array(w * h), pila = [];
+    semillas.forEach(function (s) { for (var y = Math.max(0, s.y0 | 0); y < Math.min(h, s.y1); y++) for (var x = Math.max(0, s.x0 | 0); x < Math.min(w, s.x1); x++) if (alfa[y * w + x] >= 0.6 && !queda[y * w + x]) { queda[y * w + x] = 1; pila.push(y * w + x); } });
+    while (pila.length) { var k = pila.pop(), i = k % w; [i > 0 ? k - 1 : -1, i < w - 1 ? k + 1 : -1, k - w, k + w].forEach(function (n) { if (n >= 0 && n < w * h && !queda[n] && alfa[n] >= 0.6) { queda[n] = 1; pila.push(n); } }); }
+    var out = new Float32Array(w * h);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var j = y * w + x, cerca = queda[j];
+      for (var dy = -2; !cerca && dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h && queda[b * w + a]) { cerca = 1; break; } }
+      out[j] = cerca ? alfa[j] : 0;
+    }
+    return out;
+  }
+
   // Fondo de estudio: se recorta a la persona con su silueta y se pone sobre un fondo liso con luz. La persona no se toca.
-  function fondoEstudio(m, cv) {
+  function fondoEstudio(m, cv, caras) {
     var chico = lienzo(Math.min(1024, cv.width), Math.min(1024, cv.width) * cv.height / cv.width); chico.getContext('2d').drawImage(cv, 0, 0, chico.width, chico.height);
     var seg = segmentar(m, chico), w = seg.w, h = seg.h, mk = lienzo(w, h), g = mk.getContext('2d'), d = g.createImageData(w, h), n = 0;
-    for (var i = 0; i < w * h; i++) { var a = 1 - seg.c[0][i]; a = a < 0.35 ? 0 : a > 0.75 ? 1 : (a - 0.35) / 0.4; d.data[i * 4 + 3] = Math.round(a * 255); if (a > 0.5) n++; }
+    if (duda(seg.c[0]) > DUDA_MAXIMA) return false;
+    var persona = new Float32Array(w * h); for (var q0 = 0; q0 < w * h; q0++) persona[q0] = 1 - seg.c[0][q0];
+    var limpia = soloConCara(persona, w, h, caras.map(function (f) { return { x0: f.x / cv.width * w, y0: f.y / cv.height * h, x1: (f.x + f.w) / cv.width * w, y1: (f.y + f.h) / cv.height * h }; }));
+    for (var i = 0; i < w * h; i++) { var a = limpia[i]; a = a < 0.35 ? 0 : a > 0.75 ? 1 : (a - 0.35) / 0.4; d.data[i * 4 + 3] = Math.round(a * 255); if (a > 0.5) n++; }
     if (n < w * h * 0.04 || n > w * h * 0.95) return false;
     g.putImageData(d, 0, 0);
     var p = lienzo(cv.width, cv.height), q = p.getContext('2d'); q.drawImage(cv, 0, 0); q.globalCompositeOperation = 'destination-in'; q.filter = 'blur(' + Math.max(1, Math.round(cv.width / 900)) + 'px)'; q.imageSmoothingQuality = 'high'; q.drawImage(mk, 0, 0, cv.width, cv.height);
@@ -156,16 +179,18 @@
       var k = Math.max(W / retoqueImg.naturalWidth, H / retoqueImg.naturalHeight), rw = retoqueImg.naturalWidth * k, rh = retoqueImg.naturalHeight * k;
       g.drawImage(retoqueImg, (W - rw) / 2, (H - rh) / 2, rw, rh);
       var o = detectar(m, original), r = detectar(m, cv), minimo = 1;
+      if (arreglos.indexOf('fondo_estudio') >= 0 && !sirveParaFondo(o, H)) return { ok: false, motivo: 'el fondo de estudio solo sirve en retratos de cerca' };
       if (o.length) {
         var e = emparejar(o, r, arreglos.indexOf('quitar_personas') >= 0);
         if (e.faltan) return { ok: false, motivo: 'no pudimos ubicar todas las caras en el retoque' };
         if (e.inventadas) return { ok: false, motivo: 'el retoque agregó una cara que no estaba' };
         for (var i = 0; i < e.pares.length; i++) { var p = pegar(m, original, cv, e.pares[i]); if (!p.ok) return { ok: false, motivo: p.motivo }; minimo = Math.min(minimo, p.parecido); }
       }
-      if (arreglos.indexOf('fondo_estudio') >= 0 && !fondoEstudio(m, cv)) return { ok: false, motivo: 'no pudimos separar a la persona del fondo' };
+      if (arreglos.indexOf('fondo_estudio') >= 0 && !fondoEstudio(m, cv, o)) return { ok: false, motivo: 'no pudimos separar a la persona del fondo' };
       return { ok: true, canvas: cv, caras: o.length, parecido: Math.floor(minimo * 1000) / 1000 };
     });
   }
 
-  window.Caras = { mirar: mirar, componer: componer, emparejar: emparejar, semejanza: semejanza, parecido: parecido };
+  function medirFondo(cv) { return cargar().then(function (m) { var c = lienzo(Math.min(1024, cv.width), Math.min(1024, cv.width) * cv.height / cv.width); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return duda(segmentar(m, c).c[0]); }); }
+  window.Caras = { mirar: mirar, componer: componer, emparejar: emparejar, semejanza: semejanza, parecido: parecido, soloConCara: soloConCara, duda: duda, sirveParaFondo: sirveParaFondo, medirFondo: medirFondo };
 })();

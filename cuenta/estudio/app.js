@@ -410,6 +410,7 @@
         alerta('r-out', 'No vemos ninguna cara de frente en esta foto. Todavía no se le cobró nada.', '');
         var s = document.createElement('button'); s.className = 'btn sec'; s.textContent = 'La foto no tiene caras, retocar igual'; s.onclick = function () { retocar(true); }; $('r-out').appendChild(s); b.disabled = false; return null;
       }
+      if (arr.indexOf('fondo_estudio') >= 0 && !Caras.sirveParaFondo(cs, f.full.height)) { alerta('r-out', 'El fondo de estudio solo sirve en retratos de cerca, de la cintura para arriba. Quite esa opción o suba otra foto. No se le cobró nada.', ''); b.disabled = false; return null; }
       trabajando('r-out', 'Retocando su foto y revisando que nada cambie. Tarda cerca de un minuto…');
       return api(API_E, '/api/estudio/retouch', { body: { foto: f.data, ancho: f.w, alto: f.h, arreglos: arr, nota: $('r-nota').value } })
         .then(function (r) { return terminarRetoque('r-out', r.trabajo, f.full, f.data, r.retoque, r.arreglos); }).then(refrescar).then(function () { b.disabled = false; });

@@ -66,7 +66,7 @@ details summary{cursor:pointer;font-weight:600}
 .acciones>*{flex:0 1 auto;min-width:0}video{width:100%;max-height:480px;border-radius:12px;background:#000}
 .vista{width:100%;max-width:420px;height:640px;border:1px solid var(--line);border-radius:18px;background:#fff;align-self:center}
 .elegir label{flex-direction:column;align-items:center;gap:4px}.elegir input{width:auto}
-.desc{display:block;max-height:340px;overflow:auto;font-weight:400}.desc table{width:100%;border-collapse:collapse}.desc th,.desc td{text-align:left;padding:6px;border-top:1px solid var(--line)}
+.desc{display:block;max-height:340px;overflow:auto;font-weight:400}.desc h3{margin:14px 0 6px}.desc p{margin:0 0 8px}.desc table{width:100%;border-collapse:collapse}.desc th,.desc td{text-align:left;padding:6px;border-top:1px solid var(--line)}
 #s-out,#l-out,#w-out,#r-out,#w-edicion,#w-pub-out,#e-out,#historial{display:flex;flex-direction:column;gap:12px}
 #historial.res{display:flex}
 @media (max-width:560px){.tabs{grid-template-columns:1fr 1fr}}
@@ -182,6 +182,7 @@ details summary{cursor:pointer;font-weight:600}
       </div>
       <label>Algo más, opcional<input id="r-nota" placeholder="Que el cielo se vea más azul"></label>
       <button class="btn" id="r-ir" style="align-self:flex-start">Retocar foto</button>
+      <p class="fino">El fondo de estudio sirve en retratos de cerca, de la cintura para arriba.</p>
       <div id="r-out"></div>
     </section>
 
