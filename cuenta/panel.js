@@ -36,6 +36,15 @@
     catch (err) { if (e && e.isConnected) e.textContent = err.message; else toast(err.message); }
     if (boton.isConnected) { boton.disabled = false; boton.textContent = antes; }
   }
+  const MOTIVOS = ['Muy caro', 'No lo estoy usando', 'Le falta algo que ocupo', 'No logré configurarlo', 'Me cambio a otra herramienta', 'Otro'];
+  /** Confirmar una baja y, si quiere, decir por qué. null = se arrepintió. */
+  async function confirmarBaja(titulo, texto, si) {
+    const espera = C.confirmar(titulo, texto, si);
+    const l = document.createElement('label'); l.className = 'c'; l.innerHTML = `¿Por qué se va? Opcional<select><option value="">Prefiero no decir</option>${MOTIVOS.map((m) => `<option>${m}</option>`).join('')}</select>`;
+    $('c-texto').insertAdjacentElement('afterend', l);
+    const ok = await espera; const motivo = l.querySelector('select').value; l.remove();
+    return ok ? { motivo } : null;
+  }
   const vacio = (titulo, texto, boton) => `<div class="tarjeta" style="align-items:flex-start"><h3>${titulo}</h3><p class="muted">${texto}</p>${boton || ''}</div>`;
   const esqueleto = () => '<div class="esqueleto"></div><div class="esqueleto" style="height:220px"></div><div class="esqueleto"></div>';
   const pintar = (html) => { C.vista.innerHTML = html; };
@@ -203,7 +212,7 @@
 
   // ================= PRODUCTOS =================
   const ESTADO = { activo: ['ok', 'Activo'], prueba: ['azul', 'En prueba'], incluido: ['ok', 'Incluido'], conexion: ['aviso', 'Necesita conexión'], cobro: ['mal', 'Cobro pendiente'], cancelando: ['aviso', 'Se cancela'], pausa: ['mal', 'En pausa'], pronto: ['', 'Muy pronto'], disponible: ['', 'Sin activar'], cotiza: ['', 'Se cotiza'] };
-  const precioTxt = (p) => p.tipo === 'creditos' ? 'Por uso' : !p.precio ? '' : p.tipo === 'closer' ? `Gratis o desde ${plata(p.precio, p.moneda)} al mes` : `${plata(p.precio, p.moneda)} al mes`;
+  const precioTxt = (p) => p.tipo === 'uso' ? p.precio_uso : p.tipo === 'creditos' ? 'Por uso' : !p.precio ? '' : p.tipo === 'closer' ? `Gratis o desde ${plata(p.precio, p.moneda)} al mes` : `${plata(p.precio, p.moneda)} al mes`;
   async function productos(filtro) {
     pintar(esqueleto());
     const d = await api('productos');
@@ -214,6 +223,7 @@
     const botones = (p) => {
       if (p.estado === 'pronto') return p.tiene && !p.incluido && esDueno() ? `<button class="btn peligro chico" data-quitar="${p.clave}">Cancelar</button>` : '';
       if (p.estado === 'cotiza') return `<a class="btn sec chico" href="${p.configurar}">Cotizar</a>`;
+      if (p.tipo === 'uso') return !esDueno() ? '' : p.tiene ? `<a class="btn chico" href="${p.configurar}">Abrir</a><a class="btn sec chico" href="#billetera">Recargar</a>` : '<a class="btn chico" href="#billetera">Recargar para usar</a>';
       if (p.tipo === 'creditos') return !esDueno() ? '' : `${p.tiene ? `<a class="btn chico" href="${p.configurar}">Abrir</a>` : ''}${esDueno() ? `<a class="btn ${p.tiene ? 'sec' : ''} chico" href="#billetera/creditos/${p.clave}">Comprar créditos</a>` : ''}`;
       if (!p.tiene) return !esDueno() ? '' : p.clave === 'closer' ? '<button class="btn wa chico" data-gratis>Activar gratis</button><a class="btn sec chico" href="#plan">Ver planes</a>' : `<a class="btn chico" href="#plan/${p.clave}">Activar</a>`;
       if (!esDueno()) return '';
@@ -239,9 +249,10 @@
       const p = d.productos.find((x) => x.clave === clave);
       const titulo = deshacer ? `Conservar ${p.nombre}` : `Cancelar ${p.nombre}`;
       const texto = deshacer ? 'Se le vuelve a cobrar en la fecha de siempre.' : p.principal ? 'Es su plan principal: también se cancela lo que tiene aparte. Sigue funcionando hasta el fin del período.' : 'Sigue funcionando hasta que termine lo ya pagado o la prueba, y no se le cobra de nuevo.';
-      if (!(await C.confirmar(titulo, texto, deshacer ? 'Conservar' : 'Cancelar producto'))) return;
+      const baja = deshacer ? (await C.confirmar(titulo, texto, 'Conservar') ? {} : null) : await confirmarBaja(titulo, texto, 'Cancelar producto');
+      if (!baja) return;
       correr(b, 'e-prod', async () => {
-        await api(p.principal ? 'cancelar' : 'modulo', { body: p.principal ? { deshacer } : { modulo: clave, accion: 'quitar', deshacer } });
+        await api(p.principal ? 'cancelar' : 'modulo', { body: p.principal ? { deshacer, ...baja } : { modulo: clave, accion: 'quitar', deshacer, ...baja } });
         toast(deshacer ? `${p.nombre} sigue activo` : `${p.nombre} quedó cancelado al final del período`); await productos(filtro);
       });
     };
@@ -250,8 +261,13 @@
   }
 
   // ================= BILLETERA =================
-  const llaves = new Map(); // una llave por cosa que se compra: si la red falla, el reintento no cobra de nuevo
-  const llaveDe = (k) => { if (!llaves.has(k)) llaves.set(k, idem()); return llaves.get(k); };
+  // Una llave por cosa que se compra, guardada 30 minutos en la pestaña: si la red falla o recargan la página, el reintento no cobra de nuevo.
+  const VIVE = 30 * 60000;
+  const memoria = () => { try { return JSON.parse(sessionStorage.getItem('labs_llaves') || '{}'); } catch (_) { return {}; } };
+  let enMano = memoria();
+  const guardarLlaves = () => { try { sessionStorage.setItem('labs_llaves', JSON.stringify(enMano)); } catch (_) {} };
+  const llaveDe = (k) => { if (!enMano[k] || Date.now() - enMano[k][1] > VIVE) { enMano[k] = [idem(), Date.now()]; guardarLlaves(); } return enMano[k][0]; };
+  const soltar = (k) => { delete enMano[k]; guardarLlaves(); };
   async function pagarSaldo(pagar, alTerminar) {
     await C.sdkOnvo();
     const caja = $('caja-saldo'); caja.hidden = false; caja.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -288,7 +304,7 @@
     const auto = (m) => d.auto.find((a) => a.moneda === m);
 
     pintar(`${prueba(d.modo_prueba)}
-      <div class="titulo"><div><h1>Billetera</h1><p class="muted">Su saldo paga chats extra, créditos de Estudio y pedidos de Supply.</p></div>
+      <div class="titulo"><div><h1>Billetera</h1><p class="muted">Recargue y use: chats extra, imágenes de Estudio y pedidos de Supply.</p></div>
         <div class="segmento" role="group" aria-label="Moneda"><button data-mon="CRC" aria-pressed="${moneda === 'CRC'}">Colones</button><button data-mon="USD" aria-pressed="${moneda === 'USD'}">Dólares</button></div></div>
       <section class="tarjeta saldo-hero"><p class="fino">Saldo disponible</p><p class="grande" id="saldo-num">${esc(plata(d.saldos[moneda], moneda))}</p>
         <p class="fino">${d.saldos[otra] ? `Además tiene ${esc(plata(d.saldos[otra], otra))}. ` : ''}${d.supply.saldo ? `${esc(plata(d.supply.saldo, 'CRC'))} ya apartados en Supply.` : ''}</p>
@@ -325,8 +341,13 @@
         <label class="interruptor"><span>Pagar mis pedidos de Supply con el saldo en colones</span><input type="checkbox" id="u-supply" ${d.supply_auto ? 'checked' : ''}></label>
         <p class="error" id="e-uso" role="alert"></p></section>
 
-      ${cat?.a_la_venta ? `<section class="tarjeta" id="s-creditos" data-en="usar"><h2>Créditos de Estudio</h2><p class="muted">Se pagan una vez y no vencen cada mes.</p>
-        ${cat.productos.map((p) => `<div class="renglon" data-cred="${p.clave}" style="flex-wrap:wrap"><div class="txt"><b>${esc(p.nombre)}</b><span>${esc(p.unidad)}</span></div><div class="fila" style="gap:8px">${p.paquetes.map((q) => `<button class="btn sec chico" data-comprar="${p.clave}" data-n="${q.creditos}" data-precio="${moneda === 'CRC' ? q.crc : q.usd}">${q.creditos} por ${esc(plata(moneda === 'CRC' ? q.crc : q.usd, moneda))}</button>`).join('')}</div></div>`).join('')}
+      <section class="tarjeta" id="s-uso" data-en="usar"><h2>Imágenes, lanzamientos y fotos</h2><p class="muted">Recargue y use: se descuenta de su saldo cada vez. Si algo falla al generar, la plata vuelve sola.</p>
+        <div>${d.uso.precios.map((p) => `<div class="renglon"><div class="txt"><b>${esc(p.nombre)}</b></div><span class="monto">${esc(plata(p[moneda], moneda))} por ${esc(p.unidad)}</span></div>`).join('')}</div>
+        <div class="formulario dos-col"><label class="c">Tope de gasto por día<input id="tope" inputmode="numeric" value="${d.uso.tope[moneda]}"></label><p class="fino" style="align-self:end">Hoy lleva ${esc(plata(d.uso.hoy[moneda], moneda))}.</p></div>
+        <p class="error" id="e-tope" role="alert"></p><button class="btn sec chico" id="tope-ok" style="align-self:flex-start">Guardar tope</button></section>
+
+      ${cat?.a_la_venta ? `<section class="tarjeta" id="s-creditos" data-en="usar"><h2>Páginas de Showcase</h2><p class="muted">Se pagan una vez y no vencen cada mes.</p>
+        ${cat.productos.filter((p) => !d.uso.precios.some((u) => u.clave === p.clave)).map((p) => `<div class="renglon" data-cred="${p.clave}" style="flex-wrap:wrap"><div class="txt"><b>${esc(p.nombre)}</b><span>${esc(p.unidad)}</span></div><div class="fila" style="gap:8px">${p.paquetes.map((q) => `<button class="btn sec chico" data-comprar="${p.clave}" data-n="${q.creditos}" data-precio="${moneda === 'CRC' ? q.crc : q.usd}">${q.creditos} por ${esc(plata(moneda === 'CRC' ? q.crc : q.usd, moneda))}</button>`).join('')}</div></div>`).join('')}
         <p class="error" id="e-cred" role="alert"></p></section>` : ''}
 
       <section class="tarjeta" data-en="tarjetas"><h2>Tarjetas guardadas</h2><p class="fino">Las guarda ONVO Pay. Aquí solo vemos los últimos 4 números.</p>
@@ -346,7 +367,8 @@
     C.vista.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => tab(b.dataset.tab));
     if ($('devolver')) $('devolver').onclick = async () => {
       if (!(await C.confirmar('Devolver a la billetera', `${plata(d.supply.saldo, 'CRC')} salen de Supply y quedan en su saldo en colones.`, 'Devolver'))) return;
-      correr($('devolver'), 'e-recarga', async () => { await api('billetera/supply/devolver', { body: { idem: llaveDe('devolver' + d.supply.saldo + C.yo().id) } }); llaves.clear(); toast('Listo'); await billetera(''); });
+      const k = 'devolver|' + C.yo().id + '|' + d.supply.saldo;
+      correr($('devolver'), 'e-recarga', async () => { await api('billetera/supply/devolver', { body: { idem: llaveDe(k) } }); soltar(k); toast('Listo'); await billetera(''); });
     };
     C.vista.querySelectorAll('[data-quitar-tj]').forEach((b) => b.onclick = async () => {
       if (!(await C.confirmar('Quitar tarjeta', 'Deja de estar guardada. Si la usaba la recarga automática, se apaga.', 'Quitar'))) return;
@@ -395,15 +417,16 @@
       if (!(await C.confirmar(que, `Se descuentan ${plata(precio, moneda)} de su saldo.`, 'Comprar'))) return;
       const cosa = [C.yo().id, moneda, JSON.stringify(cuerpo)].join('|');
       const html = b.innerHTML; b.disabled = true;
-      try { await api('billetera/comprar', { body: { ...cuerpo, moneda, idem: llaveDe(cosa) } }); llaves.delete(cosa); toast('Listo, comprado'); await billetera('usar'); }
-      catch (e) { if (/no alcanza/i.test(e.message)) llaves.delete(cosa); toast(e.message); b.disabled = false; b.innerHTML = html; }
+      try { await api('billetera/comprar', { body: { ...cuerpo, moneda, idem: llaveDe(cosa) } }); soltar(cosa); toast('Listo, comprado'); await billetera('usar'); }
+      catch (e) { if (/no alcanza/i.test(e.message)) soltar(cosa); toast(e.message); b.disabled = false; b.innerHTML = html; }
     };
     C.vista.querySelectorAll('[data-chats]').forEach((b) => b.onclick = comprar(b, { tipo: 'chats', chats: +b.dataset.chats }, `Comprar ${miles(+b.dataset.chats)} chats`));
     C.vista.querySelectorAll('[data-comprar]').forEach((b) => b.onclick = comprar(b, { tipo: 'creditos', producto: b.dataset.comprar, creditos: +b.dataset.n }, `Comprar ${b.dataset.n} créditos`));
     const uso = async (cuerpo) => { try { await api('billetera/uso', { method: 'PUT', body: cuerpo }); toast('Guardado'); } catch (e) { $('e-uso').textContent = e.message; } };
     if ($('u-chats')) $('u-chats').onchange = () => uso({ chats_auto: +$('u-chats').value });
     $('u-supply').onchange = () => uso({ supply_auto: $('u-supply').checked });
-    const destino = parte === 'chats' ? 's-chats' : parte === 'auto' ? 's-auto' : parte === 'creditos' ? 's-creditos' : parte === 'recargar' ? 'r-monto' : null;
+    $('tope-ok').onclick = () => correr($('tope-ok'), 'e-tope', async () => { await api('billetera/uso', { method: 'PUT', body: { moneda, tope: Number($('tope').value.replace(/\D/g, '')) } }); toast('Tope guardado'); });
+    const destino = parte === 'chats' ? 's-chats' : parte === 'auto' ? 's-auto' : parte === 'creditos' ? (d.uso.precios.some((u) => u.clave === dato) ? 's-uso' : 's-creditos') : parte === 'recargar' ? 'r-monto' : null;
     if (destino && $(destino)) setTimeout(() => (C.vista.querySelector(`[data-cred="${dato}"]`) || $(destino)).scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
     if (sugerido) rotulo();
   }
@@ -424,8 +447,10 @@
     h.insertAdjacentElement('afterend', s);
     s.querySelectorAll('[data-sus]').forEach((b) => b.onclick = async () => {
       const c = d.cargos.find((x) => x.clave === b.dataset.sus), deshacer = c.cancela;
-      if (!(await C.confirmar(deshacer ? `Conservar ${c.nombre}` : `Cancelar ${c.nombre}`, deshacer ? 'Se le vuelve a cobrar en la fecha de siempre.' : c.principal ? 'Es su plan principal: también se cancela lo que tiene aparte. Sigue funcionando hasta el fin del período.' : 'Sigue funcionando hasta el fin del período y no se le cobra de nuevo.', deshacer ? 'Conservar' : 'Cancelar'))) return;
-      correr(b, 'e-sus', async () => { await api(c.principal ? 'cancelar' : 'modulo', { body: c.principal ? { deshacer } : { modulo: c.clave, accion: 'quitar', deshacer } }); toast('Listo'); await repintar(); });
+      const baja = deshacer ? (await C.confirmar(`Conservar ${c.nombre}`, 'Se le vuelve a cobrar en la fecha de siempre.', 'Conservar') ? {} : null)
+        : await confirmarBaja(`Cancelar ${c.nombre}`, c.principal ? 'Es su plan principal: también se cancela lo que tiene aparte. Sigue funcionando hasta el fin del período. Si lo que quiere es pagar menos, abajo puede cambiar de plan.' : 'Sigue funcionando hasta el fin del período y no se le cobra de nuevo.', 'Cancelar');
+      if (!baja) return;
+      correr(b, 'e-sus', async () => { await api(c.principal ? 'cancelar' : 'modulo', { body: c.principal ? { deshacer, ...baja } : { modulo: c.clave, accion: 'quitar', deshacer, ...baja } }); toast('Listo'); await repintar(); });
     });
   }
 
