@@ -33,6 +33,7 @@
       ['📦', 'Cajas', 'No tengo dónde', '✓', 'Supply', 'Sin guardar nada'], ['🕵️', 'Proveedor', '¿Será de fiar?', '✓', 'InnovaZone', 'Empresa real'],
       ['🚚', 'Envío', '¿Quién despacha?', '✓', 'Supply', 'A su cliente'], ['🏷️', 'Paquete', '¿Con qué nombre?', '✓', 'Supply', 'El de su tienda'], ['🛒', 'Cliente', '«Lo quiero»', '✓', 'Supply', 'Pedido hecho']] },
   };
+  if (window.ESCENAS_EXTRA) for (var k in window.ESCENAS_EXTRA) DATOS[k] = window.ESCENAS_EXTRA[k]; // páginas que traen sus propias escenas, como /webs/
   var LUGAR = [[-.84, -.6, 110, -9], [.86, -.28, 170, 8], [-.8, .3, 190, 6], [.94, .5, 90, -7], [-.98, -.12, 30, 12], [.8, -.84, 50, -12], [-.64, .78, 120, -5], [.62, .88, 180, 5]];
   var CEL = [[-.42, -.74, 60, -7], [.44, -.3, 80, 6], [-.44, .12, 90, 5], [.42, .56, 50, -6], [-.46, -.32, 10, 8], [.4, -1.0, 10, -8], [-.36, .84, 60, -4], [.36, .98, 80, 4]];
 
