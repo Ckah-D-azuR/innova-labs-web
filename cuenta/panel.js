@@ -492,7 +492,7 @@
     const usa = d.conexiones.filter((c) => c.usa), resto = d.conexiones.filter((c) => !c.usa);
     const tarjeta = (c) => `<article class="producto" data-con="${c.clave}"><div class="fila"><h3>${esc(c.nombre)}</h3><span class="chip ${CON[c.estado][0]}">${CON[c.estado][1]}</span></div>
       <p class="fino">${esc(c.para)}</p><p class="muted" style="overflow-wrap:anywhere">${esc(c.detalle)}</p>${c.ultimo ? `<p class="fino">Última vez: ${esc(fecha(c.ultimo, { hour: 'numeric', minute: '2-digit' }))}</p>` : ''}
-      ${c.desde_cuando ? `<p class="error">Caída desde el ${esc(fecha(c.desde_cuando, { hour: 'numeric', minute: '2-digit' }))}.</p>` : ''}
+      ${c.desde_cuando ? `<p class="error">Caída desde el ${esc(fecha(c.desde_cuando, { hour: 'numeric', minute: '2-digit' }))}</p>` : ''}
       <div class="botones">${c.enlace && c.boton ? `<a class="btn ${c.estado === 'error' || (c.usa && c.estado === 'sin_conectar') ? '' : 'sec'} chico" href="${esc(c.enlace)}">${esc(c.boton)}</a>` : ''}${c.probar && esDueno() ? `<button class="btn sec chico" data-probar="${c.clave}">Probar ahora</button>` : ''}</div></article>`;
     pintar(`<div class="titulo"><div><h1>Conexiones</h1><p class="muted">Lo que une Innova Labs con su tienda. Si algo se cae, sale en rojo y le avisamos.</p></div></div>
       ${usa.length ? `<h2>Las que usa</h2><div class="productos">${usa.map(tarjeta).join('')}</div>` : vacio('Todavía no usa ninguna', 'Active un producto y aquí ve lo que hay que conectar.', '<a class="btn" href="#productos">Ver productos</a>')}
