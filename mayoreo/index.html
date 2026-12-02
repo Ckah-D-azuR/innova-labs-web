@@ -170,7 +170,7 @@ body.con-sesion .hero{display:none}
       <div id="directo" class="panel" style="padding:0" hidden>
         <h3>Pasar a mi Shopify</h3>
         <div id="dir-conectar" class="panel" style="padding:0">
-          <p class="fino">En el Dev Dashboard de Shopify, dentro de la organización dueña de su tienda: cree una aplicación con los permisos write_products, write_inventory y read_orders, publique la versión e instálela en su tienda. Pegue aquí el ID de cliente y el secreto, que están en la configuración de la aplicación. El secreto se guarda cifrado.</p>
+          <p class="fino">En el Dev Dashboard de Shopify, dentro de la organización dueña de su tienda: cree una aplicación con los permisos write_products, write_inventory, read_locations y read_orders, publique la versión e instálela en su tienda. Pegue aquí el ID de cliente y el secreto, que están en la configuración de la aplicación. El secreto se guarda cifrado.</p>
           <div class="campos"><label class="todo">Su dirección de Shopify<input id="s-dominio" placeholder="mitienda.myshopify.com" autocomplete="off"></label>
             <label class="todo">ID de cliente de la aplicación<input id="s-cliente" autocomplete="off"></label>
             <label class="todo">Secreto de cliente<input id="s-secreto" type="password" autocomplete="off"></label></div>
@@ -178,7 +178,7 @@ body.con-sesion .hero{display:none}
         </div>
         <div id="dir-listo" class="panel" style="padding:0" hidden>
           <p class="aviso ok" id="s-estado"></p>
-          <p class="fino">Pasa lo que tenga en el pedido o, si no hay nada, la categoría que está viendo. Entran en borrador. Después actualizamos el precio y marcamos como agotado lo que se acaba; puede tardar varias horas. Todavía no anotamos en su Shopify cuántas unidades quedan.</p>
+          <p class="fino">Pasa lo que tenga en el pedido o, si no hay nada, la categoría que está viendo. Entran en borrador, con su cantidad: hasta 20 unidades por producto, sin contar lo apartado. Después actualizamos precio y cantidades cada hora y lo que se acaba queda en cero.</p>
           <button class="btn p" id="b-pasar">Pasar a mi Shopify</button>
           <button class="btn f" id="b-desconectar">Desconectar</button>
         </div>
