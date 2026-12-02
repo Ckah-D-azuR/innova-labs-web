@@ -50,6 +50,22 @@
 <script src="/premium/base.js?v=15"></script>
 <script src="/premium/demos.js?v=15"></script>
 <script src="/wa.js" defer></script>
+<script src="/productos/abiertos.js"></script>
+<script>
+/* Cuando Sync ya se vende, los avisos de «muy pronto» pasan a activarlo. */
+LabsAbiertos.listo.then(function (d) {
+  if (d.venta_sync !== true) return;
+  [].forEach.call(document.querySelectorAll('a[data-wa^="Quiero Sync"]'), function (a) { a.href = '/cuenta/?activar=sync#nueva'; a.removeAttribute('data-wa'); a.removeAttribute('target'); a.textContent = 'Probar 14 días gratis'; });
+  var cambios = [['.hero .precio small', 'al mes · 14 días gratis'], ['#precio .u', 'US$9 · al mes · 14 días gratis']];
+  cambios.forEach(function (c) { var e = document.querySelector(c[0]); if (e) e.textContent = c[1]; });
+  var s = document.querySelector('.hero .sellos'); if (s) s.innerHTML = '<li>14 días gratis</li><li>Lo quita cuando quiera</li>';
+  [].forEach.call(document.querySelectorAll('details'), function (x) {
+    var q = x.querySelector('summary').textContent, p = x.querySelector('p'); if (!p) return;
+    if (/Ya se puede comprar/.test(q)) p.textContent = 'Sí. Actívelo desde su cuenta, con 14 días gratis.';
+    if (/Con cuáles CRM/.test(q)) p.textContent = (d.crm || []).length ? 'Con ' + d.crm.map(function (k) { return ({ hubspot: 'HubSpot', pipedrive: 'Pipedrive', zoho: 'Zoho', bitrix24: 'Bitrix24', salesforce: 'Salesforce' })[k] || k; }).join(', ') + ', y con Zapier, Make o su propio webhook.' : 'Hoy, con Zapier, Make o su propio webhook. Con eso llega a casi cualquier CRM.';
+  });
+});
+</script>
 <script>
 (function () {
   var s = document.createElement('script');

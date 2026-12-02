@@ -20,6 +20,8 @@
 </head>
 
 <body>
+<script>/* Los enlaces del cobro y de los correos llegan a /kommo/: la compra vive en /kommo/comprar/. */
+if (/^#(comprar|closer|listo-\d+|pendiente)$/.test(location.hash) || /[?&]plan=/.test(location.search)) location.replace('/kommo/comprar/' + location.search + location.hash);</script>
 <script src="/menu.js"></script>
 <main>
 <section class="hero"><div class="aurora"></div><div class="rejilla"></div><div class="wrap"><div>
@@ -27,7 +29,7 @@
 <h1>Todos sus chats <em class="g">en un solo embudo.</em></h1>
 <p class="lead" style="margin-top:22px">Kommo junta WhatsApp, Instagram y Facebook con un embudo de ventas. Cómprelo con Innova Labs, al precio oficial.</p>
 <div class="precio"><b>US$25</b><small>por usuario al mes · precio oficial, mínimo 6 meses</small></div>
-<div class="ctas"><a class="btn btn-wa" href="https://wa.me/50662578178?text=Quiero%20cotizar%20Kommo%20con%20Innova%20Labs" data-wa="Quiero cotizar Kommo con Innova Labs" target="_blank" rel="noopener">Cotizar por WhatsApp</a><a class="btn btn-g" href="#demo">Véalo funcionar ↓</a></div>
+<div class="ctas"><a class="btn btn-wa" data-si="venta_kommo" href="/kommo/comprar/#comprar" hidden>Comprar en línea</a><a class="btn btn-g" data-si="closer_kommo" href="/kommo/comprar/#closer" hidden>Closer dentro de su Kommo</a><a class="btn btn-wa" href="https://wa.me/50662578178?text=Quiero%20cotizar%20Kommo%20con%20Innova%20Labs" data-wa="Quiero cotizar Kommo con Innova Labs" target="_blank" rel="noopener">Cotizar por WhatsApp</a><a class="btn btn-g" href="#demo">Véalo funcionar ↓</a></div>
 <ul class="sellos"><li>Precio oficial de Kommo</li><li>Mínimo 6 meses</li></ul></div><div class="escena"><div class="rot" style="width:min(520px,80vw)"><div style="border-radius:24px;overflow:hidden;border:8px solid #1A2D3C;background:#fff;box-shadow:0 50px 90px -36px #000,0 0 90px -30px var(--acc)"><img src="/img/pm/kommo-1.jpg" alt="Closer conectado a Kommo en una cuenta de prueba" fetchpriority="high"></div><div class="flot  a"><b>💬 WhatsApp, Instagram y Facebook</b><small>En un lugar</small></div><div class="flot ok b"><b>Precio oficial</b><small>Sin recargo nuestro</small></div></div></div></div></section>
 <section class="sec alt"><div class="wrap"><div class="eyebrow rv" style="margin-bottom:22px">La necesidad</div><p class="grande">Con los chats repartidos entre celulares, nadie sabe a quién falta contestarle.</p>
 <div class="dolor"><article class="glob rv" style="--d:0.00s"><span class="ico" aria-hidden="true">📱</span><q>Un celular, un dueño</q><p>Si esa persona no está, la conversación tampoco.</p></article><article class="glob rv" style="--d:0.10s"><span class="ico" aria-hidden="true">🧠</span><q>Seguimiento de memoria</q><p>El que dijo mañana se olvida.</p></article><article class="glob rv" style="--d:0.20s"><span class="ico" aria-hidden="true">👀</span><q>No se ve el embudo</q><p>Usted no sabe cuántas ventas hay a medio camino.</p></article></div><div class="plata rv"><b>Cada conversación sin dueño es una venta que se enfría sola.</b><p>Un embudo la pone a la vista.</p></div></div></section>
@@ -51,6 +53,7 @@
 <script src="/premium/base.js?v=15"></script>
 <script src="/premium/demos.js?v=15"></script>
 <script src="/wa.js" defer></script>
+<script src="/productos/abiertos.js"></script>
 <script>
 (function () {
   var s = document.createElement('script');

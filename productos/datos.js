@@ -43,9 +43,9 @@ window.LABS_PRODUCTOS = [
   { id: 'supply', g: 'mayoreo', ico: '📦', nombre: 'Supply', que: 'Productos reales de InnovaZone por mayor y por dropshipping desde 1 unidad, despachados a su cliente con su marca.',
     crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/supply/', activar: '/mayoreo/', activarTxt: 'Ver productos' },
   { id: 'sync', g: 'kommo', ico: '🔄', nombre: 'Sync', que: 'Cada chat y cada pedido de Closer y Concierge, solos en su CRM.',
-    crc: '₡3.900', usd: 'US$9', per: 'al mes', pronto: true, ver: '/sync/', wa: 'Quiero Sync, el conector de CRM de Innova Labs' },
+    crc: '₡3.900', usd: 'US$9', per: 'al mes', pronto: true, requiere: 'sync', activar: '/cuenta/?activar=sync#nueva', ver: '/sync/', wa: 'Quiero Sync, el conector de CRM de Innova Labs' },
   { id: 'kommo', g: 'kommo', ico: '💼', nombre: 'Kommo', marca: 'con Innova Labs', que: 'El CRM para vender por WhatsApp, al precio oficial, con Innova Labs como partner. La conexión con Closer sale muy pronto.',
-    crc: '', usd: 'US$25', per: 'por usuario al mes · precio oficial, mínimo 6 meses', desdeUsd: true, ver: '/kommo/', wa: 'Quiero cotizar Kommo con Innova Labs', activarTxt: 'Cotizar por WhatsApp' },
+    crc: '', usd: 'US$25', per: 'por usuario al mes · precio oficial, mínimo 6 meses', desdeUsd: true, requiere: 'kommo', activar: '/kommo/comprar/#comprar', ver: '/kommo/', wa: 'Quiero cotizar Kommo con Innova Labs', activarTxt: 'Cotizar por WhatsApp' },
 ];
 
 window.LABS_FUNCIONES = [

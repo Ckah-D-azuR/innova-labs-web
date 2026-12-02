@@ -154,7 +154,9 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
   <symbol id="i-tienda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></symbol>
   <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
   <symbol id="i-func" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-crm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 1c-1-.4-1.9-1.3-2.3-2.3l1-1-1-2L9 9.5z"/></symbol>
+  <symbol id="i-kommo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0V7zM12 16v5"/></symbol>
   <symbol id="i-prod" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
   <symbol id="i-saldo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2"/><path d="M21 8h-5a4 4 0 0 0 0 8h5zM16.5 12h.01"/></symbol>
   <symbol id="i-recibo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
@@ -214,6 +216,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
     <p class="grupo">Su tienda</p>
     <a href="#tienda" data-sec="tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a>
     <a href="#conexiones" data-sec="conexiones" data-dueno><svg><use href="#i-enchufe"/></svg>Conexiones</a>
+    <a href="#crm" data-sec="crm" data-dueno><svg><use href="#i-crm"/></svg>Su CRM</a>
     <a href="#whatsapp" data-sec="whatsapp" data-dueno><svg><use href="#i-wa"/></svg>WhatsApp</a>
     <a href="#funciones" data-sec="funciones" data-dueno><svg><use href="#i-func"/></svg>Funciones de Closer</a>
     <a href="#cobros" data-sec="cobros" data-dueno><svg><use href="#i-plan"/></svg>Cobros</a>
@@ -242,7 +245,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
   </nav>
 </div>
 
-<dialog id="mas" aria-label="Más secciones"><div class="fila"><h2>Más</h2><button class="btn sec chico" id="cerrar-mas">Cerrar</button></div><div class="rejilla"><a href="#plan" data-dueno><svg><use href="#i-plan"/></svg>Suscripción</a><a href="#facturas" data-dueno><svg><use href="#i-recibo"/></svg>Recibos</a><a href="#tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a><a href="#conexiones" data-dueno><svg><use href="#i-enchufe"/></svg>Conexiones</a><a href="#whatsapp" data-dueno><svg><use href="#i-wa"/></svg>WhatsApp</a><a href="#funciones" data-dueno><svg><use href="#i-func"/></svg>Funciones</a><a href="#cobros" data-dueno><svg><use href="#i-plan"/></svg>Cobros</a><a href="#equipo" data-dueno><svg><use href="#i-equipo"/></svg>Equipo</a><a href="#ajustes" data-dueno><svg><use href="#i-ajustes"/></svg>Ajustes</a><a href="#ayuda"><svg><use href="#i-ayuda"/></svg>Ayuda</a><a href="https://wa.me/50662578178" data-wa="soporte"><svg><use href="#i-wa"/></svg>Soporte WhatsApp</a><button type="button" data-salir><svg><use href="#i-equipo"/></svg>Salir</button></div></dialog>
+<dialog id="mas" aria-label="Más secciones"><div class="fila"><h2>Más</h2><button class="btn sec chico" id="cerrar-mas">Cerrar</button></div><div class="rejilla"><a href="#crm" data-dueno><svg><use href="#i-crm"/></svg>Su CRM</a><a href="#plan" data-dueno><svg><use href="#i-plan"/></svg>Suscripción</a><a href="#facturas" data-dueno><svg><use href="#i-recibo"/></svg>Recibos</a><a href="#tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a><a href="#conexiones" data-dueno><svg><use href="#i-enchufe"/></svg>Conexiones</a><a href="#whatsapp" data-dueno><svg><use href="#i-wa"/></svg>WhatsApp</a><a href="#funciones" data-dueno><svg><use href="#i-func"/></svg>Funciones</a><a href="#cobros" data-dueno><svg><use href="#i-plan"/></svg>Cobros</a><a href="#equipo" data-dueno><svg><use href="#i-equipo"/></svg>Equipo</a><a href="#ajustes" data-dueno><svg><use href="#i-ajustes"/></svg>Ajustes</a><a href="#ayuda"><svg><use href="#i-ayuda"/></svg>Ayuda</a><a href="https://wa.me/50662578178" data-wa="soporte"><svg><use href="#i-wa"/></svg>Soporte WhatsApp</a><button type="button" data-salir><svg><use href="#i-equipo"/></svg>Salir</button></div></dialog>
 
 <dialog id="confirmar"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2 id="c-titulo"></h2><p id="c-texto" class="muted"></p><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no">Volver</button><button class="btn" value="si" id="c-si"></button></div></form></dialog>
 
@@ -261,7 +264,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
   let yo = null;
   // A dónde lleva «Abrir» cada producto suelto y a dónde se va apenas se activa. Los de cobro viven en #cobros; Supply, en /mayoreo.
   const ABRIR = { concierge: '/cuenta/concierge/', margin: '/cuenta/margin/', board: '/cuenta/board/', dispatch: '/cuenta/dispatch/',
-    conciliador: '#cobros', paylink: '#cobros', doorstep: '#cobros', bridge: '#cobros', mayoreo: '/mayoreo/' };
+    conciliador: '#cobros', paylink: '#cobros', doorstep: '#cobros', bridge: '#cobros', mayoreo: '/mayoreo/', sync: '#crm', conexion: '#kommo' };
   const abrirProducto = (k) => { const u = ABRIR[k] || '#plan'; if (u[0] === '#') location.hash = u; else location.href = u; };
   let activando = false; // un solo «activar» a la vez: dos toques no abren dos cargos
 
@@ -375,14 +378,14 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
     entrarCon: (s) => { sesion = s; guardar('closer_sesion', s); yo = null; history.replaceState(null, '', location.pathname + location.search + '#inicio'); arrancar(); } });
   const delPanel = (sec) => (sub) => window.CuentaPanel ? window.CuentaPanel.ver(ctxPanel(), sec, sub) : Promise.reject(new Error('No cargó el panel. Recargue.'));
   const SECS = { inicio: delPanel('inicio'), productos: delPanel('productos'), billetera: delPanel('billetera'), facturas: delPanel('facturas'), conexiones: delPanel('conexiones'), ajustes: delPanel('ajustes'), equipo: delPanel('equipo'), ayuda: delPanel('ayuda'),
-    chats: verChats, chat: verChat, pedidos: verPedidos, tienda: verTienda, funciones: verFunciones, plan: verPlan, whatsapp: verWhatsapp, cobros: verCobros, shopify: (r) => verCobros('shopify-' + r) };
+    chats: verChats, chat: verChat, pedidos: verPedidos, tienda: verTienda, funciones: verFunciones, plan: verPlan, whatsapp: verWhatsapp, cobros: verCobros, crm: verCrm, kommo: verKommo, shopify: (r) => verCobros('shopify-' + r) };
   const DE_ASISTENTE = ['inicio', 'chats', 'chat', 'pedidos', 'tienda', 'productos', 'ayuda'];
   const esAsistente = () => yo?.usuario?.rol === 'asistente';
   function ir() {
     let [sec, ...resto] = (location.hash.slice(1) || 'inicio').split('/');
     if (!SECS[sec] || (esAsistente() && !DE_ASISTENTE.includes(sec))) { sec = 'inicio'; resto = []; }
     const fn = SECS[sec];
-    const marca = sec === 'chat' || sec === 'pedidos' ? 'chats' : sec === 'shopify' ? 'cobros' : sec;
+    const marca = sec === 'chat' || sec === 'pedidos' ? 'chats' : sec === 'shopify' ? 'cobros' : sec === 'kommo' ? 'crm' : sec;
     document.querySelectorAll('[data-sec]').forEach((a) => a.dataset.sec === marca ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (!document.querySelector('.abajo [aria-current]')) $('abrir-mas').setAttribute('aria-current', 'page');
     if ($('mas').open) $('mas').close();
@@ -408,7 +411,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
     const fila = (c) => `<a href="#chat/${encodeURIComponent(c.id)}">
         <div class="fila"><b class="num">${esc(c.telefono)}</b><span class="fino">${esc(hora(c.ultimo))}</span></div>
         <span class="vista">${esc(c.vista) || '…'}</span>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">${c.venta ? '<span class="chip ok">Venta</span>' : ''}${c.pedido ? '<span class="chip ok">Pedido</span>' : ''}${c.con_persona ? '<span class="chip aviso">Con una persona</span>' : ''}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${c.venta ? '<span class="chip ok">Venta</span>' : ''}${c.pedido ? '<span class="chip ok">Pedido</span>' : ''}${c.con_persona ? '<span class="chip aviso">Con una persona</span>' : ''}${c.sin_salir ? '<span class="chip aviso">⚠️ No salió</span>' : ''}</div>
       </a>`;
     const pestanas = '<div class="fila" style="justify-content:flex-start;gap:8px"><a class="btn" href="#chats">Conversaciones</a><a class="btn sec" href="#pedidos">Pedidos</a></div>';
     const bloqueo = d.bloqueado === 'panel'
@@ -430,18 +433,19 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
   async function verChat(id) {
     const d = await api('chat?id=' + encodeURIComponent(id));
     const pintar = () => {
+      const donde = d.canal === 'kommo' ? 'su Kommo' : 'su WhatsApp';
       vista.innerHTML = `<a href="#chats" class="fino" style="text-decoration:none">← Conversaciones</a>
         <div class="fila"><h1 class="num">${esc(d.telefono)}</h1>${d.con_persona ? '<span class="chip aviso">Con una persona</span>' : '<span class="chip ok">Closer contesta</span>'}</div>
-        <div class="hilo">${d.mensajes.map((m) => `<div class="m ${m.de}">${esc(m.texto)}<time>${m.de === 'closer' ? 'Closer · ' : ''}${esc(hora(m.ts))}</time></div>`).join('')}</div>
+        <div class="hilo">${d.mensajes.map((m) => `<div class="m ${m.de}" ${m.no_enviado ? 'style="opacity:.75;border:1.5px dashed var(--warn)"' : ''}>${esc(m.texto)}${m.no_enviado ? `<p class="error" style="margin:6px 0 0">⚠️ ${esc(m.no_enviado)}</p>` : ''}<time>${m.de === 'closer' ? 'Closer · ' : ''}${esc(hora(m.ts))}</time></div>`).join('')}</div>
         <div class="persona tarjeta">
           ${d.con_persona
-            ? `<p>Desde el ${esc(hora(d.persona_desde))} Closer no le contesta a este cliente. Escríbale usted desde su WhatsApp.</p><button class="btn sec ancho" id="pers">Devolver el chat a Closer</button>`
+            ? `<p>Desde el ${esc(hora(d.persona_desde))} Closer no le contesta a este cliente. Escríbale usted desde ${donde}.${d.canal === 'kommo' ? ' Si el lead quedó en una etapa donde Closer calla, sáquelo de ahí en Kommo.' : ''}</p><button class="btn sec ancho" id="pers">Devolver el chat a Closer</button>`
             : `<p class="muted">¿Quiere atender este chat usted? Closer deja de contestarle hasta que lo devuelva.</p><button class="btn ancho" id="pers">Pasar a una persona</button>`}
           <p class="error" id="e-pers" role="alert"></p>
         </div>`;
       $('pers').onclick = async () => {
         const activar = !d.con_persona;
-        if (activar && !(await confirmar('Pasar a una persona', 'Closer deja de contestarle a este cliente. Usted le escribe desde el WhatsApp de la tienda.', 'Pasar'))) return;
+        if (activar && !(await confirmar('Pasar a una persona', `Closer deja de contestarle a este cliente. Usted le escribe desde ${d.canal === 'kommo' ? 'su Kommo' : 'el WhatsApp de la tienda'}.`, 'Pasar'))) return;
         $('pers').disabled = true;
         try { const r = await api('persona', { body: { chat_id: id, activo: activar } }); d.con_persona = r.con_persona; d.persona_desde = new Date().toISOString(); pintar(); }
         catch (err) { $('e-pers').textContent = err.message; $('pers').disabled = false; }
@@ -503,7 +507,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
     const tarjeta = (f) => `<section class="tarjeta">
         <div class="fila"><h2>${esc(f.nombre)}</h2>${f.activa ? '<span class="chip ok">Activa</span>' : `<span class="chip">${yo && yo.moneda === 'CRC' ? crc(f.crc) : usd(f.usd)} al mes</span>`}</div>
         <p class="muted">${esc(QUE_HACE[f.clave] || '')}</p>
-        ${f.activa ? (extra[f.clave] || '') : !yo.closer || f.clave === 'vendedor' ? '<span class="chip" style="align-self:flex-start">Muy pronto</span>' : '<a class="btn sec" href="#plan" style="align-self:flex-start">Activar en Plan y cobro</a>'}
+        ${f.activa ? (extra[f.clave] || '') : yo.closer && f.clave === 'vendedor' ? '<span class="chip" style="align-self:flex-start">Muy pronto</span>' : '<a class="btn sec" href="#plan" style="align-self:flex-start">Activar en Plan y cobro</a>'}
       </section>`;
     const conConfig = ['seguimiento', 'recompra', 'atencion', 'cobro'].some(tiene);
     vista.innerHTML = `<div><h1>Funciones</h1><p class="muted" style="margin-top:4px">Lo que Closer hace por usted. Cada función trabaja sola mientras esté activa; si la quita, se apaga sola.</p></div>
@@ -637,6 +641,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
         try {
           const r = await api('pago/confirmar', { body: { subscriptionId: pagar.subscriptionId } });
           await refrescarYo();
+          if (await seguirCombo()) return;
           if (r && ABRIR[r.destino]) { abrirProducto(r.destino); return; }
           location.hash = '#plan'; verPlan();
         }
@@ -646,7 +651,34 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
     $('sdk-pago').innerHTML = ''; pago.render('#sdk-pago');
     g.disabled = false; g.textContent = 'Activar';
     g.onclick = () => { $('e-pago').textContent = ''; g.disabled = true; g.textContent = 'Activando…'; pago.submitPayment(); };
-    $('pago-cancelar').onclick = () => { caja.hidden = true; };
+    $('pago-cancelar').onclick = () => { caja.hidden = true; guardar('combo_crm', null); };
+  }
+
+  // Combo «Closer + CRM»: primero Closer Inicio (ahí se pide la tarjeta) y apenas queda, Sync con la misma tarjeta, al precio de combo.
+  async function pedirCombo(d, planes, activarProducto) {
+    const enCRC = d.plan.moneda === 'CRC';
+    if ((d.productos?.productos || []).includes('sync') && ['inicio', 'crecer'].includes(d.plan.clave)) { location.hash = '#crm'; return; }
+    if (['inicio', 'crecer'].includes(d.plan.clave) && d.estado !== 'canceled') return activarProducto('sync');
+    const total = enCRC ? '₡14.900' : 'US$33';
+    if (!(await confirmar('Combo «Closer + CRM»', `Closer Inicio y Sync, ${total} al mes en total, con 14 días gratis. Hoy no se cobra nada.`, 'Activar los dos'))) return;
+    guardar('combo_crm', String(Date.now()));
+    try {
+      const r = await api('cambiar', { body: { plan: 'inicio' } });
+      if (r.pagar) return pagarConOnvo(r.pagar, `Closer Inicio, primera parte del combo ${total}`);
+      await refrescarYo(); await seguirCombo();
+    } catch (err) { guardar('combo_crm', null); const e = $('e-plan'); if (e) e.textContent = err.message; }
+  }
+  async function seguirCombo() {
+    const cuando = Number(leer('combo_crm') || 0);
+    if (!cuando || Date.now() - cuando > 3600e3 || !['inicio', 'crecer'].includes(yo.plan.clave)) return false;
+    guardar('combo_crm', null);
+    try {
+      const r = await api('modulo', { body: { modulo: 'sync' } });
+      if (r.pagar) { await pagarConOnvo(r.pagar, 'Sync, segunda parte del combo'); return true; }
+      await refrescarYo();
+    } catch (err) { if (!/ya lo tiene/.test(err.message)) { location.hash = '#plan/sync'; return true; } }
+    location.hash = '#crm';
+    return true;
   }
 
   async function verPlan(sub) {
@@ -673,8 +705,8 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
         ${(() => { const ex = d.modulos_extra.filter((m) => !m.cancela_al_final); const s = ex.reduce((a, m) => a + ((enCRC ? m.crc : m.usd) || 0), 0); return ex.length ? `<p class="muted">Más ${enCRC ? crc(s) : usd(s)} al mes de ${ex.length === 1 ? 'lo que tiene aparte' : ex.length + ' cosas aparte'}, cada una con su fecha.</p>` : ''; })()}
         ${d.falla_desde ? '<p class="error">El último cobro no pasó. Revise su tarjeta: a los 7 días sin pago, la cuenta pasa a Gratis.</p>' : ''}
         <div class="fila" style="border-top:1px solid var(--line);padding-top:12px"><span id="tarjeta-txt">${t ? `Tarjeta ${esc((t.marca || '').toUpperCase())} •••• ${esc(t.ultimos4)}${t.vence ? ' · vence ' + esc(t.vence) : ''}` : 'Sin tarjeta guardada'}</span>
-          ${!d.sin_cargo && d.plan.clave !== 'gratis' && d.estado !== 'canceled' ? '<button class="btn sec" id="cambiar-tarjeta">Cambiar tarjeta</button>' : ''}</div>
-        ${d.sin_tarjeta ? '<p class="fino">Lo gratis no pide tarjeta. La pedimos solo cuando elija algo de pago.</p>' : ''}
+          ${!d.sin_cargo && d.plan.clave !== 'gratis' && d.estado !== 'canceled' ? `<button class="btn sec" id="cambiar-tarjeta">${d.sin_tarjeta ? 'Guardar tarjeta' : 'Cambiar tarjeta'}</button>` : ''}</div>
+        ${d.sin_tarjeta ? (d.plan.clave === 'gratis' || d.plan.clave === 'ninguno' ? '<p class="fino">Lo gratis no pide tarjeta. La pedimos solo cuando elija algo de pago.</p>' : '<p class="fino">Su plan de pago todavía no tiene tarjeta guardada. Guardarla no cobra nada hoy.</p>') : ''}
         <div id="caja-tarjeta" hidden style="display:flex;flex-direction:column;gap:10px">
           <p class="fino">La tarjeta nueva la guarda ONVO Pay. Hoy no se cobra nada: el próximo cobro sale de esta tarjeta.</p>
           <div id="sdk-tarjeta" style="min-height:220px"></div>
@@ -718,7 +750,6 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
         <h2>Funciones</h2>
         ${incl ? '<p class="muted">Su plan trae las 9 funciones de Closer.</p>' : `
           <p class="muted">Tiene: ${d.funciones.incluidas.map((k) => esc((d.catalogo_modulos.find((m) => m.clave === k) || {}).nombre || k)).join(', ') || 'ninguna'}. Cada función suelta trae 14 días gratis.</p>
-          ${d.closer ? '' : '<p class="aviso-prueba">Muy pronto: en una cuenta sin Closer las funciones sueltas todavía no se venden. Active Closer Gratis, sin tarjeta, y ya puede agregarlas.</p>'}
           <div class="opciones">${d.catalogo_modulos.filter((m) => d.funciones.pueden_sumarse.includes(m.clave)).map((m) => `<div class="op"><b>${esc(m.nombre)}</b><span class="precio">${enCRC ? crc(m.crc) : usd(m.usd)}<small> /mes</small></span>${m.pronto ? '<span class="chip" style="align-self:flex-start">Muy pronto</span>' : `<button class="btn sec" data-mod="${m.clave}">Agregar</button>`}</div>`).join('')}</div>
           ${d.modulos_extra.length ? `<div class="pasos">${d.modulos_extra.map((m) => `<div class="fila" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(m.nombre)} · ${enCRC && m.crc ? crc(m.crc) : usd(m.usd)}/mes${m.cancela_al_final ? ' · <span class="chip aviso">se quita al final del mes</span>' : m.estado === 'trialing' ? ` · <span class="chip">prueba hasta ${esc(fecha(m.prueba_hasta))}</span>` : ''}</span>
             ${m.cancela_al_final ? `<button class="btn sec" data-modq="${m.modulo}" data-deshacer="1">Mantener</button>` : `<button class="btn peligro" data-modq="${m.modulo}">Quitar</button>`}</div>`).join('')}</div>` : ''}
@@ -746,7 +777,9 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
       try {
         const r = await api('cambiar', { body: { plan: p.clave } });
         if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `Plan ${p.nombre}: ${enCRC ? crc(p.crc) : usd(p.usd)} al mes`); }
-        await refrescarYo(); verPlan();
+        await refrescarYo();
+        if (await seguirCombo()) return;
+        verPlan();
       } catch (err) { $('e-plan').textContent = err.message; b.disabled = false; }
     });
     const pg = $('plan-gratis');
@@ -783,6 +816,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
       try {
         const r = await api('modulo', { body: { modulo: m.clave } });
         if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `${m.nombre}: ${enCRC ? crc(m.crc) : usd(m.usd)} al mes`); }
+        if (m.clave === 'conexion') { await refrescarYo(); location.hash = '#kommo'; return; }
         verPlan();
       } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
     });
@@ -797,9 +831,11 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
     if (sub && /^[a-z]{3,20}$/.test(sub)) {
       history.replaceState(null, '', location.pathname + location.search + '#plan');
       const prod = (d.catalogo_productos || []).find((x) => x.clave === sub);
-      if (prod) { if (prod.tiene) abrirProducto(sub); else activarProducto(sub); }
+      if (sub === 'combo') pedirCombo(d, PL, activarProducto);
+      else if (prod) { if (prod.tiene) abrirProducto(sub); else activarProducto(sub); }
       else {
         const b = vista.querySelector(`[data-mod="${sub}"], [data-plan="${sub}"]`); if (b) b.click();
+        else if (sub === 'conexion' && d.closer) location.hash = '#kommo';
         else { const m = (d.catalogo_modulos || []).find((x) => x.clave === sub && x.pronto); if (m && $('e-mod')) { $('e-mod').textContent = `${m.nombre}: muy pronto. No se le cobra nada.`; $('e-mod').scrollIntoView({ block: 'center' }); } }
       }
     }
@@ -933,6 +969,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
         </div>
       </details>`;
     vista.innerHTML = `<div class="fila"><h1>Conectar WhatsApp</h1>${chip}</div>
+      <a class="tarjeta" href="#kommo" style="display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:inherit"><span><b>¿Su WhatsApp está en Kommo?</b><br><span class="muted">Conecte Kommo y Closer contesta ahí mismo.</span></span><span class="btn sec">Kommo</span></a>
       ${d.numero ? `<p class="muted">Número conectado: <b class="num">${esc(d.numero)}</b>${d.nombre ? ' · ' + esc(d.nombre) : ''}</p>` : '<p class="muted">Closer contesta desde el WhatsApp de siempre de su tienda.</p>'}
       ${conectado ? '' : conectar}
       <section class="tarjeta pasos">
@@ -977,6 +1014,198 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
       const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Revisando con Meta…';
       try { await api('whatsapp', { body: { phone_number_id: $('pid').value, waba_id: $('waba').value, token: $('tok').value, app_secret: $('appsec').value } }); verWhatsapp(); }
       catch (err) { $('e-wa').textContent = err.message; b.disabled = false; b.textContent = 'Revisar y conectar'; }
+    };
+  }
+
+  // ================= SU CRM (Sync, by Innova Labs) =================
+  // La tienda conecta SU CRM. Los clientes y pedidos de Closer y Concierge le llegan solos. Solo llena lo vacío, jamás borra.
+  const CRMS = [
+    { clave: 'hubspot', nombre: 'HubSpot' }, { clave: 'pipedrive', nombre: 'Pipedrive' }, { clave: 'zoho', nombre: 'Zoho CRM' },
+    { clave: 'bitrix24', nombre: 'Bitrix24' }, { clave: 'salesforce', nombre: 'Salesforce' },
+  ];
+  const ESTADO_ENVIO = { hecho: '✅ en su CRM', pendiente: '⏳ en cola', omitido: 'sin enviar: no dejó teléfono ni correo, o no había CRM', error: '⚠️ no entró' };
+  async function verCrm(sub) {
+    const d = await api('crm');
+    const enCRC = yo.moneda === 'CRC';
+    const estadoMsg = { ok: ['ok', '✅ Listo: su CRM quedó conectado.'], 'error-cancelado': ['aviso', 'No se conectó: el permiso se canceló.'], 'error-vencido': ['aviso', 'El enlace venció. Pruebe otra vez.'], 'error-conectar': ['aviso', 'Su CRM no respondió. Pruebe otra vez en un minuto.'], 'error-datos': ['aviso', 'Algo no llegó bien. Pruebe otra vez.'], 'error-cuenta': ['aviso', 'Esta cuenta no puede conectar un CRM.'] }[sub];
+    const listos = new Set((d.listos || []).map((x) => x.clave));
+    const disponibles = CRMS.filter((c) => listos.has(c.clave)), pronto = CRMS.filter((c) => !listos.has(c.clave));
+    const chip = d.conectado ? `<span class="chip ok">Conectado a ${esc(d.nombre)}</span>` : '<span class="chip aviso">Sin conectar</span>';
+    const conCloser = yo.plan && ['inicio', 'crecer'].includes(yo.plan.clave);
+    const precio = conCloser
+      ? `<p class="muted">Con su plan de Closer, Sync le cuesta <b>${enCRC ? '₡2.000' : 'US$4'} al mes</b>: es el combo «Closer + CRM». Los primeros 14 días son gratis.</p>`
+      : `<p class="muted">Sync cuesta <b>${enCRC ? '₡3.900' : 'US$9'} al mes</b> y los primeros 14 días son gratis. Con Closer Inicio o Crecer baja a ${enCRC ? '₡2.000' : 'US$4'}.</p>`;
+    const porMandar = (d.eventos?.errores || 0) + (d.eventos?.pendientes || 0);
+    vista.innerHTML = `${avisoPrueba()}<div class="fila"><h1>Su CRM</h1>${chip}</div>
+      <p class="muted">Cada pedido de Closer y de Concierge, y cada cliente que deja teléfono o correo, aparece solo en su CRM: el contacto y el negocio, con el producto, el total y la dirección. <b>Solo llena lo vacío</b>: jamás borra ni cambia lo que usted escribió.</p>
+      ${estadoMsg ? `<p class="chip ${estadoMsg[0]}" style="align-self:flex-start;white-space:normal">${estadoMsg[1]}</p>` : ''}
+      ${d.sync ? '<p class="ok-msg">✅ Sync está activo en su cuenta.</p>' : `<section class="tarjeta"><h2>Active Sync</h2>${precio}<button class="btn" id="act-sync">Probar 14 días gratis</button></section>`}
+      ${d.conectado ? `<section class="tarjeta"><h2>${esc(d.nombre)}</h2>
+          <p class="muted">${d.cuenta ? `Cuenta: <b>${esc(d.cuenta)}</b>. ` : ''}${d.webhook ? `Dirección: <span class="num" style="word-break:break-all">${esc(d.webhook)}</span>. ` : ''}Enviados: <b>${miles(d.enviados)}</b>${d.ultimo_ok ? `, el último el ${esc(hora(d.ultimo_ok))}` : ''}.</p>
+          ${d.ultimo_error ? `<p class="error" role="alert">⚠️ ${esc(d.ultimo_error)}</p>` : ''}
+          ${d.sync ? '' : '<p class="fino">Conectado, pero no manda nada hasta que active Sync.</p>'}
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${porMandar ? `<button class="btn" id="crm-reintentar">Reintentar ${porMandar === 1 ? 'el pendiente' : `los ${miles(porMandar)} pendientes`}</button>` : ''}<button class="btn sec" id="crm-probar">Mandar un contacto de prueba</button><button class="btn sec" id="crm-salir">Desconectar</button></div>
+          <p class="fino" id="crm-msg" role="status"></p></section>` : ''}
+      ${d.conectado && d.proveedor !== 'webhook' ? '<section class="tarjeta" id="caja-embudo"><h2>Dónde caen sus negocios</h2><p class="muted" id="emb-estado">Leyendo sus embudos…</p></section>' : ''}
+      <section class="tarjeta"><h2>Zapier, Make o su propio sistema</h2>
+        <p class="muted">Cree una dirección que reciba datos: en Zapier se llama «Catch Hook» y en Make «Custom webhook». Péguela aquí y le mandamos un pedido de prueba para que arme el resto.</p>
+        <form id="f-hook" style="display:flex;gap:8px;flex-wrap:wrap" novalidate><input id="hook" style="flex:1 1 260px" inputmode="url" placeholder="https://hooks.zapier.com/hooks/catch/…" value="${esc(d.webhook || '')}" aria-label="Dirección del webhook"><button class="btn sec" type="submit">Conectar</button></form>
+        <p class="fino" id="hook-msg" role="status" style="word-break:break-word"></p>
+        <details><summary class="fino" style="cursor:pointer">Para su programador: cómo revisar la firma</summary><p class="fino">Cada envío trae <span class="num">X-Sync-Tiempo</span> y <span class="num">X-Sync-Firma</span>, un HMAC-SHA256 del tiempo, un punto y el cuerpo, con su clave secreta.</p></details>
+      </section>
+      <section class="tarjeta"><h2>${disponibles.length ? 'Conecte su CRM con un clic' : 'Otros CRM'}</h2>
+        <div class="opciones tres">${disponibles.map((c) => `<div class="op"><b>${c.nombre}</b>
+          ${c.clave === 'bitrix24' ? '<input id="bx-portal" placeholder="mitienda.bitrix24.es" aria-label="Dirección de su Bitrix24">' : ''}
+          <button class="btn sec" data-crm="${c.clave}">${d.proveedor === c.clave ? 'Volver a conectar' : 'Conectar'}</button></div>`).join('')}
+          <div class="op"><b>Kommo</b>${d.kommo ? `<span class="chip ok" style="align-self:flex-start">${esc(d.kommo)}</span><span class="fino">Los clientes y pedidos de Concierge también llegan a su Kommo.</span>` : '<span class="fino">Closer contesta su WhatsApp dentro de Kommo y Concierge le deja ahí sus pedidos.</span><a class="btn sec" href="#kommo">Ver Kommo</a>'}
+            <a class="fino" href="/kommo/">¿No tiene Kommo? Cómprelo con nosotros</a></div>
+        </div>
+        ${pronto.length ? `<p class="fino">Muy pronto con un clic: ${pronto.map((c) => c.nombre).join(', ')}. Mientras tanto, se conectan por Zapier o Make.</p>` : ''}
+        <p class="error" id="e-crm" role="alert"></p>
+      </section>
+      ${d.ultimos && d.ultimos.length ? `<section class="tarjeta"><h2>Últimos envíos</h2>${d.ultimos.map((x) => `<p class="fino">${esc(hora(x.creado))} · <b>${x.tipo === 'pedido' ? 'Pedido' : 'Cliente'}</b> de ${x.origen === 'closer' ? 'WhatsApp' : 'la web'} · ${ESTADO_ENVIO[x.estado] || x.estado}${x.motivo ? `<br>${esc(x.motivo)}` : ''}</p>`).join('')}</section>` : ''}`;
+    const s = $('act-sync');
+    // Activar pasa por la misma pregunta y el mismo único pedido de todos los productos.
+    if (s) s.onclick = () => { location.hash = '#plan/sync'; };
+    vista.querySelectorAll('[data-crm]').forEach((b) => b.onclick = async () => {
+      $('e-crm').textContent = ''; b.disabled = true;
+      try { const r = await api('crm/iniciar', { body: { proveedor: b.dataset.crm, portal: b.dataset.crm === 'bitrix24' ? $('bx-portal').value : undefined } }); location.href = r.url; }
+      catch (err) { $('e-crm').textContent = err.message; b.disabled = false; }
+    });
+    $('f-hook').onsubmit = async (e) => {
+      e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; $('hook-msg').textContent = 'Probando…';
+      try {
+        const r = await api('crm/webhook', { body: { url: $('hook').value } });
+        await verCrm();
+        $('hook-msg').textContent = r.prueba === 'ok' ? `✅ Conectado y probado. Su clave secreta para revisar la firma: ${r.secreto}` : `Quedó guardado, pero la prueba no entró. ${r.prueba}`;
+      } catch (err) { $('hook-msg').textContent = err.message; b.disabled = false; }
+    };
+    const pr = $('crm-probar');
+    if (pr) pr.onclick = async () => {
+      pr.disabled = true; $('crm-msg').textContent = 'Mandando…';
+      try { await api('crm/probar', { body: {} }); $('crm-msg').textContent = '✅ Listo: busque a «María Pérez» de prueba en su CRM.'; } catch (err) { $('crm-msg').textContent = err.message; }
+      pr.disabled = false;
+    };
+    const re = $('crm-reintentar');
+    if (re) re.onclick = async () => {
+      re.disabled = true; $('crm-msg').textContent = 'Reintentando…';
+      try { const r = await api('crm/reintentar', { body: {} }); await verCrm(); const m = $('crm-msg'); if (m) m.textContent = r.errores ? 'Todavía no entran todos. Arriba dice por qué.' : r.hechos ? '✅ Entraron.' : 'Quedaron en cola.'; }
+      catch (err) { $('crm-msg').textContent = err.message; re.disabled = false; }
+    };
+    const sa = $('crm-salir');
+    if (sa) sa.onclick = async () => {
+      if (!(await confirmar('Desconectar su CRM', 'Closer y Concierge dejan de mandarle contactos. En su CRM no se borra nada.', 'Desconectar'))) return;
+      await api('crm/desconectar', { body: {} }); verCrm();
+    };
+    if ($('caja-embudo')) pintarEmbudos().catch((err) => { const x = $('emb-estado'); if (x) x.textContent = err.message; });
+  }
+  async function pintarEmbudos() {
+    const d = await api('crm/embudos');
+    const caja = $('caja-embudo');
+    if (!caja) return;
+    if (!d.embudos.length) { $('emb-estado').textContent = d.error || 'Su CRM no mostró embudos. Los negocios entran en el principal.'; return; }
+    const el = d.elegido || {};
+    const etapas = (id) => ((d.embudos.find((x) => x.id === id) || d.embudos[0]).etapas || []).map((s) => `<option value="${esc(s.id)}" ${s.id === el.etapa ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('');
+    caja.innerHTML = `<h2>Dónde caen sus negocios</h2><p class="muted">${el.etapa_nombre ? `Hoy entran en <b>${esc(el.embudo_nombre)} · ${esc(el.etapa_nombre)}</b>.` : 'Si no elige, entran en el embudo principal.'}</p>
+      <form id="f-emb" style="display:flex;flex-direction:column;gap:10px">
+        <label class="c">Embudo<select id="c-embudo">${d.embudos.map((x) => `<option value="${esc(x.id)}" ${x.id === el.embudo ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>
+        <label class="c">Etapa<select id="c-etapa">${etapas(el.embudo)}</select></label>
+        <p class="error" id="e-emb" role="alert"></p><button class="btn sec" type="submit">Guardar</button></form>`;
+    $('c-embudo').onchange = () => { $('c-etapa').innerHTML = etapas($('c-embudo').value); };
+    $('f-emb').onsubmit = async (e) => {
+      e.preventDefault(); $('e-emb').textContent = '';
+      try { await api('crm/embudo', { body: { embudo: $('c-embudo').value, etapa: $('c-etapa').value } }); await verCrm(); }
+      catch (err) { $('e-emb').textContent = err.message; }
+    };
+  }
+
+  // ================= KOMMO =================
+  // Closer para Kommo: la tienda conecta su Kommo (permiso de Kommo) y Closer contesta dentro de su Kommo.
+  const ERRORES_KOMMO = {
+    cancelado: 'No se dio el permiso en Kommo. Puede intentarlo de nuevo cuando quiera.',
+    vencido: 'El permiso tardó demasiado. Vuelva a tocar «Conectar con Kommo».',
+    cuenta: 'Esa cuenta de Kommo no se puede conectar aquí.',
+    otra: 'Esa cuenta de Kommo ya está conectada a otra tienda de Closer.',
+    instalar: 'Kommo dio el permiso, pero no se pudo terminar de preparar su cuenta. Vuelva a intentarlo.',
+  };
+  const LIMITES_KOMMO = '<p class="fino">Bueno saberlo: dentro de Kommo las respuestas van como texto, sin emojis ni botones, porque así las entrega el campo de Kommo. Fuera de las 24 horas WhatsApp pide plantilla.</p>';
+  async function verKommo(extra) {
+    const d = await api('kommo');
+    const aviso = extra === 'ok' ? '<p class="ok-msg" role="status">✅ Su Kommo quedó conectado.</p>'
+      : extra && extra.startsWith('error-') ? `<p class="error" role="alert">${esc(ERRORES_KOMMO[extra.slice(6)] || 'No se pudo conectar Kommo. Intente de nuevo.')}</p>` : '';
+    const chip = d.activo ? '<span class="chip ok">Closer contesta en Kommo</span>' : d.conectado ? '<span class="chip">Conectado, falta poco</span>' : '<span class="chip aviso">Sin conectar</span>';
+    const paso = (n, listo, titulo, cuerpo) => `<div class="paso ${listo ? 'listo' : ''}"><span class="bola">${listo ? '✓' : n}</span><div style="display:flex;flex-direction:column;gap:8px;min-width:0"><h3>${titulo}</h3>${cuerpo}</div></div>`;
+    const falta = d.pagada ? '' : d.falta_tarjeta
+      ? `<section class="tarjeta"><h2>Guarde su tarjeta</h2><p class="muted">${esc(d.falta_funcion || '')}</p><a class="btn" href="#plan">Guardar tarjeta</a></section>`
+      : `<section class="tarjeta"><h2>Active la conexión</h2><p class="muted">${esc(d.falta_funcion || '')}</p><a class="btn" href="#plan/conexion">Activar, 14 días gratis</a></section>`;
+    if (!d.conectado) {
+      vista.innerHTML = `<div class="fila"><h1>Closer en su Kommo</h1>${chip}</div>${aviso}${d.disponible ? falta : ''}
+        <section class="tarjeta" style="display:flex;flex-direction:column;gap:12px">
+          <p>Si su WhatsApp ya está en Kommo, Closer le contesta a sus clientes ahí mismo. Usted ve cada chat en su Kommo y, cuando usted escribe, <b>Closer se calla</b>.</p>
+          <p class="muted">Closer crea solo lo que necesita: sus campos, el aviso de mensajes nuevos y la etapa donde quedan los pedidos. No borra nada de su Kommo.</p>
+          ${d.disponible ? `<p class="error" id="e-kommo" role="alert"></p>
+          <button class="btn" id="b-kommo" type="button" ${d.pagada ? '' : 'disabled'}>Conectar con Kommo</button>
+          <p class="fino">Necesita ser administrador de su cuenta de Kommo.</p>`
+          : '<p class="aviso-prueba">⏳ <b>Muy pronto.</b> La conexión con Kommo todavía no está abierta. Cuando abra, el botón aparece aquí.</p>'}
+          ${LIMITES_KOMMO}
+        </section>`;
+      if ($('b-kommo')) $('b-kommo').onclick = async (e) => {
+        const b = e.target; b.disabled = true; b.textContent = 'Abriendo Kommo…'; $('e-kommo').textContent = '';
+        try { const r = await api('kommo/iniciar', { body: {} }); location.href = r.url; }
+        catch (err) { $('e-kommo').textContent = err.message; b.disabled = false; b.textContent = 'Conectar con Kommo'; }
+      };
+      return;
+    }
+    const emb = d.embudos || [];
+    const etapasDe = (id) => (emb.find((x) => x.id === id) || {}).etapas || [];
+    const opciones = (id, sel, vacio) => (vacio ? `<option value="">${vacio}</option>` : '') + etapasDe(id).map((s) => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('');
+    const calladas = new Set(d.calladas || []);
+    const silencio = [...(d.etapas_silencio || []), { id: 142, nombre: 'Leads ganados' }, { id: 143, nombre: 'Leads perdidos' }];
+    const sinProductos = (d.falta || []).some((f) => /producto/.test(f));
+    vista.innerHTML = `<div class="fila"><h1>Closer en su Kommo</h1>${chip}</div>${aviso}
+      <p class="muted">Cuenta conectada: <b>${esc(d.nombre_cuenta || d.subdominio)}</b> · ${esc(d.subdominio)}.kommo.com</p>
+      ${d.ultimo_error ? `<p class="error" role="alert">⚠️ ${esc(d.ultimo_error)}</p>` : ''}
+      ${d.sin_salir ? `<p class="aviso-prueba">⚠️ <b>${d.sin_salir === 1 ? 'Una respuesta no salió' : `${miles(d.sin_salir)} respuestas no salieron`} en las últimas 24 horas.</b> <a href="#chats">Ver conversaciones</a></p>` : ''}
+      ${d.apagado_tope ? '<p class="aviso-prueba"><b>Closer está en pausa:</b> usó todos sus chats del mes. <a href="#plan">Sumar chats</a></p>' : ''}
+      ${falta}
+      <section class="tarjeta pasos">
+        ${paso(1, true, 'Kommo conectado', '<p class="muted">Closer recibe los mensajes nuevos de sus chats y ya tiene sus campos: Closer producto, monto, dirección y pedido.</p>')}
+        ${paso(2, d.bot, `Salesbot «${esc(d.nombre_bot)}»`, d.bot ? '<p class="muted">Listo. Por aquí salen las respuestas de Closer, por el mismo canal donde le escribió el cliente.</p>'
+          : `<p class="muted">Kommo no deja que una integración cree salesbots, así que este paso se hace una sola vez en su Kommo y toma un minuto:</p>
+             <ol class="muted" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+               <li>Ajustes, Herramientas de comunicación, Salesbot, Crear un bot.</li>
+               <li>Un solo paso: «Enviar mensaje». En el texto, inserte el campo del lead <b>Closer mensaje</b>.</li>
+               <li>Guárdelo con el nombre <b>${esc(d.nombre_bot)}</b>, sin disparador.</li>
+             </ol>
+             <button class="btn sec" id="b-revisar" type="button">Ya lo creé, revisar</button>`)}
+        ${paso(3, Boolean(d.etapa_pedido), 'Pedidos, personas y silencio', emb.length ? `<form id="f-etapa" style="display:flex;flex-direction:column;gap:10px">
+            <label class="c">Embudo<select id="k-embudo">${emb.map((x) => `<option value="${x.id}" ${x.id === d.embudo ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>
+            <label class="c">Al confirmar el pedido, el lead pasa a<select id="k-etapa">${opciones(d.embudo, d.etapa_pedido)}</select></label>
+            <label class="c">Si el cliente pide una persona<select id="k-persona">${opciones(d.embudo, d.etapa_persona, 'Solo etiqueta, nota y tarea')}</select></label>
+            <details ${calladas.size ? 'open' : ''}><summary style="cursor:pointer">Etapas donde Closer no contesta</summary>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${silencio.map((s) => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-calla="${s.id}" ${calladas.has(s.id) ? 'checked' : ''} style="width:auto">${esc(s.nombre)}</label>`).join('')}</div></details>
+            <p class="fino">También calla si usted le pone al lead la etiqueta <b>No escribir</b>, <b>Closer apagado</b> o <b>Atención humana</b>. El lead solo avanza. Si elige otro embudo, pasa ahí desde su embudo de entrada; lo que usted ya movió a un tercer embudo se queda ahí y Closer le deja una nota.</p>
+            <p class="error" id="e-etapa" role="alert"></p>
+            <button class="btn sec" type="submit">Guardar</button>
+          </form>` : '<p class="muted">Kommo no mostró sus embudos en este momento. Recargue en unos minutos.</p>')}
+        ${paso(4, d.activo, 'Closer contestando', d.activo ? `<p class="muted">Closer contesta en su Kommo${d.encendido_en ? ' desde el ' + esc(hora(d.encendido_en).replace(/\.$/, '')) : ''}. Si usted escribe en un chat, Closer se calla en ese chat por 24 horas.</p>`
+          : `<p class="muted">Se enciende solo apenas esté todo. Falta: ${esc((d.falta || []).join(', ') || (d.pagada ? 'nada, se enciende en unos minutos' : d.falta_tarjeta ? 'guardar la tarjeta' : 'activar la conexión'))}.</p>${sinProductos ? '<a class="btn sec" href="#tienda">Llenar Mi tienda</a>' : ''}`)}
+      </section>
+      ${LIMITES_KOMMO}
+      <section class="tarjeta"><div class="fila"><span class="muted">¿Quiere que Closer deje de contestar en Kommo?</span><button class="btn sec" id="b-desc" type="button">Desconectar</button></div></section>`;
+    if ($('f-etapa')) {
+      $('k-embudo').onchange = () => { const id = Number($('k-embudo').value); $('k-etapa').innerHTML = opciones(id); $('k-persona').innerHTML = opciones(id, null, 'Solo etiqueta, nota y tarea'); };
+      $('f-etapa').onsubmit = async (e) => {
+        e.preventDefault(); $('e-etapa').textContent = '';
+        const marcadas = [...vista.querySelectorAll('[data-calla]:checked')].map((x) => Number(x.dataset.calla));
+        try { await api('kommo', { method: 'PUT', body: { embudo: Number($('k-embudo').value), etapa: Number($('k-etapa').value), etapa_persona: Number($('k-persona').value) || null, calladas: marcadas } }); await verKommo(); }
+        catch (err) { $('e-etapa').textContent = err.message; }
+      };
+    }
+    if ($('b-revisar')) $('b-revisar').onclick = () => verKommo();
+    $('b-desc').onclick = async () => {
+      if (!(await confirmar('Desconectar Kommo', 'Closer deja de contestar en su Kommo. Sus chats, leads y campos se quedan como están.', 'Desconectar'))) return;
+      await api('kommo/desconectar', { body: {} }).catch(() => {}); verKommo();
     };
   }
 
