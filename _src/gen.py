@@ -9,7 +9,7 @@ from productos import PRODUCTOS  # noqa: E402
 from portada import portada  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-V = '13'  # sube al cambiar css o js, para que el navegador no use el viejo
+V = '15'  # sube al cambiar css o js, para que el navegador no use el viejo
 POR_ID = {p['id']: p for p in PRODUCTOS}
 RUTA = {p['id']: '/%s/' % p['id'] for p in PRODUCTOS}
 RUTA['closer'] = '/closer/'

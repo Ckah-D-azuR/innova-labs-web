@@ -79,7 +79,7 @@
       arr.style.setProperty('--luz', luz); fondo.style.setProperty('--luz', luz);
       mundo.style.setProperty('--ry', (-18 + p * 36).toFixed(1) + 'deg'); mundo.style.setProperty('--rx', (7 - p * 9).toFixed(1) + 'deg');
       baje.style.opacity = p > .08 ? 0 : 1;
-      d.body.classList.toggle('en-arranque', r.bottom > innerHeight * .6);
+      if (r.bottom > innerHeight * .6) d.body.classList.add('en-arranque');
     }
     var pend = false;
     function pedir() { if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; actualizar(); }); } }

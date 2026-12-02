@@ -80,6 +80,24 @@ ARRANQUE = '''<section class="arr" id="arr"><div class="arr-fijo">
 <div class="arr-nota">Escena de ejemplo</div></div>
 <div class="arr-baje" aria-hidden="true">Baje y contéstelos</div></div></section>'''
 
+def escena(k, inv, hora, mal_t, mal_p, quien, bien_t, bien_p, href, boton):
+    return '''<section class="arr esc%s" id="e-%s" data-k="%s"><div class="arr-fijo"><div class="arr-fondo" aria-hidden="true"></div>
+<div class="arr-escena" aria-hidden="true"><div class="arr-mundo"><div class="piso"></div><div class="cel"><div class="cel-p"><div class="cel-isla"></div><img alt="" loading="lazy"></div></div></div></div>
+<div class="arr-txt"><div class="arr-hora"><i></i>%s</div><div class="arr-actos">
+<div class="acto on"><h2>%s</h2><p>%s</p></div>
+<div class="acto ok"><span class="quien">%s</span><h2>%s</h2><p>%s</p><div class="ctas"><a class="btn btn-p" href="%s">%s</a></div></div></div>
+<div class="arr-nota">Escena de ejemplo</div></div></div></section>''' % (' inv' if inv else '', k, k, hora, mal_t, mal_p, quien, bien_t, bien_p, href, boton)
+
+
+ESCENAS = [
+    ('conciliador', True, '9:15 a. m.', '¿Pagó <em>o no pagó?</em>', 'Llueven fotos. Una es repetida.', 'Conciliador', 'Revise antes <em>de entregar.</em>', 'Le marca lo que no calza.', '/conciliador/', 'Quiero revisar mis pagos'),
+    ('studio', False, '11:00 a. m.', 'Llegó producto. <em>Cero anuncios.</em>', 'La caja está pagada y nadie la ha visto.', 'Studio', 'Su foto <em>ya vende.</em>', 'Anuncio e infografía, desde ₡990.', '/studio/', 'Hacer mi anuncio'),
+    ('paylink', True, '2:00 p. m.', '«Así de una vez, <em>no.</em>»', 'La venta se enfría en el chat.', 'Paylink', 'Cobrado <em>en cuotas.</em>', 'Un enlace. Sin recargo.', '/paylink/', 'Cobrar en cuotas'),
+    ('margin', False, '9:00 p. m.', 'Vendió mucho. <em>¿Y ganó?</em>', 'La plata se va por cinco huecos.', 'Margin', 'Esto sí <em>es suyo.</em>', 'Todo restado, día por día.', '/margin/', 'Ver mi ganancia'),
+    ('supply', True, 'Mañana', 'Quiere vender. <em>No tiene qué.</em>', 'Comprar inventario es apostar la plata.', 'Supply', 'Ya tiene <em>catálogo.</em>', 'Desde 1 unidad, a su cliente.', '/supply/', 'Ver productos'),
+]
+
+
 PERDIDA = '''<section class="sec perdida" id="perdida"><div class="wrap"><div class="head c rv"><div class="eyebrow">Haga su cuenta</div><h2>¿Cuánta plata se le va sin contestar?</h2></div>
 <b class="cuanta" id="pe-total" aria-live="polite">₡0</b><p class="al">al mes, con sus números.</p>
 <div class="mandos">
@@ -94,13 +112,13 @@ def portada(cabeza, PIE, V):
     extra = '<link rel="stylesheet" href="/productos/productos.css?v=%s">\n<link rel="stylesheet" href="/premium/home.css?v=%s">\n<link rel="stylesheet" href="/premium/arranque.css?v=%s">\n' % (V, V, V)
     o = [cabeza('Innova Labs · Su tienda vende, cobra y cuenta la plata',
                 'Los sistemas que nacieron en InnovaZone, nuestra tienda en Costa Rica: vender por chat, cobrar, hacer anuncios, controlar la ganancia y conseguir producto. Cuenta gratis, sin tarjeta.', '/', extra)]
-    o.append('<body>\n<script src="/menu.js"></script>\n<main>')
+    o.append('<body class="portada">\n<script src="/menu.js"></script>\n<main>')
     o.append(ARRANQUE)
     o.append('''<section class="h0"><div class="aurora"></div><div class="rejilla"></div>
 <div class="wrap h0-txt"><div class="eyebrow">Innova Labs · nacido en una tienda real</div>
-<h1>Su tienda pierde ventas <em class="g">cuando usted no está mirando.</em></h1>
-<p class="lead">Un chat sin contestar, un comprobante repetido, un anuncio que quema plata. Estos sistemas salieron de resolver eso en InnovaZone, nuestra propia tienda.</p>
-<div class="ctas"><a class="btn btn-p" href="/cuenta/#nueva">Crear cuenta gratis</a><a class="btn btn-g" href="#dia">Vea un día en su tienda ↓</a></div>
+<h2>Y eso es <em class="g">solo el chat.</em></h2>
+<p class="lead">Hay más fugas en su tienda. Estos sistemas salieron de taparlas en InnovaZone, nuestra propia tienda.</p>
+<div class="ctas"><a class="btn btn-p" href="/cuenta/#nueva">Crear cuenta gratis</a><a class="btn btn-g" href="#e-conciliador">Siga el día ↓</a></div>
 <ul class="sellos"><li>Sin tarjeta</li><li>En colones o en dólares</li><li>Se activa solo, desde su cuenta</li></ul></div>
 <div class="orbita" id="orbita" aria-label="Productos de Innova Labs"><div class="anillo" id="anillo">%s</div><div class="nucleo" aria-hidden="true"><span>Innova</span><b>Labs</b></div></div>
 <p class="gira nota">Deslice para girar. Toque un producto.</p></section>''' % anillo_css())
@@ -108,18 +126,11 @@ def portada(cabeza, PIE, V):
     cinta = ''.join('<span><b>%s</b> %s</span>' % x for x in [('959', 'pedidos en noviembre'), ('16 s', 'mediana en contestar'), ('23.704', 'respuestas del bot del 16 al 30 de noviembre'), ('466', 'chats nuevos en un día'), ('4:27 a. m.', 'también se contesta')])
     o.append('<div class="cinta" aria-label="Cifras de InnovaZone"><div>%s%s</div></div>' % (cinta, cinta.replace('<span>', '<span aria-hidden="true">')))
 
-    pasos = ''.join('''<article class="mom" data-i="%d"><div class="hora num">%s</div><h3>%s</h3><p>%s</p><a href="%s">%s <span aria-hidden="true">→</span></a><div class="mom-pant">%s</div></article>''' % (
-        i, h, t, x, r, n, pantalla(k)) for i, (h, t, x, n, r, k) in enumerate(DIA))
-    escenas = ''.join('<div class="lamina%s" data-i="%d">%s</div>' % (' on' if i == 0 else '', i, pantalla(d[5])) for i, d in enumerate(DIA))
-    o.append('''<section class="sec dia" id="dia"><div class="wrap"><div class="head rv"><div class="eyebrow">La necesidad</div><h2>Un día cualquiera en su tienda.</h2><p class="lead">Cinco momentos en que se escapa la plata. Baje y mírelos.</p></div>
-<div class="dia-grid"><div class="moms">%s</div><div class="visor" aria-hidden="true"><div class="visor-in"><div class="reloj num" id="reloj">%s</div><div class="fono" id="visorFono"><div class="isla"></div><div class="pant">%s</div></div></div></div></div></div></section>''' % (pasos, DIA[0][0], escenas))
+    o.append('<div id="dia">%s</div>' % ''.join(escena(*x) for x in ESCENAS))
 
     o.append(PERDIDA)
 
-    o.append('<section class="sec alt" id="soluciones"><div class="wrap"><div class="head c rv"><div class="eyebrow">La solución</div><h2>Un sistema para cada fuga.</h2><p class="lead">Active solo lo que le duele hoy. Todo se maneja desde la misma cuenta.</p></div>%s</div></section>' %
-             ''.join(grupo(i, g) for i, g in enumerate(GRUPOS)))
-
-    o.append('''<section class="sec prueba" id="prueba"><div class="aurora"></div><div class="wrap" style="position:relative"><div class="head c rv"><div class="eyebrow">Prueba real</div><h2 class="gigante">Primero vendió lo nuestro.</h2><p class="lead">InnovaZone es nuestra tienda en Costa Rica. Esto es lo que pasó ahí, sacado del sistema. Sin proyecciones.</p></div>
+    o.append('''<section class="sec prueba" id="prueba" data-lluvia="Pedido tomado|Precio enviado|Ubicación recibida|¿Se lo aparto?|Contestado en segundos"><div class="wrap" style="position:relative"><div class="head c rv"><div class="eyebrow">Prueba real</div><h2 class="gigante">Primero vendió lo nuestro.</h2><p class="lead">InnovaZone es nuestra tienda en Costa Rica. Esto es lo que pasó ahí, sacado del sistema. Sin proyecciones.</p></div>
 <div class="monstruo rv"><b class="num" data-n="23704">23.704</b><span>respuestas del bot, del 16 al 30 de noviembre</span></div>
 <div class="cifras">
 <div class="cifra rv"><b data-n="959">959</b><span>pedidos en noviembre</span><small>Registrados en InnovaZone</small></div>
@@ -145,7 +156,7 @@ def portada(cabeza, PIE, V):
 <article class="paso rv" style="--d:.24s"><h3>Véalo trabajar</h3><p>Con sus productos y sus precios. Si no le sirve, lo cancela desde su cuenta.</p></article></div>
 <div class="confianza"><div class="rv"><i aria-hidden="true">🏢</i><b>Empresa real</b><span>InnovaZone S.R.L., cédula jurídica 3-102-942590, Costa Rica.</span></div><div class="rv" style="--d:.1s"><i aria-hidden="true">🔒</i><b>Pago seguro</b><span>Con ONVO. Nosotros nunca vemos su tarjeta.</span></div><div class="rv" style="--d:.2s"><i aria-hidden="true">✋</i><b>Sin amarres</b><span>Las mensualidades se cancelan cuando quiera.</span></div><div class="rv" style="--d:.3s"><i aria-hidden="true">🛡️</i><b>Sus datos</b><span>Protegidos según la Ley 8968 de Costa Rica.</span></div></div></div></section>''')
 
-    o.append('''<section class="final" id="precio"><div class="aurora"></div><div class="rejilla"></div><div class="wrap"><h2 class="gigante rv">Esta noche alguien va a escribirle.</h2><p class="lead rv">Que su tienda esté lista para contestar, cobrar y saber cuánto ganó.</p><div class="ctas rv"><a class="btn btn-p" href="/cuenta/#nueva">Crear cuenta gratis</a><a class="btn btn-wa" data-wa="Hola, quiero información de Innova Labs" href="https://wa.me/50662578178" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></div></section>''')
+    o.append('''<section class="final" id="precio" data-lluvia="Contestado|Cobrado|Anuncio listo|Pedido tomado|Revisado"><div class="wrap"><h2 class="gigante rv">Esta noche alguien va a escribirle.</h2><p class="lead rv">Que su tienda esté lista para contestar, cobrar y saber cuánto ganó.</p><div class="ctas rv"><a class="btn btn-p" href="/cuenta/#nueva">Crear cuenta gratis</a><a class="btn btn-wa" data-wa="Hola, quiero información de Innova Labs" href="https://wa.me/50662578178" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></div></section>''')
     o.append('</main>')
     o.append(PIE)
     o.append('<div class="fija"><a class="btn btn-p" href="/cuenta/#nueva">Crear cuenta gratis</a></div>')
@@ -153,10 +164,11 @@ def portada(cabeza, PIE, V):
 <script src="/premium/chats.js?v=%s"></script>
 <script src="/premium/home.js?v=%s"></script>
 <script src="/premium/arranque.js?v=%s"></script>
+<script src="/premium/escenas.js?v=%s"></script>
 <script src="/productos/datos.js?v=%s"></script>
 <script src="/productos/tarjetas.js?v=%s"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>
-''' % (V, V, V, V, V, V))
+''' % (V, V, V, V, V, V, V))
     return '\n'.join(o)
