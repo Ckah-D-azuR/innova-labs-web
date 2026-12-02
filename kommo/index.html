@@ -51,5 +51,13 @@
 <script src="/premium/base.js?v=9"></script>
 <script src="/premium/demos.js?v=9"></script>
 <script src="/wa.js" defer></script>
+<script>
+(function () {
+  var s = document.createElement('script');
+  s.src = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799/w.js' : '/concierge/w.js';
+  s.async = true; s.setAttribute('data-tienda', 'innova-labs'); s.setAttribute('data-globo', 'no');
+  document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
