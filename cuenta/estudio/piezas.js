@@ -66,7 +66,7 @@
   /* ---------- anuncio 1:1 ---------- */
   // La caja del revisor no se cree a ciegas: el fondo va desenfocado, así que los bordes nítidos son del producto. Si buena parte
   // queda fuera de la caja, o no hay caja, se usa el diseño de cuadro, donde nada puede tapar el producto.
-  var NITIDEZ_DENTRO = 0.7;
+  var NITIDEZ_DENTRO = 0.85; // medido el 2-dic: caja correcta 0,99; caja que deja fuera parte del producto 0,73; caja corrida 0,16 a 0,38
   function nitidezDentro(img, caja) {
     var N = 220, c = lienzo(N, N), g = c.getContext('2d'); g.drawImage(img, 0, 0, N, N);
     var d = g.getImageData(0, 0, N, N).data, L = function (x, y) { var i = (y * N + x) * 4; return d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; };
