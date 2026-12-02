@@ -94,6 +94,47 @@
     return (sab - sa * sb / n) / Math.sqrt(va * vb);
   }
 
+  /**
+   * Parecido de dos recortes ya alineados: la peor de dos medidas. La forma, por correlación de grises. El color, por bloques:
+   * un cambio de color en un solo lugar, como la boca, baja la nota aunque el resto sea idéntico. PURA.
+   */
+  function comparar(a, b, m, w, h) {
+    var forma = parecido(a, b, m), B = 6, ref = [0, 0], n = 0, bloques = [];
+    for (var k = 0; k < B * B; k++) bloques.push([0, 0, 0]);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var i = y * w + x; if (m[i] < 0.95) continue;
+      var p = i * 4, u = (a[p] - a[p + 1]) - (b[p] - b[p + 1]), v = (a[p + 2] - a[p + 1]) - (b[p + 2] - b[p + 1]);
+      var q = bloques[Math.min(B - 1, y * B / h | 0) * B + Math.min(B - 1, x * B / w | 0)]; q[0] += u; q[1] += v; q[2]++; ref[0] += u; ref[1] += v; n++;
+    }
+    if (!n) return 0;
+    var peor = 0; bloques.forEach(function (q) { if (q[2] > n / 150) peor = Math.max(peor, Math.hypot(q[0] / q[2] - ref[0] / n, q[1] / q[2] - ref[1] / n)); });
+    return Math.min(forma, 1 - Math.max(0, peor - 8) / 120);
+  }
+
+  /**
+   * Medida independiente del pegado: se vuelven a detectar las caras en la foto FINAL y cada una se compara con el archivo
+   * original, alineada con los puntos recién detectados. Devuelve el peor parecido, o 0 si alguna cara no aparece.
+   */
+  function medirCaras(m, original, final, pares) {
+    var finales = detectar(m, final), e = emparejar(pares.map(function (p) { return p.o; }), finales, false), minimo = 1;
+    if (e.faltan) return 0;
+    e.pares.forEach(function (par) {
+      var o = par.o, N = 96, T = semejanza(o.p, par.r.p), cx = par.r.x + par.r.w / 2, cy = par.r.y + par.r.h / 2, lado = par.r.w * 0.9, k = N / lado, mejor = 0;
+      var m1 = new Float32Array(N * N); for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) m1[y * N + x] = Math.hypot((x - N / 2) / (N * 0.47), (y - N * 0.54) / (N * 0.47)) < 1 ? 1 : 0;
+      var f = lienzo(N, N), fg = f.getContext('2d'); fg.drawImage(final, cx - lado / 2, cy - lado / 2, lado, lado, 0, 0, N, N); var fd = fg.getImageData(0, 0, N, N).data;
+      var paso = Math.max(1, par.r.w * 0.012);
+      // El detector tiembla uno o dos pixeles: se busca el mejor calce cercano antes de juzgar.
+      [-2, -1, 0, 1, 2].forEach(function (dx) { [-2, -1, 0, 1, 2].forEach(function (dy) { [0.98, 1, 1.02].forEach(function (s) {
+        var c = lienzo(N, N), g = c.getContext('2d'); g.setTransform(k * s, 0, 0, k * s, N / 2 - (cx + dx * paso) * k * s, N / 2 - (cy + dy * paso) * k * s); g.transform(T.a, T.b, T.c, T.d, T.e, T.f); g.drawImage(original, 0, 0);
+        mejor = Math.max(mejor, comparar(fd, g.getImageData(0, 0, N, N).data, m1, N, N));
+      }); }); });
+      minimo = Math.min(minimo, mejor);
+    });
+    return minimo;
+  }
+  var PARECIDO_MINIMO = 0.9;
+  function medir(original, final) { return cargar().then(function (m) { var o = detectar(m, original), e = emparejar(o, detectar(m, final), false); return o.length ? medirCaras(m, original, final, o.map(function (x) { return { o: x }; })) : 0; }); }
+
   // Pega una cara original sobre el lienzo del retoque. Devuelve el parecido medido DESPUÉS de pegar.
   function pegar(m, original, final, par) {
     var o = par.o, T = semejanza(o.p, par.r.p);
@@ -133,7 +174,7 @@
   }
 
   // El recorte de silueta del navegador solo es confiable en retratos de cerca: la cara tiene que ocupar buena parte del alto.
-  var CARA_MINIMA_FONDO = 0.17;
+  var CARA_MINIMA_FONDO = 0.15; // con la prueba de duda del recorte detrás
   function sirveParaFondo(caras, alto) { return caras.some(function (f) { return f.h / alto >= CARA_MINIMA_FONDO; }); }
   /** Qué tan dudoso salió el recorte: pixeles a medias contra pixeles de persona. Un recorte roto tiene muchos. PURA. */
   function duda(alfas) { var medias = 0, persona = 0; for (var i = 0; i < alfas.length; i++) { if (alfas[i] > 0.15 && alfas[i] < 0.85) medias++; if (alfas[i] >= 0.5) persona++; } return persona ? medias / persona : 1; }
@@ -173,24 +214,29 @@
   function mirar(original) { return cargar().then(function (m) { return detectar(m, original); }); }
 
   /** Arma la foto final a la resolución del original. { ok, canvas, caras, parecido } o { ok:false, motivo }. */
-  function componer(original, retoqueImg, arreglos) {
+  function componer(original, retoqueImg, arreglos, personas) {
+    personas = personas || 0;
     return cargar().then(function (m) {
       var W = original.width, H = original.height, cv = lienzo(W, H), g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
       var k = Math.max(W / retoqueImg.naturalWidth, H / retoqueImg.naturalHeight), rw = retoqueImg.naturalWidth * k, rh = retoqueImg.naturalHeight * k;
       g.drawImage(retoqueImg, (W - rw) / 2, (H - rh) / 2, rw, rh);
-      var o = detectar(m, original), r = detectar(m, cv), minimo = 1;
+      var o = detectar(m, original), r = detectar(m, cv), minimo = 1, protegidas = [];
       if (arreglos.indexOf('fondo_estudio') >= 0 && !sirveParaFondo(o, H)) return { ok: false, motivo: 'el fondo de estudio solo sirve en retratos de cerca' };
       if (o.length) {
         var e = emparejar(o, r, arreglos.indexOf('quitar_personas') >= 0);
         if (e.faltan) return { ok: false, motivo: 'no pudimos ubicar todas las caras en el retoque' };
         if (e.inventadas) return { ok: false, motivo: 'el retoque agregó una cara que no estaba' };
-        for (var i = 0; i < e.pares.length; i++) { var p = pegar(m, original, cv, e.pares[i]); if (!p.ok) return { ok: false, motivo: p.motivo }; minimo = Math.min(minimo, p.parecido); }
+        for (var i = 0; i < e.pares.length; i++) { var p = pegar(m, original, cv, e.pares[i]); if (!p.ok) return { ok: false, motivo: p.motivo }; }
+        protegidas = e.pares;
+        minimo = medirCaras(m, original, cv, protegidas);
+        if (minimo < PARECIDO_MINIMO) return { ok: false, motivo: 'al revisarla, la cara no quedó igual', parecido: minimo };
       }
+      if (protegidas.length < personas) return { ok: false, motivo: 'no pudimos proteger todas las caras' };
       if (arreglos.indexOf('fondo_estudio') >= 0 && !fondoEstudio(m, cv, o)) return { ok: false, motivo: 'no pudimos separar a la persona del fondo' };
-      return { ok: true, canvas: cv, caras: o.length, parecido: Math.floor(minimo * 1000) / 1000 };
+      return { ok: true, canvas: cv, caras: protegidas.length, parecido: Math.floor(minimo * 1000) / 1000 };
     });
   }
 
   function medirFondo(cv) { return cargar().then(function (m) { var c = lienzo(Math.min(1024, cv.width), Math.min(1024, cv.width) * cv.height / cv.width); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return duda(segmentar(m, c).c[0]); }); }
-  window.Caras = { mirar: mirar, componer: componer, emparejar: emparejar, semejanza: semejanza, parecido: parecido, soloConCara: soloConCara, duda: duda, sirveParaFondo: sirveParaFondo, medirFondo: medirFondo };
+  window.Caras = { medir: medir, comparar: comparar, mirar: mirar, componer: componer, emparejar: emparejar, semejanza: semejanza, parecido: parecido, soloConCara: soloConCara, duda: duda, sirveParaFondo: sirveParaFondo, medirFondo: medirFondo };
 })();

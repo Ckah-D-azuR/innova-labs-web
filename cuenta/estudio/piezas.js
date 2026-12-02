@@ -64,6 +64,25 @@
   }
 
   /* ---------- anuncio 1:1 ---------- */
+  // La caja del revisor no se cree a ciegas: el fondo va desenfocado, así que los bordes nítidos son del producto. Si buena parte
+  // queda fuera de la caja, o no hay caja, se usa el diseño de cuadro, donde nada puede tapar el producto.
+  var NITIDEZ_DENTRO = 0.7;
+  function nitidezDentro(img, caja) {
+    var N = 220, c = lienzo(N, N), g = c.getContext('2d'); g.drawImage(img, 0, 0, N, N);
+    var d = g.getImageData(0, 0, N, N).data, L = function (x, y) { var i = (y * N + x) * 4; return d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; };
+    var dentro = 0, total = 0, m = 0.03;
+    for (var y = 1; y < N - 1; y++) for (var x = 1; x < N - 1; x++) {
+      var e = Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1)); if (e < 34) continue;
+      total += e; var u = x / N, v = y / N; if (u >= caja[0] - m && u <= caja[2] + m && v >= caja[1] - m && v <= caja[3] + m) dentro += e;
+    }
+    return total ? dentro / total : 0;
+  }
+  function cajaConfiable(img, caja) { return caja && nitidezDentro(img, caja) >= NITIDEZ_DENTRO ? caja : null; }
+  // Diseño de cuadro: la imagen generada entera en su propio cuadro, abajo a la izquierda, sin nada encima.
+  function enCuadro(g, img, y0) {
+    var S = Math.min(1068 - y0, 652), x = 22, y = 1068 - S, k = Math.max(S / img.naturalWidth, S / img.naturalHeight);
+    g.save(); redondo(g, x, y, S, S, 28); g.clip(); g.drawImage(img, x + (S - img.naturalWidth * k) / 2, y + (S - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); g.restore();
+  }
   var ZONA = { x0: 30, y0: 372, x1: 650, y1: 1056 };
   // Coloca la escena de modo que el producto caiga entero en su zona. Devuelve la caja del producto en el lienzo.
   function escena(g, img, caja, ZONA) {
@@ -92,10 +111,13 @@
     return Promise.all([FUENTES, cargarImg(base), logoSrc ? cargarImg(logoSrc) : null]).then(function (r) {
       var img = r[1], logo = r[2], W = 1080, c = lienzo(W, W), g = c.getContext('2d');
       g.fillStyle = '#07111C'; g.fillRect(0, 0, W, W);
-      var prod = escena(g, img, caja, d.regalia ? { x0: ZONA.x0, y0: 436, x1: ZONA.x1, y1: ZONA.y1 } : ZONA);
+      var zona = d.regalia ? { x0: ZONA.x0, y0: 436, x1: ZONA.x1, y1: ZONA.y1 } : ZONA, buena = cajaConfiable(img, caja), prod = null;
+      if (buena) prod = escena(g, img, buena, zona);
+      else { g.save(); g.filter = 'blur(40px) brightness(.42)'; g.drawImage(img, -90, -90, W + 180, W + 180); g.restore(); }
       // Contraste garantizado aunque la escena salga clara.
       velo(g, 0, 0, 0, 450, [[0, 0.94], [0.72, 0.78], [1, 0]], 0, 0, W, 450);
       velo(g, 600, 0, 1080, 0, [[0, 0], [0.3, 0.72], [1, 0.9]], 600, 280, 480, 800);
+      if (!buena) enCuadro(g, img, zona.y0);
       g.textBaseline = 'alphabetic';
       logoEn(g, logo, d, 56, 92, '#E8F1F7');
       insignia(g, d.off, 964, 124, 80);
@@ -112,9 +134,9 @@
       }
       // Columna derecha: nodos con icono unidos al producto.
       var nodos = d.beneficios.filter(function (b) { return b !== titular; }).slice(0, 3), ny = 420;
-      nodos.forEach(function (t) {
+      nodos.forEach(function (t, i) {
         if (prod && prod.x1 < 688) {
-          var py = Math.max(prod.y0 + 30, Math.min(prod.y1 - 30, ny));
+          var py = prod.y0 + (prod.y1 - prod.y0) * (i + 0.5) / nodos.length; // cada línea a una altura distinta del producto
           g.strokeStyle = 'rgba(125,211,252,.75)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(690, ny); g.lineTo(prod.x1 - 14, py); g.stroke();
           g.fillStyle = '#7DD3FC'; g.beginPath(); g.arc(prod.x1 - 14, py, 6, 0, 7); g.fill();
         }
@@ -192,8 +214,8 @@
       g.globalCompositeOperation = 'multiply'; g.drawImage(pr.c, pr.x, pr.y, pr.w, pr.h, px, py, pw, ph); g.globalCompositeOperation = 'source-over';
       // LEFT COLUMN: nodos con icono unidos al producto.
       var ben = d.beneficios.slice(0, 5), paso = Math.min(190, altoP / Math.max(1, ben.length)), yb = arriba + (altoP - paso * ben.length) / 2 + paso / 2;
-      ben.forEach(function (t) {
-        var destino = Math.max(py + 40, Math.min(py + ph - 40, yb));
+      ben.forEach(function (t, i) {
+        var destino = py + ph * (i + 0.5) / ben.length;
         g.strokeStyle = '#9BD3F2'; g.lineWidth = 3; g.beginPath(); g.moveTo(150, yb); g.lineTo(398, yb); g.lineTo(Math.max(412, px + 8), destino); g.stroke();
         g.fillStyle = '#0EA5E9'; g.beginPath(); g.arc(Math.max(412, px + 8), destino, 7, 0, 7); g.fill();
         icono(g, iconoDe(t), 104, yb, 44, '#0B7DBB', '#FFFFFF');
@@ -239,5 +261,5 @@
     });
   }
 
-  window.Piezas = { anuncio: anuncio, infografia: infografia, cargarImg: cargarImg };
+  window.Piezas = { anuncio: anuncio, infografia: infografia, cargarImg: cargarImg, nitidezDentro: nitidezDentro };
 })();
