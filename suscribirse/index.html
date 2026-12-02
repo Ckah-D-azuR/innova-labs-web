@@ -197,6 +197,15 @@ input:focus{border-color:var(--blue);outline:none}
     mayoreo: { titulo: 'Supply, by Innova Labs', texto: EN ? 'Wholesale and dropshipping from 1 unit · ' : 'Mayoreo y dropshipping desde 1 unidad · ', enlace: ['/mayoreo/', EN ? 'see Supply' : 'ver Supply'] } };
   const mq = String(qs0.get('modulo') || '').toLowerCase();
   const modulo = MODULOS[mq] ? mq : null;
+  // Doorstep y Bridge nacen en «Muy pronto»: el botón solo se abre cuando pagos dice que Shopify ya funciona (el cobro igual lo frena).
+  if (modulo === 'doorstep' || modulo === 'bridge') {
+    const bs = $('seguir'), antes = bs.textContent;
+    bs.disabled = true; bs.textContent = EN ? 'Coming soon' : 'Muy pronto';
+    const nota = $('error1');
+    nota.textContent = EN ? 'Not on sale yet. Nothing is charged.' : 'Todavía no está a la venta. No se le cobra nada.';
+    const P = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (qs0.get('pagos') || 'http://localhost:8882') : 'https://innova-labs-pagos.innovazone-cr.workers.dev';
+    fetch(P + '/disponibles').then((r) => r.json()).then((d) => { if (d.shopify === true) { bs.disabled = false; bs.textContent = antes; nota.textContent = ''; } }).catch(() => {});
+  }
   // Colones por defecto a quien está en Costa Rica; ?moneda= manda.
   const mUrl = String(qs0.get('moneda') || '').toUpperCase();
   const monedaIni = mUrl === 'CRC' || mUrl === 'USD' ? mUrl : (enCR && !EN ? 'CRC' : 'USD');

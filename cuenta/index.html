@@ -141,6 +141,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none}
 .activar .op .btn{margin-top:auto}
 dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--fg)}
 dialog::backdrop{background:rgba(7,16,25,.55)}
+input.chk{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:#2196D0}
+label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
 </style>
 <link rel="stylesheet" href="panel.css">
 </head>
@@ -396,7 +398,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   $('abrir-mas').onclick = () => $('mas').showModal();
   $('cerrar-mas').onclick = () => $('mas').close();
   $('mas').addEventListener('click', (e) => { if (e.target === $('mas') || e.target.closest('a')) $('mas').close(); });
-  const etiquetaPlan = () => yo.plan.clave === 'ninguno' ? 'Sin producto' : yo.plan.modulo ? yo.plan.nombre : 'Plan ' + yo.plan.nombre;
+  const etiquetaPlan = () => yo.plan.clave === 'ninguno' ? ((yo.activos || []).length ? (yo.activos.length > 2 ? yo.activos.length + ' productos' : yo.activos.join(' y ')) : 'Sin producto') : yo.plan.modulo ? yo.plan.nombre : 'Plan ' + yo.plan.nombre;
   async function refrescarYo() { yo = await api('yo'); $('cab-tienda').textContent = yo.nombre; $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`; }
   const avisoPrueba = () => yo && yo.modo !== 'live' ? '<p class="aviso-prueba">Modo de prueba: no se cobra nada real.</p>' : '';
 
@@ -775,7 +777,8 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     vista.querySelectorAll('[data-mod]').forEach((b) => b.onclick = async () => {
       const m = d.catalogo_modulos.find((x) => x.clave === b.dataset.mod);
       if (activando) return;
-      if (!(await confirmar(`Agregar ${m.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes con su tarjeta guardada. Puede quitarla cuando quiera.`, 'Agregar'))) return;
+      const yaBridge = m.clave === 'conexion' && d.modulos_extra.some((e) => e.modulo === 'bridge' && !e.cancela_al_final);
+      if (!(await confirmar(`Agregar ${m.nombre}`, (yaBridge ? 'Ojo: Conexión ya trae Bridge. Después de agregarla, quite Bridge para no pagarlo dos veces. ' : '') + (d.sin_tarjeta ? `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes con su tarjeta guardada. Puede quitarla cuando quiera.`), 'Agregar'))) return;
       b.disabled = true; $('e-mod').textContent = '';
       try {
         const r = await api('modulo', { body: { modulo: m.clave } });
