@@ -16,16 +16,45 @@ button,input{font-family:inherit}
 .marca i{width:26px;height:14px;border-radius:99px;background:linear-gradient(100deg,#1B4F72,#2196D0 55%,#0EA5E9)}
 .marca.oscura{color:var(--texto)}
 
-.entrada{min-height:100vh;display:grid;place-items:center;padding:20px}
-.ingreso{width:100%;max-width:400px;padding:28px 24px;display:grid;gap:10px}
-.ingreso h1{margin-top:10px}
-.ingreso form{display:grid;gap:8px;margin-top:10px}
-label{font-size:.85rem;font-weight:500}
-input{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #8a8a8a;background:#fdfdfd;color:var(--texto);font-size:16px}
-.boton{min-height:44px;border:0;border-radius:10px;background:var(--texto);color:#fff;font-weight:600;font-size:.95rem;cursor:pointer;margin-top:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.5)}
-.boton:disabled{opacity:.5}
-.enlace{background:none;border:0;color:var(--azul-t);cursor:pointer;min-height:40px}
-.aviso{color:var(--gris);min-height:1.4em;font-size:.88rem}
+.entrada{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);background:var(--card)}
+.vitrina{display:none}
+.puertas{display:grid;place-items:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom))}
+.ingreso{width:100%;max-width:380px;display:grid;gap:14px}
+.ingreso form{display:grid;gap:9px}
+.ingreso h1{font-size:1.6rem;margin-top:8px}
+.ingreso form>.gris{margin-bottom:8px}
+label{font-size:.85rem;font-weight:550;margin-top:4px}
+input{width:100%;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid #8a8a8a;background:#fdfdfd;color:var(--texto);font-size:16px}
+input:focus{border-color:#005bd3}
+.codigo{font-size:1.35rem;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.conojo{position:relative}
+.conojo input{padding-right:84px}
+.conojo button{position:absolute;right:4px;top:4px;bottom:4px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--azul-t);font-size:.82rem;font-weight:600;cursor:pointer}
+.marcar{display:flex;gap:10px;align-items:flex-start;margin:8px 0 2px;cursor:pointer}
+.marcar input{width:20px;height:20px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--texto)}
+.marcar span{display:grid}
+.marcar small{color:var(--gris);font-weight:400;font-size:.8rem}
+.boton{min-height:48px;border:0;border-radius:10px;background:var(--texto);color:#fff;font-weight:600;font-size:.98rem;cursor:pointer;margin-top:10px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.5)}
+.boton:hover{background:var(--oscuro)}
+.boton:disabled{opacity:.55;cursor:progress}
+.enlace{background:none;border:0;color:var(--azul-t);cursor:pointer;min-height:42px;font-size:.9rem;font-weight:500}
+.aviso{font-size:.9rem;padding:11px 13px;border-radius:10px;background:var(--mal-f);color:var(--mal)}
+.aviso:empty{display:none}
+.aviso.info{background:var(--info-f);color:var(--info)}
+.seguro{color:var(--gris);font-size:.76rem;text-align:center;border-top:1px solid var(--linea);padding-top:14px}
+.fuera{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0;border:0}
+.fuerza{height:6px;border-radius:4px;background:#ececec;overflow:hidden;margin-top:2px}
+.fuerza i{display:block;height:100%;width:0;background:#e0a100;border-radius:4px;transition:width .2s}
+.fuerza i.lista{background:#1a8a5a}
+@media(min-width:900px){
+  .entrada{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .vitrina{display:flex;flex-direction:column;justify-content:space-between;padding:40px 48px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#1B4F72 0,#0f2336 45%,#1a1a1a 100%)}
+  .vitrina h2{font-size:2.3rem;line-height:1.15;letter-spacing:-.025em;font-weight:700}
+  .vitrina ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px;font-size:1.02rem;color:#dbe7f0}
+  .vitrina li::before{content:"✓";color:#5ec3f5;font-weight:700;margin-right:12px}
+  .vitrina p{color:#9fb4c4;font-size:.85rem}
+  .soloChico{display:none}
+}
 
 .barra{position:fixed;inset:0 0 auto;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--oscuro)}
 .acciones{display:flex;gap:8px;align-items:center}

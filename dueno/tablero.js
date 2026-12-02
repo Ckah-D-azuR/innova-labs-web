@@ -2,8 +2,11 @@
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var API = LOCAL ? 'http://localhost:8895' : 'https://innova-labs-dueno.innovazone-cr.workers.dev';
   var $ = function (id) { return document.getElementById(id); };
-  var guardar = function (v) { try { v ? localStorage.setItem('labs_dueno', v) : localStorage.removeItem('labs_dueno'); } catch (e) {} };
-  var sesion = ''; try { sesion = localStorage.getItem('labs_dueno') || ''; } catch (e) {}
+  /* Con «recordar este equipo» la sesión queda guardada; sin eso, se borra al cerrar la pestaña. */
+  function leerDe(donde, k) { try { return window[donde].getItem(k) || ''; } catch (e) { return ''; } }
+  function ponerEn(donde, k, v) { try { v ? window[donde].setItem(k, v) : window[donde].removeItem(k); } catch (e) {} }
+  var guardar = function (v, dura) { ponerEn('localStorage', 'labs_dueno', dura ? v : ''); ponerEn('sessionStorage', 'labs_dueno', dura ? '' : v); };
+  var sesion = leerDe('sessionStorage', 'labs_dueno') || leerDe('localStorage', 'labs_dueno'), reto = '';
   var datos = null, reloj = null, fallo = false, abiertos = {};
   // Lo que usted va escogiendo en pantalla.
   var ver_ = { periodo: 'mes', metrica: '', embudo: '30', tiendas: 'todas', productos: 'todos', qt: '', qp: '' };
@@ -157,7 +160,8 @@
       var d = datos, caidos = d.salud.servicios.filter(function (s) { return !s.ok; }).length, malas = d.salud.alertas.filter(function (a) { return a.nivel === 'mal'; }).length;
       return '<div class="cabeza"><h1>Salud</h1></div><div class="franja' + (caidos || malas ? '' : ' bien') + '">' + (caidos ? plural(caidos, 'servicio con falla', 'servicios con falla') : malas ? plural(malas, 'cosa que revisar', 'cosas que revisar') : '✓ Los ' + d.salud.servicios.length + ' servicios están funcionando') + '</div><div class="dos parejas">' +
         tarjetaLista('Servicios', d.salud.servicios.map(function (s) { return fila({ punto: s.ok ? 'bien' : 'mal', signo: s.ok ? '✓' : '!', titulo: esc(s.nombre), sub: esc(s.nota || (s.ok ? 'funcionando' : 'con falla')), valor: '<span class="gris chico">' + num(s.ms) + ' ms</span>' }); }).join('')) +
-        tarjetaLista('Alertas', d.salud.alertas.length ? d.salud.alertas.map(function (a) { return fila({ punto: a.nivel === 'mal' ? 'mal' : 'ojo', signo: '!', titulo: esc(a.texto) }); }).join('') : fila({ punto: 'bien', signo: '✓', titulo: 'Nada pendiente' })) + '</div>';
+        tarjetaLista('Alertas', d.salud.alertas.length ? d.salud.alertas.map(function (a) { return fila({ punto: a.nivel === 'mal' ? 'mal' : 'ojo', signo: '!', titulo: esc(a.texto) }); }).join('') : fila({ punto: 'bien', signo: '✓', titulo: 'Nada pendiente' })) + '</div>' +
+        '<div class="tarjeta" style="margin-top:12px"><div class="dentro"><div class="encima"><h2>Seguridad</h2></div><p class="gris chico">Si perdió un equipo o dejó la sesión abierta, ciérrela en todos. Para cambiar la contraseña, salga y toque «Primera vez u olvidé mi contraseña».</p><button type="button" class="boton" data-salir="todo" style="padding:0 16px">Cerrar sesión en todos los equipos</button></div></div>';
     }
   };
 
@@ -229,7 +233,7 @@
     $('refrescar').textContent = 'Leyendo…';
     if (!datos) { fallo = false; pintar(); }
     return fetch(API + '/api/tablero', { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) {
-      if (r.status === 401) { sesion = ''; guardar(''); mostrar(false); $('aviso').textContent = 'Entre de nuevo.'; return; }
+      if (r.status === 401) { sesion = ''; guardar(''); mostrar(false); ir('fEntrar'); avisar('Su sesión terminó. Entre de nuevo.', true); return; }
       if (!r.ok) throw new Error();
       return r.json().then(function (d) {
         datos = d; fallo = false;
@@ -245,30 +249,83 @@
     return fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
       .then(function (r) { return r.json(); }).catch(function () { return { error: 'No hay conexión. Intente de nuevo.' }; });
   }
-  function ocupado(f, si) { f.querySelector('.boton').disabled = si; }
-  $('f1').addEventListener('submit', function (e) {
-    e.preventDefault(); var f = this; ocupado(f, true); $('aviso').textContent = '';
-    enviar('/api/codigo', { correo: $('correo').value }).then(function (r) {
-      ocupado(f, false);
-      if (r.error) { $('aviso').textContent = r.error; return; }
-      f.hidden = true; $('f2').hidden = false; $('codigo').value = r.codigo_local || ''; $('codigo').focus();
-      $('aviso').textContent = r.codigo_local ? 'Prueba local: el código ya está puesto.' : 'Si es el correo del dueño, el código llega en un momento.';
+  function avisar(t, info) { var a = $('aviso'); a.textContent = t || ''; a.className = 'aviso' + (info ? ' info' : ''); }
+  var PASOS = ['fEntrar', 'fCodigo', 'fPedir', 'fNueva'];
+  function ir(id) {
+    PASOS.forEach(function (p) { $(p).hidden = p !== id; });
+    avisar('');
+    var c = $(id).querySelector('input:not([type=checkbox]):not(.fuera)');
+    if (c && !c.value) c.focus();
+  }
+  function limpiar() { ['clave', 'codigo', 'codigo2', 'nueva', 'otra'].forEach(function (i) { $(i).value = ''; $(i).type = i === 'codigo' || i === 'codigo2' ? 'text' : 'password'; }); medir(); reto = ''; }
+  function adentro(r, dura) {
+    sesion = r.sesion; guardar(sesion, dura);
+    if (r.equipo) ponerEn('localStorage', 'labs_dueno_equipo', r.equipo);
+    limpiar(); ir('fEntrar'); entrar();
+  }
+  function paso(id, hacer) {
+    $(id).addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = this.querySelector('.boton'), t = b.textContent;
+      if (b.disabled) return;
+      var p = hacer(); if (!p) return;
+      b.disabled = true; b.textContent = 'Un momento…'; avisar('');
+      p.then(function () { b.disabled = false; b.textContent = t; });
+    });
+  }
+  function enLocal(r, campo) { if (r.codigo_local) { $(campo).value = r.codigo_local; avisar('Prueba local: el código ya está puesto.', true); } }
+
+  paso('fEntrar', function () {
+    return enviar('/api/entrar', { correo: $('correo').value, clave: $('clave').value, equipo: leerDe('localStorage', 'labs_dueno_equipo') }).then(function (r) {
+      if (r.sesion) return adentro(r, true);
+      if (r.paso !== 'codigo') { avisar(r.error || 'No se pudo entrar.'); return; }
+      reto = r.reto; $('clave').value = ''; $('codigo').value = ''; ir('fCodigo'); enLocal(r, 'codigo');
     });
   });
-  $('f2').addEventListener('submit', function (e) {
-    e.preventDefault(); var f = this; ocupado(f, true);
-    enviar('/api/entrar', { codigo: $('codigo').value }).then(function (r) {
-      ocupado(f, false);
-      if (!r.sesion) { $('aviso').textContent = r.error || 'No se pudo entrar.'; return; }
-      sesion = r.sesion; guardar(sesion); $('aviso').textContent = ''; f.hidden = true; $('f1').hidden = false; entrar();
+  paso('fCodigo', function () {
+    var dura = $('recordar').checked;
+    return enviar('/api/codigo', { reto: reto, codigo: $('codigo').value, recordar: dura }).then(function (r) {
+      if (!r.sesion) { avisar(r.error || 'No se pudo entrar.'); return; }
+      adentro(r, dura);
     });
   });
-  $('otro').addEventListener('click', function () { $('f2').hidden = true; $('f1').hidden = false; $('aviso').textContent = ''; });
+  paso('fPedir', function () {
+    var correo = $('correo2').value;
+    return enviar('/api/clave/pedir', { correo: correo }).then(function (r) {
+      if (r.error) { avisar(r.error); return; }
+      limpiar(); $('usuario').value = correo; ir('fNueva'); avisar('Si es el correo del dueño, el código llega en un momento.', true); enLocal(r, 'codigo2');
+    });
+  });
+  paso('fNueva', function () {
+    if ($('nueva').value !== $('otra').value) { avisar('Las dos contraseñas no son iguales.'); return null; }
+    var dura = $('recordar2').checked;
+    return enviar('/api/clave/nueva', { codigo: $('codigo2').value, clave: $('nueva').value, recordar: dura }).then(function (r) {
+      if (!r.sesion) { avisar(r.error || 'No se pudo guardar.'); return; }
+      $('correo').value = $('usuario').value; adentro(r, dura);
+    });
+  });
+  function medir() {
+    var n = $('nueva').value.length, b = $('barra');
+    b.style.width = Math.min(100, n / 16 * 100) + '%'; b.className = n >= 12 ? 'lista' : '';
+    $('consejo').textContent = n >= 16 ? 'Muy buena longitud.' : n >= 12 ? 'Sirve. Más larga es mejor.' : 'Faltan ' + (12 - n) + ' caracteres.';
+  }
+  $('nueva').addEventListener('input', medir);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-ir],[data-ver],[data-salir]');
+    if (!t) return;
+    if (t.hasAttribute('data-salir')) return cerrar(true);
+    if (t.hasAttribute('data-ir')) { var a = t.getAttribute('data-ir'); if (a === 'fPedir' && !$('correo2').value) $('correo2').value = $('correo').value; limpiar(); return ir(a); }
+    var c = $(t.getAttribute('data-ver')), ver = c.type === 'password';
+    c.type = ver ? 'text' : 'password'; t.textContent = ver ? 'Ocultar' : 'Mostrar';
+    if (c.id === 'nueva') $('otra').type = c.type;
+  });
+  function cerrar(todo) {
+    fetch(API + '/api/salir', { method: 'POST', headers: { Authorization: 'Bearer ' + sesion, 'Content-Type': 'application/json' }, body: JSON.stringify({ todo: !!todo }) }).catch(function () {});
+    sesion = ''; guardar(''); if (todo) ponerEn('localStorage', 'labs_dueno_equipo', '');
+    limpiar(); mostrar(false); ir('fEntrar'); avisar(todo ? 'Cerró la sesión en todos los equipos.' : 'Cerró su sesión.', true);
+  }
   $('refrescar').addEventListener('click', cargar);
-  $('salir').addEventListener('click', function () {
-    fetch(API + '/api/salir', { method: 'POST', headers: { Authorization: 'Bearer ' + sesion } }).catch(function () {});
-    sesion = ''; guardar(''); mostrar(false);
-  });
+  $('salir').addEventListener('click', function () { cerrar(false); });
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-k]');
@@ -305,5 +362,5 @@
   document.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') { clearTimeout(espera); espera = setTimeout(soltar, 1800); } });
   document.addEventListener('pointercancel', soltar);
 
-  if (sesion) entrar(); else mostrar(false);
+  if (sesion) entrar(); else { mostrar(false); ir('fEntrar'); }
 })();

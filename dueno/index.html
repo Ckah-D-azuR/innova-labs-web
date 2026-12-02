@@ -13,23 +13,73 @@
 </head>
 <body>
 <main id="entrada" class="entrada" hidden>
-  <div class="tarjeta ingreso">
-    <div class="marca oscura"><i></i>Innova Labs</div>
-    <h1>Entrar al tablero</h1>
-    <p class="gris">Solo entra el dueño. Le mandamos un código a su correo.</p>
-    <form id="f1">
-      <label for="correo">Correo</label>
-      <input id="correo" type="email" autocomplete="email" required>
-      <button class="boton">Mandarme el código</button>
-    </form>
-    <form id="f2" hidden>
-      <label for="codigo">Código de 8 números</label>
-      <input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
-      <button class="boton">Entrar</button>
-      <button type="button" class="enlace" id="otro">Pedir otro código</button>
-    </form>
-    <p id="aviso" class="aviso" role="status"></p>
-  </div>
+  <section class="vitrina" aria-hidden="true">
+    <div class="marca"><i></i>Innova Labs</div>
+    <div>
+      <h2>Su negocio completo,<br>en una sola pantalla.</h2>
+      <ul>
+        <li>Plata cobrada y lo que queda</li>
+        <li>Tiendas, productos y embudo</li>
+        <li>La salud de cada servicio</li>
+      </ul>
+    </div>
+    <p>Panel privado del dueño</p>
+  </section>
+  <section class="puertas">
+    <div class="ingreso">
+      <div class="marca oscura soloChico"><i></i>Innova Labs</div>
+
+      <form id="fEntrar" data-titulo="Entrar a su tablero">
+        <h1>Entrar a su tablero</h1>
+        <p class="gris">Escriba su correo y su contraseña.</p>
+        <label for="correo">Correo</label>
+        <input id="correo" name="username" type="email" autocomplete="username" required>
+        <label for="clave">Contraseña</label>
+        <div class="conojo"><input id="clave" name="password" type="password" autocomplete="current-password" required><button type="button" data-ver="clave">Mostrar</button></div>
+        <button class="boton">Continuar</button>
+        <button type="button" class="enlace" data-ir="fPedir">Primera vez u olvidé mi contraseña</button>
+      </form>
+
+      <form id="fCodigo" hidden>
+        <h1>Revise su correo</h1>
+        <p class="gris">Le mandamos un código de 8 números. Vence en 10 minutos.</p>
+        <label for="codigo">Código</label>
+        <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+        <label class="marcar"><input type="checkbox" id="recordar"><span><b>Recordar este equipo</b><small>Por 30 días no le pide código aquí. No lo marque en un equipo prestado.</small></span></label>
+        <button class="boton">Entrar</button>
+        <button type="button" class="enlace" data-ir="fEntrar">Volver</button>
+      </form>
+
+      <form id="fPedir" hidden>
+        <h1>Crear su contraseña</h1>
+        <p class="gris">Primero comprobamos que es usted: le mandamos un código a su correo.</p>
+        <label for="correo2">Correo</label>
+        <input id="correo2" type="email" autocomplete="username" required>
+        <button class="boton">Mandarme el código</button>
+        <button type="button" class="enlace" data-ir="fEntrar">Volver</button>
+      </form>
+
+      <form id="fNueva" hidden>
+        <h1>Su contraseña nueva</h1>
+        <p class="gris">Solo usted la sabe. Use 12 caracteres o más; una frase corta funciona muy bien.</p>
+        <input id="usuario" name="username" type="email" autocomplete="username" class="fuera" tabindex="-1" aria-hidden="true">
+        <label for="codigo2">Código que le llegó</label>
+        <input id="codigo2" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+        <label for="nueva">Contraseña nueva</label>
+        <div class="conojo"><input id="nueva" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button type="button" data-ver="nueva">Mostrar</button></div>
+        <div class="fuerza"><i id="barra"></i></div>
+        <p class="chico gris" id="consejo">Faltan 12 caracteres.</p>
+        <label for="otra">Repítala</label>
+        <input id="otra" type="password" autocomplete="new-password" maxlength="128" required>
+        <label class="marcar"><input type="checkbox" id="recordar2"><span><b>Recordar este equipo</b><small>Por 30 días no le pide código aquí. No lo marque en un equipo prestado.</small></span></label>
+        <button class="boton">Guardar y entrar</button>
+        <button type="button" class="enlace" data-ir="fEntrar">Volver</button>
+      </form>
+
+      <p id="aviso" class="aviso" role="alert"></p>
+      <p class="seguro">🔒 Conexión cifrada · contraseña y código al correo</p>
+    </div>
+  </section>
 </main>
 
 <div id="app" hidden>
