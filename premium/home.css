@@ -12,7 +12,7 @@
 .orb small{color:var(--ice);font-size:.74rem;line-height:1.25}
 .nucleo{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:center;gap:9px;font:700 1.5rem var(--display);letter-spacing:-.04em;pointer-events:none;text-shadow:0 4px 20px #000}
 .nucleo b{background:var(--sky);padding:7px 16px;border-radius:99px;box-shadow:0 0 60px rgba(14,165,233,.9);text-shadow:none}
-.orbita canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 94%,transparent)}
+.orbita canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent 7%,#000 32%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent 7%,#000 32%,#000 95%,transparent)}
 .orbita.gl .anillo,.orbita.gl .nucleo{visibility:hidden}
 .gira{text-align:center;position:relative;z-index:2;margin-top:4px}
 @media(min-width:1024px){
@@ -22,9 +22,11 @@
   .orbita{position:absolute;right:-1%;top:0;bottom:0;width:53%;height:auto;margin:0;z-index:1;--r:300px}
   .h0 h1{text-shadow:0 4px 30px rgba(6,16,25,.9)}
   .orbita .anillo{--r:300px}
+  .orbita:not(.gl){left:55%;right:0;width:auto;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 92%,transparent)}
+  .orbita:not(.gl) .anillo{--r:230px}
   .gira{position:absolute;right:8%;bottom:20px;margin:0}
 }
-@media(max-width:1023px){.anillo{top:64%}.nucleo{top:13%}}
+@media(max-width:1023px){.anillo{top:66%}.nucleo{top:7%}}
 @media(max-width:560px){.anillo{--r:235px}.nucleo{font-size:1.25rem}.orb{width:108px;height:132px;margin:-66px 0 0 -54px;padding:11px}.orb i{font-size:32px}.orb b{font-size:.9rem}.orb small{font-size:.66rem}.orbita{height:270px}.h0 h1{font-size:2.3rem}.h0 .sellos{display:none}}
 
 /* ---------- cinta de cifras ---------- */

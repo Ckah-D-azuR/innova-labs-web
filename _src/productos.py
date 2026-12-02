@@ -34,7 +34,7 @@ D_CONC = '''<div class="demo" id="d-conc">
 D_PAY = '''<div class="demo" id="d-pay"><div class="dgrid">
 <div class="caja"><h3>Usted arma el enlace</h3>''' + rango('pay-monto', 'Monto', 10000, 200000, 1000, 60000, 'pay-total', '₡60.000') + '''
 <div class="campo"><span>El cliente paga en</span>''' + chips('pay-n', [('1', '1 pago'), ('2', '2'), ('3', '3'), ('4', '4'), ('6', '6')], 2) + '''</div>
-<div class="campo"><span>Una cuota cada</span>''' + chips('pay-cada', [('7', '7 días'), ('15', '15 días'), ('30', '30 días')], 1) + '''</div>
+<div class="campo" id="pay-cada-caja"><span>Una cuota cada</span>''' + chips('pay-cada', [('7', '7 días'), ('15', '15 días'), ('30', '30 días')], 1) + '''</div>
 <div class="campo"><span>El mensaje queda listo para pegar</span><div class="globo-wa" id="pay-msg"></div></div></div>
 <div class="claro" aria-live="polite"><div class="sub">Lo que ve su cliente</div><div class="gr" id="pay-cli-total">₡60.000</div><div class="sub" id="pay-cli-n"></div><div class="filas" id="pay-cli-filas" style="margin-top:12px"></div><div class="bt" id="pay-cli-btn">💳 Pagar</div><p class="sub" style="text-align:center;margin-top:12px">La plata va directo a su pasarela.</p></div>
 </div></div>'''
@@ -101,7 +101,7 @@ D_SUPPLY = '''<div class="demo" id="d-sup"><div class="chips" id="sup-modo" styl
 <div class="dgrid"><div class="cat">
 <div class="prod"><img src="/img/p-perfume.jpg" alt="Perfume árabe" loading="lazy"><div><b>Perfume Árabe ASADA MYSTICAL 100 ml</b><button type="button" data-add="Perfume ASADA MYSTICAL">Agregar 1</button></div></div>
 <div class="prod"><img src="/img/p-camara.jpg" alt="Cámara de seguridad de cuatro lentes" loading="lazy"><div><b>Cámara PTZ WiFi 4G de cuatro lentes</b><button type="button" data-add="Cámara PTZ 4G">Agregar 1</button></div></div>
-<div class="prod"><img src="/img/p-reloj.jpg" alt="Reloj inteligente" loading="lazy"><div><b>Samsung Galaxy 7 44m</b><button type="button" data-add="Reloj Galaxy 7">Agregar 1</button></div></div></div>
+<div class="prod"><img src="/img/p-reloj.jpg" alt="Reloj inteligente" loading="lazy"><div><b>Samsung Galaxy Watch 7 44 mm</b><button type="button" data-add="Reloj Galaxy 7">Agregar 1</button></div></div></div>
 <div class="caja" aria-live="polite"><h3>Su pedido de prueba</h3><div class="filas" id="sup-car"></div><div class="veredicto" id="sup-v" hidden></div><p class="nota" style="margin-top:12px">Productos reales de InnovaZone. La existencia se confirma antes de despachar.</p></div></div>
 <div class="caja" style="margin-top:22px"><h3>Haga su cuenta por unidad</h3><div class="dgrid"><label class="campo" for="sup-venta">Usted lo vende en<input type="number" id="sup-venta" value="15000" min="0" step="500" inputmode="numeric"></label><label class="campo" for="sup-costo">Le cuesta con envío<input type="number" id="sup-costo" value="9000" min="0" step="500" inputmode="numeric"></label></div><div>Le queda <b class="num" id="sup-gana" style="font-size:2.2rem"></b></div><p class="nota">Escriba sus propios números. Los precios de mayoreo se ven al entrar con su cuenta gratis.</p></div></div>'''
 
@@ -169,11 +169,11 @@ P(id='paylink', nombre='Paylink', ico='💳', grupo='Cobrar', acc=('#22C1A6', '#
   plata=('Cada venta que se enfría por el precio completo es plata que ya casi tenía.', 'Con cuotas sin recargo usted ofrece una salida sin bajar el precio.'),
   demo=('Arme un enlace ahora', 'Mueva el monto y escoja las cuotas. Así lo va a ver su cliente.', D_PAY),
   pasos=[('Cree el enlace', 'Desde su cuenta, con el monto y las cuotas que ofrece.'), ('Péguelo en el chat', 'El mensaje para WhatsApp ya viene escrito.'), ('Su cliente paga', 'Todo de una vez o cuota por cuota, siempre en el mismo enlace.')],
-  benes=[('🧮', 'Cuotas claras', '2, 3, 4 o 6, una cada 7, 15 o 30 días. Usted escoge cuáles ofrece.'), ('🏦', 'La plata es suya', 'Funciona con su ONVO, su Stripe o su propio enlace. Innova Labs no la toca.'), ('💬', 'Hecho para el chat', 'Un enlace y un mensaje listo para pegar. Sin tienda en línea.')],
+  benes=[('🧮', 'Cuotas claras', '2, 3, 4 o 6, una cada 7, 15 o 30 días. Usted escoge cuáles ofrece.'), ('🏦', 'La plata es suya', 'Va directo a su pasarela. Innova Labs no la toca.'), ('💬', 'Hecho para el chat', 'Un enlace y un mensaje listo para pegar. Sin tienda en línea.')],
   fotos=[('paylink-1', 'El cliente elige', 'Un solo pago o cuotas, con las fechas a la vista.'), ('paylink-2', 'Cada cuota, ahí mismo', 'Ve lo pagado, lo que sigue y puede adelantarlo.')],
   prueba=('InnovaZone ofrece pago en cuotas dentro del mismo chat.', 'En nuestra tienda el cliente elige cómo pagar sin salir de WhatsApp.'),
   obj=('¿Y si el cliente no paga la siguiente cuota?', 'Paylink no es un préstamo ni asume el riesgo: son pagos separados que el cliente hace uno por uno. Usted decide cuándo entregar: puede enviar cuando se complete el último pago.'),
-  faq=[('¿Es Tasa Cero del banco?', 'No. Son pagos separados, sin recargo y sin intereses, en el mismo enlace.'), ('¿Cobran comisión sobre mi plata?', 'Nosotros no tocamos el dinero. Va a su pasarela y ahí aplican las tarifas que usted ya tenga.'), ('¿Qué pasarela necesito?', 'La que ya usa: su ONVO, su Stripe o su propio enlace de pago.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas. En los 14 días de prueba no se le cobra nada.')],
+  faq=[('¿Es Tasa Cero del banco?', 'No. Son pagos separados, sin recargo y sin intereses, en el mismo enlace.'), ('¿Cobran comisión sobre mi plata?', 'Nosotros no tocamos el dinero. Va a su pasarela y ahí aplican las tarifas que usted ya tenga.'), ('¿Qué pasarela necesito?', 'Su cuenta de ONVO. Si usa otro enlace de pago, usted marca cada cuota cuando le entra.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas. En los 14 días de prueba no se le cobra nada.')],
   incluye=['Enlaces de pago con tarjeta para WhatsApp', 'Cuotas de 2, 3, 4 o 6 sin recargo', 'Cada 7, 15 o 30 días', 'Mensaje listo para pegar', 'La plata va directo a su tienda'],
   rel=['conciliador', 'doorstep', 'closer'])
 
@@ -189,10 +189,10 @@ P(id='doorstep', nombre='Doorstep', ico='🚪', grupo='Cobrar', acc=('#F5A524', 
   plata=('Cada visita pagada con anuncios que se va por no tener contra entrega ya le costó plata.', 'El botón le deja decir que sí a quien solo paga cuando ve.'),
   demo=('Haga un pedido de prueba', 'Toque el botón como lo haría su cliente.', D_DOOR),
   pasos=[('Conecte su tienda', 'Su Shopify y el botón en el editor de temas.'), ('El cliente compra', 'Nombre, teléfono y dirección con señas. Sin tarjeta.'), ('Usted confirma', 'Revisa el pedido y entra a Shopify como pendiente de pago, con la etiqueta Contra entrega.')],
-  benes=[('🤝', 'Quita el miedo', 'Su cliente paga cuando tiene el producto.'), ('🔒', 'El precio no se toca', 'Sale de su Shopify, nunca del navegador.'), ('🤖', 'Freno a pedidos falsos', 'Límites por conexión y teléfono, y confirmación antes de bajar inventario.')],
+  benes=[('🤝', 'Quita el miedo', 'Su cliente paga cuando tiene el producto.'), ('🔒', 'El precio no se toca', 'Sale de su Shopify, nunca del navegador.'), ('✋', 'Usted confirma', 'El pedido espera su visto bueno antes de entrar a Shopify y bajar inventario.')],
   fotos=[('doorstep-1', 'El botón', 'Al lado de Agregar al carrito.'), ('doorstep-2', 'El formulario', 'Todo en un solo paso.'), ('doorstep-3', 'Listo', 'Con botón para confirmar por WhatsApp.')],
   prueba=('En InnovaZone el pago contra entrega es la forma principal.', 'Sabemos lo que cuesta un pedido que nadie confirma. Por eso Doorstep confirma antes.'),
-  obj=('¿No me van a llenar de pedidos falsos?', 'Ningún pedido entra a Shopify ni baja inventario sin que usted lo apruebe, y hay límites contra los pedidos en ráfaga.'),
+  obj=('¿No me van a llenar de pedidos falsos?', 'Con la confirmación encendida, ningún pedido entra a Shopify ni baja inventario sin que usted lo apruebe. Usted descarta el que no le calce.'),
   faq=[('¿Ya se puede comprar?', 'Estamos terminando la conexión con Shopify. Mientras no esté, no se vende ni se cobra.'), ('¿Funciona solo en Shopify?', 'Sí.'), ('¿Necesito saber de código?', 'No. Se activa desde el editor de temas.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
   incluye=['Botón Comprar y pagar al recibir', 'Un solo paso con cantón y distrito', 'Confirmación antes de entrar a Shopify', 'Orden pendiente de pago con etiqueta Contra entrega', 'Precio tomado de Shopify'],
   rel=['bridge', 'conciliador', 'dispatch'])
@@ -201,7 +201,7 @@ P(id='bridge', nombre='Bridge', ico='🛒', grupo='Cobrar', acc=('#8B7CF6', '#C9
   title='Bridge, by Innova Labs · Lo que vende por chat, como orden en Shopify',
   desc='Las ventas de Closer y Concierge quedan como órdenes en Shopify, con el inventario al día.',
   h1='Lo que vende en el chat, <em class="g">solo en su Shopify.</em>',
-  lead='Cada venta que cierra Closer en WhatsApp o Concierge en su web queda como orden en Shopify, con el producto real, el cliente y el total.',
+  lead='Bridge está hecho para que la venta que cierra en el chat quede como orden en Shopify, con el producto, el cliente y el total. Sale muy pronto.',
   hero=('bridge-1', 'contain', 'Pedidos del chat convertidos en órdenes de Shopify'),
   flot=[('ok', 'Orden creada', 'Desde WhatsApp'), ('', 'Inventario', 'De 12 a 10')],
   necesidad='Vender por chat y copiar a mano a Shopify es trabajar dos veces.',
@@ -226,14 +226,14 @@ P(id='studio', nombre='Studio', ico='🎨', grupo='Contenido', acc=('#F472B6', '
   flot=[('', '📷 Su foto real', 'La del celular sirve'), ('ok', 'Listo para publicar', 'Anuncio e infografía')],
   necesidad='Un producto bueno con una foto apagada se ve barato. Y un diseñador no contesta hoy.',
   dolores=[('🕐', 'El anuncio toma días', 'Mientras llega el diseño, la mercadería sigue en la caja.'), ('💸', 'Cada pieza se paga aparte', 'Anuncio, historia, cambio de precio. Todo vuelve a cobrarse.'), ('🙃', 'La IA que deforma', 'Imágenes bonitas con un producto que no es el suyo.')],
-  plata=('Un producto sin anuncio no se vende, y ya está pagado.', 'Desde ₡99 por imagen en el paquete de 10.'),
+  plata=('Un producto sin anuncio no se vende, y ya está pagado.', 'Desde ₡70 por imagen en el paquete de 50.'),
   demo=('Antes y después, con un producto real', 'Mueva la barra y cambie entre anuncio e infografía.', D_STUDIO),
   pasos=[('Suba la foto', 'La que tenga: del celular o la del proveedor.'), ('Escriba lo básico', 'Nombre, precio y tres beneficios. Si no los sabe, la IA los saca de la foto.'), ('Descargue', 'Anuncio 1:1 e infografía 9:16, listos.')],
-  benes=[('🔎', 'Su producto, no otro', 'Nace de su foto real. Sin foto no se genera nada.'), ('🧼', 'Sin precios del proveedor', 'Si la foto trae precios o letras ajenas, no salen en sus imágenes.'), ('↩️', 'Si falla, no paga', 'Si una imagen no sale, el crédito vuelve solo.')],
+  benes=[('🔎', 'Parte de su foto', 'Todo nace de la foto real. Sin foto no se genera nada.'), ('👀', 'Usted revisa', 'Vea cada imagen antes de publicarla. Usted tiene la última palabra.'), ('↩️', 'Si falla, no paga', 'Si una imagen no sale, el crédito vuelve solo.')],
   fotos=[('studio-antes', 'La foto de entrada', 'Tomada sobre una mesa.'), ('studio-anuncio', 'El anuncio', 'Fondo oscuro, precio y beneficios.', True), ('studio-info', 'La infografía', 'Vertical, para WhatsApp.')],
   prueba=('En InnovaZone ningún anuncio sale sin foto real del producto.', 'Studio trabaja con esa misma regla.'),
   obj=('¿La IA no me va a cambiar el producto?', 'Studio parte de su foto y ese es el producto que se publica. Revise cada imagen antes de usarla; si una no sale, el crédito vuelve.'),
-  faq=[('¿Necesito saber de diseño?', 'No. Sube la foto, escribe lo básico y descarga.'), ('¿Es una mensualidad?', 'No. Compra un paquete una vez y los créditos no vencen.'), ('¿Puedo pagar en colones?', 'Sí, con tarjeta por ONVO, en colones o en dólares.'), ('¿Cuánto guardan mis imágenes?', 'Puede descargarlas durante 120 días.')],
+  faq=[('¿Necesito saber de diseño?', 'No. Sube la foto, escribe lo básico y descarga.'), ('¿Es una mensualidad?', 'No. Compra un paquete una vez y los créditos no vencen.'), ('¿Puedo pagar en colones?', 'Sí, con tarjeta por ONVO, en colones o en dólares.'), ('¿Y mis imágenes?', 'Descárguelas apenas salgan y guárdelas con las fotos de su producto.')],
   paquetes=[('10 imágenes', '₡990', 'US$2'), ('50 imágenes', '₡3.500', 'US$7')],
   incluye=['Anuncio de fondo oscuro 1:1', 'Infografía de fondo claro 9:16', 'Con el nombre de su tienda', 'Créditos que no vencen'],
   rel=['launcher', 'showcase', 'retouch'])
@@ -250,9 +250,9 @@ P(id='launcher', nombre='Launcher', ico='🚀', grupo='Contenido', acc=('#FB7C45
   plata=('Cada día que el producto no está publicado es un día de plata quieta.', 'Desde ₡125 por producto en el paquete de 20.'),
   demo=('Mire cómo arma una ficha', 'Con el material real de un reloj.', D_LAUNCH),
   pasos=[('Pegue el enlace', 'O suba las fotos si el proveedor no deja leer su página.'), ('Ponga su costo', 'Recibe un precio sugerido que usted puede cambiar.'), ('Revise y publique', 'Queda como borrador. Nada se publica solo.')],
-  benes=[('🧼', 'Solo fotos limpias', 'Las que traen precios, marcas de agua o texto ajeno no entran.'), ('📝', 'Nada inventado', 'Título y descripción salen de los datos reales. Lo que no se sabe, no se dice.'), ('🖼️', 'Con su anuncio', 'Un anuncio hecho con la foto real va de primero.')],
+  benes=[('🧼', 'Solo fotos limpias', 'Las que traen precios, marcas de agua o texto ajeno no entran.'), ('📝', 'Usted corrige', 'La IA escribe a partir de los datos del proveedor. Revise cada dato antes de publicar.'), ('🖼️', 'Con su anuncio', 'Un anuncio hecho con la foto real va de primero.')],
   fotos=[('launcher-prov', 'Lo que entra', 'La página del proveedor, en inglés.'), ('launcher-foto', 'La foto limpia', 'El producto sin texto ajeno.'), ('launcher-anuncio', 'El anuncio', 'Va de primero en la ficha.', True)],
-  prueba=('InnovaZone sube productos nuevos desde material del proveedor.', 'Launcher trae las mismas reglas: foto real, datos reales y revisión antes de publicar.'),
+  prueba=('InnovaZone sube productos nuevos desde material del proveedor.', 'Launcher parte de la foto real y deja todo en borrador para que usted lo revise.'),
   obj=('¿Va a publicar cosas sin que yo vea?', 'No. Todo queda en borrador. Usted lee, corrige y publica.'),
   faq=[('¿Funciona con cualquier proveedor?', 'Leemos la página cuando el proveedor lo permite. Si la bloquea, sube las fotos y escribe el nombre.'), ('¿Y si no tengo Shopify?', 'Igual recibe título, descripción, fotos limpias, anuncio y precio sugerido.'), ('¿Es una mensualidad?', 'No. Paga un paquete una vez.'), ('¿Qué pasa si falla?', 'Si la ficha no sale, el crédito vuelve solo.')],
   paquetes=[('5 productos', '₡990', 'US$2'), ('20 productos', '₡2.500', 'US$5')],
@@ -284,10 +284,10 @@ P(id='retouch', nombre='Retouch', ico='✨', grupo='Contenido', acc=('#C084FC', 
   title='Retouch, by Innova Labs · Su foto arreglada, su cara intacta',
   desc='Luz, color, fondo y gente que estorba, sin cambiarle la cara. Desde ₡500, pago único.',
   h1='Su foto, arreglada. <em class="g">Su cara, intacta.</em>',
-  lead='Retouch corrige luz, color, nitidez y fondo, y encima vuelve a poner su cara original, para que siga siendo usted.',
+  lead='Retouch corrige luz, color y nitidez, limpia el fondo en retratos de cerca, y encima vuelve a poner su cara original, para que siga siendo usted.',
   hero=(None, 'cover', ''),
   hero_img='/img/ej/blowdrying-hair.jpg',
-  flot=[('', '💡 Mejor luz', 'Sin filtro de plástico'), ('ok', 'Su cara', 'La original')],
+  flot=[('', '💡 Mejor luz', 'Sin filtro de plástico'), ('ok', '⇆ Antes y después', 'Compárelo con la barra')],
   necesidad='La foto del recuerdo salió oscura, con gente atrás. Y los filtros le cambian la cara.',
   dolores=[('🌑', 'Quedó oscura', 'El momento no se repite.'), ('👥', 'Gente que estorba', 'Alguien cruzó justo en la foto buena.'), ('🎭', 'Ese no soy yo', 'La IA común rehace la cara y sale otra persona.')],
   plata=('Una sesión nueva cuesta tiempo y plata. A veces ni se puede repetir.', 'Desde ₡75 por foto en el paquete de 20.'),
@@ -297,7 +297,7 @@ P(id='retouch', nombre='Retouch', ico='✨', grupo='Contenido', acc=('#C084FC', 
   fotos=[],
   prueba=('La regla de Retouch es una sola: la cara no se toca.', 'Si usted no se reconoce, la foto no sirve.'),
   obj=('¿Me va a cambiar la cara?', 'No. Se detecta su cara en la foto original y se pone encima del retoque, con la luz nueva.'),
-  faq=[('¿Qué pasa con mis fotos?', 'Solo se usan para su retoque y se borran solas a los 30 días.'), ('¿Sirve para fotos de grupo?', 'Sí, para las caras que se ven de frente.'), ('¿Es una mensualidad?', 'No. Paga un paquete una vez.'), ('¿Y si falla?', 'El crédito vuelve solo.')],
+  faq=[('¿Qué pasa con mis fotos?', 'Solo se usan para su retoque y se borran solas a los 30 días.'), ('¿Con cuáles fotos funciona mejor?', 'Con retratos donde la cara se ve de frente y con buen tamaño. Revise el resultado antes de usarlo.'), ('¿Es una mensualidad?', 'No. Paga un paquete una vez.'), ('¿Y si falla?', 'El crédito vuelve solo.')],
   paquetes=[('5 fotos', '₡500', 'US$1'), ('20 fotos', '₡1.500', 'US$3')],
   incluye=['Luz, color y nitidez', 'Fondo y gente que estorba', 'Su cara original encima', 'Antes y después para comparar'],
   rel=['studio', 'showcase', 'launcher'])
@@ -311,7 +311,7 @@ P(id='margin', nombre='Margin', ico='📈', grupo='Control', acc=('#3CCB7F', '#B
   flot=[('bad', 'Anuncio que pierde', '−₡14.900 en 7 días'), ('ok', 'Ganancia neta', 'Con todo restado')],
   necesidad='El panel de su tienda le dice cuánto vendió. No le dice cuánto le quedó.',
   dolores=[('❓', '¿Gané o perdí ayer?', 'Entre costos, envíos y anuncios, la respuesta llega a fin de mes o nunca.'), ('🔥', '¿Qué anuncio quema plata?', 'Muchos mensajes no significan ganancia.'), ('🚚', '¿Cuánto se me cayó?', 'Cancelados, devueltos y contra entrega sin pagar.')],
-  plata=('Un anuncio que pierde y nadie ve, sigue cobrando todos los días.', 'Margin lo pone en rojo con la cifra al lado.'),
+  plata=('Un anuncio que pierde y nadie ve, sigue cobrando todos los días.', 'Margin le enseña cuánto deja cada anuncio, con la cifra al lado. Lo que viene en camino todavía no cuenta como cobrado.'),
   demo=('Mueva los números y vea qué queda', 'Suba los anuncios o los caídos y mire la ganancia.', D_MARGIN),
   pasos=[('Conecte su tienda', 'Shopify o WooCommerce.'), ('Complete costos', 'Los toma de su tienda; usted completa lo que falte.'), ('Mire cada día', 'Lee los pedidos cada 15 minutos. Meta es opcional.')],
   benes=[('💰', 'Ganancia neta', 'Por día, por producto y por anuncio.'), ('🧾', 'Cobrado contra caído', 'Sabe qué plata entró y cuál se quedó en la puerta.'), ('🏷️', 'Con su costo real', 'Si falta un costo, lo marca como aproximado.')],
@@ -353,13 +353,13 @@ P(id='dispatch', nombre='Dispatch', ico='🚚', grupo='Control', acc=('#2DD4BF',
   dolores=[('⌨️', 'Guía por guía', 'La tarde se va copiando nombres y direcciones.'), ('📵', 'No contestó', 'Nadie da seguimiento y el paquete se devuelve.'), ('🗺️', 'Dirección mala', 'Un distrito equivocado y el viaje se pierde.')],
   plata=('Una devolución es envío de ida, de vuelta y un producto que no se vendió.', 'Rescatar una sola ya paga el mes.'),
   demo=('Siga un envío que falla', 'Y escoja como si fuera el cliente.', D_DISP),
-  pasos=[('Conecte su tienda', 'Shopify o WooCommerce.'), ('Elija su courier', 'Istmo, Uber Direct, Envia.com o guía propia.'), ('Deje que avise', 'Si algo falla, el cliente decide en su enlace.')],
+  pasos=[('Conecte su tienda', 'Shopify o WooCommerce.'), ('Escoja cómo envía', 'Guía propia para su courier. Las conexiones automáticas se activan conforme se prueben.'), ('Atienda solo lo caído', 'Si algo falla, el cliente con correo recibe un enlace. Si no, usted tiene el WhatsApp listo.')],
   benes=[('🏷️', 'Guía con código', 'Con la dirección validada y el monto a cobrar.'), ('🔁', 'Rescate', 'Reintentar, corregir o cancelar, desde un enlace.'), ('🛵', 'Su mensajero también', 'Puede marcar la entrega desde la etiqueta.')],
   fotos=[('dispatch-1', 'La etiqueta', 'Con código de barras. De una tienda de prueba.'), ('dispatch-2', 'El rescate', 'Lo que ve el cliente.')],
   prueba=('Hecho con lo aprendido mandando los pedidos de InnovaZone.', 'Con reglas claras: pocos avisos, nunca de noche y sin prometer hora.'),
-  obj=('¿Tengo que cambiar de courier?', 'No. Usa su propia cuenta con Istmo, Uber Direct o Envia.com, o le hace la guía para el que ya tiene.'),
+  obj=('¿Tengo que cambiar de courier?', 'No. Le hace la guía con código de barras para el courier que ya tiene.'),
   faq=[('¿Ya se puede comprar?', 'Dispatch está en preparación. Todavía no se vende.'), ('¿Quién paga el envío?', 'Usted, directo a su courier.'), ('¿Cobran por guía?', 'No. Es un precio fijo al mes.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
-  incluye=['Guía de cada pedido', 'Istmo, Uber Direct, Envia.com o guía propia', 'Etiqueta con código de barras', 'Rescate de entregas fallidas', 'Enlace para su mensajero'],
+  incluye=['Guía de cada pedido', 'Guía propia para su courier', 'Etiqueta con código de barras', 'Rescate de entregas fallidas', 'Enlace para su mensajero'],
   rel=['margin', 'board', 'doorstep'])
 
 P(id='supply', nombre='Supply', ico='📦', grupo='Mayoreo', acc=('#EAB308', '#FDE68A'),
@@ -374,13 +374,13 @@ P(id='supply', nombre='Supply', ico='📦', grupo='Mayoreo', acc=('#EAB308', '#F
   dolores=[('💸', 'Plata amarrada', 'Compra por docena y la mitad se queda guardada.'), ('🎲', '¿Qué vendo?', 'Escoger a ciegas sale caro.'), ('🕵️', 'Proveedor dudoso', 'Fotos que no son, existencias que no están.')],
   plata=('Cada caja que no se mueve es plata que no puede usar.', 'Con Supply pide la unidad cuando ya tiene al cliente.'),
   demo=('Arme un pedido de prueba', 'Escoja el modo, agregue productos y haga su cuenta.', D_SUPPLY),
-  pasos=[('Entre gratis', 'Ve fotos sin precios del proveedor y precio por cantidad.'), ('Pida', 'Desde la página, desde su Shopify o por la API. Se paga de su saldo.'), ('Nosotros despachamos', 'Confirmamos existencia y lo preparamos a nombre de su tienda.')],
+  pasos=[('Entre gratis', 'Ve el catálogo y el precio por cantidad.'), ('Pida', 'Desde la misma página. Se paga de su saldo.'), ('Nosotros despachamos', 'Confirmamos existencia y lo preparamos a nombre de su tienda.')],
   benes=[('🧊', 'Sin inventario', 'Desde 1 unidad, directo a su cliente.'), ('🏬', 'O por mayor', 'Cinco o más de cada producto, gratis y sin membresía.'), ('🙈', 'Su marca, sus precios', 'El paquete va sin precios.')],
   fotos=[('supply-1', 'Un pedido en camino', 'Con su guía y botón para avisar al cliente. Tienda de prueba.')],
   prueba=('Es el mismo catálogo con el que vende InnovaZone.', 'Nosotros ya movemos esos productos todos los días.'),
-  obj=('¿Y si no hay existencia?', 'Antes de despachar la confirmamos. Si no se puede cumplir, la plata vuelve a su saldo.'),
+  obj=('¿Y si no hay existencia?', 'Antes de despachar la confirmamos y, si algo falta, le avisamos.'),
   faq=[('¿Cuánto cuesta entrar?', 'La cuenta es gratis. Por mayor no lleva membresía. Para vender desde 1 unidad son ₡2.500 o US$5 al mes.'), ('¿Dónde veo los precios?', 'Al entrar con su cuenta gratis.'), ('¿Envían fuera de Costa Rica?', 'Hoy el despacho es en Costa Rica.'), ('¿Puedo cancelar?', 'Cuando quiera.')],
-  incluye=['Catálogo de InnovaZone', 'Desde 1 unidad con Supply', 'Por mayor sin membresía', 'Paquete a nombre de su tienda, sin precios', 'Archivo para subirlos a su Shopify'],
+  incluye=['Catálogo de InnovaZone', 'Desde 1 unidad con Supply', 'Por mayor sin membresía', 'Paquete a nombre de su tienda, sin precios'],
   rel=['launcher', 'closer', 'showcase'])
 
 P(id='concierge', nombre='Concierge', ico='⚡', grupo='Vender por chat', acc=('#0EA5E9', '#7DD3FC'), precio=dict(mensual('concierge', '₡3.900', 'US$9'), per='al mes · 1.000 chats'),

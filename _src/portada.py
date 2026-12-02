@@ -80,7 +80,7 @@ def portada(cabeza, PIE, V):
 <div class="orbita" id="orbita" aria-label="Productos de Innova Labs"><div class="anillo" id="anillo">%s</div><div class="nucleo" aria-hidden="true"><span>Innova</span><b>Labs</b></div></div>
 <p class="gira nota">Deslice para girar. Toque un producto.</p></section>''' % anillo_css())
 
-    cinta = ''.join('<span><b>%s</b> %s</span>' % x for x in [('959', 'pedidos en noviembre'), ('16 s', 'mediana en contestar'), ('23.704', 'respuestas del bot en 14 días'), ('466', 'chats nuevos en un día'), ('4:27 a. m.', 'también se contesta')])
+    cinta = ''.join('<span><b>%s</b> %s</span>' % x for x in [('959', 'pedidos en noviembre'), ('16 s', 'mediana en contestar'), ('23.704', 'respuestas del bot del 16 al 30 de noviembre'), ('466', 'chats nuevos en un día'), ('4:27 a. m.', 'también se contesta')])
     o.append('<div class="cinta" aria-label="Cifras de InnovaZone"><div>%s%s</div></div>' % (cinta, cinta.replace('<span>', '<span aria-hidden="true">')))
 
     pasos = ''.join('''<article class="mom" data-i="%d"><div class="hora num">%s</div><h3>%s</h3><p>%s</p><a href="%s">%s <span aria-hidden="true">→</span></a><div class="mom-pant">%s</div></article>''' % (
@@ -93,12 +93,12 @@ def portada(cabeza, PIE, V):
              ''.join(grupo(i, g) for i, g in enumerate(GRUPOS)))
 
     o.append('''<section class="sec prueba" id="prueba"><div class="aurora"></div><div class="wrap" style="position:relative"><div class="head c rv"><div class="eyebrow">Prueba real</div><h2 class="gigante">Primero vendió lo nuestro.</h2><p class="lead">InnovaZone es nuestra tienda en Costa Rica. Esto es lo que pasó ahí, sacado del sistema. Sin proyecciones.</p></div>
-<div class="monstruo rv"><b class="num" data-n="23704">23.704</b><span>respuestas del bot en 14 días</span></div>
+<div class="monstruo rv"><b class="num" data-n="23704">23.704</b><span>respuestas del bot, del 16 al 30 de noviembre</span></div>
 <div class="cifras">
 <div class="cifra rv"><b data-n="959">959</b><span>pedidos en noviembre</span><small>Registrados en InnovaZone</small></div>
-<div class="cifra rv" style="--d:.1s"><b data-n="16" data-suf=" s">16 s</b><span>en contestar</span><small>Mediana de 12.842 respuestas</small></div>
+<div class="cifra rv" style="--d:.1s"><b data-n="16" data-suf=" s">16 s</b><span>en contestar</span><small>Mediana de 12.842 respuestas medidas</small></div>
 <div class="cifra rv" style="--d:.2s"><b data-n="466">466</b><span>chats nuevos en un día</span><small>Domingo 22 de noviembre</small></div>
-<div class="cifra rv" style="--d:.3s"><b data-n="441">441</b><span>mensajes de madrugada</span><small>De 12 a 5 a. m., en 14 días</small></div></div>
+<div class="cifra rv" style="--d:.3s"><b data-n="441">441</b><span>mensajes de madrugada</span><small>De 12 a 5 a. m., del 16 al 30 de noviembre</small></div></div>
 <div class="graficas">
 <figure class="graf rv"><figcaption><b>Pedidos por mes</b><small>InnovaZone, julio a noviembre de 2026</small></figcaption><div class="barras">%s</div></figure>
 <figure class="graf rv"><figcaption><b>Clientes que mandan su ubicación</b><small>Cuando el bot se la pide con el botón</small></figcaption><div class="salto"><div><b class="num">36,6 %%</b><span>semana del 24 de agosto</span></div><i aria-hidden="true">→</i><div class="hoy"><b class="num" data-n="57.6" data-dec="1" data-suf=" %%">57,6 %%</b><span>semana del 23 de noviembre</span></div></div></figure></div>

@@ -75,7 +75,7 @@ html.anim .rv.in{opacity:1;transform:none}
 .flot.ok{border-color:rgba(60,203,127,.5)}.flot.ok b{color:var(--ok)}
 .flot.bad{border-color:rgba(255,107,107,.5)}.flot.bad b{color:var(--bad)}
 @keyframes flota{50%{translate:0 -12px}}
-@media(max-width:520px){.flot{font-size:.76rem;max-width:160px;padding:10px 12px}.flot b{font-size:.86rem}.flot.a{left:-34px}.flot.b{right:-30px}.rot{width:min(270px,70vw)}.escena{min-height:400px}}
+@media(max-width:520px){.flot{font-size:.76rem;max-width:160px;padding:10px 12px}.flot b{font-size:.86rem}.flot.a{left:-22px}.flot.b{right:-20px}.rot{width:min(270px,70vw)}.escena{min-height:400px}}
 
 /* ---------- necesidad ---------- */
 .grande{font-family:var(--display);font-weight:700;letter-spacing:-.035em;line-height:1.08;font-size:clamp(1.9rem,4.6vw,3.7rem);max-width:20ch;text-wrap:balance}

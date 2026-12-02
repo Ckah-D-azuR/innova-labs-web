@@ -57,7 +57,7 @@
       $('#pay-cli-filas').innerHTML = filas;
       $('#pay-cli-btn').textContent = '💳 Pagar ' + crc(n === 1 ? total : primera);
       $('#pay-msg').textContent = 'Hola 👋 Aquí está su enlace de pago por ' + crc(total) + '. ' + (n === 1 ? 'Lo puede pagar con tarjeta.' : 'Puede pagarlo en ' + n + ' cuotas, una cada ' + cada + ' días, sin recargo.');
-      $('#pay-cada').hidden = n === 1;
+      $('#pay-cada-caja').hidden = n === 1;
     }
     m.addEventListener('input', pinta);
     grupo('#pay-n .chip', function (v) { n = +v; pinta(); });

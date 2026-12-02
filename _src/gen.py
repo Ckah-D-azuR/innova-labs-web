@@ -9,7 +9,7 @@ from productos import PRODUCTOS  # noqa: E402
 from portada import portada  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-V = '7'  # sube al cambiar css o js, para que el navegador no use el viejo
+V = '9'  # sube al cambiar css o js, para que el navegador no use el viejo
 POR_ID = {p['id']: p for p in PRODUCTOS}
 RUTA = {p['id']: '/%s/' % p['id'] for p in PRODUCTOS}
 RUTA['closer'] = '/closer/'
@@ -47,7 +47,7 @@ def cabeza(title, desc, url, extra=''):
 
 
 PIE = '''<footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
-<span><a href="/productos/">Productos</a> · <a href="/closer/">Closer</a> · <a href="/legal/">Términos</a> · <a href="/privacidad/">Privacidad</a></span></div></footer>'''
+<span><a href="/productos/">Productos</a> · <a href="/closer/">Closer</a> · <a href="/privacidad/">Privacidad</a></span></div></footer>'''
 
 
 def wa_url(t):
@@ -121,7 +121,7 @@ def landing(p):
 <div class="ctas">%s<a class="btn btn-g" href="#demo">Véalo funcionar ↓</a></div>%s%s
 <ul class="sellos">%s</ul></div>%s</div></section>''' % (
         p['ico'], p['nombre'], p.get('marca', 'by Innova Labs'), p['grupo'], p['h1'], e(p['lead']), e(pr['crc']), usd, e(pr['per']),
-        boton(p), pago, aviso, ''.join('<li>%s</li>' % e(x) for x in pr['sellos']), escena(p)))
+        boton(p), pago, aviso, ''.join('<li>%s</li>' % e(x) for x in (['Todavía no se vende', 'No se le cobra nada', 'Le avisamos cuando abra'] if p.get('pronto') else pr['sellos'])), escena(p)))
     # necesidad
     o.append('''<section class="sec alt"><div class="wrap"><div class="eyebrow rv" style="margin-bottom:22px">La necesidad</div><p class="grande">%s</p>
 <div class="dolor">%s</div><div class="plata rv"><b>%s</b><p>%s</p></div></div></section>''' % (
@@ -159,7 +159,7 @@ def landing(p):
         precio = '<div class="p">%s</div><div class="u">%s%s</div>' % (e(pr['crc']), (e(pr['usd']) + ' · ') if pr['usd'] else '', e(pr['per']))
     o.append('<section class="sec alt" id="precio"><div class="wrap"><div class="plan rv"><div class="eyebrow">%s</div>%s<ul>%s</ul>%s%s</div></div></section>' % (
         'Pago único, sin mensualidad' if p.get('paquetes') else 'Un precio, sin letra chica', precio, ''.join('<li>%s</li>' % e(x) for x in p['incluye']), boton(p),
-        '<p class="nota" style="margin-top:14px">%s</p>' % ' · '.join(map(e, pr['sellos']))))
+        '<p class="nota" style="margin-top:14px">%s</p>' % ('Todavía no se vende. Estas son las condiciones con las que va a salir.' if p.get('pronto') else ' · '.join(map(e, pr['sellos'])))))
     # relacionados
     o.append('<section class="sec"><div class="wrap"><div class="head rv"><div class="eyebrow">Combina con</div></div><div class="rel">%s</div></div></section>' %
              ''.join('<a class="rv" href="%s"><i aria-hidden="true">%s</i><span><b>%s</b><small>%s</small></span></a>' % (RUTA[r], CORTO[r][0], CORTO[r][1], CORTO[r][2]) for r in p['rel']))
