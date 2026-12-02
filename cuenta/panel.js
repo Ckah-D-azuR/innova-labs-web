@@ -202,7 +202,7 @@
 
   // ================= PRODUCTOS =================
   const ESTADO = { activo: ['ok', 'Activo'], prueba: ['azul', 'En prueba'], incluido: ['ok', 'Incluido'], conexion: ['aviso', 'Necesita conexión'], cobro: ['mal', 'Cobro pendiente'], cancelando: ['aviso', 'Se cancela'], pausa: ['mal', 'En pausa'], pronto: ['', 'Muy pronto'], disponible: ['', 'Sin activar'], cotiza: ['', 'Se cotiza'] };
-  const precioTxt = (p) => p.tipo === 'creditos' ? 'Por uso' : p.precio ? `${p.tipo === 'closer' ? 'desde ₡0 · ' : ''}${plata(p.precio, p.moneda)} al mes` : '';
+  const precioTxt = (p) => p.tipo === 'creditos' ? 'Por uso' : !p.precio ? '' : p.tipo === 'closer' ? `Gratis o desde ${plata(p.precio, p.moneda)} al mes` : `${plata(p.precio, p.moneda)} al mes`;
   async function productos(filtro) {
     pintar(esqueleto());
     const d = await api('productos');

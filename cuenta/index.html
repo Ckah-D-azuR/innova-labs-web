@@ -688,23 +688,10 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         <div class="fila"><button class="btn sec" id="pago-cancelar" type="button">Cancelar</button><button class="btn" id="pago-guardar" type="button">Activar</button></div>
       </section>
 
-      <section class="tarjeta">
-        <h2>Concierge</h2>
-        ${d.concierge && d.concierge.tiene ? '<p class="muted">Chat con IA en su web, activo.</p><a class="btn sec" href="/cuenta/concierge/" style="align-self:flex-start">Abrir Concierge</a>'
-          : `<p class="muted">Chat con IA en su web: contesta, cotiza y toma pedidos. 1.000 chats al mes por ${enCRC ? crc(3900) : usd(9)}. 14 días gratis.</p><button class="btn" data-mod-x="concierge" style="align-self:flex-start">Probar Concierge</button>`}
-        <p class="error" id="e-conc" role="alert"></p>
-      </section>
-
       ${(d.aparte || []).filter((x) => x.pronto && x.tiene && (x.clave === 'board' || x.clave === 'dispatch')).map((x) => `<section class="tarjeta" role="status"><p><b>⏳ ${x.nombre} todavía está en preparación.</b></p><p class="muted">No se le va a cobrar: antes del primer cobro cancelamos su prueba y le avisamos por correo.</p></section>`).join('')}
 
-      ${(d.aparte || []).some((x) => x.clave !== 'concierge') ? `<section class="tarjeta">
-        <h2>Para controlar su tienda</h2>
-        <p class="muted">Se conectan a su Shopify o WooCommerce. Cada uno se paga aparte y trae 14 días gratis.</p>
-        ${d.aparte.filter((x) => x.clave !== 'concierge').map((x) => `<div class="fila" style="justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px">
-          <div><b>${x.nombre}</b> · ${enCRC ? crc(x.crc) : usd(x.usd)} al mes<br><span class="fino">${({ margin: 'Ganancia real: lo cobrado contra lo caído, con el costo de cada producto.', board: 'Cada mañana, por correo, las decisiones que más plata mueven.', dispatch: 'Cada pedido sale solo al courier y se rescatan los envíos caídos.' })[x.clave] || ''}</span></div>
-          ${x.tiene ? `<a class="btn sec" href="${ABRIR[x.clave] || '#plan'}">Abrir ${x.nombre}</a>` : x.pronto ? '<span class="chip">Muy pronto</span>' : `<button class="btn" data-mod-x="${x.clave}">Probar ${x.nombre}</button>`}</div>`).join('')}
-        <p class="error" id="e-ctrl" role="alert"></p>
-      </section>` : ''}
+      <section class="tarjeta"><div class="fila"><div><h2>Otros productos</h2><p class="muted">Concierge, cobros, imágenes y control se activan desde Productos.</p></div><a class="btn sec chico" href="#productos">Ver productos</a></div>
+        <p class="error" id="e-ctrl" role="alert"></p></section>
 
       ${d.closer ? `<section class="tarjeta">
         <div class="fila"><h2>Chats de este mes</h2><span class="num muted">${miles(d.saldo.chats_total)} en total</span></div>
@@ -769,7 +756,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       if (activando) return;
       activando = true;
       const x = (d.catalogo_productos || d.aparte || []).find((y) => y.clave === k);
-      const err = $(k === 'concierge' ? 'e-conc' : 'e-ctrl') || $('e-mod');
+      const err = $('e-ctrl');
       if (boton) boton.disabled = true;
       err.textContent = '';
       try {

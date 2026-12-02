@@ -143,3 +143,9 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
 .esqueleto{height:90px;border-radius:20px;background:linear-gradient(90deg,#121214,#1d1d21,#121214);background-size:200% 100%;animation:brillo 1.2s infinite linear}
 @keyframes brillo{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.esqueleto{animation:none}}
+
+@media(max-width:560px){
+  .segmento button{padding:8px 9px;font-size:.8rem}
+  .renglon[data-cred] .txt{flex:1 1 100%}
+  .renglon[data-cred]{gap:8px}
+}
