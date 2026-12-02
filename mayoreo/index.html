@@ -165,8 +165,25 @@ body.con-sesion .hero{display:none}
     </div>
 
     <div class="tarjeta" data-panel="shopify" hidden>
+      <div id="directo" class="panel" style="padding:0" hidden>
+        <h3>Pasar a mi Shopify</h3>
+        <div id="dir-conectar" class="panel" style="padding:0">
+          <p class="fino">En su Shopify, Configuración, Aplicaciones, Desarrollar aplicaciones: cree una con permiso de productos y de pedidos, instálela y pegue aquí sus datos. La llave se guarda cifrada.</p>
+          <div class="campos"><label class="todo">Su dirección de Shopify<input id="s-dominio" placeholder="mitienda.myshopify.com" autocomplete="off"></label>
+            <label class="todo">Token de acceso de la API de Admin<input id="s-token" type="password" autocomplete="off"></label>
+            <label class="todo">Clave secreta de la API<input id="s-secreto" type="password" autocomplete="off"></label></div>
+          <button class="btn p" id="b-conectar">Conectar mi Shopify</button>
+        </div>
+        <div id="dir-listo" class="panel" style="padding:0" hidden>
+          <p class="aviso ok" id="s-estado"></p>
+          <p class="fino">Pasa lo que tenga en el pedido o, si no hay nada, la categoría que está viendo. Entran en borrador. Después cada hora le actualizamos precio y existencia.</p>
+          <button class="btn p" id="b-pasar">Pasar a mi Shopify</button>
+          <button class="btn f" id="b-desconectar">Desconectar</button>
+        </div>
+        <p class="fino" id="s-avance"></p><p class="err" id="e-directo"></p>
+      </div>
       <h3>Productos en su Shopify</h3>
-      <p class="fino">Descargue el archivo con su margen y súbalo en Shopify, en Productos, Importar. Entran en borrador para que usted los revise. Baja lo que tenga en el pedido; si no hay nada, la categoría que está viendo o todo el catálogo.</p>
+      <p class="fino">También puede hacerlo con un archivo. Descargue el archivo con su margen y súbalo en Shopify, en Productos, Importar. Entran en borrador, con la cantidad que hoy se puede pedir y tope de 20, para que su tienda no venda sin límite. Con el archivo, vuelva a importar para actualizar. Baja lo que tenga en el pedido; si no hay nada, la categoría que está viendo o todo el catálogo.</p>
       <div class="busca"><input id="margen" inputmode="numeric" placeholder="Su margen %" aria-label="Su margen en porcentaje"><button class="btn p" id="b-csv">Descargar productos</button></div>
       <p class="fino" id="csv-estado"></p><p class="err" id="e-csv"></p>
       <h3>Que sus ventas nos lleguen</h3>
@@ -175,7 +192,7 @@ body.con-sesion .hero{display:none}
       <button class="btn s ch" id="b-copiar" hidden>Copiar dirección</button>
       <div class="busca"><input id="secreto" placeholder="Clave de firma de Shopify" autocomplete="off"><button class="btn s" id="b-guardar">Guardar</button></div>
       <p class="fino" id="shopify-estado"></p>
-      <label class="fino" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="sin-pago"> <span>Despachar también los pedidos que su Shopify marca sin pagar. Déjelo apagado si cobra antes de enviar.</span></label>
+      <label class="fino" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="sin-pago"> <span>Despachar también los pedidos que su Shopify marca sin pagar, porque usted ya cobró por otro medio. No aplica a los contra entrega: esos quedan retenidos.</span></label>
       <p class="err" id="e-shopify"></p>
     </div>
 
@@ -532,6 +549,12 @@ body.con-sesion .hero{display:none}
     $('aviso-membresia').hidden = d.membresia;
     if (document.activeElement !== $('margen')) $('margen').value = d.margen_pct;
     $('remitente').value = d.remitente; $('sin-pago').checked = d.despachar_sin_pago;
+    const sd = d.shopify_directo;
+    $('directo').hidden = !sd;
+    if (sd) {
+      $('dir-conectar').hidden = Boolean(sd.dominio); $('dir-listo').hidden = !sd.dominio;
+      if (sd.dominio) $('s-estado').textContent = `✅ Conectada: ${sd.dominio} · ${sd.productos} productos pasados.` + (sd.error ? ` ⚠️ ${sd.error}` : '');
+    }
     if (d.shopify) { $('webhook').textContent = d.shopify.webhook; $('b-copiar').hidden = false; $('shopify-estado').textContent = d.shopify.conectada ? '✅ Clave guardada: los pedidos de estos productos nos llegan desde su Shopify.' : 'Falta pegar la clave de firma.'; }
     $('ejemplo').textContent = `POST ${API}pedido · Authorization: Bearer izm_… · {"tipo":"dropship","origen":"api","ref":"su-numero","lineas":[{"variant_id":"…","cantidad":1}],"destinatario":{"nombre":"…","telefono":"88888888","provincia":"San José","canton":"Desamparados","distrito":"San Antonio","senas":"…"}}`;
     cargarGeo.then(() => { if (!$('t-nombre').value) ponerDir('t', d.direccion || {}); });
@@ -623,6 +646,25 @@ body.con-sesion .hero{display:none}
 
   // ---------- Shopify, tienda y API ----------
   const conError = (id, f) => async () => { $(id).textContent = ''; try { await f(); } catch (e) { $(id).textContent = e.message; } };
+  $('b-conectar').onclick = conError('e-directo', async () => {
+    const b = $('b-conectar'); b.disabled = true;
+    try { await api('shopify/conectar', { body: { dominio: $('s-dominio').value, token: $('s-token').value, secreto: $('s-secreto').value } }); $('s-token').value = ''; $('s-secreto').value = ''; await miSupply(); }
+    finally { b.disabled = false; }
+  });
+  $('b-desconectar').onclick = () => preguntar({ titulo: '¿Desconectar su Shopify?', texto: 'Olvidamos su llave y dejamos de actualizarle precios. Los productos que ya pasó quedan en su tienda.', si: 'Sí, desconectar', hacer: async () => { await api('shopify/desconectar', { body: {} }); await miSupply(); } });
+  $('b-pasar').onclick = conError('e-directo', async () => {
+    const ids = Object.keys(carrito).slice(0, 90);
+    if (!ids.length && !cat) throw new Error('Agregue productos al pedido o elija una categoría.');
+    const b = $('b-pasar'); b.disabled = true; let total = 0;
+    try {
+      for (let i = 0; i < 40; i++) {
+        const r = await api('shopify/pasar', { body: { ids, categoria: ids.length ? '' : cat, margen_pct: Number($('margen').value) || 60 } });
+        total += r.creados; $('s-avance').textContent = r.faltan ? `Pasando… ${total} listos, faltan ${r.faltan} productos.` : total ? `✅ Listo: ${total} nuevos en su tienda.` : '✅ Ya estaban en su tienda.';
+        if (!r.faltan || !r.creados) break;
+      }
+      await miSupply();
+    } finally { b.disabled = false; }
+  });
   $('b-guardar').onclick = conError('e-shopify', async () => { await api('ajustes', { body: { ...($('secreto').value ? { shopify_secreto: $('secreto').value } : {}), margen_pct: Number($('margen').value) } }); $('secreto').value = ''; await miSupply(); });
   $('sin-pago').onchange = conError('e-shopify', async () => { await api('ajustes', { body: { despachar_sin_pago: $('sin-pago').checked } }); });
   $('b-copiar').onclick = () => navigator.clipboard?.writeText($('webhook').textContent).then(() => $('b-copiar').textContent = 'Copiada ✅');
