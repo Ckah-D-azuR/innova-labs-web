@@ -49,7 +49,7 @@ textarea{min-height:80px;resize:vertical}
 .subir{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:var(--soft)}
 .subir input{display:none}
 .mini{display:flex;gap:8px;flex-wrap:wrap}.mini img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px;align-items:start}
 .res figure{margin:0;display:flex;flex-direction:column;gap:8px}.res img{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips label{flex-direction:row;align-items:center;gap:6px;font-weight:500;background:var(--soft);border-radius:999px;padding:6px 12px;cursor:pointer}
 .chips input{width:auto}
@@ -61,6 +61,14 @@ textarea{min-height:80px;resize:vertical}
 .comparar img{display:block;width:100%}.comparar .antes{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
 .comparar input{position:absolute;left:0;right:0;bottom:8px;width:90%;margin:0 auto}
 details summary{cursor:pointer;font-weight:600}
+.pista{font-weight:500;font-size:.82rem;color:var(--ok);min-height:1.1em}.pista.mal{color:var(--bad)}
+.pre{white-space:pre-line}.btn{text-align:center}.ficha>.btn,.tarjeta>div>.btn{align-self:flex-start}
+.acciones>*{flex:0 1 auto;min-width:0}video{width:100%;max-height:480px;border-radius:12px;background:#000}
+.vista{width:100%;max-width:420px;height:640px;border:1px solid var(--line);border-radius:18px;background:#fff;align-self:center}
+.elegir label{flex-direction:column;align-items:center;gap:4px}.elegir input{width:auto}
+.desc{display:block;max-height:340px;overflow:auto;font-weight:400}.desc table{width:100%;border-collapse:collapse}.desc th,.desc td{text-align:left;padding:6px;border-top:1px solid var(--line)}
+#s-out,#l-out,#w-out,#r-out,#w-edicion,#w-pub-out,#e-out,#historial{display:flex;flex-direction:column;gap:12px}
+#historial.res{display:flex}
 @media (max-width:560px){.tabs{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -77,9 +85,10 @@ details summary{cursor:pointer;font-weight:600}
   </div>
   <div id="app" hidden>
     <div id="aviso-compra"></div>
+    <div id="aviso-ia"></div>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" data-p="studio"><b>Studio</b><small>Anuncio e infografía</small></button>
-      <button class="tab" role="tab" data-p="launcher"><b>Launcher</b><small>Ficha en Shopify</small></button>
+      <button class="tab" role="tab" data-p="launcher"><b>Launcher</b><small>Ficha para Shopify</small></button>
       <button class="tab" role="tab" data-p="showcase"><b>Showcase</b><small>Página de venta</small></button>
       <button class="tab" role="tab" data-p="retouch"><b>Retouch</b><small>Fotos personales</small></button>
     </nav>
@@ -93,13 +102,20 @@ details summary{cursor:pointer;font-weight:600}
     <!-- STUDIO -->
     <section class="tarjeta" data-panel="studio" hidden>
       <h2>Studio: anuncio cuadrado e infografía vertical</h2>
-      <p class="fino">Suba la foto real del producto. El producto sale idéntico y nítido. Si la foto trae precios o texto del proveedor, lo quitamos.</p>
+      <p class="fino">Suba la foto real del producto. Cada imagen se compara con su foto antes de entregarla: si el producto no sale igual, no se le cobra.</p>
       <label class="subir" for="s-fotos">Toque para subir 1 a 3 fotos del producto<input id="s-fotos" type="file" accept="image/*" multiple></label>
       <div class="mini" id="s-mini"></div>
       <div class="fila"><label>Nombre del producto<input id="s-nombre" placeholder="Audífonos Bluetooth X9 Pro"></label><label>Marca<input id="s-marca" placeholder="Opcional"></label></div>
       <div class="fila"><label>Precio de venta<input id="s-precio" inputmode="decimal" placeholder="Opcional"></label><label>Precio antes<input id="s-antes" inputmode="decimal" placeholder="Opcional, tachado"></label><label>Moneda<select id="s-moneda"><option value="CRC">₡ colones</option><option value="USD">US$ dólares</option></select></label></div>
       <label>Beneficios, uno por línea<textarea id="s-benef" placeholder="Batería de 30 horas&#10;Resistente al agua&#10;Carga rápida"></textarea></label>
       <label>Línea de confianza, opcional<input id="s-conf" placeholder="Pago contra entrega; Envíos a todo el país"></label>
+      <details><summary>Ficha técnica, regalo, botón y logo</summary>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+          <label>Ficha técnica para la infografía, «Dato: valor» por línea<textarea id="s-ficha" placeholder="Batería: 30 horas&#10;Bluetooth: 5.3&#10;Peso: 250 g"></textarea></label>
+          <div class="fila"><label>Regalo o promoción<input id="s-regalia" placeholder="Estuche de regalo"></label><label>Texto del botón<input id="s-cta" placeholder="Pídalo hoy"></label></div>
+          <label>Logo de su tienda, PNG<input id="s-logo" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="fino" id="s-logo-nota">Sin logo va el nombre de su tienda.</p>
+        </div>
+      </details>
       <div class="chips"><label><input type="checkbox" id="s-ad" checked> Anuncio 1:1</label><label><input type="checkbox" id="s-info" checked> Infografía 9:16</label></div>
       <button class="btn" id="s-ir" style="align-self:flex-start">Crear imágenes</button>
       <div id="s-out"></div>
@@ -107,39 +123,52 @@ details summary{cursor:pointer;font-weight:600}
 
     <!-- LAUNCHER -->
     <section class="tarjeta" data-panel="launcher" hidden>
-      <h2>Launcher: el producto listo en su Shopify</h2>
-      <p class="fino">Pegue el enlace del proveedor (AliExpress, Alibaba, Temu, Amazon u otro) o suba las fotos. Le dejamos la ficha en borrador con título, descripción, precio sugerido, fotos limpias y el anuncio de primero.</p>
+      <h2>Launcher: su producto listo para Shopify</h2>
+      <p class="fino">Pegue el enlace del producto o suba las fotos. Le armamos título, descripción con ficha técnica, precio, fotos limpias y el anuncio. Usted lo revisa antes de subirlo.</p>
       <div id="l-shop"></div>
-      <label>Enlace del proveedor<input id="l-url" inputmode="url" placeholder="https://es.aliexpress.com/item/…"></label>
+      <label>Enlace del producto en su proveedor<input id="l-url" inputmode="url" placeholder="https://es.aliexpress.com/item/…"></label>
+      <label>Otros enlaces del mismo producto, para más fotos y datos<textarea id="l-mas" placeholder="Opcional, uno por línea, hasta 2"></textarea></label>
       <label class="subir" for="l-fotos">O suba fotos del producto<input id="l-fotos" type="file" accept="image/*" multiple></label>
       <div class="mini" id="l-mini"></div>
-      <div class="fila"><label>Nombre, si no hay enlace<input id="l-nombre" placeholder="Opcional con enlace"></label><label>Su costo por unidad<input id="l-costo" inputmode="decimal" placeholder="Producto + envío hasta usted"></label><label>Moneda<select id="l-moneda"><option value="CRC">₡ colones</option><option value="USD">US$ dólares</option></select></label></div>
-      <button class="btn" id="l-ir" style="align-self:flex-start">Lanzar producto</button>
+      <div class="fila"><label>Nombre, si no hay enlace<input id="l-nombre" placeholder="Opcional con enlace"></label><label>Su costo por unidad<input id="l-costo" inputmode="decimal" placeholder="Producto puesto donde usted"></label><label>Moneda<select id="l-moneda"><option value="CRC">₡ colones</option><option value="USD">US$ dólares</option></select></label></div>
+      <div class="fila"><label>Precio de venta<input id="l-precio" inputmode="decimal" placeholder="Vacío: se lo sugerimos"></label><label>Precio antes, solo si es real<input id="l-antes" inputmode="decimal" placeholder="Opcional"></label><label>Cantidad en inventario<input id="l-cant" inputmode="numeric" placeholder="Opcional"></label></div>
+      <label>Línea de confianza para el anuncio<input id="l-conf" placeholder="Pago contra entrega; Envíos a todo el país"></label>
+      <details><summary>Gastos por venta con los que sugerimos el precio</summary><p class="fino">Cámbielos por los suyos. El precio sugerido cubre estos gastos y su ganancia mínima.</p><div class="fila" id="l-sup" style="margin-top:10px"></div></details>
+      <button class="btn" id="l-ir" style="align-self:flex-start">Preparar producto</button>
       <div id="l-out"></div>
     </section>
 
     <!-- SHOWCASE -->
     <section class="tarjeta" data-panel="showcase" hidden>
       <h2>Showcase: página de venta del producto</h2>
-      <p class="fino">Con sus fotos reales. Las que traen precios o marcas de agua no se usan. Queda publicada con su enlace para anuncios y WhatsApp.</p>
+      <p class="fino">Primero ve la vista previa. El crédito se gasta solo al publicar. Después la corrige, la pausa o la borra gratis, en el mismo enlace.</p>
       <label class="subir" for="w-fotos">Toque para subir 2 a 8 fotos reales<input id="w-fotos" type="file" accept="image/*" multiple></label>
       <div class="mini" id="w-mini"></div>
-      <div class="fila"><label>Nombre del producto<input id="w-nombre" placeholder="Lámpara LED de escritorio"></label><label>Precio<input id="w-precio" inputmode="decimal" placeholder="Opcional"></label><label>Antes<input id="w-antes" inputmode="decimal" placeholder="Opcional"></label><label>Moneda<select id="w-moneda"><option value="CRC">₡</option><option value="USD">US$</option></select></label></div>
-      <label>Cuéntenos del producto<textarea id="w-desc" placeholder="Qué es, para quién, qué trae, medidas…"></textarea></label>
+      <div class="fila"><label>Nombre del producto<input id="w-nombre" placeholder="Lámpara LED de escritorio"></label><label>Precio<input id="w-precio" inputmode="decimal" placeholder="Opcional"></label><label>Antes<input id="w-antes" inputmode="decimal" placeholder="Opcional, solo real"></label><label>Moneda<select id="w-moneda"><option value="CRC">₡</option><option value="USD">US$</option></select></label></div>
+      <label>Cuéntenos del producto<textarea id="w-desc" placeholder="Qué es, para quién, medidas…"></textarea></label>
       <div class="fila"><label>WhatsApp para comprar<input id="w-wa" inputmode="tel" placeholder="8888 7777"></label><label>O enlace de compra<input id="w-link" inputmode="url" placeholder="https://"></label></div>
+      <details><summary>Qué trae, ficha técnica, video y píxel de Meta</summary>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+          <label>Qué trae la caja, una cosa por línea<textarea id="w-trae" placeholder="1 lámpara&#10;Cable USB"></textarea></label>
+          <label>Ficha técnica, «Dato: valor» por línea<textarea id="w-ficha" placeholder="Potencia: 7 W&#10;Alto: 40 cm"></textarea></label>
+          <label>Video del producto, MP4 de hasta 18 MB<input id="w-video" type="file" accept="video/mp4"></label>
+          <label>Píxel de Meta, para medir sus anuncios<input id="w-pixel" inputmode="numeric" placeholder="Solo números"></label>
+        </div>
+      </details>
       <details><summary>Envío, pago y garantía, opcional</summary>
-        <div class="fila" style="margin-top:10px"><label>Envío<input id="w-envio" placeholder="Envíos a todo el país"></label><label>Pago<input id="w-pago" placeholder="Pago contra entrega"></label><label>Garantía<input id="w-gar" placeholder="1 mes de garantía"></label></div>
+        <div class="fila" style="margin-top:10px"><label>Envío<input id="w-envio" placeholder="Envíos a todo el país"></label><label>Pago<input id="w-pago" placeholder="Pago contra entrega"></label><label>Garantía<input id="w-gar" placeholder="La que usted ofrece"></label></div>
         <p class="fino" style="margin-top:6px">Solo se menciona lo que usted escriba aquí.</p>
       </details>
-      <button class="btn" id="w-ir" style="align-self:flex-start">Crear página</button>
+      <button class="btn" id="w-ir" style="align-self:flex-start">Ver vista previa</button>
       <div id="w-out"></div>
       <div id="w-lista"></div>
+      <div id="w-edicion"></div>
     </section>
 
     <!-- RETOUCH -->
     <section class="tarjeta" data-panel="retouch" hidden>
       <h2>Retouch: su foto arreglada, su cara intacta</h2>
-      <p class="fino">La IA arregla luz, color, fondo y nitidez. Después pegamos su cara original encima, así nunca cambia.</p>
+      <p class="fino">La IA arregla luz, color, fondo y nitidez. Encima va su cara original y comparamos el parecido. Si no podemos asegurarla, no se le cobra.</p>
       <label class="subir" for="r-foto">Toque para subir una foto<input id="r-foto" type="file" accept="image/*"></label>
       <div class="mini" id="r-mini"></div>
       <div class="chips" id="r-arr">
@@ -156,411 +185,14 @@ details summary{cursor:pointer;font-weight:600}
       <div id="r-out"></div>
     </section>
 
-    <section class="tarjeta" id="historial-caja" hidden><h2>Lo último que hizo</h2><div class="res" id="historial"></div></section>
+    <section class="tarjeta" id="historial-caja" hidden><h2>Lo último que hizo</h2><p class="fino">Puede descargar sus imágenes durante 120 días y sus retoques durante 30.</p><div id="historial"></div></section>
+    <details class="tarjeta"><summary>Borrar mis datos del estudio</summary><p class="fino">Borra sus páginas de venta, fotos, imágenes y la conexión con Shopify. No se puede deshacer. Sus créditos quedan.</p><label>Escriba BORRAR para confirmar<input id="borrar-ok" autocomplete="off"></label><button class="btn sec" id="borrar-todo">Borrar todo</button><div id="borrar-out"></div></details>
   </div>
 </main>
 
-<script>
-(function () {
-  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var q = new URLSearchParams(location.search);
-  var API_E = (LOCAL ? (q.get('e') || 'http://127.0.0.1:8871') : 'https://innova-labs-estudio.innovazone-cr.workers.dev');
-  var API_C = (LOCAL ? (q.get('c') || 'http://localhost:8787') : 'https://innova-labs-cobro.innovazone-cr.workers.dev');
-  var sesion = null; try { sesion = localStorage.getItem('closer_sesion'); } catch (e) {}
-  var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var est = null, cat = null, actual = 'studio';
-  var NOMBRES = { studio: 'Studio', launcher: 'Launcher', showcase: 'Showcase', retouch: 'Retouch' };
-  var UNIDAD = { studio: 'imágenes', launcher: 'productos', showcase: 'páginas', retouch: 'fotos' };
-
-  if (!sesion) { $('sin-sesion').hidden = false; $('ir-cuenta').href = '/cuenta/?volver=' + encodeURIComponent(location.pathname + location.search) + '#nueva'; return; }
-
-  // Toda llamada que genera o cobra lleva una llave idem por clic. Si la red se cae a medio camino se reintenta con la MISMA
-  // llave: el servidor devuelve el mismo resultado y no cobra dos veces (Kevin 1-dic: «que no pueda fallar»).
-  var GENERA = /\/api\/estudio\/(studio|launcher|showcase|retouch|launcher\/publicar)$/;
-  function nuevaLlave() { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); }
-  function api(base, ruta, op) {
-    op = op || {};
-    if (op.body && GENERA.test(ruta) && !op.body.idem) op.body.idem = nuevaLlave();
-    var intento = 0;
-    function una() {
-      return fetch(base + ruta, { method: op.body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesion }, body: op.body ? JSON.stringify(op.body) : undefined })
-        .catch(function (e) { if (intento++ < 2) return new Promise(function (r) { setTimeout(r, 1500 * intento); }).then(una); throw new Error('Sin conexión. Revise su internet e intente de nuevo.'); });
-    }
-    return una().then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
-        if (r.status === 401) { try { localStorage.removeItem('closer_sesion'); } catch (e) {} location.href = '/cuenta/'; throw new Error('sesion'); }
-        if (r.status === 409 && op.body && op.body.idem && intento++ < 20) return new Promise(function (ok) { setTimeout(ok, 4000); }).then(function () { return api(base, ruta, op); });
-        if (!r.ok) { var e = new Error(d.error || 'Algo falló. Intente de nuevo.'); e.datos = d; e.status = r.status; throw e; }
-        return d; }); });
-  }
-  var plata = function (n, m) { return m === 'CRC' ? '₡' + Math.round(n).toLocaleString('es-CR').replace(/\s|,/g, '.') : 'US$' + String(n).replace('.', ','); };
-
-  // ---------- fotos: se achican en el navegador a 1600 px (rápido y barato) ----------
-  function achicar(file, max) {
-    return new Promise(function (ok, mal) {
-      var img = new Image(), u = URL.createObjectURL(file);
-      img.onload = function () {
-        var k = Math.min(1, (max || 1600) / Math.max(img.naturalWidth, img.naturalHeight));
-        var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-        ok({ data: c.toDataURL('image/jpeg', 0.88), w: c.width, h: c.height });
-      };
-      img.onerror = function () { mal(new Error('No pudimos abrir esa foto.')); };
-      img.src = u;
-    });
-  }
-  var fotos = { s: [], l: [], w: [], r: [] };
-  function enlazarSubida(id, clave, max) {
-    $(id).onchange = function (e) {
-      var fs = [].slice.call(e.target.files || [], 0, max);
-      Promise.all(fs.map(function (f) { return achicar(f); })).then(function (xs) {
-        fotos[clave] = xs; $(clave + '-mini').innerHTML = xs.map(function (x) { return '<img src="' + x.data + '" alt="">'; }).join('');
-      });
-    };
-  }
-  enlazarSubida('s-fotos', 's', 3); enlazarSubida('l-fotos', 'l', 6); enlazarSubida('w-fotos', 'w', 8); enlazarSubida('r-foto', 'r', 1);
-
-  // ---------- saldo y paquetes ----------
-  function pintarSaldo() {
-    var m = est.tienda.moneda;
-    $('saldo-lbl').textContent = 'Saldo de ' + NOMBRES[actual];
-    $('saldo-n').textContent = est.saldos[actual];
-    $('saldo-u').textContent = UNIDAD[actual];
-    $('saldo-motor').textContent = est.motor === 'simulado' ? 'Modo de prueba: no se genera con IA real.' : '';
-    var p = cat && cat.productos.filter(function (x) { return x.clave === actual; })[0];
-    $('paqs').innerHTML = !p ? '' : p.paquetes.map(function (k) {
-      var precio = m === 'CRC' ? plata(k.crc, 'CRC') : plata(k.usd, 'USD'), unidad = m === 'CRC' ? plata(k.crc_unidad, 'CRC') : plata(k.usd_unidad, 'USD');
-      return '<div class="paq"><b>' + k.creditos + ' ' + UNIDAD[actual] + '</b><span>' + precio + '</span><span class="fino">' + unidad + ' cada una</span>' +
-        '<button class="btn sec" data-comprar="' + k.creditos + '">Comprar</button></div>';
-    }).join('');
-    [].forEach.call(document.querySelectorAll('[data-comprar]'), function (b) {
-      b.onclick = function () {
-        b.disabled = true;
-        api(API_C, '/api/creditos/comprar', { body: { producto: actual, creditos: Number(b.dataset.comprar), moneda: m, volver: location.origin + location.pathname + '?p=' + actual + (LOCAL ? '&e=' + encodeURIComponent(API_E) + '&c=' + encodeURIComponent(API_C) : '') } })
-          .then(function (r) { location.href = r.url; })
-          .catch(function (e) { b.disabled = false; alerta('aviso-compra', e.message, 'mal'); });
-      };
-    });
-  }
-  function alerta(id, texto, tipo) { $(id).innerHTML = texto ? '<p class="aviso ' + (tipo || '') + '">' + esc(texto) + '</p>' : ''; }
-  function sinSaldo(id) { alerta(id, 'No le quedan ' + UNIDAD[actual] + '. Compre un paquete arriba y siga.', 'mal'); $('saldo-caja').scrollIntoView({ behavior: 'smooth' }); }
-  function trabajando(id, texto) { $(id).innerHTML = '<p class="cargando">' + esc(texto) + '</p>'; }
-  function fallo(id, e) { if (e.datos && e.datos.error === 'sin_saldo') sinSaldo(id); else alerta(id, e.message, 'mal'); }
-  function refrescar() { return api(API_E, '/api/estudio/estado').then(function (d) { if (!est) ['s-moneda', 'l-moneda', 'w-moneda'].forEach(function (k) { $(k).value = d.tienda.moneda; }); est = d; pintarSaldo(); pintarShop(); pintarPaginas(); pintarHistorial(); }); }
-
-  function elegir(p) {
-    actual = p;
-    [].forEach.call(document.querySelectorAll('.tab'), function (t) { t.setAttribute('aria-selected', t.dataset.p === p ? 'true' : 'false'); });
-    [].forEach.call(document.querySelectorAll('[data-panel]'), function (s) { s.hidden = s.dataset.panel !== p; });
-    if (est) { pintarSaldo(); pintarHistorial(); }
-    try { history.replaceState(null, '', location.pathname + '?' + new URLSearchParams(Object.assign(Object.fromEntries(q), { p: p })).toString().replace(/&?compra=[^&]*/, '')); } catch (e) {}
-  }
-  [].forEach.call(document.querySelectorAll('.tab'), function (t) { t.onclick = function () { elegir(t.dataset.p); }; });
-
-  var desc = function (u) { return u + (u.indexOf('?') < 0 ? '?d=1' : '&d=1'); };
-  function figura(url, pie) { return '<figure><img src="' + esc(url) + '" alt="' + esc(pie) + '" loading="lazy"><a class="btn sec" href="' + esc(desc(url)) + '">Descargar ' + esc(pie) + '</a></figure>'; }
-
-
-  // ---------- Compositor: la IA da la imagen SIN texto y aquí se escribe encima, sin errores de ortografía y con ₡ real ----------
-  var FUENTES = (document.fonts ? Promise.all([document.fonts.load('700 80px "Space Grotesk"'), document.fonts.load('600 40px Inter'), document.fonts.load('500 40px Inter')]) : Promise.resolve()).catch(function () {});
-  function lineas(g, texto, ancho, max) {
-    var ps = String(texto || '').split(/\s+/), out = [], l = '';
-    ps.forEach(function (p) { var t = l ? l + ' ' + p : p; if (g.measureText(t).width > ancho && l) { out.push(l); l = p; } else l = t; });
-    if (l) out.push(l);
-    // Una palabra sola más ancha que el espacio (un precio largo) tampoco cabe: se achica la letra.
-    if (out.some(function (x) { return g.measureText(x).width > ancho; })) return null;
-    return out.length > max ? null : out;
-  }
-  // Busca el tamaño más grande con el que el texto cabe en `max` líneas.
-  function ajustar(g, texto, peso, familia, desde, hasta, ancho, max) {
-    for (var t = desde; t >= hasta; t -= 2) { g.font = peso + ' ' + t + 'px ' + familia; var ls = lineas(g, texto, ancho, max); if (ls) return { t: t, ls: ls }; }
-    g.font = peso + ' ' + hasta + 'px ' + familia; return { t: hasta, ls: (lineas(g, texto, ancho, 99) || [texto]).slice(0, max) };
-  }
-  function redondo(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-  var SG = '"Space Grotesk", system-ui, sans-serif', IN = 'Inter, system-ui, sans-serif';
-  function tachado(g, texto, x, y, color) { var w = g.measureText(texto).width; g.fillStyle = color; g.fillText(texto, x, y); g.strokeStyle = color; g.lineWidth = 4; g.beginPath(); var yy = y - parseInt(g.font.match(/(\d+)px/)[1], 10) * 0.32; g.moveTo(x - 4, yy); g.lineTo(x + w + 4, yy); g.stroke(); return w; }
-
-  // Diseño fijo (Kevin: el producto JAMÁS tapado): texto arriba, producto abajo a la izquierda, precio y confianza en la
-  // columna derecha. El fondo se arma con los colores de la propia base, así la unión no se nota.
-  function colorMedio(g, x, y, w, h) { var d = g.getImageData(x, y, w, h).data, r = 0, gg = 0, b = 0, n = d.length / 4; for (var i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } return 'rgb(' + Math.round(r / n) + ',' + Math.round(gg / n) + ',' + Math.round(b / n) + ')'; }
-  // Dónde está el producto en la base: lo que se aparta del color de fondo (interpolado entre las esquinas). Devuelve un
-  // cuadrado con aire alrededor, para agrandarlo sin cortarlo.
-  function cajaProducto(mg, Wi, Hi) {
-    Hi = Hi || Wi;
-    var N = 120, t = document.createElement('canvas'); t.width = N; t.height = N; var tg = t.getContext('2d'); tg.drawImage(mg.canvas, 0, 0, N, N);
-    var d = tg.getImageData(0, 0, N, N).data, px = function (x, y) { var i = (y * N + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-    var a = px(2, 2), b = px(N - 3, N - 3), c2 = px(N - 3, 2), e = px(2, N - 3), x0 = N, y0 = N, x1 = -1, y1 = -1;
-    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
-      var u = x / (N - 1), v = y / (N - 1), q = px(x, y), dist = 0;
-      for (var ch = 0; ch < 3; ch++) { var bg = (1 - u) * (1 - v) * a[ch] + u * (1 - v) * c2[ch] + (1 - u) * v * e[ch] + u * v * b[ch]; dist += Math.abs(q[ch] - bg); }
-      if (dist > 70) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
-    }
-    var lmax = Math.min(Wi, Hi);
-    if (x1 < 0 || (x1 - x0) * (y1 - y0) < N * N * 0.04) return { x: (Wi - lmax) / 2, y: (Hi - lmax) / 2, l: lmax };
-    var kx = Wi / N, ky = Hi / N, l = Math.min(lmax, Math.max((x1 - x0) * kx, (y1 - y0) * ky) * 1.18);
-    var cx = (x0 + x1) / 2 * kx, cy = (y0 + y1) / 2 * ky;
-    return { x: Math.max(0, Math.min(Wi - l, cx - l / 2)), y: Math.max(0, Math.min(Hi - l, cy - l / 2)), l: l };
-  }
-  function componerAnuncio(base, d) {
-    return FUENTES.then(function () { return cargarImg(base); }).then(function (img) {
-      var W = 1080, c = document.createElement('canvas'); c.width = W; c.height = W; var g = c.getContext('2d');
-      var m = document.createElement('canvas'); m.width = W; m.height = W; var mg = m.getContext('2d'); mg.drawImage(img, 0, 0, W, W);
-      var fondo = g.createLinearGradient(0, 0, W, W); fondo.addColorStop(0, colorMedio(mg, 0, 0, 60, 60)); fondo.addColorStop(1, colorMedio(mg, W - 60, W - 60, 60, 60));
-      g.fillStyle = fondo; g.fillRect(0, 0, W, W);
-      // 1. Texto de arriba: tienda, titular, nombre y beneficios en una fila.
-      g.textBaseline = 'alphabetic';
-      g.fillStyle = 'rgba(232,241,247,.85)'; g.font = '600 30px ' + IN; g.fillText(d.tienda, 60, 84);
-      var titular = d.beneficios[0] || d.nombre, f = ajustar(g, titular, '700', SG, 80, 52, W - 120, 2);
-      g.fillStyle = '#FFFFFF'; f.ls.forEach(function (l, i) { g.fillText(l, 60, 162 + i * f.t * 1.05); });
-      var y = 162 + (f.ls.length - 1) * f.t * 1.05;
-      if (titular !== d.nombre) { var sn = ajustar(g, d.nombre, '500', IN, 34, 24, W - 120, 1); g.fillStyle = '#9FD8F5'; y += 52; g.fillText(sn.ls[0], 60, y); }
-      y += 34; g.font = '600 28px ' + IN; var x = 60;
-      d.beneficios.slice(1, 4).forEach(function (t) {
-        var w = g.measureText(t).width + 78; if (x + w > W - 60) { x = 60; y += 70; } if (w > W - 120) return;
-        g.fillStyle = 'rgba(255,255,255,.12)'; redondo(g, x, y, w, 56, 28); g.fill();
-        g.fillStyle = '#0EA5E9'; g.beginPath(); g.arc(x + 30, y + 28, 9, 0, 7); g.fill();
-        g.fillStyle = '#FFFFFF'; g.fillText(t, x + 52, y + 38); x += w + 14;
-      });
-      var arriba = y + 56 + 24;
-      // 2. Producto: la base completa, en el cuadro que queda abajo a la izquierda, con bordes que se funden.
-      var S = Math.min(W - arriba, 700), px = 0, py = W - S;
-      var cr = cajaProducto(mg, W);
-      var p = document.createElement('canvas'); p.width = S; p.height = S; var pg = p.getContext('2d'); pg.drawImage(m, cr.x, cr.y, cr.l, cr.l, 0, 0, S, S);
-      pg.globalCompositeOperation = 'destination-in';
-      var fa = pg.createLinearGradient(0, 0, 0, 90); fa.addColorStop(0, 'rgba(0,0,0,0)'); fa.addColorStop(1, 'rgba(0,0,0,1)'); pg.fillStyle = fa; pg.fillRect(0, 0, S, S);
-      pg.globalCompositeOperation = 'destination-in';
-      var fd = pg.createLinearGradient(S - 90, 0, S, 0); fd.addColorStop(0, 'rgba(0,0,0,1)'); fd.addColorStop(1, 'rgba(0,0,0,0)'); pg.fillStyle = fd; pg.fillRect(0, 0, S, S);
-      g.drawImage(p, px, py);
-      // 3. Columna derecha: confianza y precio, fuera del producto.
-      var cx = S + 10, cw = W - 50 - cx;
-      if (d.precio) {
-        var fp = ajustar(g, d.precio, '700', SG, 84, 44, cw - 48, 1), bh = d.antes ? 170 : 124, by = W - 60 - bh;
-        g.fillStyle = '#FFFFFF'; redondo(g, cx, by, cw, bh, 24); g.fill();
-        if (d.antes) { g.font = '500 36px ' + IN; tachado(g, d.antes, cx + 24, by + 54, '#7A8C99'); }
-        g.font = '700 ' + fp.t + 'px ' + SG; g.fillStyle = '#0B6FA4'; g.fillText(d.precio, cx + 24, by + bh - 30);
-        var yc = by - 34;
-      } else var yc = W - 70;
-      g.fillStyle = '#FFFFFF';
-      (d.extras || []).slice(0, 3).reverse().forEach(function (t) { var e = ajustar(g, '✓ ' + t, '600', IN, 28, 20, cw, 2); e.ls.slice().reverse().forEach(function (l) { g.fillText(l, cx, yc); yc -= e.t * 1.25; }); yc -= 10; });
-      return c;
-    });
-  }
-
-  function componerInfografia(base, d) {
-    return FUENTES.then(function () { return cargarImg(base); }).then(function (img) {
-      var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
-      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#0EA5E9'; g.fillRect(0, 0, W, 14);
-      // TOP-LEFT: título
-      var f = ajustar(g, d.nombre, '700', SG, 92, 56, W - 140, 3); g.fillStyle = '#1B4F72';
-      f.ls.forEach(function (l, i) { g.fillText(l, 70, 170 + i * f.t * 1.08); });
-      var yT = 170 + (f.ls.length - 1) * f.t * 1.08 + 40; g.fillStyle = '#0EA5E9'; g.fillRect(70, yT, 140, 8);
-      // RIGHT SIDE: producto, contenido sin recortar
-      // Recorte al producto y «multiplicar»: el casi-blanco de la IA se vuelve el blanco de la página, sin cuadro visible.
-      var m = document.createElement('canvas'); m.width = img.naturalWidth; m.height = img.naturalHeight; var mg = m.getContext('2d'); mg.drawImage(img, 0, 0);
-      var cr = cajaProducto(mg, m.width, m.height);
-      var bx = 430, by = yT + 60, bw = W - bx - 30, bh = 1060, k = Math.min(bw / cr.l, bh / cr.l), lado = cr.l * k;
-      g.globalCompositeOperation = 'multiply'; g.drawImage(m, cr.x, cr.y, cr.l, cr.l, bx + (bw - lado) / 2, by + (bh - lado) / 2, lado, lado); g.globalCompositeOperation = 'source-over';
-      // LEFT COLUMN: beneficios
-      var yb = by + 40;
-      d.beneficios.slice(0, 5).forEach(function (t, i) {
-        g.fillStyle = '#E6F4FB'; g.beginPath(); g.arc(110, yb, 40, 0, 7); g.fill();
-        g.fillStyle = '#0B6FA4'; g.font = '700 38px ' + SG; g.textAlign = 'center'; g.fillText(String(i + 1), 110, yb + 13); g.textAlign = 'left';
-        var l = ajustar(g, t, '600', IN, 38, 28, 290, 3); g.fillStyle = '#0F2233';
-        var y = yb - (l.ls.length - 1) * l.t * 0.6 + l.t * 0.35; l.ls.forEach(function (x, j) { g.fillText(x, 168, y + j * l.t * 1.2); });
-        yb += 200;
-      });
-      // BOTTOM: precio, franja de confianza y tienda
-      var yp = by + bh + 120;
-      if (d.precio) {
-        var x = 70; if (d.antes) { g.font = '500 50px ' + IN; x += tachado(g, d.antes, x, yp, '#8A9BA8') + 36; }
-        g.font = '700 120px ' + SG; g.fillStyle = '#0B6FA4'; g.fillText(d.precio, x, yp + 8);
-      }
-      var ex = (d.extras || []).slice(0, 3);
-      if (ex.length) { g.fillStyle = '#2196D0'; g.fillRect(0, H - 230, W, 110); g.fillStyle = '#FFFFFF'; var e = ajustar(g, ex.join('   ·   '), '600', IN, 36, 24, W - 100, 1); g.textAlign = 'center'; g.fillText(e.ls[0], W / 2, H - 162); g.textAlign = 'left'; }
-      g.fillStyle = '#1B4F72'; g.font = '600 34px ' + IN; g.textAlign = 'center'; g.fillText(d.tienda, W / 2, H - 60); g.textAlign = 'left';
-      return c;
-    });
-  }
-  if (LOCAL) window.__estudio = { componerAnuncio: componerAnuncio, componerInfografia: function (b, d) { return componerInfografia(b, d); } };
-  function subirFinal(trabajo, pieza, canvas) {
-    var data = canvas.toDataURL('image/jpeg', 0.92);
-    return api(API_E, '/api/estudio/final', { body: { trabajo: trabajo, pieza: pieza, imagen: data } }).then(function (r) { return { data: data, url: r.url }; });
-  }
-
-  // ---------- Studio ----------
-  $('s-ir').onclick = function () {
-    var b = this;
-    if (!fotos.s.length) return alerta('s-out', 'Suba por lo menos una foto del producto.', 'mal');
-    var piezas = []; if ($('s-ad').checked) piezas.push('anuncio'); if ($('s-info').checked) piezas.push('infografia');
-    if (est.saldos.studio < piezas.length) return sinSaldo('s-out');
-    b.disabled = true; trabajando('s-out', 'Creando sus imágenes. Tarda unos 30 segundos…');
-    api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: $('s-moneda').value, beneficios: $('s-benef').value, confianza: $('s-conf').value, piezas: piezas } })
-      .then(function (r) {
-        trabajando('s-out', 'Escribiendo el texto encima…');
-        var hechos = [];
-        if (r.bases.anuncio) hechos.push(componerAnuncio(r.bases.anuncio, r.datos).then(function (c) { return subirFinal(r.trabajo, 'anuncio', c); }).then(function (x) { return figura(x.url, 'anuncio'); }));
-        if (r.bases.infografia) hechos.push(componerInfografia(r.bases.infografia, r.datos).then(function (c) { return subirFinal(r.trabajo, 'infografia', c); }).then(function (x) { return figura(x.url, 'infografía'); }));
-        return Promise.all(hechos).then(function (figs) {
-          $('s-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') + (r.devueltos ? '<p class="aviso">Una imagen no salió y le devolvimos ese crédito.</p>' : '') +
-            '<div class="res">' + figs.join('') + '</div>';
-          return refrescar();
-        });
-      }).catch(function (e) { fallo('s-out', e); }).then(function () { b.disabled = false; });
-  };
-
-  // ---------- Launcher ----------
-  function pintarShop() {
-    var s = est.shopify;
-    $('l-shop').innerHTML = s
-      ? '<p class="aviso ok">Conectado a ' + esc(s.nombre) + ' · ' + esc(s.dominio) + '. Los productos entran como borrador. <a href="#" id="l-quitar">Desconectar</a></p>'
-      : '<details><summary>Conectar su Shopify, opcional</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">' +
-        '<p class="fino">Sin conectar, le damos un archivo para importar en Shopify, en Productos, Importar. Para que entre solo: en Shopify vaya a Configuración, Apps, Desarrollar apps, cree una app con permiso write_products, instálela y copie el token de Admin API, que empieza con shpat_.</p>' +
-        '<div class="fila"><label>Dirección de Shopify<input id="l-dom" placeholder="mitienda.myshopify.com"></label><label>Token de Admin API<input id="l-tok" type="password" autocomplete="off" placeholder="shpat_…"></label></div>' +
-        '<button class="btn sec" id="l-con" style="align-self:flex-start">Conectar</button><div id="l-con-out"></div></div></details>';
-    var c = $('l-con');
-    if (c) c.onclick = function () {
-      c.disabled = true;
-      api(API_E, '/api/estudio/shopify', { body: { dominio: $('l-dom').value, token: $('l-tok').value } }).then(refrescar)
-        .catch(function (e) { alerta('l-con-out', e.message, 'mal'); }).then(function () { c.disabled = false; });
-    };
-    var x = $('l-quitar');
-    if (x) x.onclick = function (ev) { ev.preventDefault(); api(API_E, '/api/estudio/shopify/quitar', { body: {} }).then(refrescar); };
-  }
-  $('l-ir').onclick = function () {
-    var b = this;
-    if (!$('l-url').value.trim() && !fotos.l.length) return alerta('l-out', 'Pegue el enlace del proveedor o suba fotos.', 'mal');
-    if (est.saldos.launcher < 1) return sinSaldo('l-out');
-    b.disabled = true; trabajando('l-out', 'Leyendo el proveedor, revisando fotos, escribiendo la ficha y creando el anuncio. Tarda menos de un minuto…');
-    api(API_E, '/api/estudio/launcher', { body: { url: $('l-url').value.trim() || undefined, fotos: fotos.l.map(function (x) { return x.data; }), nombre: $('l-nombre').value, costo: $('l-costo').value, moneda: $('l-moneda').value } })
-      .then(function (r) {
-        trabajando('l-out', 'Escribiendo el anuncio y subiendo a Shopify…');
-        return componerAnuncio(r.bases.anuncio, r.datos).then(function (c) {
-          return api(API_E, '/api/estudio/launcher/publicar', { body: { trabajo: r.trabajo, anuncio: c.toDataURL('image/jpeg', 0.92) } });
-        }).then(function (p) {
-          var f = r.ficha;
-          $('l-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') +
-            (p.shopify && p.shopify.admin ? '<p class="aviso ok">Listo en su Shopify como borrador. <a href="' + esc(p.shopify.admin) + '" target="_blank" rel="noopener">Abrirlo y publicarlo</a></p>'
-              : p.shopify && p.shopify.en_cola ? '<p class="aviso">' + esc(p.shopify.error) + '</p>'
-              : p.shopify && p.shopify.error ? '<p class="aviso mal">' + esc(p.shopify.error) + '</p>' : '') +
-            '<div class="ficha"><h3>' + esc(f.titulo) + '</h3>' +
-            (f.precio ? '<p><b>Precio sugerido: ' + plata(f.precio, f.moneda) + '</b> · antes ' + plata(f.antes, f.moneda) + '</p>' : '<p class="fino">Ponga su costo para sugerirle precio.</p>') +
-            '<div>' + f.descripcion_html + '</div><p class="fino">' + esc(f.tipo) + ' · ' + esc(f.tags.join(', ')) + '</p></div>' +
-            '<div class="res">' + p.fotos.map(function (u, i) { return figura(u, i ? 'foto ' + i : 'anuncio'); }).join('') + '</div>' +
-            '<a class="btn sec" href="' + esc(p.csv) + '?d=1" style="align-self:flex-start">Descargar archivo para Shopify</a>';
-          return refrescar();
-        });
-      }).catch(function (e) { fallo('l-out', e); if (e.datos && e.datos.pedir_fotos) $('l-fotos').parentNode.scrollIntoView({ behavior: 'smooth' }); })
-      .then(function () { b.disabled = false; });
-  };
-
-  // ---------- Showcase ----------
-  function pintarPaginas() {
-    var ps = est.paginas || [];
-    $('w-lista').innerHTML = ps.length ? '<h3 style="margin-top:8px">Sus páginas</h3>' + ps.map(function (p) {
-      return '<p><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.titulo) + '</a> <span class="fino">· ' + p.visitas + ' visitas · ' + p.clics + ' clics en comprar</span></p>';
-    }).join('') : '';
-  }
-  $('w-ir').onclick = function () {
-    var b = this;
-    if (fotos.w.length < 2) return alerta('w-out', 'Suba por lo menos 2 fotos reales.', 'mal');
-    if (est.saldos.showcase < 1) return sinSaldo('w-out');
-    b.disabled = true; trabajando('w-out', 'Revisando fotos y escribiendo su página…');
-    api(API_E, '/api/estudio/showcase', { body: { fotos: fotos.w.map(function (x) { return x.data; }), nombre: $('w-nombre').value, precio: $('w-precio').value, antes: $('w-antes').value, moneda: $('w-moneda').value, descripcion: $('w-desc').value, whatsapp: $('w-wa').value || undefined, enlace: $('w-link').value || undefined, envio: $('w-envio').value, pago: $('w-pago').value, garantia: $('w-gar').value } })
-      .then(function (r) {
-        $('w-out').innerHTML = '<p class="aviso ok">Su página está lista: <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.url) + '</a></p>' +
-          (r.descartadas ? '<p class="aviso">' + r.descartadas + ' foto(s) traían precios o texto ajeno y no se usaron.</p>' : '') +
-          '<button class="btn sec" id="w-copiar">Copiar enlace</button>';
-        $('w-copiar').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(r.url); this.textContent = 'Copiado'; };
-        return refrescar();
-      }).catch(function (e) { fallo('w-out', e); }).then(function () { b.disabled = false; });
-  };
-
-  // ---------- Retouch: la cara ORIGINAL se pega encima del retoque ----------
-  var detector = null;
-  function cargarDetector() {
-    if (detector) return Promise.resolve(detector);
-    return import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs').then(function (v) {
-      return v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm').then(function (fs) {
-        return v.FaceDetector.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite' }, runningMode: 'IMAGE', minDetectionConfidence: 0.5 });
-      });
-    }).then(function (d) { detector = d; return d; });
-  }
-  function cargarImg(src) { return new Promise(function (ok, mal) { var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = mal; i.src = src; }); }
-  function caras(img) { return cargarDetector().then(function (d) { return d.detect(img).detections.map(function (x) { return x.boundingBox; }).sort(function (a, b) { return a.originX - b.originX; }); }); }
-  function stats(px, m) { var s = [0, 0, 0], s2 = [0, 0, 0], n = 0; for (var i = 0; i < px.length; i += 4) { if (m && m[i >> 2] < 0.5) continue; for (var c = 0; c < 3; c++) { s[c] += px[i + c]; s2[c] += px[i + c] * px[i + c]; } n++; } return [0, 1, 2].map(function (c) { var mu = s[c] / Math.max(1, n); return { mu: mu, sd: Math.sqrt(Math.max(1, s2[c] / Math.max(1, n) - mu * mu)) }; }); }
-  // Pega cada cara del original en la caja de la misma cara del retoque, con borde suave y el color del retoque (luz nueva, rasgos originales).
-  function pegarCaras(orig, ret) {
-    return Promise.all([caras(orig), caras(ret)]).then(function (cs) {
-      var co = cs[0], cr = cs[1];
-      var c = document.createElement('canvas'); c.width = ret.naturalWidth; c.height = ret.naturalHeight;
-      var g = c.getContext('2d'); g.drawImage(ret, 0, 0);
-      if (!co.length || co.length !== cr.length) return { canvas: c, pegadas: 0, caras_original: co.length, caras_retoque: cr.length };
-      co.forEach(function (bo, i) {
-        var br = cr[i], k = 1.45;
-        var ow = bo.width * k, oh = bo.height * k * 1.15, ox = bo.originX + bo.width / 2 - ow / 2, oy = bo.originY + bo.height / 2 - oh / 2 - bo.height * 0.05;
-        var rw = br.width * k, rh = br.height * k * 1.15, rx = br.originX + br.width / 2 - rw / 2, ry = br.originY + br.height / 2 - rh / 2 - br.height * 0.05;
-        var W = Math.max(8, Math.round(rw)), H = Math.max(8, Math.round(rh));
-        var p = document.createElement('canvas'); p.width = W; p.height = H; var pg = p.getContext('2d');
-        pg.drawImage(orig, ox, oy, ow, oh, 0, 0, W, H);
-        var pd = pg.getImageData(0, 0, W, H), rd = g.getImageData(Math.round(rx), Math.round(ry), W, H);
-        var mask = new Float32Array(W * H);
-        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (H / 2), r = Math.sqrt(dx * dx + dy * dy); mask[y * W + x] = r < 0.72 ? 1 : r > 1 ? 0 : (1 - r) / 0.28; }
-        var sp = stats(pd.data, mask), sr = stats(rd.data, mask);
-        for (var j = 0; j < pd.data.length; j += 4) {
-          var a = mask[j >> 2]; if (!a) { pd.data[j + 3] = 0; continue; }
-          for (var ch = 0; ch < 3; ch++) { var ratio = Math.min(1.25, Math.max(0.8, sr[ch].sd / sp[ch].sd)); pd.data[j + ch] = Math.max(0, Math.min(255, (pd.data[j + ch] - sp[ch].mu) * ratio + sr[ch].mu)); }
-          pd.data[j + 3] = Math.round(255 * a);
-        }
-        pg.putImageData(pd, 0, 0); g.drawImage(p, Math.round(rx), Math.round(ry));
-      });
-      return { canvas: c, pegadas: co.length };
-    });
-  }
-  $('r-ir').onclick = function () {
-    var b = this, f = fotos.r[0];
-    if (!f) return alerta('r-out', 'Suba una foto.', 'mal');
-    if (est.saldos.retouch < 1) return sinSaldo('r-out');
-    var arr = [].map.call(document.querySelectorAll('#r-arr input:checked'), function (x) { return x.value; });
-    b.disabled = true; trabajando('r-out', 'Retocando su foto. Tarda unos 20 segundos…');
-    api(API_E, '/api/estudio/retouch', { body: { foto: f.data, ancho: f.w, alto: f.h, arreglos: arr, nota: $('r-nota').value } })
-      .then(function (r) {
-        trabajando('r-out', 'Poniendo su cara original…');
-        return Promise.all([cargarImg(f.data), cargarImg(r.retoque)]).then(function (ims) {
-          return pegarCaras(ims[0], ims[1]).catch(function () { return null; }).then(function (p) {
-            var final = p ? p.canvas.toDataURL('image/jpeg', 0.92) : r.retoque;
-            var nota = !p ? 'No pudimos cargar el detector de caras. Revise la foto antes de usarla.'
-              : p.pegadas ? 'Su cara original quedó puesta encima del retoque.'
-              : 'No encontramos caras para pegar. Revise la foto antes de usarla.';
-            $('r-out').innerHTML = '<p class="aviso ' + (p && p.pegadas ? 'ok' : '') + '">' + nota + '</p>' +
-              '<div class="comparar"><img src="' + final + '" alt="Retoque"><img class="antes" src="' + f.data + '" alt="Original"><input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después"></div>' +
-              '<p class="fino">Mueva la barra: a la izquierda el original, a la derecha el retoque.</p>' +
-              '<a class="btn" download="retoque.jpg" href="' + final + '" style="align-self:flex-start">Descargar foto</a>';
-            var rg = $('r-out').querySelector('input[type=range]'), an = $('r-out').querySelector('.antes');
-            rg.oninput = function () { an.style.clipPath = 'inset(0 ' + (100 - rg.value) + '% 0 0)'; };
-          });
-        }).then(refrescar);
-      }).catch(function (e) { fallo('r-out', e); }).then(function () { b.disabled = false; });
-  };
-
-  function pintarHistorial() {
-    var ts = (est.trabajos || []).filter(function (t) { return t.producto === actual && t.salida && actual !== 'showcase'; }).slice(0, 6);
-    $('historial-caja').hidden = !ts.length;
-    $('historial').innerHTML = ts.map(function (t) {
-      var s = t.salida, fi = s.finales || {}, u = fi.anuncio || fi.infografia || s.retoque;
-      return u ? '<figure><img src="' + esc(u) + '" alt="" loading="lazy"><span class="fino">' + esc(new Date(t.creado).toLocaleString('es-CR')) + '</span></figure>' : '';
-    }).join('');
-  }
-
-  // ---------- arranque ----------
-  if (q.get('compra') === 'ok') alerta('aviso-compra', 'Pago recibido. Ya puede usar sus créditos.', 'ok');
-  if (q.get('compra') === 'pendiente') alerta('aviso-compra', 'Todavía no vemos el pago. Si ya pagó, en unos minutos se suma solo.');
-  $('app').hidden = false;
-  elegir(['studio', 'launcher', 'showcase', 'retouch'].indexOf(q.get('p')) >= 0 ? q.get('p') : 'studio');
-  fetch(API_C + '/api/creditos/catalogo').then(function (r) { return r.json(); }).then(function (c) { cat = c; if (est) pintarSaldo(); }).catch(function () {});
-  refrescar().catch(function (e) { if (e.message !== 'sesion') alerta('aviso-compra', e.message, 'mal'); });
-})();
-</script>
+<script src="piezas.js?v=2"></script>
+<script src="caras.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>
