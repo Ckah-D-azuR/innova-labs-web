@@ -75,9 +75,9 @@
     const num = 'IL-' + r.id.replace(/^inv_/, '').slice(-10).replace(/_/g, '-').toUpperCase();
     const pagado = r.estado === 'pagado';
     return pdf([
-      { x: 'Innova Labs', n: 1, t: 22, alto: 22 }, { x: 'labs.innovazone.shop', gris: 1, t: 10, alto: 30 },
+      { x: 'Innova Labs', n: 1, t: 22, alto: 22 }, { x: 'InnovaZone S.R.L., cédula jurídica 3-102-942590', gris: 1, t: 10, alto: 15 }, { x: 'labs.innovazone.shop', gris: 1, t: 10, alto: 30 },
       { x: pagado ? 'Recibo de pago' : 'Cobro pendiente', n: 1, t: 15, alto: 26 }, { raya: 1 },
-      { x: 'Número', d: num }, { x: 'Fecha', d: fecha(r.fecha, { month: 'long' }) }, { x: 'Estado', d: pagado ? 'Pagado' : 'Pendiente de pago' }, { raya: 1 },
+      { x: 'Número', d: num }, { x: 'Fecha', d: fecha(r.fecha, { month: 'long' }) }, { x: 'Estado', d: pagado ? 'Pagado' : 'Pendiente de pago' }, { x: 'Forma de pago', d: 'Tarjeta, por ONVO Pay' }, { raya: 1 },
       { x: 'Cliente', d: d.cliente.nombre }, ...(d.cliente.identificacion ? [{ x: 'Identificación', d: d.cliente.identificacion }] : []),
       { x: 'Correo', d: d.cliente.correo }, ...(d.cliente.direccion ? [{ x: 'Dirección', d: d.cliente.direccion.slice(0, 46) }] : []), { raya: 1 },
       { x: 'Concepto', n: 1, d: 'Monto', col: 440 }, { x: r.concepto.slice(0, 62), d: plata(r.monto, r.moneda), col: 440 }, { raya: 1 },
@@ -123,7 +123,7 @@
   const PERIODOS = [['7d', '7 días'], ['30d', '30 días'], ['90d', '90 días'], ['mes', 'Este mes'], ['mes_pasado', 'Mes pasado']];
   const METRICAS = [
     ['monto', 'Monto en pedidos', 1, 'Total de los pedidos que tomaron Closer y Concierge.'],
-    ['recuperado', 'Plata recuperada', 1, 'Pedidos que entraron después de un seguimiento o una recompra de Closer, dentro de 30 días.'],
+    ['recuperado', 'Plata recuperada', 1, 'Pedidos que entraron en los 7 días siguientes a un seguimiento o una recompra de Closer.'],
     ['cobrado', 'Pagos confirmados', 1, 'Comprobantes confirmados por Conciliador y cuotas pagadas en Paylink.'],
     ['chats', 'Chats atendidos', 0, 'Personas distintas que le escribieron a Closer.'],
     ['pedidos', 'Pedidos', 0, 'Pedidos tomados por Closer y Concierge.'],
@@ -172,6 +172,7 @@
         <div class="fila"><div><h2 id="g-t"></h2><p class="fino" id="g-nota" style="margin-top:2px"></p></div><div class="fila" style="gap:8px"><button class="btn sec chico" id="g-tabla">Ver tabla</button><button class="btn sec chico" id="g-csv">Descargar CSV</button></div></div>
         <div class="grafico" id="g"></div><div class="tabla" id="g-t2" hidden></div>
         ${d.notas.sin_monto && metrica !== 'chats' ? `<p class="fino">${d.notas.sin_monto} ${d.notas.sin_monto === 1 ? 'pedido no trae' : 'pedidos no traen'} total escrito: se cuentan como pedido, no como monto.</p>` : ''}
+        ${d.notas.otra_moneda && metrica !== 'chats' ? `<p class="fino">${d.notas.otra_moneda} ${d.notas.otra_moneda === 1 ? 'pedido está' : 'pedidos están'} en otra moneda y no se suman al monto.</p>` : ''}
         ${!hayDatos ? `<p class="muted">Todavía no hay actividad en este período.${d.closer && !con.has('whatsapp') ? ' <a href="#whatsapp">Conecte su WhatsApp</a> y aquí aparece cada día.' : ''}</p>` : ''}
       </section>
       <div class="dos">
@@ -213,7 +214,7 @@
     const botones = (p) => {
       if (p.estado === 'pronto') return p.tiene && !p.incluido && esDueno() ? `<button class="btn peligro chico" data-quitar="${p.clave}">Cancelar</button>` : '';
       if (p.estado === 'cotiza') return `<a class="btn sec chico" href="${p.configurar}">Cotizar</a>`;
-      if (p.tipo === 'creditos') return `${p.tiene ? `<a class="btn chico" href="${p.configurar}">Abrir</a>` : ''}${esDueno() ? `<a class="btn ${p.tiene ? 'sec' : ''} chico" href="#billetera/creditos/${p.clave}">Comprar créditos</a>` : ''}`;
+      if (p.tipo === 'creditos') return !esDueno() ? '' : `${p.tiene ? `<a class="btn chico" href="${p.configurar}">Abrir</a>` : ''}${esDueno() ? `<a class="btn ${p.tiene ? 'sec' : ''} chico" href="#billetera/creditos/${p.clave}">Comprar créditos</a>` : ''}`;
       if (!p.tiene) return !esDueno() ? '' : p.clave === 'closer' ? '<button class="btn wa chico" data-gratis>Activar gratis</button><a class="btn sec chico" href="#plan">Ver planes</a>' : `<a class="btn chico" href="#plan/${p.clave}">Activar</a>`;
       if (!esDueno()) return '';
       const conf = p.configurar ? `<a class="btn chico" href="${p.estado === 'conexion' && p.clave === 'closer' ? '#whatsapp' : p.estado === 'cobro' ? '#plan' : p.configurar}">${p.estado === 'conexion' ? 'Conectar' : p.estado === 'cobro' ? 'Cambiar tarjeta' : 'Configurar'}</a>` : '';
@@ -249,6 +250,8 @@
   }
 
   // ================= BILLETERA =================
+  const llaves = new Map(); // una llave por cosa que se compra: si la red falla, el reintento no cobra de nuevo
+  const llaveDe = (k) => { if (!llaves.has(k)) llaves.set(k, idem()); return llaves.get(k); };
   async function pagarSaldo(pagar, alTerminar) {
     await C.sdkOnvo();
     const caja = $('caja-saldo'); caja.hidden = false; caja.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -289,20 +292,22 @@
         <div class="segmento" role="group" aria-label="Moneda"><button data-mon="CRC" aria-pressed="${moneda === 'CRC'}">Colones</button><button data-mon="USD" aria-pressed="${moneda === 'USD'}">Dólares</button></div></div>
       <section class="tarjeta saldo-hero"><p class="fino">Saldo disponible</p><p class="grande" id="saldo-num">${esc(plata(d.saldos[moneda], moneda))}</p>
         <p class="fino">${d.saldos[otra] ? `Además tiene ${esc(plata(d.saldos[otra], otra))}. ` : ''}${d.supply.saldo ? `${esc(plata(d.supply.saldo, 'CRC'))} ya apartados en Supply.` : ''}</p>
-        ${d.supply.falta ? `<p class="aviso-prueba">Sus pedidos de Supply esperan ${esc(plata(d.supply.falta, 'CRC'))} más.</p>` : ''}</section>
+        ${d.supply.falta ? `<p class="aviso-prueba">Sus pedidos de Supply esperan ${esc(plata(d.supply.falta, 'CRC'))} más.</p>` : ''}
+        ${d.supply.saldo > 0 && !d.supply.falta ? '<button class="btn sec chico" id="devolver" style="align-self:flex-start">Devolver lo de Supply a la billetera</button>' : ''}</section>
+      <div class="segmento pestanas" role="group" aria-label="Partes de la billetera"><button data-tab="recargar">Recargar</button><button data-tab="usar">Usar saldo</button><button data-tab="tarjetas">Tarjetas</button><button data-tab="movs">Movimientos</button></div>
       ${d.pendientes.filter((p) => p.estado === 'pendiente').map((p) => `<div class="alerta info"><span class="ico">…</span><div class="txt"><b>Recarga de ${esc(plata(p.monto, p.moneda))} sin confirmar</b><span class="fino muted">Si ya salió de su tarjeta, se suma sola. Si cerró el pago, no se le cobra.</span></div><button class="btn sec chico" data-revisar="${esc(p.pi || '')}">Revisar</button></div>`).join('')}
 
       <section class="tarjeta" id="caja-saldo" hidden><h2 id="saldo-titulo"></h2><p class="fino">La tarjeta la captura ONVO Pay. Innova Labs nunca la ve.</p><div id="sdk-saldo"></div><p class="error" id="e-saldo" role="alert"></p>
         <div class="fila"><button class="btn" id="saldo-pagar">Pagar</button><button class="btn sec" id="saldo-cerrar">Cerrar</button></div></section>
 
-      <section class="tarjeta"><h2>Recargar</h2>
+      <section class="tarjeta" data-en="recargar"><h2>Recargar</h2>
         <div class="opciones-monto" role="group" aria-label="Montos sugeridos">${d.limites[moneda].sugeridos.map((s) => `<button data-monto="${s}" aria-pressed="${s === monto}">${esc(plata(s, moneda))}</button>`).join('')}</div>
         <div class="formulario dos-col"><label class="c">Otro monto<input id="r-monto" inputmode="numeric" placeholder="Entre ${esc(plata(d.limites[moneda].min, moneda))} y ${esc(plata(d.limites[moneda].max, moneda))}" value="${sugerido || ''}"></label>
           <label class="c">Con qué tarjeta<select id="r-tarjeta">${tarjetaOp(d.tarjetas[0]?.id)}<option value="">${d.tarjetas.length ? 'Otra tarjeta' : 'Escribir la tarjeta'}</option></select></label></div>
         ${!d.tarjetas_ok ? '<p class="fino">No pudimos leer sus tarjetas guardadas. Puede pagar escribiéndola.</p>' : ''}
         <p class="error" id="e-recarga" role="alert"></p><button class="btn ancho" id="recargar">Recargar ${esc(plata(monto, moneda))}</button></section>
 
-      <section class="tarjeta" id="s-auto"><h2>Recarga automática</h2>
+      <section class="tarjeta" id="s-auto" data-en="recargar"><h2>Recarga automática</h2>
         <p class="muted">Cuando el saldo baje del tope que usted diga, recargamos solos. Como mucho 3 veces al día; si el banco rechaza 2 veces, se apaga.</p>
         ${d.tarjetas.length ? `<label class="interruptor"><span>Recargar automáticamente en ${moneda === 'CRC' ? 'colones' : 'dólares'}</span><input type="checkbox" id="a-on" ${auto(moneda)?.activa ? 'checked' : ''}></label>
         <div id="a-campos" ${auto(moneda)?.activa ? '' : 'hidden'} class="formulario dos-col">
@@ -314,17 +319,21 @@
         : '<p class="fino">Primero haga una recarga con tarjeta: así queda guardada en ONVO y la puede elegir aquí.</p>'}
         ${auto(moneda)?.error ? `<p class="error">${esc(auto(moneda).error)}</p>` : ''}<p class="error" id="e-auto" role="alert"></p></section>
 
-      <section class="tarjeta" id="s-chats"><h2>Usar el saldo</h2>
-        ${d.closer ? `<h3>Chats extra para este mes</h3><div class="opciones-monto tres-col">${[[100, 4, 1900], [500, 15, 6900], [1000, 25, 11900]].map(([n, u, c]) => `<button data-chats="${n}" data-precio="${moneda === 'CRC' ? c : u}">+${miles(n)} chats<br><span class="fino">${esc(plata(moneda === 'CRC' ? c : u, moneda))}</span></button>`).join('')}</div>
+      <section class="tarjeta" id="s-chats" data-en="usar"><h2>Usar el saldo</h2>
+        ${d.closer ? `<h3>Chats extra para este mes</h3><div class="opciones-monto tres-col">${d.paquetes.map((q) => `<button data-chats="${q.chats}" data-precio="${moneda === 'CRC' ? q.crc : q.usd}">+${miles(q.chats)} chats<br><span class="fino">${esc(plata(moneda === 'CRC' ? q.crc : q.usd, moneda))}</span></button>`).join('')}</div>
         <label class="c">Cuando Closer llegue al tope, comprar solo<select id="u-chats"><option value="0">No comprar, avisarme</option>${[100, 500, 1000].map((n) => `<option value="${n}" ${d.chats_auto === n ? 'selected' : ''}>+${miles(n)} chats, máximo 3 veces al mes</option>`).join('')}</select></label>` : '<p class="muted">Los chats extra son de <a href="#productos">Closer</a>.</p>'}
         <label class="interruptor"><span>Pagar mis pedidos de Supply con el saldo en colones</span><input type="checkbox" id="u-supply" ${d.supply_auto ? 'checked' : ''}></label>
         <p class="error" id="e-uso" role="alert"></p></section>
 
-      ${cat?.a_la_venta ? `<section class="tarjeta" id="s-creditos"><h2>Créditos de Estudio</h2><p class="muted">Se pagan una vez y no vencen cada mes.</p>
+      ${cat?.a_la_venta ? `<section class="tarjeta" id="s-creditos" data-en="usar"><h2>Créditos de Estudio</h2><p class="muted">Se pagan una vez y no vencen cada mes.</p>
         ${cat.productos.map((p) => `<div class="renglon" data-cred="${p.clave}" style="flex-wrap:wrap"><div class="txt"><b>${esc(p.nombre)}</b><span>${esc(p.unidad)}</span></div><div class="fila" style="gap:8px">${p.paquetes.map((q) => `<button class="btn sec chico" data-comprar="${p.clave}" data-n="${q.creditos}" data-precio="${moneda === 'CRC' ? q.crc : q.usd}">${q.creditos} por ${esc(plata(moneda === 'CRC' ? q.crc : q.usd, moneda))}</button>`).join('')}</div></div>`).join('')}
         <p class="error" id="e-cred" role="alert"></p></section>` : ''}
 
-      <section class="tarjeta"><div class="fila"><h2>Movimientos</h2><div class="fila" style="gap:8px"><div class="segmento" role="group" aria-label="Ver"><button data-mv="" aria-pressed="true">Todo</button><button data-mv="mas" aria-pressed="false">Entradas</button><button data-mv="menos" aria-pressed="false">Salidas</button></div>${d.movimientos.length ? '<button class="btn sec chico" id="mv-csv">CSV</button>' : ''}</div></div>
+      <section class="tarjeta" data-en="tarjetas"><h2>Tarjetas guardadas</h2><p class="fino">Las guarda ONVO Pay. Aquí solo vemos los últimos 4 números.</p>
+        ${d.tarjetas.length ? d.tarjetas.map((t) => `<div class="renglon"><div class="txt"><b>${esc(t.marca)} •••• ${esc(t.ultimos4)}</b><span>Vence ${esc(t.vence)}</span></div><button class="btn peligro chico" data-quitar-tj="${esc(t.id)}">Quitar</button></div>`).join('') : '<p class="muted">Todavía no hay tarjetas. Se guarda sola con su primera recarga.</p>'}
+        <p class="error" id="e-tj" role="alert"></p></section>
+
+      <section class="tarjeta" data-en="movs"><div class="fila"><h2>Movimientos</h2><div class="fila" style="gap:8px"><div class="segmento" role="group" aria-label="Ver"><button data-mv="" aria-pressed="true">Todo</button><button data-mv="mas" aria-pressed="false">Entradas</button><button data-mv="menos" aria-pressed="false">Salidas</button></div>${d.movimientos.length ? '<button class="btn sec chico" id="mv-csv">CSV</button>' : ''}</div></div>
         <div id="movs"></div></section>`);
 
     const movs = (f) => {
@@ -332,6 +341,17 @@
       $('movs').innerHTML = l.length ? l.map((m) => `<div class="renglon"><div class="txt"><b>${esc(m.descripcion)}</b><span>${esc(fecha(m.creado, { hour: 'numeric', minute: '2-digit' }))}</span></div><span class="monto ${m.monto > 0 ? 'mas' : ''}">${m.monto > 0 ? '+' : ''}${esc(plata(m.monto, m.moneda))}</span></div>`).join('') : '<p class="muted">Todavía no hay movimientos.</p>';
     };
     movs('');
+    const tab = (k) => { C.vista.querySelectorAll('[data-en]').forEach((x) => { x.hidden = x.dataset.en !== k; }); C.vista.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.tab === k)); };
+    tab(parte === 'chats' || parte === 'creditos' || parte === 'usar' ? 'usar' : parte === 'tarjetas' || parte === 'movs' ? parte : 'recargar');
+    C.vista.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => tab(b.dataset.tab));
+    if ($('devolver')) $('devolver').onclick = async () => {
+      if (!(await C.confirmar('Devolver a la billetera', `${plata(d.supply.saldo, 'CRC')} salen de Supply y quedan en su saldo en colones.`, 'Devolver'))) return;
+      correr($('devolver'), 'e-recarga', async () => { await api('billetera/supply/devolver', { body: { idem: llaveDe('devolver' + d.supply.saldo + C.yo().id) } }); llaves.clear(); toast('Listo'); await billetera(''); });
+    };
+    C.vista.querySelectorAll('[data-quitar-tj]').forEach((b) => b.onclick = async () => {
+      if (!(await C.confirmar('Quitar tarjeta', 'Deja de estar guardada. Si la usaba la recarga automática, se apaga.', 'Quitar'))) return;
+      correr(b, 'e-tj', async () => { await api('billetera/tarjeta/quitar', { body: { tarjeta: b.dataset.quitarTj } }); toast('Tarjeta quitada'); await billetera('tarjetas'); });
+    });
     C.vista.querySelectorAll('[data-mv]').forEach((b) => b.onclick = () => { C.vista.querySelectorAll('[data-mv]').forEach((o) => o.setAttribute('aria-pressed', o === b)); movs(b.dataset.mv); });
     if ($('mv-csv')) $('mv-csv').onclick = () => descargar('movimientos-innova-labs.csv', csv([['Fecha', 'Detalle', 'Monto', 'Moneda'], ...d.movimientos.map((m) => [m.creado, m.descripcion, m.monto, m.moneda])]), 'text/csv;charset=utf-8');
     C.vista.querySelectorAll('[data-mon]').forEach((b) => b.onclick = () => { poner('labs_moneda', b.dataset.mon); billetera(''); });
@@ -360,19 +380,23 @@
         $('a-campos').hidden = !$('a-on').checked;
         if (!$('a-on').checked && auto(moneda)?.activa) { try { await api('billetera/auto', { method: 'PUT', body: { moneda, activa: false } }); toast('Recarga automática apagada'); billetera(''); } catch (e) { $('e-auto').textContent = e.message; $('a-on').checked = true; } }
       };
-      $('a-guardar').onclick = () => correr($('a-guardar'), 'e-auto', async () => {
+      $('a-guardar').onclick = async () => {
+        const um = Number($('a-umbral').value.replace(/\D/g, '')), mo = Number($('a-monto').value.replace(/\D/g, ''));
+        if ($('a-ok').checked && mo >= um && d.saldos[moneda] < um && !(await C.confirmar('Se cobra ahora', `Su saldo ya está por debajo de ${plata(um, moneda)}: al guardar se cobran ${plata(mo, moneda)} a su tarjeta.`, 'Guardar y cobrar'))) return;
+        correr($('a-guardar'), 'e-auto', async () => {
         await api('billetera/auto', { method: 'PUT', body: { moneda, activa: true, autorizo: $('a-ok').checked, umbral: Number($('a-umbral').value.replace(/\D/g, '')), monto: Number($('a-monto').value.replace(/\D/g, '')), tarjeta: $('a-tarjeta').value } });
-        toast('Recarga automática guardada'); await billetera('');
-      });
+        toast('Recarga automática guardada'); await billetera('auto');
+        });
+      };
     }
     const comprar = (b, cuerpo, que) => async () => {
       const precio = +b.dataset.precio;
-      if (d.saldos[moneda] < precio) { toast(`Le faltan ${plata(precio - d.saldos[moneda], moneda)}. Recargue primero.`); $('r-monto').value = Math.max(d.limites[moneda].min, Math.ceil(precio - d.saldos[moneda])); $('r-monto').oninput(); $('r-monto').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (d.saldos[moneda] < precio) { tab('recargar'); toast(`Le faltan ${plata(precio - d.saldos[moneda], moneda)}. Recargue primero.`); $('r-monto').value = Math.max(d.limites[moneda].min, Math.ceil(precio - d.saldos[moneda])); $('r-monto').oninput(); $('r-monto').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (!(await C.confirmar(que, `Se descuentan ${plata(precio, moneda)} de su saldo.`, 'Comprar'))) return;
-      const k = idem();
+      const cosa = [C.yo().id, moneda, JSON.stringify(cuerpo)].join('|');
       const html = b.innerHTML; b.disabled = true;
-      try { await api('billetera/comprar', { body: { ...cuerpo, moneda, idem: k } }); toast('Listo, comprado'); await billetera(''); }
-      catch (e) { toast(e.message); b.disabled = false; b.innerHTML = html; }
+      try { await api('billetera/comprar', { body: { ...cuerpo, moneda, idem: llaveDe(cosa) } }); llaves.delete(cosa); toast('Listo, comprado'); await billetera('usar'); }
+      catch (e) { if (/no alcanza/i.test(e.message)) llaves.delete(cosa); toast(e.message); b.disabled = false; b.innerHTML = html; }
     };
     C.vista.querySelectorAll('[data-chats]').forEach((b) => b.onclick = comprar(b, { tipo: 'chats', chats: +b.dataset.chats }, `Comprar ${miles(+b.dataset.chats)} chats`));
     C.vista.querySelectorAll('[data-comprar]').forEach((b) => b.onclick = comprar(b, { tipo: 'creditos', producto: b.dataset.comprar, creditos: +b.dataset.n }, `Comprar ${b.dataset.n} créditos`));
@@ -410,7 +434,7 @@
     pintar(esqueleto());
     const d = await api('recibos');
     if (!sigue('facturas')) return;
-    const TIPOS = [['', 'Todos'], ['suscripcion', 'Suscripción'], ['saldo', 'Saldo'], ['chats', 'Chats'], ['creditos', 'Créditos']];
+    const TIPOS = [['', 'Todos'], ['suscripcion', 'Suscripción'], ['saldo', 'Saldo'], ['chats', 'Chats'], ['creditos', 'Créditos'], ['supply', 'Supply']];
     const bajar = (r) => descargar(`recibo-innova-labs-${String(r.fecha).slice(0, 10)}.pdf`, reciboPdf(r, d), 'application/pdf');
     pintar(`${prueba(d.modo_prueba)}
       <div class="titulo"><div><h1>Recibos</h1><p class="muted">Cada cobro, con su recibo en PDF.</p></div></div>
@@ -447,7 +471,7 @@
   // ================= AJUSTES =================
   async function ajustes(sub) {
     pintar(esqueleto());
-    const [d, cuentas] = await Promise.all([api('perfil'), api('equipo/mis-cuentas').catch(() => ({ cuentas: [] }))]);
+    const [d, cuentas, log] = await Promise.all([api('perfil'), api('equipo/mis-cuentas').catch(() => ({ cuentas: [] })), api('actividad').catch(() => ({ actividad: [] }))]);
     if (!sigue('ajustes')) return;
     const f = d.fiscal;
     const campo = (id, nombre, valor, extra = '') => `<label class="c">${nombre}<input id="${id}" value="${esc(valor)}" ${extra}></label>`;
@@ -472,7 +496,9 @@
 
       <section class="tarjeta"><h2>Seguridad</h2><p class="muted">${d.otras_sesiones ? `Su cuenta está abierta en ${d.otras_sesiones} ${d.otras_sesiones === 1 ? 'sesión más' : 'sesiones más'}.` : 'Solo está abierta aquí.'}</p>
         <div class="fila" style="justify-content:flex-start"><button class="btn sec" id="cerrar-otras" ${d.otras_sesiones ? '' : 'disabled'}>Cerrar las demás sesiones</button><button class="btn sec" id="salir-aqui">Salir de aquí</button></div>
-        <p class="fino">Para dejar de pagar, cancele en <a href="#plan">Suscripción</a>. Para borrar su WhatsApp y sus conversaciones, vaya a <a href="#whatsapp">WhatsApp</a>.</p></section>`);
+        <p class="fino">Cerrar las demás saca también a su equipo: vuelven a entrar con su correo. Para dejar de pagar, cancele en <a href="#plan">Suscripción</a>. Para borrar su WhatsApp y sus conversaciones, vaya a <a href="#whatsapp">WhatsApp</a>.</p></section>
+
+      <section class="tarjeta"><h2>Actividad de la cuenta</h2>${log.actividad.length ? `<div class="tabla">${log.actividad.map((a) => `<div class="renglon"><div class="txt"><b>${esc(a.que)}</b><span>${esc(a.quien)} · ${esc(fecha(a.creado, { hour: 'numeric', minute: '2-digit' }))}</span></div></div>`).join('')}</div>` : '<p class="muted">Aquí queda quién cambió qué.</p>'}</section>`);
     $('f-perfil').onsubmit = (ev) => {
       ev.preventDefault();
       correr(ev.target.querySelector('button[type=submit]'), 'e-perfil', async () => {
