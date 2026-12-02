@@ -10,7 +10,7 @@
     bridge: { nombre: 'Bridge', txt: 'Lo que vende Closer o Concierge entra como orden a su Shopify.' },
   };
   const ESTADOS = {
-    conciliado: ['ok', 'Pegado al pedido'], sin_pedido: ['', 'Sin pedido'], dudoso: ['aviso', 'Dudoso'], repetido: ['peligro', 'Repetido'],
+    por_confirmar: ['aviso', 'Por confirmar'], conciliado: ['ok', 'Plata confirmada'], sin_pedido: ['', 'Sin pedido'], dudoso: ['aviso', 'Dudoso'], repetido: ['peligro', 'Repetido'],
     falso: ['peligro', 'Falso'], ilegible: ['aviso', 'No se lee'],
   };
 
@@ -33,14 +33,16 @@
     const tiene = new Set(g.productos);
     const aviso = sub === 'shopify-ok' ? '<p class="aviso-prueba" style="background:#dcfce7;border-color:#86efac;color:#14532d">Listo: su Shopify quedó conectado.</p>'
       : sub === 'shopify-error' ? '<p class="aviso-prueba">No se pudo conectar Shopify. Pruebe de nuevo; si sigue, revise que escribió bien su tienda.</p>' : '';
+    const hayShopify = await fetch(API.replace('/api/pagos/', '/disponibles')).then((r) => r.json()).then((x) => x.shopify === true).catch(() => false);
+    const pronto = (k) => !hayShopify && (k === 'doorstep' || k === 'bridge');
     const falta = Object.keys(PRODS).filter((k) => !tiene.has(k));
     const enCRC = c.yo().moneda === 'CRC';
-    vista.innerHTML = `${aviso}<div><h1>Cobros</h1><p class="muted" style="margin-top:4px">Comprobantes, enlaces de pago y pedidos a Shopify, sin hacer nada a mano.</p></div>
+    vista.innerHTML = `${aviso}<div><h1>Cobros</h1><p class="muted" style="margin-top:4px">Comprobantes, enlaces de pago y pedidos, en un solo lugar.</p></div>
       ${tiene.has('conciliador') ? '<div id="c-conc"></div>' : ''}
       ${tiene.has('paylink') ? '<div id="c-pay"></div>' : ''}
       ${tiene.has('doorstep') || tiene.has('bridge') ? '<div id="c-shop"></div>' : ''}
       ${falta.length ? `<section class="tarjeta"><h2>${tiene.size ? 'Sumar otro' : '¿Qué quiere activar?'}</h2><div class="activar">${falta.map((k) => `<div class="op"><b>${PRODS[k].nombre}</b>
-        <span class="precio">${enCRC ? '₡2.500' : 'US$5'}<small> /mes</small></span><span class="fino">${PRODS[k].txt} 14 días gratis.</span><a class="btn sec" href="#plan/${k}">Probar 14 días</a></div>`).join('')}</div></section>` : ''}
+        <span class="precio">${enCRC ? '₡2.500' : 'US$5'}<small> /mes</small></span><span class="fino">${PRODS[k].txt}${pronto(k) ? ' Todavía no está a la venta.' : ' 14 días gratis.'}</span>${pronto(k) ? '<span class="chip" style="align-self:flex-start">Muy pronto</span>' : `<a class="btn sec" href="#plan/${k}">Probar 14 días</a>`}</div>`).join('')}</div></section>` : ''}
       ${tiene.size ? `<section class="tarjeta"><h2>Conectar su sistema</h2><p class="muted">Closer usa esto solo. Si tiene su propia web o sistema, con esta llave puede mandar comprobantes, pedidos y enlaces.</p>
         <div class="fila"><span class="fino">${g.llave ? 'Ya tiene una llave. Si la pierde, cree otra: la vieja deja de servir.' : 'Todavía no tiene llave.'}</span><button class="btn sec" id="llave">${g.llave ? 'Crear otra llave' : 'Crear llave'}</button></div>
         <p class="fino" id="llave-out"></p>
@@ -73,14 +75,15 @@
       const [k, t] = ESTADOS[x.estado] || ['', x.estado];
       const opciones = d.pedidos_abiertos.map((p) => `<option value="${p.id}">${esc(p.numero || '#' + p.id)} · ${esc(p.cliente || '')} · ${plata(p.monto_menor - p.pagado_menor, p.moneda)}</option>`).join('');
       return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="fila"><b>${x.monto_menor ? plata(x.monto_menor, x.moneda || 'CRC') : 'Sin monto'}</b><span class="chip ${k}">${t}</span></div>
-        <p class="fino">${esc(x.nombre_origen || 'Quien pagó: no se ve')} · ${esc(x.banco || '')} · ref. ${esc(x.referencia || 'sin referencia')}${x.pedido_numero ? ` · pedido ${esc(x.pedido_numero)}` : ''}${x.plata_confirmada ? ' · <span class="chip ok">el banco confirmó</span>' : ''}</p>
+        <p class="fino">${esc(x.nombre_origen || 'Quien pagó: no se ve')} · ${esc(x.banco || '')} · ref. ${esc(x.referencia || 'sin referencia')}${x.pedido_numero ? ` · pedido ${esc(x.pedido_numero)}` : ''}</p>
         ${x.motivos.length ? `<p class="fino">${x.motivos.map(esc).join(' ')}</p>` : ''}
-        ${(x.estado === 'sin_pedido' || x.estado === 'dudoso') && opciones ? `<div class="fila" style="gap:8px"><select data-lig-sel="${x.id}" style="flex:1"><option value="">Pegar a un pedido…</option>${opciones}</select><button class="btn sec" data-lig="${x.id}">Pegar</button></div>` : ''}</div>`;
+        ${x.estado === 'por_confirmar' ? `<p class="fino">Todavía no cuenta como pagado. Mire su banco y, si la plata está, confírmela.</p><button class="btn" data-conf="${x.id}">La plata entró</button>` : ''}
+        ${(x.estado === 'sin_pedido' || x.estado === 'dudoso') && opciones ? `<div class="fila" style="gap:8px"><select data-lig-sel="${x.id}" style="flex:1"><option value="">Pegar a un pedido…</option>${opciones}</select><button class="btn sec" data-lig="${x.id}">La plata entró: pegar</button></div>` : ''}</div>`;
     };
     caja.innerHTML = `<section class="tarjeta"><div class="fila"><h2>Conciliador</h2><span class="fino">${d.usados_mes} de ${d.tope_mes} este mes</span></div>
       <label class="btn" style="align-self:flex-start;cursor:pointer">Subir foto del comprobante<input type="file" id="foto" accept="image/*" hidden></label>
       <div id="res-foto"></div><p class="error" id="e-foto" role="alert"></p>
-      <p class="fino">También puede reenviar las fotos y los avisos de su banco a <b>${esc(d.buzon)}</b>. Los avisos que traen la firma del banco confirman que la plata sí entró.</p>
+      <p class="fino">La foto sola nunca marca un pedido como pagado: mire su banco y toque <b>La plata entró</b>.</p>
       <details><summary class="fino" style="cursor:pointer">Sus cuentas: a dónde debe llegar la plata</summary>
         <div id="cuentas" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${cuentas.map(filaCuenta).join('')}</div>
         <div class="fila" style="margin-top:8px"><button class="btn sec" id="mas-cuenta" type="button">Otra cuenta</button><button class="btn sec" id="guardar-cuentas" type="button">Guardar cuentas</button></div></details>
@@ -105,6 +108,11 @@
       try { await api(c, 'pedidos', { body: { cliente: document.getElementById('np-cliente').value, telefono: document.getElementById('np-tel').value, monto: document.getElementById('np-monto').value.replace(/[^\d.,]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.') } }); await conciliador(c, caja); }
       catch (err) { document.getElementById('e-conc2').textContent = err.message; }
     };
+    caja.querySelectorAll('[data-conf]').forEach((b) => b.onclick = async () => {
+      b.disabled = true; document.getElementById('e-conc2').textContent = '';
+      try { await api(c, 'conciliador/ligar', { body: { comprobante_id: Number(b.dataset.conf) } }); await conciliador(c, caja); }
+      catch (err) { document.getElementById('e-conc2').textContent = err.message; b.disabled = false; }
+    });
     caja.querySelectorAll('[data-lig]').forEach((b) => b.onclick = async () => {
       const p = caja.querySelector(`[data-lig-sel="${b.dataset.lig}"]`).value; if (!p) return;
       try { await api(c, 'conciliador/ligar', { body: { comprobante_id: Number(b.dataset.lig), pedido_id: Number(p) } }); await conciliador(c, caja); }

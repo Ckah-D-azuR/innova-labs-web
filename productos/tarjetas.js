@@ -31,5 +31,15 @@
     });
   }
   window.LabsTarjetas = { pintar: pintar, tarjeta: tarjeta };
+  // Doorstep y Bridge nacen en «Muy pronto» y se abren solos cuando pagos confirma que Shopify ya funciona (/disponibles).
+  if (P.some(function (p) { return p.requiere; })) {
+    fetch((/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (new URLSearchParams(location.search).get('pagos') || 'http://localhost:8882') : 'https://innova-labs-pagos.innovazone-cr.workers.dev') + '/disponibles').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || d.shopify !== true) return;
+      P.forEach(function (p) { if (p.requiere === 'shopify') { p.pronto = false; delete p.wa; } });
+      pintar();
+      ['doorstep', 'bridge'].forEach(function (k) { [].forEach.call(document.querySelectorAll('.g-prods a[href="/' + k + '/"] small'), function (e) { e.textContent = 'US$5 al mes'; }); });
+      document.dispatchEvent(new Event('labs:disponibles'));
+    }).catch(function () {});
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { pintar(); }); else pintar();
 })();

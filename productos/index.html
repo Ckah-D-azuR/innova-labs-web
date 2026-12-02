@@ -165,11 +165,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     return '<section class="grupo" id="' + g.id + '"><div class="wrap"><div class="grupo-h"><div><h2><span aria-hidden="true">' + g.ico + '</span>' + esc(g.titulo) + '</h2><p>' + esc(g.sub) + '</p></div></div>' +
       '<div data-lp-grupo="' + g.id + '"></div>' + extra + '</div></section>';
   }).join('');
-  document.getElementById('lista').innerHTML = P.map(function (p) {
+  var lista = function () { document.getElementById('lista').innerHTML = P.map(function (p) {
     var monto = p.desdeUsd ? 'Desde ' + p.usd : p.crc;
     var otro = p.desdeUsd ? 'por usuario al mes' : p.usd + ' · ' + p.per.split(' · ')[0];
     return '<a href="#p-' + p.id + '"><span class="n">' + esc(p.nombre) + (p.pronto ? ' · muy pronto' : '') + '<small>' + esc(p.que.split('. ')[0]) + '</small></span><span class="p">' + esc(monto) + '<small>' + esc(otro) + '</small></span></a>';
-  }).join('');
+  }).join(''); };
+  lista(); document.addEventListener('labs:disponibles', lista);
   // Chip activo según la sección que se ve.
   var chips = document.querySelectorAll('.chips a');
   if ('IntersectionObserver' in window) {

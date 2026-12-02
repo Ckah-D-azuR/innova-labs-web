@@ -82,6 +82,7 @@ input:focus{border-color:var(--blue);outline:none}
   <section id="paso1">
     <h1 id="titulo">Active Closer</h1>
     <p class="sub" style="margin-top:8px" data-t="sub">14 días gratis. Hoy no se cobra nada. Sin permanencia: cancela cuando quiera.</p>
+    <p class="nota-cuenta" id="pronto" hidden></p>
     <form id="form" novalidate style="margin-top:22px">
       <div class="moneda" role="radiogroup" aria-label="Moneda"><span data-t="pagarEn">Pagar en</span>
         <label><input type="radio" name="moneda" value="USD" checked>US$ dólares</label>
@@ -219,6 +220,15 @@ input:focus{border-color:var(--blue);outline:none}
     } else {
       sp.textContent = T.suelta; const a = document.createElement('a'); a.href = '/#precios'; a.textContent = T.verCompleto; sp.appendChild(a);
     }
+  }
+  // Doorstep y Bridge: «Muy pronto», sin formulario, hasta que el cobro diga que Shopify ya funciona (y el cobro igual lo frena).
+  if (modulo === 'doorstep' || modulo === 'bridge') {
+    const antes = $('titulo').textContent, sub = document.querySelector('#paso1 .sub'), aviso = $('pronto'), nombre = PROPIOS[modulo].titulo;
+    const cerrar = (si) => { form.style.display = si ? 'none' : ''; sub.hidden = si; aviso.hidden = !si; };
+    cerrar(true);
+    $('titulo').textContent = nombre + (EN ? ': coming soon' : ': muy pronto');
+    aviso.innerHTML = EN ? 'Not on sale yet. Nothing is charged. <a href="/productos/">See what you can use today</a>.' : 'Todavía no está a la venta y no se le cobra nada. <a href="/productos/">Vea lo que puede usar hoy</a>.';
+    fetch((/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (new URLSearchParams(location.search).get('pagos') || 'http://localhost:8882') : 'https://innova-labs-pagos.innovazone-cr.workers.dev') + '/disponibles').then((r) => r.json()).then((d) => d.shopify === true).catch(() => false).then((si) => { if (si) { cerrar(false); $('titulo').textContent = antes; } });
   }
   const q = qs0.get('plan');
   if (!modulo && q && PLANES[q]) form.querySelector(`input[name=plan][value="${q}"]`).checked = true;
