@@ -4,144 +4,248 @@
   var $ = function (id) { return document.getElementById(id); };
   var guardar = function (v) { try { v ? localStorage.setItem('labs_dueno', v) : localStorage.removeItem('labs_dueno'); } catch (e) {} };
   var sesion = ''; try { sesion = localStorage.getItem('labs_dueno') || ''; } catch (e) {}
-  var datos = null, ventana = '30', reloj = null, abiertos = {};
+  var datos = null, reloj = null, fallo = false, abiertos = {};
+  // Lo que usted va escogiendo en pantalla.
+  var ver_ = { periodo: 'mes', metrica: '', embudo: '30', tiendas: 'todas', productos: 'todos', qt: '', qp: '' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function num(n, d) { return Number(n || 0).toLocaleString('es-CR', { maximumFractionDigits: d || 0 }); }
   function usd(n) { n = Number(n || 0); var d = n && Math.abs(n) < 1 ? (Math.abs(n) < 0.001 ? 4 : 3) : 2; return (n < 0 ? '−' : '') + 'US$' + Math.abs(n).toLocaleString('es-CR', { minimumFractionDigits: n ? 2 : 0, maximumFractionDigits: n ? d : 0 }); }
   function crc(n) { if (n == null) return 'sin tipo de cambio'; return (n < -0.5 ? '−' : '') + '₡' + num(Math.abs(n)); }
-  function grande(usdV, crcV) { if (crcV == null) return usd(usdV); if (crcV && Math.abs(crcV) < 10) return 'casi ₡0'; return crc(crcV); }
+  function grande(u, c) { if (c == null) return usd(u); if (c && Math.abs(c) < 10) return 'casi ₡0'; return crc(c); }
   function dinero(x) { return x.moneda === 'CRC' ? crc(x.monto) : x.moneda ? usd(x.monto) : num(x.monto, 2) + ' sin moneda'; }
-  function queda(t) { return grande(t.neta_usd, t.neta_crc); }
+  /* La plata de la gráfica va en colones si hay tipo de cambio, para que el eje quede en números redondos. */
+  function enGrafica(u) { return datos.cambio ? u * datos.cambio.valor : u; }
+  function plataTexto(v) { return datos.cambio ? crc(v) : usd(v); }
   var MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
   function fecha(d) { var p = String(d).split('-'); return Number(p[2]) + ' ' + MES[Number(p[1]) - 1]; }
-  function par(a, b) { return '<div class="par"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  function plural(n, uno, varios) { return num(n) + ' ' + (n === 1 ? uno : varios); }
+  function suma(l, f) { return l.reduce(function (s, x) { return s + f(x); }, 0); }
 
-  function barras(serie, valor, texto, vacio) {
-    var max = Math.max.apply(null, serie.map(valor));
-    if (!(max > 0)) return '<div class="vacio">' + vacio + '</div>';
-    var n = serie.length, w = 300 / n, s = '<svg viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="' + esc(serie.filter(function (x) { return valor(x) > 0; }).map(texto).join('. ')) + '">';
-    s += '<line x1="0" y1="119.5" x2="300" y2="119.5" vector-effect="non-scaling-stroke"/>';
-    serie.forEach(function (x, i) {
-      var v = valor(x), h = v > 0 ? Math.max(3, v / max * 108) : 0, an = w - 2.4, X = i * w + 1.2, r = Math.min(2.5, h);
-      if (h) s += '<path fill="#2196D0" d="M' + X + ' 119V' + (119 - h + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (an - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V119z"/>';
-      s += '<rect class="toca" x="' + i * w + '" y="0" width="' + w + '" height="120" data-g="' + esc(texto(x)) + '"/>';
-    });
-    return s + '</svg><div class="eje"><span>' + fecha(serie[0].dia) + '</span><span>el máximo: ' + esc(texto(serie.filter(function (x) { return valor(x) === max; })[0]).split(': ')[1]) + '</span><span>' + fecha(serie[n - 1].dia) + '</span></div>';
+  var ICONOS = {
+    inicio: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    plata: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
+    tiendas: '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-5h6v5"/>',
+    productos: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    embudo: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+    salud: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    grafica: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>'
+  };
+  function icono(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONOS[n] + '</svg>'; }
+  var SECCIONES = [['inicio', 'Inicio'], ['plata', 'Plata'], ['tiendas', 'Tiendas'], ['productos', 'Productos'], ['embudo', 'Embudo'], ['salud', 'Salud']];
+  function seccion() { var s = location.hash.slice(1); return SECCIONES.some(function (x) { return x[0] === s; }) ? s : 'inicio'; }
+
+  function tarjeta(titulo, cuerpo) { return '<div class="tarjeta"><div class="dentro"><div class="encima"><h2>' + titulo + '</h2></div>' + cuerpo + '</div></div>'; }
+  function tarjetaLista(titulo, filas, extra) { return '<div class="tarjeta"><div class="dentro" style="padding-bottom:6px"><div class="encima" style="margin:0"><h2>' + titulo + '</h2>' + (extra || '') + '</div></div><div class="lista">' + filas + '</div></div>'; }
+  function tarjetaLinea(titulo, grafica) { return '<div class="tarjeta"><div class="dentro" style="padding-bottom:0"><h2>' + titulo + '</h2></div>' + grafica + '</div>'; }
+  function vacio(ico, titulo, texto) { return '<div class="vacio"><span class="dibujo">' + icono(ico) + '</span><h2>' + titulo + '</h2><p>' + texto + '</p></div>'; }
+  function par(a, b, clase) { return '<div class="par' + (clase ? ' ' + clase : '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  function fila(o) {
+    return (o.href ? '<a href="' + o.href + '">' : '<div>') + (o.punto ? '<span class="punto ' + o.punto + '">' + o.signo + '</span>' : '') + '<span class="texto"><b>' + o.titulo + '</b>' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span>' +
+      (o.valor ? '<span class="valor">' + o.valor + '</span>' : '') + (o.sello || '') + (o.href ? '<span class="flecha">›</span></a>' : '</div>');
   }
-
+  function metrica(a) { return '<div class="metrica"><span>' + a[0] + '</span><b>' + a[1] + '</b><small>' + a[2] + '</small></div>'; }
+  function botones(grupo, lista, clase) {
+    return '<div class="' + clase + '">' + lista.map(function (x) { return '<button type="button" data-k="' + grupo + '" data-x="' + x[0] + '" aria-pressed="' + (ver_[grupo] === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  }
   function rieles(items) {
     var max = Math.max.apply(null, items.map(function (x) { return x.v; }).concat([0]));
     return '<div class="filas">' + items.map(function (x) {
-      return '<div class="fila">' + par(esc(x.n), x.t) + '<div class="riel"><i style="width:' + (max > 0 && x.v > 0 ? Math.max(1.5, x.v / max * 100) : 0) + '%"></i></div></div>';
+      return '<div>' + par(esc(x.n), x.t) + '<div class="riel"><i style="width:' + (max > 0 && x.v > 0 ? Math.max(1.5, x.v / max * 100) : 0) + '%"></i></div></div>';
     }).join('') + '</div>';
   }
 
-  function tramo(nombre, t) {
-    return '<div class="caja dato"><span>' + nombre + '</span><b class="largo">' + grande(t.cobrado.total_usd, t.cobrado.total_crc) + '</b><small>' + usd(t.cobrado.total_usd) + ' cobrados</small>' +
-      '<div class="lineas">' + par('Pagado en dólares', usd(t.cobrado.usd)) + par('Pagado en colones', crc(t.cobrado.crc)) + par('Costo de IA', '−' + usd(t.ia_usd)) +
-      par('Reembolsos', datos.reembolsos_conectados ? usd(t.reembolsos.total_usd) : 'sin datos') + par('Queda', queda(t)) +
-      (t.mercaderia.crc ? par('Saldo de Supply aparte', crc(t.mercaderia.crc)) : '') + '</div></div>';
+  /* Línea con área: una sola serie, con guías, eje y lectura al pasar el dedo. */
+  function techo(v) { var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 4 ? 4 : n <= 5 ? 5 : 10) * p; }
+  function linea(serie, m) {
+    var valor = m.v, max = Math.max.apply(null, serie.map(valor));
+    if (!(max > 0)) return '<div class="grafico">' + vacio('grafica', m.vacio[0], m.vacio[1]) + '</div>';
+    var tope = techo(max), n = serie.length, paso = 100 / Math.max(1, n - 1), X = function (i) { return i * paso; }, Y = function (v) { return 100 - v / tope * 100; };
+    var pts = serie.map(function (x, i) { return X(i).toFixed(2) + ' ' + Y(valor(x)).toFixed(2); }).join('L');
+    var guias = [0, 50, 100].map(function (y) { return '<line class="guia" x1="0" x2="100" y1="' + y + '" y2="' + y + '" vector-effect="non-scaling-stroke"/>'; }).join('');
+    var toca = serie.map(function (x, i) { return '<rect class="toca" x="' + (X(i) - paso / 2) + '" y="0" width="' + paso + '" height="100" data-g="' + esc(fecha(x.dia) + ': ' + m.f(valor(x))) + '" data-px="' + X(i) + '" data-py="' + Y(valor(x)) + '"/>'; }).join('');
+    return '<div class="grafico"><div class="lienzo">' + [[tope, 0], [tope / 2, 50], [0, 100]].map(function (g) { return '<span class="marcay" style="top:' + g[1] + '%">' + esc(m.eje(g[0])) + '</span>'; }).join('') +
+      '<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="' + esc(m.n + ' en ' + n + ' días, máximo ' + m.f(max)) + '">' + guias +
+      '<path class="area" d="M0 100L' + pts + 'L100 100Z"/><path class="linea" d="M' + pts + '" vector-effect="non-scaling-stroke"/>' + toca + '</svg><div class="cursor" hidden><i></i></div></div>' +
+      '<div class="eje"><span>' + fecha(serie[0].dia) + '</span><span>' + fecha(serie[Math.floor((n - 1) / 2)].dia) + '</span><span>' + fecha(serie[n - 1].dia) + '</span></div></div>';
   }
 
-  var ORIGEN = { sin_marca: 'Sin marca de origen', anuncio: 'Anuncio', web: 'Web, sin anuncio', whatsapp: 'WhatsApp 6257', kommo: 'Kommo' };
-  var ESTADO = { pagando: 'Pagando', prueba: 'En prueba', gratis: 'Plan Gratis', sin_tarjeta: 'Sin tarjeta', falla: 'Cobro fallando', cancelada: 'Cancelada' };
+  var PERIODOS = [['hoy', 'Hoy'], ['semana', '7 días'], ['mes', 'Este mes']];
+  function diasDe(p) { return p === 'hoy' ? 1 : p === 'semana' ? 7 : Number(datos.hoy.slice(8)); }
+  function rotulo() { return ver_.periodo === 'hoy' ? 'hoy' : ver_.periodo === 'semana' ? 'en 7 días' : 'este mes'; }
+  /* Las gráficas muestran al menos 7 días: un solo punto no dice nada. */
+  function recorte(serie) { return serie.slice(-Math.max(7, diasDe(ver_.periodo))); }
 
-  function pintarEmbudo() {
-    var e = datos.embudo[ventana];
-    $('embudo-datos').innerHTML = rieles(e.map(function (x, i) {
-      var ant = i ? e[i - 1].n : 0;
-      return { n: x.paso, v: x.n, t: num(x.n) + (i && ant && !x.sin_pct && x.n <= ant ? ' · ' + num(x.n / ant * 100, 1) + ' %' : '') };
-    }));
-    [].forEach.call(document.querySelectorAll('[data-v]'), function (b) { b.setAttribute('aria-pressed', b.dataset.v === ventana); });
+  function rango(s) { return 'la gráfica muestra los últimos ' + s.length + ' días'; }
+
+  var METRICAS = {
+    cobrado: { n: 'Cobrado', v: function (x) { return enGrafica(x.cobrado_usd); }, f: plataTexto, eje: plataTexto, vacio: ['Aún no hay cobros', 'Cuando una tienda pague, aquí verá la línea subir.'] },
+    ia: { n: 'Costo de IA', v: function (x) { return x.ia_usd; }, f: usd, eje: usd, vacio: ['Sin gasto de IA', 'No se ha gastado en IA en estos días.'] },
+    altas: { n: 'Tiendas nuevas', v: function (x) { return x.n; }, f: function (v) { return plural(v, 'alta', 'altas'); }, eje: function (v) { return num(v, 1); }, vacio: ['Aún no hay tiendas nuevas', 'Aquí aparece cada tienda que cree su cuenta.'] },
+    visitas: { n: 'Visitas', v: function (x) { return x.n; }, f: function (v) { return plural(v, 'visita', 'visitas'); }, eje: function (v) { return num(v, 1); }, vacio: ['Sin visitas todavía', 'Se cuentan en la página de Closer y en las de rubro.'] }
+  };
+  function serieDe(k) { return k === 'altas' ? datos.tiendas.altas : k === 'visitas' ? datos.visitas : datos.plata.serie; }
+
+  function notaBaja(x) { return !x.pronto && x.id !== 'kommo' && x.vivo < 7; }
+  function porHacer() {
+    var l = datos.salud.alertas.map(function (a) { return fila({ punto: a.nivel === 'mal' ? 'mal' : 'ojo', signo: '!', titulo: esc(a.texto), href: '#salud' }); });
+    var bajos = datos.productos.filter(notaBaja).length;
+    if (bajos) l.push(fila({ punto: 'ojo', signo: '★', titulo: plural(bajos, 'producto en venta con nota baja', 'productos en venta con nota baja'), sub: 'Menos de 7 sobre 10. Conviene verlo antes de pautar.', href: '#productos' }));
+    if (!datos.tiendas.total) l.unshift(fila({ punto: 'info', signo: '→', titulo: 'Conseguir la primera tienda', sub: 'Vea cuántas visitas llegan y dónde se quedan.', href: '#embudo' }));
+    return l.length ? l.join('') : fila({ punto: 'bien', signo: '✓', titulo: 'Todo al día', sub: 'No hay nada que atender.' });
+  }
+
+  var vistas = {
+    inicio: function () {
+      var d = datos, t = d.plata[ver_.periodo];
+      // Mientras no entre plata, Inicio abre en las visitas: una gráfica con algo que ver.
+      var elegida = ver_.metrica || (d.plata.serie.some(function (x) { return x.cobrado_usd > 0; }) ? 'cobrado' : 'visitas');
+      var altas = suma(d.tiendas.altas.slice(-diasDe(ver_.periodo)), function (x) { return x.n; });
+      var visitas = suma(d.visitas.slice(-diasDe(ver_.periodo)), function (x) { return x.n; });
+      var cuatro = [['cobrado', 'Cobrado', grande(t.cobrado.total_usd, t.cobrado.total_crc), 'queda ' + grande(t.neta_usd, t.neta_crc)], ['ia', 'Costo de IA', usd(t.ia_usd), 'incluye sus pruebas'],
+        ['altas', 'Tiendas nuevas', num(altas), num(d.tiendas.pagando) + ' pagando de ' + num(d.tiendas.total)], ['visitas', 'Visitas', num(visitas), ver_.periodo === 'hoy' ? 'en las páginas medidas' : 'sumadas día por día']];
+      var arriba = d.productos.slice().sort(function (a, b) { return (b.activos - a.activos) || ((b.uso30 || 0) - (a.uso30 || 0)) || (b.casa30 - a.casa30) || (b.costo30_usd - a.costo30_usd); }).slice(0, 4);
+      var malas = d.salud.alertas.filter(function (a) { return a.nivel === 'mal'; }).length, avisos = d.salud.alertas.length - malas;
+      return '<div class="cabeza">' + botones('periodo', PERIODOS, 'periodos') + '<a href="#salud" class="sello ' + (malas ? 'mal">' + plural(malas, 'falla', 'fallas') : avisos ? 'ojo">' + num(avisos) + ' por revisar' : 'bien">Todo bien') + '</a></div>' +
+        '<div class="pila"><div class="tarjeta"><div class="metricas">' + cuatro.map(function (c) { return '<button type="button" class="metrica" data-k="metrica" data-x="' + c[0] + '" aria-pressed="' + (elegida === c[0]) + '"><span>' + c[1] + '</span><b>' + c[2] + '</b><small>' + c[3] + '</small></button>'; }).join('') + '</div>' +
+        '<p class="gris chico rango">' + METRICAS[elegida].n + ' por día · ' + rango(recorte(serieDe(elegida))) + '</p>' + linea(recorte(serieDe(elegida)), METRICAS[elegida]) + '</div>' +
+        '<div class="dos">' + tarjetaLista('Por hacer', porHacer()) +
+        tarjetaLista('Productos', arriba.map(function (x) { return fila({ titulo: esc(x.nombre), sub: plural(x.activos, 'tienda', 'tiendas') + ' · ' + (x.casa30 ? plural(x.casa30, 'respuesta', 'respuestas') + ' en su web' : usd(x.costo30_usd) + ' de IA'), sello: sello(x), href: '#productos' }); }).join(''), '<a href="#productos">Ver los ' + d.productos.length + '</a>') + '</div></div>';
+    },
+    plata: function () {
+      var d = datos, P = d.plata, t = P[ver_.periodo], T = d.tiendas;
+      var resumen = par('Pagado en colones', crc(t.cobrado.crc)) + par('Pagado en dólares', usd(t.cobrado.usd)) + par('Total cobrado', grande(t.cobrado.total_usd, t.cobrado.total_crc)) +
+        par('Costo de IA', '−' + usd(t.ia_usd)) + par('Reembolsos', d.reembolsos_conectados ? grande(t.reembolsos.total_usd, t.reembolsos.total_crc) : 'sin datos') +
+        par('Queda ' + rotulo(), grande(t.neta_usd, t.neta_crc), 'total') + (t.mercaderia.crc ? par('Saldo de Supply, aparte', crc(t.mercaderia.crc)) : '');
+      var conCosto = d.productos.filter(function (x) { return x.costo30_usd > 0; }).sort(function (a, b) { return b.costo30_usd - a.costo30_usd; });
+      var movs = P.sin_clasificar.map(function (x) { return fila({ punto: 'ojo', signo: '?', titulo: esc(x.que), sub: fecha(x.dia) + ' · sin sumar', valor: dinero(x) }); })
+        .concat(P.fallidos.slice(0, 8).map(function (x) { return fila({ punto: 'mal', signo: '!', titulo: 'Cobro fallido', sub: fecha(x.dia), valor: dinero(x) }); }))
+        .concat(P.ultimos.map(function (x) { var m = x.que === 'Saldo de mercadería'; return fila({ punto: m ? 'info' : 'bien', signo: m ? '→' : '+', titulo: esc(x.que), sub: fecha(x.dia) + (m ? ' · mercadería, aparte de lo suyo' : ''), valor: dinero(x) }); }));
+      return '<div class="cabeza"><h1>Plata</h1>' + botones('periodo', PERIODOS, 'periodos') + '</div><div class="pila">' +
+        '<div class="tarjeta"><div class="metricas">' + [['Ingreso fijo al mes', grande(T.mrr.total_usd, T.mrr.total_crc), usd(T.mrr.total_usd) + ' de MRR' + (T.cancelan ? ' · ' + num(T.cancelan) + ' que cancelan, fuera' : '')],
+          ['Cobrado ' + rotulo(), grande(t.cobrado.total_usd, t.cobrado.total_crc), usd(t.cobrado.total_usd)], ['Cobros fallidos', num(P.fallidos.length), 'en 30 días'],
+          ['Reembolsos del mes', d.reembolsos_conectados ? grande(P.mes.reembolsos.total_usd, P.mes.reembolsos.total_crc) : '—', d.reembolsos_conectados ? 'devueltos' : 'sin datos de ONVO']].map(metrica).join('') + '</div></div>' +
+        '<div class="dos parejas">' + tarjeta('Resumen', resumen) +
+        tarjeta('Costo de IA por producto, 30 días', conCosto.length ? rieles(conCosto.map(function (x) { return { n: x.nombre, v: x.costo30_usd, t: usd(x.costo30_usd) }; })) + par('Total, 30 días', usd(d.costo_30_usd), 'total') : '<p class="gris">Sin gasto.</p>') + '</div>' +
+        tarjetaLinea('Cobrado por día', linea(P.serie, METRICAS.cobrado)) +
+        tarjetaLista('Movimientos', movs.length ? movs.join('') : vacio('plata', 'Todavía no hay cobros', 'El primer pago de una tienda aparece aquí con su fecha y monto.')) +
+        '<div class="pie"><p>«Queda» es lo cobrado menos reembolsos e IA. No resta comisiones de ONVO, anuncios ni mercadería.</p></div></div>';
+    },
+    tiendas: function () {
+      var T = datos.tiendas, pp = T.prueba_a_pago;
+      return '<div class="cabeza"><h1>Tiendas</h1><span class="gris chico">' + [T.de_prueba_suyas ? plural(T.de_prueba_suyas, 'prueba suya fuera', 'pruebas suyas fuera') : '', T.sin_verificar ? num(T.sin_verificar) + ' sin verificar' : ''].filter(Boolean).join(' · ') + '</span></div><div class="pila">' +
+        '<div class="tarjeta"><div class="metricas">' + [['En total', num(T.total), 'cuentas reales'], ['Pagando', num(T.pagando), 'hoy'], ['En prueba', num(T.prueba), 'con tarjeta'], ['De prueba a pagar', pp.pct == null ? '—' : pp.pct + ' %', pp.pct == null ? 'sin datos todavía' : pp.convirtieron + ' de ' + pp.vencidas]].map(metrica).join('') + '</div></div>' +
+        '<div class="tarjeta">' + botones('tiendas', [['todas', 'Todas ' + num(T.total)], ['pagando', 'Pagando ' + num(T.pagando)], ['prueba', 'En prueba ' + num(T.prueba)], ['gratis', 'Gratis ' + num(T.gratis)], ['sin_tarjeta', 'Sin tarjeta ' + num(T.sin_tarjeta)], ['falla', 'Cobro fallando ' + num(T.falla)], ['cancelada', 'Canceladas ' + num(T.canceladas)]], 'filtros') +
+        (T.total ? '<div class="buscar"><input type="search" data-q="qt" value="' + esc(ver_.qt) + '" placeholder="Buscar tienda" aria-label="Buscar tienda"></div>' : '') + '<div class="lista" id="resultados">' + listaTiendas() + '</div></div>' +
+        '<div class="dos parejas">' + tarjetaLinea('Altas por día', linea(T.altas, METRICAS.altas)) +
+        tarjeta('De dónde vienen', rieles(T.origenes.map(function (x) { return { n: ORIGEN[x.origen], v: x.n, t: num(x.n) }; })) + '<p class="gris chico" style="margin-top:12px">WhatsApp y Kommo solo se reconocen si el enlace lleva la marca de origen.</p>') + '</div></div>';
+    },
+    productos: function () {
+      var d = datos, venta = d.productos.filter(function (x) { return !x.pronto; }).length;
+      return '<div class="cabeza"><h1>Productos</h1><span class="gris chico">El cuadro de color es la nota sobre 10</span></div><div class="tarjeta">' +
+        botones('productos', [['todos', 'Todos ' + d.productos.length], ['venta', 'En venta ' + venta], ['pronto', 'Muy pronto ' + (d.productos.length - venta)], ['bajos', 'Nota baja ' + d.productos.filter(notaBaja).length]], 'filtros') +
+        '<div class="buscar"><input type="search" data-q="qp" value="' + esc(ver_.qp) + '" placeholder="Buscar producto" aria-label="Buscar producto"></div><div class="lista" id="resultados">' + listaProductos() + '</div></div>' +
+        '<div class="pie"><p>El costo incluye sus pruebas. Las notas son las del revisor del 1 y 2 de diciembre, de lo publicado, y no se recalculan solas.</p></div>';
+    },
+    embudo: function () {
+      var e = datos.embudo[ver_.embudo];
+      return '<div class="cabeza"><h1>Embudo</h1>' + botones('embudo', [['7', '7 días'], ['30', '30 días']], 'periodos') + '</div><div class="pila">' +
+        tarjeta('De la visita al primer pago', rieles(e.map(function (x, i) { var a = i ? e[i - 1].n : 0; return { n: x.paso, v: x.n, t: num(x.n) + (i && a && !x.sin_pct && x.n <= a ? ' · ' + num(x.n / a * 100, 1) + ' %' : '') }; })) + '<p class="gris chico" style="margin-top:12px">Visitas y «Probar» solo se miden en la página de Closer y las de rubro, e incluyen las suyas. Las cuentas se crean también por otros caminos.</p>') +
+        tarjetaLinea('Visitas por día', linea(datos.visitas, METRICAS.visitas)) + '</div>';
+    },
+    salud: function () {
+      var d = datos, caidos = d.salud.servicios.filter(function (s) { return !s.ok; }).length, malas = d.salud.alertas.filter(function (a) { return a.nivel === 'mal'; }).length;
+      return '<div class="cabeza"><h1>Salud</h1></div><div class="franja' + (caidos || malas ? '' : ' bien') + '">' + (caidos ? plural(caidos, 'servicio con falla', 'servicios con falla') : malas ? plural(malas, 'cosa que revisar', 'cosas que revisar') : '✓ Los ' + d.salud.servicios.length + ' servicios están funcionando') + '</div><div class="dos parejas">' +
+        tarjetaLista('Servicios', d.salud.servicios.map(function (s) { return fila({ punto: s.ok ? 'bien' : 'mal', signo: s.ok ? '✓' : '!', titulo: esc(s.nombre), sub: esc(s.nota || (s.ok ? 'funcionando' : 'con falla')), valor: '<span class="gris chico">' + num(s.ms) + ' ms</span>' }); }).join('')) +
+        tarjetaLista('Alertas', d.salud.alertas.length ? d.salud.alertas.map(function (a) { return fila({ punto: a.nivel === 'mal' ? 'mal' : 'ojo', signo: '!', titulo: esc(a.texto) }); }).join('') : fila({ punto: 'bien', signo: '✓', titulo: 'Nada pendiente' })) + '</div>';
+    }
+  };
+
+  var ORIGEN = { sin_marca: 'Sin marca de origen', anuncio: 'Anuncio', web: 'Web, sin anuncio', whatsapp: 'WhatsApp 6257', kommo: 'Kommo' };
+  var ESTADO = { pagando: ['Pagando', 'bien'], prueba: ['En prueba', 'info'], gratis: ['Gratis', ''], sin_tarjeta: ['Sin tarjeta', 'ojo'], falla: ['Cobro fallando', 'mal'], cancelada: ['Cancelada', ''] };
+  function nombreProducto(id) { var p = datos.productos.filter(function (x) { return x.id === id; })[0]; return p ? p.nombre : id; }
+  function sello(x) { return x.pronto ? '<span class="sello ojo">Muy pronto</span>' : x.id === 'kommo' ? '<span class="sello info">Se cotiza</span>' : '<span class="sello bien">En venta</span>'; }
+  function calza(texto, q) { var n = function (s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }; return n(texto).indexOf(n(q.trim())) >= 0; }
+
+  function listaTiendas() {
+    var T = datos.tiendas;
+    if (!T.total) return vacio('tiendas', 'Todavía no hay tiendas', 'Cuando alguien cree su cuenta y confirme el correo, aparece aquí con su estado y de dónde vino.');
+    var l = T.lista.filter(function (t) { return (ver_.tiendas === 'todas' || t.estado === ver_.tiendas) && calza(t.nombre, ver_.qt); });
+    var recortada = T.total > T.lista.length;
+    if (!l.length) return vacio('tiendas', 'Nada con ese filtro', recortada ? 'Se busca solo entre las ' + T.lista.length + ' tiendas más nuevas.' : 'Pruebe con otro filtro u otro nombre.');
+    return l.map(function (t) {
+      var e = ESTADO[t.estado], k = 't:' + t.nombre + t.alta, prods = t.productos.map(nombreProducto).join(', ');
+      return '<details data-p="' + esc(k) + '"' + (abiertos[k] ? ' open' : '') + '><summary><span class="texto"><b>' + esc(t.nombre) + '</b><small>' + fecha(t.alta) + ' · ' + ORIGEN[t.origen] + '</small></span><span class="sello ' + e[1] + '">' + e[0] + '</span><span class="flecha">›</span></summary><div class="detalle sola">' +
+        par('Estado', e[0]) + par('Se creó', fecha(t.alta)) + par('Llegó por', ORIGEN[t.origen]) + par('Productos activos', prods ? esc(prods) : 'ninguno') + par('Ha pagado', t.pago ? 'sí' : 'todavía no') + '</div></details>';
+    }).join('') + (recortada ? '<div><span class="gris chico">' + num(l.length) + ' en pantalla. La lista trae las ' + T.lista.length + ' tiendas más nuevas de ' + num(T.total) + '; los números de arriba sí cuentan todas.</span></div>' : '');
+  }
+  function listaProductos() {
+    var f = ver_.productos;
+    var l = datos.productos.filter(function (x) { return (f === 'todos' || (f === 'bajos' ? notaBaja(x) : (f === 'pronto') === x.pronto)) && calza(x.nombre, ver_.qp); })
+      .sort(function (a, b) { return (a.pronto - b.pronto) || (b.activos - a.activos) || (b.vivo - a.vivo); });
+    if (!l.length) return vacio('productos', 'Nada con esa búsqueda', 'Pruebe con otro nombre o toque «Todos».');
+    return l.map(function (x) {
+      var tono = x.vivo >= 8 ? 'bien' : x.vivo >= 5 ? 'ojo' : 'mal';
+      return '<details data-p="' + x.id + '"' + (abiertos[x.id] ? ' open' : '') + '><summary><span class="punto puntaje ' + tono + '">' + num(x.vivo, 1) + '</span><span class="texto"><b>' + esc(x.nombre) + '</b><small>' + plural(x.activos, 'tienda', 'tiendas') + ' · ' + usd(x.costo30_usd) + ' de IA</small></span>' + sello(x) + '<span class="flecha">›</span></summary><div class="detalle">' +
+        par('Tiendas activas', num(x.activos)) + par('Uso de tiendas, 30 días', x.uso30 == null ? 'sin datos' : num(x.uso30) + ' ' + esc(x.usoEs)) + (x.casa30 ? par('En su propia web, 30 días', num(x.casa30) + ' ' + esc(x.usoEs)) : '') +
+        par('Costo de IA, 30 días', usd(x.costo30_usd)) + par('Cobrado, 30 días', grande(x.cobrado30.total_usd, x.cobrado30.total_crc)) + par('Nota publicada', num(x.vivo, 1) + ' de 10') + (x.borrador != null ? par('Nota sin publicar', num(x.borrador, 1) + ' de 10') : '') +
+        '<p class="gris chico">Se calificó: ' + esc(x.mide) + '.</p></div></details>';
+    }).join('');
+  }
+
+  function menu() {
+    var malas = datos ? datos.salud.alertas.filter(function (a) { return a.nivel === 'mal'; }).length : 0;
+    var ojos = datos ? datos.salud.alertas.length - malas : 0;
+    $('menu').innerHTML = SECCIONES.map(function (s) {
+      var n = s[0] === 'salud' ? (malas || ojos) : 0;
+      return '<a href="#' + s[0] + '"' + (s[0] === seccion() ? ' aria-current="page"' : '') + '>' + icono(s[0]) + '<span>' + s[1] + '</span>' + (n ? '<em class="' + (malas ? '' : 'ojo') + '">' + n + '</em>' : '') + '</a>';
+    }).join('');
   }
 
   function pintar() {
-    var d = datos, P = d.plata, T = d.tiendas, m = P.mes;
-    var malas = d.salud.alertas.filter(function (a) { return a.nivel === 'mal'; });
-    var h = '<nav class="indice"><a href="#plata">Plata</a><a href="#tiendas">Tiendas</a><a href="#embudo">Embudo</a><a href="#productos">Productos</a><a href="#salud">Salud</a></nav>';
-    if (d.faltan.length) h += '<div class="franja">No se pudo leer: ' + esc(d.faltan.join(', ')) + '. Esas cifras pueden estar incompletas.</div>';
-    if (malas.length) h += '<a class="franja" style="display:block;color:inherit;text-decoration:none" href="#salud"><b>' + malas.length + (malas.length === 1 ? ' alerta' : ' alertas') + '</b> · ' + esc(malas[0].texto) + '</a>';
-
-    h += '<div class="heroe" id="plata"><p class="rotulo">Cobrado este mes</p><p class="cifra" style="--n:' + grande(m.cobrado.total_usd, m.cobrado.total_crc).length + '">' + grande(m.cobrado.total_usd, m.cobrado.total_crc) + '</p>' +
-      '<p class="sub">' + usd(m.cobrado.total_usd) + ' · después de la IA queda ' + queda(m) + '</p></div>';
-    h += '<section style="padding-top:22px"><div class="rejilla">' +
-      '<div class="caja dato"><span>Ingreso fijo al mes</span><b class="largo">' + grande(T.mrr.total_usd, T.mrr.total_crc) + '</b><small>' + usd(T.mrr.total_usd) + ' de MRR' + (T.cancelan ? ' · ' + T.cancelan + ' que cancelan quedan fuera' : '') + '</small></div>' +
-      '<div class="caja dato"><span>Tiendas pagando</span><b>' + num(T.pagando) + '</b><small>de ' + num(T.total) + ' en total</small></div>' +
-      '<div class="caja dato"><span>Costo de IA, 30 días</span><b class="largo">' + usd(d.costo_30_usd) + '</b><small>incluye sus pruebas</small></div>' +
-      '<div class="caja dato"><span>Cobros fallidos, 30 días</span><b>' + num(P.fallidos.length) + '</b><small>uno por suscripción o recarga</small></div>' +
-      '<div class="caja dato"><span>Reembolsos del mes</span><b class="largo">' + (d.reembolsos_conectados ? grande(m.reembolsos.total_usd, m.reembolsos.total_crc) : '—') + '</b><small>' + (d.reembolsos_conectados ? 'devueltos a tiendas' : 'sin datos: ONVO aún no manda ese aviso') + '</small></div>' +
-      '<div class="caja dato"><span>Queda este mes</span><b class="largo">' + queda(m) + '</b><small>cobrado menos reembolsos e IA</small></div>' +
-      '</div></section>';
-    h += '<section style="padding-top:12px"><div class="rejilla tres">' + tramo('Hoy', P.hoy) + tramo('Últimos 7 días', P.semana) + tramo('Este mes', P.mes) + '</div>';
-    h += '<div class="dos"><div class="caja grafico"><h3>Cobrado por día</h3>' + barras(P.serie, function (x) { return x.cobrado_usd; }, function (x) { return fecha(x.dia) + ': ' + usd(x.cobrado_usd); }, 'Todavía no hay cobros en estos 30 días.') + '</div>' +
-      '<div class="caja grafico"><h3>Costo de IA por día</h3>' + barras(P.serie, function (x) { return x.ia_usd; }, function (x) { return fecha(x.dia) + ': ' + usd(x.ia_usd); }, 'Sin gasto de IA en estos 30 días.') + '</div></div>';
-    var conCosto = d.productos.filter(function (x) { return x.costo30_usd > 0; }).sort(function (a, b) { return b.costo30_usd - a.costo30_usd; });
-    h += '<div class="dos"><div class="caja"><h3>Costo de IA por producto, 30 días</h3>' + (conCosto.length ? rieles(conCosto.map(function (x) { return { n: x.nombre, v: x.costo30_usd, t: usd(x.costo30_usd) }; })) : '<p class="nada" style="margin-top:12px">Sin gasto.</p>') + '</div>' +
-      '<div class="caja"><h3>Últimos cobros</h3><div class="lineas">' + (P.ultimos.length ? P.ultimos.map(function (x) { return par(fecha(x.dia) + ' · ' + esc(x.que), x.moneda === 'CRC' ? crc(x.monto) : usd(x.monto)); }).join('') : '<p class="nada">Todavía no hay ningún cobro real.</p>') +
-      P.sin_clasificar.map(function (x) { return par(fecha(x.dia) + ' · ' + esc(x.que) + ', sin sumar', dinero(x)); }).join('') +
-      P.fallidos.slice(0, 5).map(function (x) { return par(fecha(x.dia) + ' · Cobro fallido', dinero(x)); }).join('') + '</div></div></div></section>';
-
-    var pp = T.prueba_a_pago;
-    h += '<section id="tiendas"><div class="titulo"><h2>Tiendas</h2><p class="gris chico">' + [T.de_prueba_suyas ? num(T.de_prueba_suyas) + ' cuentas de prueba suyas quedan fuera' : '', T.sin_verificar ? num(T.sin_verificar) + ' sin verificar el correo' : ''].filter(Boolean).join(' · ') + '</p></div><div class="rejilla">' +
-      [['En total', T.total], ['Pagando', T.pagando], ['En prueba', T.prueba], ['Plan Gratis', T.gratis], ['Sin tarjeta', T.sin_tarjeta], ['Cobro fallando', T.falla], ['Canceladas', T.canceladas]].map(function (x) { return '<div class="caja dato"><span>' + x[0] + '</span><b>' + num(x[1]) + '</b></div>'; }).join('') +
-      '<div class="caja dato"><span>De prueba a pagar</span><b>' + (pp.pct == null ? '—' : pp.pct + ' %') + '</b><small>' + (pp.pct == null ? 'sin datos: ninguna prueba ha vencido' : pp.convirtieron + ' de ' + pp.vencidas + ' pruebas vencidas') + '</small></div></div>';
-    h += '<div class="dos"><div class="caja grafico"><h3>Altas por día</h3>' + barras(T.altas, function (x) { return x.n; }, function (x) { return fecha(x.dia) + ': ' + x.n + (x.n === 1 ? ' alta' : ' altas'); }, 'Ninguna tienda nueva en 30 días.') + '</div>' +
-      '<div class="caja"><h3>De dónde vienen</h3>' + rieles(T.origenes.map(function (x) { return { n: ORIGEN[x.origen], v: x.n, t: num(x.n) }; })) + '<p class="gris chico" style="margin-top:14px">WhatsApp y Kommo solo se reconocen si el enlace lleva la marca de origen.</p></div></div>';
-    if (T.lista.length) h += '<div class="caja" style="margin-top:12px"><h3>Las más nuevas</h3><div class="lineas">' + T.lista.slice(0, 12).map(function (t) { return par(esc(t.nombre) + ' · ' + fecha(t.alta), ESTADO[t.estado]); }).join('') + '</div></div>';
-    h += '</section>';
-
-    h += '<section id="embudo"><div class="titulo"><h2>Embudo</h2><div class="acciones"><button class="chip" data-v="7">7 días</button><button class="chip" data-v="30">30 días</button></div></div>' +
-      '<div class="dos" style="margin-top:0"><div class="caja"><h3>De la visita al primer pago</h3><div id="embudo-datos"></div><p class="gris chico" style="margin-top:14px">Visitas y «Probar» solo se miden en la página de Closer y las de rubro, e incluyen las suyas. Las cuentas se crean también por otros caminos.</p></div>' +
-      '<div class="caja grafico"><h3>Visitas medidas por día</h3>' + barras(d.visitas, function (x) { return x.n; }, function (x) { return fecha(x.dia) + ': ' + x.n + (x.n === 1 ? ' visita' : ' visitas'); }, 'Sin visitas medidas.') + '</div></div></section>';
-
-    var enVenta = d.productos.filter(function (x) { return !x.pronto; }).length;
-    var orden = d.productos.slice().sort(function (a, b) { return (a.pronto - b.pronto) || (b.activos - a.activos) || (b.vivo - a.vivo); });
-    h += '<section id="productos"><div class="titulo"><h2>Productos</h2><p class="gris chico">' + enVenta + ' en venta · ' + (d.productos.length - enVenta) + ' en «Muy pronto»</p></div><p class="gris chico" style="margin-bottom:12px">Toque un producto para ver el detalle. La nota es sobre 10, de lo publicado.</p><div class="productos">' +
-      orden.map(function (x) {
-        var sello = x.pronto ? 'pronto">Muy pronto' : x.id === 'kommo' ? 'cotiza">Se cotiza' : 'venta">En venta';
-        return '<details class="caja prod" data-p="' + x.id + '"' + (abiertos[x.id] ? ' open' : '') + '><summary><b class="puntaje">' + num(x.vivo, 1) + '</b><span class="quien"><b>' + esc(x.nombre) + '</b><span class="gris chico">' + num(x.activos) + (x.activos === 1 ? ' tienda' : ' tiendas') + ' · ' + usd(x.costo30_usd) + ' de IA</span></span><span class="sello ' + sello + '</span></summary>' +
-          '<div class="lineas">' + par('Tiendas activas', num(x.activos)) + par('Uso de tiendas, 30 días', x.uso30 == null ? 'sin datos' : num(x.uso30) + ' ' + esc(x.usoEs)) +
-          (x.casa30 ? par('En su propia web, 30 días', num(x.casa30) + ' ' + esc(x.usoEs)) : '') + par('Costo de IA, 30 días', usd(x.costo30_usd)) + par('Cobrado, 30 días', grande(x.cobrado30.total_usd, x.cobrado30.total_crc)) +
-          par('Nota publicada', num(x.vivo, 1) + ' de 10') + (x.borrador != null ? par('Nota sin publicar', num(x.borrador, 1) + ' de 10') : '') + '</div><p class="gris chico" style="margin-top:8px">Se calificó: ' + esc(x.mide) + '.</p></details>';
-      }).join('') + '</div><p class="gris chico" style="margin-top:12px">El costo incluye sus pruebas. Las notas son las del revisor del 1 y 2 de diciembre y no se recalculan solas.</p></section>';
-
-    h += '<section id="salud"><div class="titulo"><h2>Salud</h2><p class="gris chico">revisada al abrir</p></div><div class="dos" style="margin-top:0"><div class="caja lista">' +
-      d.salud.servicios.map(function (s) { return '<div class="estado ' + (s.ok ? 'bien' : 'mal') + '"><em>' + (s.ok ? '✓' : '!') + '</em><p><b>' + esc(s.nombre) + '</b> · ' + (s.ok ? 'bien' : 'con falla') + '<br><span class="gris chico">' + esc(s.nota ? s.nota + ' · ' : '') + num(s.ms) + ' ms</span></p></div>'; }).join('') +
-      '</div><div class="caja lista"><h3>Alertas</h3>' + (d.salud.alertas.length ? d.salud.alertas.map(function (a) { return '<div class="estado ' + a.nivel + '"><em>' + (a.nivel === 'mal' ? '!' : '?') + '</em><p>' + esc(a.texto) + '</p></div>'; }).join('') : '<p class="nada">Nada pendiente.</p>') + '</div></div></section>';
-
-    var cuando = new Date(d.actualizado).toLocaleString('es-CR', { timeZone: 'America/Costa_Rica', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-    h += '<div class="pie"><p>Leído el ' + esc(cuando) + '. Se actualiza solo cada 5 minutos.</p><p>' + (d.cambio ? 'Tipo de cambio: ₡' + num(d.cambio.valor, 2) + ' por dólar, venta de Hacienda.' : 'Hacienda no contestó el tipo de cambio: las cifras van en dólares.') + '</p><p>«Queda» es lo cobrado menos reembolsos e IA. No resta comisiones de ONVO, anuncios ni mercadería, porque todavía no se miden aquí.</p></div>';
+    $('globo').hidden = true;
+    menu();
+    if (!datos) {
+      $('tablero').innerHTML = fallo ? '<div class="franja">No se pudo leer. Toque Actualizar.</div>' : '<div class="pila" aria-label="Leyendo su negocio"><div class="esqueleto"></div><div class="esqueleto" style="height:220px"></div><div class="esqueleto"></div></div>';
+      return;
+    }
+    var h = '';
+    if (fallo) h += '<div class="franja">No se pudo leer. Lo que ve es de la lectura anterior.</div>';
+    if (datos.faltan.length) h += '<div class="franja">No se pudo leer: ' + esc(datos.faltan.join(', ')) + '. Esas cifras pueden estar incompletas.</div>';
+    h += vistas[seccion()]();
+    if (seccion() === 'inicio' || seccion() === 'plata') h += '<div class="pie"><p>' + (datos.cambio ? 'Tipo de cambio: ₡' + num(datos.cambio.valor, 2) + ' por dólar, venta de Hacienda.' : 'Hacienda no contestó el tipo de cambio: las cifras van en dólares.') + ' Se actualiza solo cada 5 minutos.</p></div>';
+    h += '<p class="pie soloCel">Leído ' + hora() + '.</p>';
     $('tablero').innerHTML = h;
-    pintarEmbudo();
+    $('leido').textContent = 'Leído ' + hora();
   }
 
-  function ver(dentro) {
-    $('entrada').hidden = dentro; $('tablero').hidden = !dentro; $('acciones').hidden = !dentro;
+  function hora() { return new Date(datos.actualizado).toLocaleTimeString('es-CR', { timeZone: 'America/Costa_Rica', hour: 'numeric', minute: '2-digit' }); }
+
+  function mostrar(dentro) {
+    $('entrada').hidden = dentro; $('app').hidden = !dentro;
     if (!dentro) { clearInterval(reloj); reloj = null; datos = null; $('tablero').innerHTML = ''; }
   }
-
   function cargar() {
-    if (!datos) $('tablero').innerHTML = '<p class="cargando">Leyendo su negocio…</p>';
     $('refrescar').textContent = 'Leyendo…';
+    if (!datos) { fallo = false; pintar(); }
     return fetch(API + '/api/tablero', { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) {
-      if (r.status === 401) { sesion = ''; guardar(''); ver(false); $('aviso').textContent = 'Entre de nuevo.'; return; }
+      if (r.status === 401) { sesion = ''; guardar(''); mostrar(false); $('aviso').textContent = 'Entre de nuevo.'; return; }
       if (!r.ok) throw new Error();
-      return r.json().then(function (d) { datos = d; var y = scrollY; pintar(); scrollTo({ top: y, behavior: 'instant' }); });
-    }).catch(function () {
-      var t = '<div class="franja">No se pudo leer. ' + (datos ? 'Lo que ve es de la lectura anterior.' : 'Toque Actualizar.') + '</div>';
-      if (!datos) $('tablero').innerHTML = t; else if (!document.querySelector('.franja')) $('tablero').insertAdjacentHTML('afterbegin', t);
-    }).then(function () { $('refrescar').textContent = 'Actualizar'; });
+      return r.json().then(function (d) {
+        datos = d; fallo = false;
+        // Si está escribiendo en el buscador, no se le mueve la pantalla.
+        if (document.activeElement && document.activeElement.getAttribute('data-q')) return;
+        var y = scrollY; pintar(); scrollTo(0, y);
+      });
+    }).catch(function () { fallo = true; pintar(); }).then(function () { $('refrescar').textContent = 'Actualizar'; });
   }
-
-  function entrar() { ver(true); cargar(); if (!reloj) reloj = setInterval(function () { if (!document.hidden) cargar(); }, 300000); }
+  function entrar() { mostrar(true); cargar(); if (!reloj) reloj = setInterval(function () { if (!document.hidden) cargar(); }, 300000); }
 
   function enviar(ruta, cuerpo) {
     return fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
       .then(function (r) { return r.json(); }).catch(function () { return { error: 'No hay conexión. Intente de nuevo.' }; });
   }
   function ocupado(f, si) { f.querySelector('.boton').disabled = si; }
-
   $('f1').addEventListener('submit', function (e) {
     e.preventDefault(); var f = this; ocupado(f, true); $('aviso').textContent = '';
     enviar('/api/codigo', { correo: $('correo').value }).then(function (r) {
@@ -163,24 +267,43 @@
   $('refrescar').addEventListener('click', cargar);
   $('salir').addEventListener('click', function () {
     fetch(API + '/api/salir', { method: 'POST', headers: { Authorization: 'Bearer ' + sesion } }).catch(function () {});
-    sesion = ''; guardar(''); ver(false);
+    sesion = ''; guardar(''); mostrar(false);
   });
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) { ventana = b.dataset.v; pintarEmbudo(); } });
 
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-k]');
+    if (!b) return;
+    var k = b.getAttribute('data-k'), x = b.getAttribute('data-x'), antes = b.parentNode.scrollLeft;
+    ver_[k] = x; var y = scrollY; pintar(); scrollTo(0, y);
+    var nuevo = document.querySelector('[data-k="' + k + '"][data-x="' + x + '"]');
+    if (nuevo) { nuevo.parentNode.scrollLeft = antes; nuevo.focus({ preventScroll: true }); }
+  });
+  document.addEventListener('input', function (e) {
+    var q = e.target.getAttribute && e.target.getAttribute('data-q');
+    if (!q) return;
+    ver_[q] = e.target.value; $('resultados').innerHTML = q === 'qt' ? listaTiendas() : listaProductos();
+  });
   document.addEventListener('toggle', function (e) { var p = e.target.getAttribute && e.target.getAttribute('data-p'); if (p) abiertos[p] = e.target.open; }, true);
+  addEventListener('hashchange', function () { if (datos) { pintar(); scrollTo(0, 0); } });
 
-  // Globo sobre cada barra: con el mouse o con el dedo.
-  var globo = $('globo');
-  function mostrar(e) {
-    var t = e.target.closest && e.target.closest('[data-g]');
-    if (!t) { globo.hidden = true; return; }
-    globo.textContent = t.getAttribute('data-g'); globo.hidden = false;
-    globo.style.left = Math.max(8, Math.min(innerWidth - globo.offsetWidth - 8, e.clientX - globo.offsetWidth / 2)) + 'px';
-    globo.style.top = Math.max(8, e.clientY - globo.offsetHeight - 14) + 'px';
+  // Lectura de la gráfica, con el mouse o con el dedo.
+  function leer(e) {
+    var g = $('globo'), t = e.target.closest && e.target.closest('[data-g]');
+    [].forEach.call(document.querySelectorAll('.cursor'), function (c) { c.hidden = true; });
+    if (!t) { g.hidden = true; return; }
+    var c = t.ownerSVGElement.parentNode.querySelector('.cursor');
+    c.hidden = false; c.style.left = t.getAttribute('data-px') + '%'; c.firstChild.style.top = 'calc(' + t.getAttribute('data-py') + '% - 4px)';
+    g.textContent = t.getAttribute('data-g'); g.hidden = false;
+    g.style.left = Math.max(8, Math.min(innerWidth - g.offsetWidth - 8, e.clientX - g.offsetWidth / 2)) + 'px';
+    g.style.top = Math.max(8, e.clientY - g.offsetHeight - 18) + 'px';
   }
-  document.addEventListener('pointermove', mostrar);
-  document.addEventListener('pointerdown', mostrar);
-  addEventListener('scroll', function () { globo.hidden = true; }, { passive: true });
+  document.addEventListener('pointermove', leer);
+  document.addEventListener('pointerdown', leer);
+  function soltar() { $('globo').hidden = true; [].forEach.call(document.querySelectorAll('.cursor'), function (c) { c.hidden = true; }); }
+  addEventListener('scroll', soltar, { passive: true });
+  var espera;
+  document.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') { clearTimeout(espera); espera = setTimeout(soltar, 1800); } });
+  document.addEventListener('pointercancel', soltar);
 
-  if (sesion) entrar(); else ver(false);
+  if (sesion) entrar(); else mostrar(false);
 })();
