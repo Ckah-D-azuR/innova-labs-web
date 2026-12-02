@@ -155,3 +155,9 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
 
 .grafico .antes{fill:none;stroke:#8e8e96;stroke-width:1.5;stroke-dasharray:4 4;opacity:.75;pointer-events:none}
 input[type=date]{color-scheme:dark}
+
+@media(max-width:560px){
+  .titulo .segmento{display:grid;grid-template-columns:repeat(3,1fr);width:100%;overflow:visible}
+  .solo-ancho{display:none}
+  .cabeza .tienda{max-width:44vw}
+}

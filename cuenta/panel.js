@@ -364,7 +364,7 @@
 
     const movs = (f) => {
       const l = d.movimientos.filter((m) => !f || (f === 'mas' ? m.monto > 0 : m.monto < 0));
-      $('movs').innerHTML = l.length ? l.map((m) => `<div class="renglon"><div class="txt"><b>${esc(m.descripcion)}</b><span>${esc(fecha(m.creado, { hour: 'numeric', minute: '2-digit' }))}</span></div><span class="monto ${m.monto > 0 ? 'mas' : ''}">${m.monto > 0 ? '+' : ''}${esc(plata(m.monto, m.moneda))}</span></div>`).join('') : '<p class="muted">Todavía no hay movimientos.</p>';
+      $('movs').innerHTML = l.length ? l.map((m) => `<div class="renglon"><div class="txt"><b>${esc(m.descripcion)}</b><span>${esc(fecha(m.creado, { hour: 'numeric', minute: '2-digit' }))}</span></div><span class="monto ${m.monto > 0 ? 'mas' : ''}">${m.monto === 0 ? 'Con créditos' : (m.monto > 0 ? '+' : '') + esc(plata(m.monto, m.moneda))}</span></div>`).join('') : '<p class="muted">Todavía no hay movimientos.</p>';
     };
     movs('');
     const tab = (k) => { C.vista.querySelectorAll('[data-en]').forEach((x) => { x.hidden = x.dataset.en !== k; }); C.vista.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.tab === k)); };
