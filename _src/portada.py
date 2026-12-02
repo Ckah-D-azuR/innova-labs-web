@@ -66,11 +66,36 @@ def barras():
     return ''.join('<div class="bar" style="--h:%.3f;--d:%.2fs"><b>%d</b><i></i><span>%s</span></div>' % (v / 959, k * .12, v, m) for k, (m, v) in enumerate(datos))
 
 
+ARRANQUE = '''<section class="arr" id="arr"><div class="arr-fijo">
+<div class="arr-fondo" aria-hidden="true"><i style="width:26px;height:26px;left:12%;top:18%;background:#ffb340"></i><i style="width:40px;height:40px;left:84%;top:12%;background:#0ea5e9;animation-delay:-3s"></i><i style="width:18px;height:18px;left:92%;top:70%;background:#ffd60a;animation-delay:-5s"></i><i style="width:30px;height:30px;left:45%;top:86%;background:#bf5af2;animation-delay:-7s"></i></div>
+<div class="arr-escena" aria-hidden="true"><div class="arr-mundo"><div class="piso"></div><div class="cel"><div class="cel-p"><div class="cel-isla"></div><div class="cel-reloj"><small>miércoles 2 de diciembre</small>2:47</div><div class="cel-pila"></div></div></div></div></div>
+<div class="arr-txt"><div class="arr-hora"><i></i>2:47 a. m. · su tienda está cerrada</div>
+<div class="arr-actos">
+<div class="acto on"><h2>Usted duerme. <em>Ellos no.</em></h2></div>
+<div class="acto"><h2>Le compran <em>al que conteste.</em></h2><p>Si es mañana, ya le compraron a otro.</p></div>
+<div class="acto ok"><h2>Closer <em>contesta.</em></h2><p>Precio, envío y pedido, en segundos.</p></div>
+<div class="acto ok"><h2>Usted siga <em>durmiendo.</em></h2><div class="ctas"><a class="btn btn-p" href="/closer/">Quiero que conteste solo</a></div></div>
+</div>
+<div class="arr-cuenta" aria-live="off"><b class="num" id="arr-n">0</b><span id="arr-rot">clientes sin contestar</span></div>
+<div class="arr-nota">Escena de ejemplo</div></div>
+<div class="arr-baje" aria-hidden="true">Baje y contéstelos</div></div></section>'''
+
+PERDIDA = '''<section class="sec perdida" id="perdida"><div class="wrap"><div class="head c rv"><div class="eyebrow">Haga su cuenta</div><h2>¿Cuánta plata se le va sin contestar?</h2></div>
+<b class="cuanta" id="pe-total" aria-live="polite">₡0</b><p class="al">al mes, con sus números.</p>
+<div class="mandos">
+<label class="campo" for="pe-c"><span>Chats sin contestar al día <output id="pe-oc">5</output></span><input type="range" id="pe-c" min="1" max="60" step="1" value="5"></label>
+<label class="campo" for="pe-b"><span>Cuántos le compraban <output id="pe-ob">2 de 10</output></span><input type="range" id="pe-b" min="1" max="8" step="1" value="2"></label>
+<label class="campo" for="pe-v"><span>Venta promedio <output id="pe-ov">₡15.000</output></span><input type="range" id="pe-v" min="3000" max="80000" step="1000" value="15000"></label></div>
+<div class="ctas"><a class="btn btn-wa" id="pe-wa" href="https://wa.me/" target="_blank" rel="noopener">Compartir mi número</a><a class="btn btn-p" href="/closer/">Que no se me vayan</a></div>
+<p class="nota">Es una cuenta con los datos que usted pone, no una promesa de ventas.</p></div></section>'''
+
+
 def portada(cabeza, PIE, V):
-    extra = '<link rel="stylesheet" href="/productos/productos.css?v=%s">\n<link rel="stylesheet" href="/premium/home.css?v=%s">\n' % (V, V)
+    extra = '<link rel="stylesheet" href="/productos/productos.css?v=%s">\n<link rel="stylesheet" href="/premium/home.css?v=%s">\n<link rel="stylesheet" href="/premium/arranque.css?v=%s">\n' % (V, V, V)
     o = [cabeza('Innova Labs · Su tienda vende, cobra y cuenta la plata',
                 'Los sistemas que nacieron en InnovaZone, nuestra tienda en Costa Rica: vender por chat, cobrar, hacer anuncios, controlar la ganancia y conseguir producto. Cuenta gratis, sin tarjeta.', '/', extra)]
     o.append('<body>\n<script src="/menu.js"></script>\n<main>')
+    o.append(ARRANQUE)
     o.append('''<section class="h0"><div class="aurora"></div><div class="rejilla"></div>
 <div class="wrap h0-txt"><div class="eyebrow">Innova Labs · nacido en una tienda real</div>
 <h1>Su tienda pierde ventas <em class="g">cuando usted no está mirando.</em></h1>
@@ -88,6 +113,8 @@ def portada(cabeza, PIE, V):
     escenas = ''.join('<div class="lamina%s" data-i="%d">%s</div>' % (' on' if i == 0 else '', i, pantalla(d[5])) for i, d in enumerate(DIA))
     o.append('''<section class="sec dia" id="dia"><div class="wrap"><div class="head rv"><div class="eyebrow">La necesidad</div><h2>Un día cualquiera en su tienda.</h2><p class="lead">Cinco momentos en que se escapa la plata. Baje y mírelos.</p></div>
 <div class="dia-grid"><div class="moms">%s</div><div class="visor" aria-hidden="true"><div class="visor-in"><div class="reloj num" id="reloj">%s</div><div class="fono" id="visorFono"><div class="isla"></div><div class="pant">%s</div></div></div></div></div></div></section>''' % (pasos, DIA[0][0], escenas))
+
+    o.append(PERDIDA)
 
     o.append('<section class="sec alt" id="soluciones"><div class="wrap"><div class="head c rv"><div class="eyebrow">La solución</div><h2>Un sistema para cada fuga.</h2><p class="lead">Active solo lo que le duele hoy. Todo se maneja desde la misma cuenta.</p></div>%s</div></section>' %
              ''.join(grupo(i, g) for i, g in enumerate(GRUPOS)))
@@ -125,10 +152,11 @@ def portada(cabeza, PIE, V):
     o.append('''<script src="/premium/base.js?v=%s"></script>
 <script src="/premium/chats.js?v=%s"></script>
 <script src="/premium/home.js?v=%s"></script>
+<script src="/premium/arranque.js?v=%s"></script>
 <script src="/productos/datos.js?v=%s"></script>
 <script src="/productos/tarjetas.js?v=%s"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>
-''' % (V, V, V, V, V))
+''' % (V, V, V, V, V, V))
     return '\n'.join(o)

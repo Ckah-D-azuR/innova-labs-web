@@ -9,7 +9,7 @@ from productos import PRODUCTOS  # noqa: E402
 from portada import portada  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-V = '9'  # sube al cambiar css o js, para que el navegador no use el viejo
+V = '13'  # sube al cambiar css o js, para que el navegador no use el viejo
 POR_ID = {p['id']: p for p in PRODUCTOS}
 RUTA = {p['id']: '/%s/' % p['id'] for p in PRODUCTOS}
 RUTA['closer'] = '/closer/'
@@ -171,8 +171,20 @@ def landing(p):
         o.append(CONCIERGE_JS)
     if p.get('pronto'):
         o.append('<script src="/disponible.js"></script>')
-    o.append('<script src="/wa.js" defer></script>\n</body>\n</html>\n')
+    o.append('<script src="/wa.js" defer></script>\n%s</body>\n</html>\n' % ('' if p['id'] == 'concierge' else CHAT_DUDAS))
     return '\n'.join(x for x in o if x)
+
+
+# Chat de dudas de Concierge en todas las páginas generadas menos la de Concierge, que trae el suyo.
+CHAT_DUDAS = """<script>
+(function () {
+  var s = document.createElement('script');
+  s.src = /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799/w.js' : '/concierge/w.js';
+  s.async = true; s.setAttribute('data-tienda', 'innova-labs'); s.setAttribute('data-globo', 'no');
+  document.body.appendChild(s);
+})();
+</script>
+"""
 
 
 CONCIERGE_JS = '''<script>
@@ -214,6 +226,6 @@ if __name__ == '__main__':
         h = landing(p)
         sin_parentesis(p['id'], h)
         escribir('%s/index.html' % p['id'], h)
-    h = portada(cabeza, PIE, V)
+    h = portada(cabeza, PIE, V).replace('</body>', CHAT_DUDAS + '</body>')
     sin_parentesis('portada', h)
     escribir('index.html', h)

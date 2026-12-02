@@ -13,15 +13,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/premium/base.css?v=9">
-<link rel="stylesheet" href="/productos/productos.css?v=9">
-<link rel="stylesheet" href="/premium/home.css?v=9">
+<link rel="stylesheet" href="/premium/base.css?v=13">
+<link rel="stylesheet" href="/productos/productos.css?v=13">
+<link rel="stylesheet" href="/premium/home.css?v=13">
+<link rel="stylesheet" href="/premium/arranque.css?v=13">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('anim')</script>
 </head>
 
 <body>
 <script src="/menu.js"></script>
 <main>
+<section class="arr" id="arr"><div class="arr-fijo">
+<div class="arr-fondo" aria-hidden="true"><i style="width:26px;height:26px;left:12%;top:18%;background:#ffb340"></i><i style="width:40px;height:40px;left:84%;top:12%;background:#0ea5e9;animation-delay:-3s"></i><i style="width:18px;height:18px;left:92%;top:70%;background:#ffd60a;animation-delay:-5s"></i><i style="width:30px;height:30px;left:45%;top:86%;background:#bf5af2;animation-delay:-7s"></i></div>
+<div class="arr-escena" aria-hidden="true"><div class="arr-mundo"><div class="piso"></div><div class="cel"><div class="cel-p"><div class="cel-isla"></div><div class="cel-reloj"><small>miércoles 2 de diciembre</small>2:47</div><div class="cel-pila"></div></div></div></div></div>
+<div class="arr-txt"><div class="arr-hora"><i></i>2:47 a. m. · su tienda está cerrada</div>
+<div class="arr-actos">
+<div class="acto on"><h2>Usted duerme. <em>Ellos no.</em></h2></div>
+<div class="acto"><h2>Le compran <em>al que conteste.</em></h2><p>Si es mañana, ya le compraron a otro.</p></div>
+<div class="acto ok"><h2>Closer <em>contesta.</em></h2><p>Precio, envío y pedido, en segundos.</p></div>
+<div class="acto ok"><h2>Usted siga <em>durmiendo.</em></h2><div class="ctas"><a class="btn btn-p" href="/closer/">Quiero que conteste solo</a></div></div>
+</div>
+<div class="arr-cuenta" aria-live="off"><b class="num" id="arr-n">0</b><span id="arr-rot">clientes sin contestar</span></div>
+<div class="arr-nota">Escena de ejemplo</div></div>
+<div class="arr-baje" aria-hidden="true">Baje y contéstelos</div></div></section>
 <section class="h0"><div class="aurora"></div><div class="rejilla"></div>
 <div class="wrap h0-txt"><div class="eyebrow">Innova Labs · nacido en una tienda real</div>
 <h1>Su tienda pierde ventas <em class="g">cuando usted no está mirando.</em></h1>
@@ -41,6 +55,14 @@
 <div class="s-b card"><img src="/img/p-perfume.jpg" alt="Perfume árabe" loading="lazy"><b>Perfume Árabe ASADA MYSTICAL 100 ml</b><small>Paga al recibir · Envío a todo el país</small></div>
 <div class="s-b yo">Lo quiero comprar<time>4:40</time></div>
 <div class="s-b">📍 Para coordinar su envío, toque el botón y mándeme su <b>ubicación</b> 😊<time>4:40</time></div></div></div><div class="lamina" data-i="1"><img class="s-img" src="/img/pm/conciliador-1.jpg" alt="Pantalla real del producto" loading="lazy"></div><div class="lamina" data-i="2"><div class="s-est"><figure><img src="/img/pm/studio-antes.jpg" alt="Foto casera de unos abanicos" loading="lazy"><figcaption>Su foto</figcaption></figure><figure><img src="/img/pm/studio-anuncio.jpg" alt="Anuncio hecho por Studio" loading="lazy"><figcaption>Su anuncio</figcaption></figure></div></div><div class="lamina" data-i="3"><img class="s-img" src="/img/pm/dispatch-2.jpg" alt="Pantalla real del producto" loading="lazy"></div><div class="lamina" data-i="4"><img class="s-img" src="/img/pm/margin-1.jpg" alt="Pantalla real del producto" loading="lazy"></div></div></div></div></div></div></div></section>
+<section class="sec perdida" id="perdida"><div class="wrap"><div class="head c rv"><div class="eyebrow">Haga su cuenta</div><h2>¿Cuánta plata se le va sin contestar?</h2></div>
+<b class="cuanta" id="pe-total" aria-live="polite">₡0</b><p class="al">al mes, con sus números.</p>
+<div class="mandos">
+<label class="campo" for="pe-c"><span>Chats sin contestar al día <output id="pe-oc">5</output></span><input type="range" id="pe-c" min="1" max="60" step="1" value="5"></label>
+<label class="campo" for="pe-b"><span>Cuántos le compraban <output id="pe-ob">2 de 10</output></span><input type="range" id="pe-b" min="1" max="8" step="1" value="2"></label>
+<label class="campo" for="pe-v"><span>Venta promedio <output id="pe-ov">₡15.000</output></span><input type="range" id="pe-v" min="3000" max="80000" step="1000" value="15000"></label></div>
+<div class="ctas"><a class="btn btn-wa" id="pe-wa" href="https://wa.me/" target="_blank" rel="noopener">Compartir mi número</a><a class="btn btn-p" href="/closer/">Que no se me vayan</a></div>
+<p class="nota">Es una cuenta con los datos que usted pone, no una promesa de ventas.</p></div></section>
 <section class="sec alt" id="soluciones"><div class="wrap"><div class="head c rv"><div class="eyebrow">La solución</div><h2>Un sistema para cada fuga.</h2><p class="lead">Active solo lo que le duele hoy. Todo se maneja desde la misma cuenta.</p></div><article class="grupo"><div class="g-txt rv"><div class="eyebrow">💬 Vender por chat</div><h3>El cliente le compra al que contesta primero.</h3><p class="lead">Contestan en segundos, cotizan con envío y toman el pedido, en su WhatsApp y en su web.</p><ul class="sellos"><li>Atienden de madrugada</li><li>La suma la hace el sistema</li><li>Dan seguimiento a quien no compró</li></ul>
 <div class="g-prods"><a href="/closer/"><b>Closer</b><small>US$29 al mes · gratis hasta 50 chats</small><span aria-hidden="true">→</span></a><a href="/concierge/"><b>Concierge</b><small>US$9 al mes</small><span aria-hidden="true">→</span></a></div></div><div class="g-vis"><div class="pila"><div class="fono f1"><div class="isla"></div><div class="pant"><div class="s-chat"><div class="s-cab"><i>IZ</i><div><b>InnovaZone</b><small>en línea</small></div></div>
 <div class="s-b yo">¡Hola! Quiero más información del Perfume Árabe ASADA MYSTICAL.<time>4:27</time></div>
@@ -78,11 +100,12 @@
 <footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
 <span><a href="/productos/">Productos</a> · <a href="/closer/">Closer</a> · <a href="/privacidad/">Privacidad</a></span></div></footer>
 <div class="fija"><a class="btn btn-p" href="/cuenta/#nueva">Crear cuenta gratis</a></div>
-<script src="/premium/base.js?v=9"></script>
-<script src="/premium/chats.js?v=9"></script>
-<script src="/premium/home.js?v=9"></script>
-<script src="/productos/datos.js?v=9"></script>
-<script src="/productos/tarjetas.js?v=9"></script>
+<script src="/premium/base.js?v=13"></script>
+<script src="/premium/chats.js?v=13"></script>
+<script src="/premium/home.js?v=13"></script>
+<script src="/premium/arranque.js?v=13"></script>
+<script src="/productos/datos.js?v=13"></script>
+<script src="/productos/tarjetas.js?v=13"></script>
 <script src="/wa.js" defer></script>
 <script>
 (function () {
