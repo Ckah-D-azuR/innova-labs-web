@@ -11,19 +11,20 @@
 <style>
 :root{
   --bg:#F5F8FA; --card:#FFFFFF; --soft:#EEF4F8; --fg:#0F2233; --muted:#5F7482; --line:#E1E9EF;
-  --navy:#1B4F72; --blue:#2196D0; --sky:#0EA5E9; --ok:#1F9D55; --bad:#B42318; --okbg:#E7F6EE; --warnbg:#FEF3C7; --warn:#92400E;
+  --navy:#1B4F72; --blue:#1B7FB5; --sky:#0EA5E9; --ok:#167A42; --bad:#B42318; --okbg:#E7F6EE; --warnbg:#FEF3C7; --warn:#92400E;
   --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
-  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}}
+  --navy:#7BBBE3; --blue:#2196D0; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
-  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}
+  --navy:#7BBBE3; --blue:#2196D0; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}
 *{box-sizing:border-box} [hidden]{display:none!important}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;margin:0;overflow-x:hidden}
 h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.15;text-wrap:balance}
-p{margin:0} a{color:var(--blue)} button,input,select{font:inherit}
+p{margin:0} a{color:var(--blue)} button,input,select,textarea{font:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums} .muted{color:var(--muted)} .fino{font-size:.85rem;color:var(--muted)}
 .envoltura{max-width:1160px;margin:0 auto;padding:0 16px}
@@ -35,328 +36,618 @@ header.barra .envoltura{display:flex;align-items:center;justify-content:space-be
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;text-decoration:none;min-height:44px}
 .btn.p{background:var(--blue);color:#fff} .btn.p:hover{filter:brightness(1.07)}
 .btn.s{background:var(--soft);color:var(--navy)} .btn.f{background:transparent;color:var(--blue);padding:8px 10px;min-height:36px}
+.btn.v{background:#1F9D55;color:#fff} .btn.r{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn.ch{min-height:36px;padding:7px 12px;font-size:.85rem}
 .btn:disabled{opacity:.55;cursor:default}
-.hero{padding:44px 0 28px;display:grid;gap:22px}
-.hero h1{font-size:clamp(1.9rem,5vw,3rem);max-width:17ch}
-.hero p.lead{font-size:1.1rem;color:var(--muted);max-width:58ch}
+.hero{padding:32px 0 20px;display:grid;gap:18px}
+.hero h1{font-size:clamp(1.75rem,5vw,3rem);max-width:18ch}
+.hero p.lead{font-size:1.05rem;color:var(--muted);max-width:60ch}
+.hero .acciones{display:flex;gap:10px;flex-wrap:wrap}
 .pasos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.paso{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px}
+.paso{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;align-content:start}
 .paso b{font-family:var(--display);color:var(--navy)}
 .escalones{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .escalon{background:var(--soft);border-radius:14px;padding:12px 14px}
-.escalon .n{font-family:var(--display);font-weight:700;color:var(--navy);font-size:1.05rem}
+.escalon .n{font-family:var(--display);font-weight:700;color:var(--navy);font-size:1.02rem}
 .aviso{border-radius:12px;padding:12px 14px;background:var(--warnbg);color:var(--warn);font-size:.92rem}
 .aviso.ok{background:var(--okbg);color:var(--ok)}
-.filtros{position:sticky;top:60px;z-index:10;background:var(--bg);padding:12px 0;display:grid;gap:10px}
-.busca{display:flex;gap:8px} .busca input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:11px 14px}
+.filtros{position:sticky;top:60px;z-index:10;background:var(--bg);padding:12px 0 8px;display:grid;gap:10px}
+.busca{display:flex;gap:8px} .busca input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:11px 14px;font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:.85rem;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
-.rejilla{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-bottom:120px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:.85rem;cursor:pointer}
+.chip[aria-pressed="true"],.chip[aria-selected="true"]{background:#1B4F72;color:#fff;border-color:#1B4F72}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-bottom:24px}
 @media(min-width:700px){.rejilla{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}}
-@media(max-width:420px){.prod .cuerpo{padding:10px;gap:6px}.precios{font-size:.78rem;gap:1px 6px}.cant input{width:48px}.prod h3{font-size:.85rem}}
-.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.prod img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--soft);display:block}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.prod .foto{border:0;padding:0;background:var(--soft);cursor:zoom-in;display:block;width:100%}
+.prod img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .prod .cuerpo{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
 .prod h3{font-family:var(--body);font-weight:600;font-size:.92rem;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sello{align-self:flex-start;border-radius:999px;padding:2px 9px;font-size:.74rem;font-weight:600;background:var(--soft);color:var(--navy)}
+.sello.bod{background:var(--okbg);color:var(--ok)} .sello.mal{background:var(--warnbg);color:var(--warn)}
 .precios{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.84rem}
 .precios span:nth-child(odd){color:var(--muted)} .precios span:nth-child(even){text-align:right;font-weight:600}
 .precios .det{grid-column:1/-1;color:var(--muted);font-size:.78rem;text-align:left!important;font-weight:400!important}
 .cant{display:flex;align-items:center;gap:6px;margin-top:auto}
-.cant input{width:64px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px;background:var(--card);color:var(--fg)}
-.cant .btn{flex:1;padding:8px 10px;min-height:40px}
+.cant input{width:58px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px;background:var(--card);color:var(--fg);font-size:16px}
+.cant .btn{flex:1;padding:8px 8px;min-height:40px;min-width:0}
 .bloqueo{font-size:.84rem;color:var(--muted)}
+@media(max-width:420px){.prod .cuerpo{padding:10px;gap:6px}.precios{font-size:.78rem;gap:1px 6px}.cant input{width:46px}.prod h3{font-size:.85rem}}
 .carrito-boton{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);color:var(--fg)}
-dialog::backdrop{background:rgba(5,15,25,.5)}
-.panel{padding:20px;display:grid;gap:14px}
-.fila{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.linea{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 20px));max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);background:var(--card);color:var(--fg);overflow-x:hidden}
+dialog::backdrop{background:rgba(5,15,25,.55)}
+.panel{padding:18px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.panel>*{min-width:0}
+.fila{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.linea{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
 .linea img{width:48px;height:48px;border-radius:8px;object-fit:cover}
-.campos{display:grid;gap:10px;grid-template-columns:1fr 1fr} .campos .todo{grid-column:1/-1}
-.campos label{display:grid;gap:4px;font-size:.84rem;color:var(--muted)}
-.campos input,.campos select{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--fg);font-size:1rem}
-.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.linea .t{overflow-wrap:anywhere;font-size:.92rem}
+.campos{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))} .campos .todo{grid-column:1/-1}
+.campos label,label.c{display:grid;gap:4px;font-size:.84rem;color:var(--muted);min-width:0}
+.campos input,.campos select,label.c input,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--fg);font-size:16px}
+@media(max-width:420px){.campos{grid-template-columns:minmax(0,1fr)}}
+.tipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tipos label{border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;display:grid;gap:2px}
 .tipos input{position:absolute;opacity:0} .tipos label:has(input:checked){border-color:var(--blue);background:var(--soft)}
-.tarjeta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
-.mio{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));padding:8px 0 28px}
-.mio .busca{flex-wrap:wrap} .mio .busca input{flex:1 1 160px} .tarjeta{min-width:0}
+.cuentas{display:grid;gap:5px;font-size:.92rem} .cuentas div{display:flex;justify-content:space-between;gap:10px}
+.cuentas .tot{font-weight:700;font-size:1.05rem;border-top:1px solid var(--line);padding-top:6px}
+#mio{padding:14px 0 6px;display:grid;gap:12px;scroll-margin-top:70px}
+.resumen{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.resumen b.num{font-family:var(--display);font-size:1.35rem;color:var(--navy)}
+.tarjeta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.tarjeta .busca{flex-wrap:wrap} .tarjeta .busca input{flex:1 1 170px}
+.pedido{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.pedido .botones{display:flex;gap:8px;flex-wrap:wrap}
 code.copia{display:block;background:var(--soft);border-radius:10px;padding:10px;font-size:.8rem;word-break:break-all}
-.err{color:var(--bad);font-size:.9rem}
-footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);font-size:.85rem}
+.err{color:var(--bad);font-size:.9rem} .err:empty{display:none}
+.galeria{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.galeria img{width:min(320px,80%);flex:none;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:12px;scroll-snap-align:start}
+.reglas{padding:28px 0;display:grid;gap:10px;max-width:70ch}
+.reglas details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.reglas summary{cursor:pointer;font-weight:600}
+.reglas details p{margin-top:8px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:24px 0 110px;color:var(--muted);font-size:.85rem}
+@media(max-width:640px){.hero{padding:20px 0 12px;gap:12px}.pasos,.escalones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.paso{flex:0 0 76%;scroll-snap-align:start;padding:12px}.escalon{flex:0 0 58%;scroll-snap-align:start}
+  body.con-sesion .hero{display:none}.filtros{top:60px}.hero p.lead{font-size:.98rem}}
 </style>
 </head>
 <body>
 <script src="/menu.js"></script>
 <header class="barra"><div class="envoltura">
   <a class="marca" href="/"><i></i><span><span id="nombre-prod">Supply</span><br><small>by Innova Labs</small></span></a>
-  <div><a class="btn s" id="b-entrar" href="/cuenta/">Entrar</a><button class="btn s" id="b-mio" hidden>Mi mayoreo</button></div>
+  <div><button class="btn s ch" id="b-entrar">Entrar</button><a class="btn s ch" id="b-cuenta" href="/cuenta/" hidden>Mi cuenta</a></div>
 </div></header>
 
 <main class="envoltura">
   <section class="hero">
-    <h1>Venda productos reales sin tener inventario</h1>
-    <p class="lead">Elija de <b class="num" id="n-total">miles de</b> productos del catálogo de InnovaZone. Cómprelos por mayor para su tienda o véndalos con su marca y nosotros se los enviamos a su cliente en Costa Rica. Antes de despachar confirmamos existencia.</p>
+    <h1>Venda productos reales sin comprar inventario</h1>
+    <p class="lead">Elija de <b class="num" id="n-total">miles de</b> productos del catálogo de InnovaZone. Cómprelos por mayor para su tienda o véndalos con su nombre y nosotros se los enviamos a su cliente en Costa Rica.</p>
+    <div class="acciones" id="cta-hero"><button class="btn p" id="b-empezar">Ver precios gratis</button><a class="btn s" href="#catalogo">Ver productos</a></div>
     <div class="pasos">
-      <div class="paso"><b>1. Elija</b><span class="muted">Fotos y precio por cantidad. Entre gratis, sin tarjeta.</span></div>
-      <div class="paso"><b>2. Pida o súbalos a su tienda</b><span class="muted">Pida desde esta página, o lleve los productos a su Shopify con su margen y conecte el aviso de pedidos.</span></div>
-      <div class="paso"><b>3. Nosotros despachamos</b><span class="muted">El pedido se paga de su saldo. Nuestro equipo confirma existencia y lo prepara para el mensajero, a nombre de su tienda y sin precios en el paquete.</span></div>
+      <div class="paso"><b>1. Elija</b><span class="muted">Precio por cantidad y fotos sin precios. Entre gratis, sin tarjeta.</span></div>
+      <div class="paso"><b>2. Pida</b><span class="muted">Desde esta página, por la API o desde su Shopify. Se paga de su saldo.</span></div>
+      <div class="paso"><b>3. Nosotros despachamos</b><span class="muted" id="paso-despacho">Preparamos el paquete a nombre de su tienda, sin precios, y a usted le llega la guía por correo.</span></div>
     </div>
     <div class="escalones" id="escalones"></div>
     <p class="aviso" id="aviso-precios">Los precios de mayoreo se ven al entrar con su cuenta gratis de Innova Labs.</p>
   </section>
 
   <section id="mio" hidden>
-    <h2>Mi mayoreo</h2>
-    <div class="tarjeta" id="aviso-membresia" hidden>
-      <p>Por mayor, 5 o más de cada producto, ya puede pedir gratis. Para vender desde 1 unidad y que despachemos a sus clientes con su marca, active <b>Supply</b> por <b class="num" id="precio-supply">₡2.500 al mes</b>.</p>
-      <p id="c-supply" hidden></p>
-      <button class="btn p" id="b-supply">Activar Supply</button>
-      <div id="sdk-supply"></div><button class="btn p" id="b-pagar-supply" hidden>Guardar tarjeta y activar</button>
-      <p class="err" id="e-supply"></p>
+    <div class="resumen">
+      <div><span class="fino" id="m-tienda"></span><br><span class="fino">Saldo</span> <b class="num" id="saldo">₡0</b></div>
+      <div class="chips" role="tablist">
+        <button class="chip" role="tab" data-t="saldo">Recargar</button>
+        <button class="chip" role="tab" data-t="pedidos">Pedidos <span class="num" id="n-pedidos"></span></button>
+        <button class="chip" role="tab" data-t="shopify">Mi Shopify</button>
+        <button class="chip" role="tab" data-t="ajustes">Mi tienda</button>
+      </div>
     </div>
-    <div class="mio">
-      <div class="tarjeta">
-        <div class="fila"><h3>Saldo</h3><b class="num" id="saldo">₡0</b></div>
-        <p class="fino">Cada pedido se paga de aquí al instante. Si no alcanza, queda esperando y se paga solo al recargar.</p>
-        <div class="busca"><input id="monto" inputmode="numeric" placeholder="Monto en colones, desde ₡5.000"><button class="btn p" id="b-recargar">Recargar</button></div>
-        <div id="sdk-recarga"></div><button class="btn p" id="b-pagar-recarga" hidden>Pagar</button>
-        <p class="err" id="e-recarga"></p>
-      </div>
-      <div class="tarjeta">
-        <h3>Su Shopify</h3>
-        <p class="fino">1. Descargue los productos con su margen e impórtelos en Shopify, en Productos, Importar. Entran en borrador para que usted los revise.</p>
-        <div class="busca"><input id="margen" inputmode="numeric" placeholder="Su margen %"><a class="btn s" id="b-csv">Descargar productos</a></div>
-        <p class="fino">2. Para que las ventas de estos productos nos lleguen desde su Shopify: en Shopify, Configuración, Notificaciones, Webhooks, cree uno de Creación de pedido en JSON con esta dirección y pegue aquí la clave de firma que Shopify le muestra.</p>
-        <code class="copia" id="webhook">Guarde primero para ver su dirección.</code>
-        <div class="busca"><input id="secreto" placeholder="Clave de firma de Shopify"><button class="btn s" id="b-guardar">Guardar</button></div>
-        <p class="fino" id="shopify-estado"></p>
-      </div>
-      <div class="tarjeta">
-        <h3>Su marca en el paquete y la API</h3>
-        <div class="busca"><input id="remitente" placeholder="Nombre de su tienda en la guía"><button class="btn s" id="b-remitente">Guardar</button></div>
-        <p class="fino">Su propio sistema puede mandar pedidos con esta llave a la API de mayoreo.</p>
-        <button class="btn s" id="b-token">Sacar llave de la API</button>
-        <code class="copia" id="token" hidden></code>
-      </div>
-      <div class="tarjeta">
-        <h3>Pedidos</h3>
-        <div id="pedidos" class="fino">Todavía no hay pedidos.</div>
-      </div>
+    <div class="aviso" id="aviso-membresia" hidden>
+      <p>Por mayor, 5 o más de cada producto, ya puede pedir gratis. Para vender desde 1 unidad y que enviemos a sus clientes, active <b>Supply</b> por <b class="num">₡2.500 al mes</b>. Primeros 14 días gratis si es su primera vez.</p>
+      <p style="margin-top:8px"><button class="btn p ch" data-activar>Activar Supply</button></p>
+    </div>
+
+    <div class="tarjeta" data-panel="saldo" hidden>
+      <h3>Recargar saldo</h3>
+      <p class="fino">Cada pedido se paga de aquí al instante. Si no alcanza, queda guardado y se paga solo al recargar.</p>
+      <div class="chips" id="montos"></div>
+      <div class="busca"><input id="monto" inputmode="numeric" placeholder="Monto en colones, desde ₡5.000"><button class="btn p" id="b-recargar">Continuar</button></div>
+      <div id="sdk-recarga"></div><button class="btn p" id="b-pagar-recarga" hidden>Pagar</button>
+      <p class="err" id="e-recarga"></p><p class="aviso ok" id="ok-recarga" hidden></p>
+    </div>
+
+    <div class="tarjeta" data-panel="pedidos" hidden>
+      <h3>Sus pedidos</h3>
+      <p class="err" id="e-pedidos"></p>
+      <div id="pedidos" class="fino">Todavía no hay pedidos.</div>
+    </div>
+
+    <div class="tarjeta" data-panel="shopify" hidden>
+      <h3>Productos en su Shopify</h3>
+      <p class="fino">Descargue el archivo con su margen y súbalo en Shopify, en Productos, Importar. Entran en borrador para que usted los revise. Baja lo que tenga en el pedido; si no hay nada, la categoría que está viendo o todo el catálogo.</p>
+      <div class="busca"><input id="margen" inputmode="numeric" placeholder="Su margen %" aria-label="Su margen en porcentaje"><button class="btn p" id="b-csv">Descargar productos</button></div>
+      <p class="fino" id="csv-estado"></p><p class="err" id="e-csv"></p>
+      <h3>Que sus ventas nos lleguen</h3>
+      <p class="fino">En Shopify, Configuración, Notificaciones, Webhooks: cree tres en formato JSON con la misma dirección: Creación de pedido, Pago de pedido y Cancelación de pedido. Luego pegue aquí la clave de firma que Shopify le muestra.</p>
+      <code class="copia" id="webhook">Guarde para ver su dirección.</code>
+      <button class="btn s ch" id="b-copiar" hidden>Copiar dirección</button>
+      <div class="busca"><input id="secreto" placeholder="Clave de firma de Shopify" autocomplete="off"><button class="btn s" id="b-guardar">Guardar</button></div>
+      <p class="fino" id="shopify-estado"></p>
+      <label class="fino" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="sin-pago"> <span>Despachar también los pedidos que su Shopify marca sin pagar. Déjelo apagado si cobra antes de enviar.</span></label>
+      <p class="err" id="e-shopify"></p>
+    </div>
+
+    <div class="tarjeta" data-panel="ajustes" hidden>
+      <h3>Su nombre en el paquete</h3>
+      <div class="busca"><input id="remitente" placeholder="Nombre de su tienda"><button class="btn s" id="b-remitente">Guardar</button></div>
+      <h3>Dirección de su tienda</h3>
+      <p class="fino">Para lo que compre por mayor.</p>
+      <div class="campos" data-dir="t"></div>
+      <button class="btn s" id="b-direccion">Guardar dirección</button>
+      <p class="err" id="e-ajustes"></p><p class="aviso ok" id="ok-ajustes" hidden></p>
+      <h3>API</h3>
+      <p class="fino">Su propio sistema puede mandar pedidos con esta llave.</p>
+      <button class="btn s" id="b-token">Sacar llave de la API</button>
+      <code class="copia" id="token" hidden></code>
+      <details class="fino"><summary>Cómo se manda un pedido</summary><code class="copia" id="ejemplo"></code></details>
     </div>
   </section>
 
+  <span id="catalogo"></span>
   <section class="filtros">
     <div class="busca"><input id="q" type="search" placeholder="Buscar audífonos, relojes, juguetes…" aria-label="Buscar"><button class="btn p" id="b-buscar">Buscar</button></div>
     <div class="chips" id="cats"></div>
     <p class="fino num" id="cuenta"></p>
   </section>
   <section class="rejilla" id="rejilla" aria-live="polite"></section>
-  <div style="text-align:center;padding-bottom:40px"><button class="btn s" id="b-mas" hidden>Ver más</button></div>
+  <div style="text-align:center;padding-bottom:20px"><button class="btn s" id="b-mas" hidden>Ver más</button></div>
+
+  <section class="reglas">
+    <h2>Cómo funciona un pedido</h2>
+    <details><summary>¿Qué es «en bodega» y qué es «por encargo»?</summary><p>En bodega son unidades contadas en nuestra bodega. Por encargo son productos que confirmamos con el proveedor antes de despachar. Si en <span data-plazo>3</span> días no se puede confirmar, el pedido se cancela solo y la plata vuelve a su saldo.</p></details>
+    <details><summary>¿Puedo cancelar?</summary><p>Sí, mientras el paquete no se haya cargado al mensajero. La plata vuelve completa a su saldo.</p></details>
+    <details><summary>¿Y si no se entrega?</summary><p>Cuando el paquete vuelve a bodega, el precio de los productos regresa a su saldo. El envío ya se gastó y no se devuelve.</p></details>
+    <details><summary>¿Y si recargo tarde?</summary><p>Un pedido sin pagar se guarda 7 días y después se cancela solo, sin cobrarle nada.</p></details>
+    <details><summary>¿Y si un producto sale malo?</summary><p>Toque «Reportar problema» en el pedido y le respondemos por correo. También atendemos por WhatsApp al +506 6257-8178.</p></details>
+  </section>
 </main>
 
 <button class="btn p carrito-boton" id="b-carrito" hidden>Pedido · <span class="num" id="n-carrito">0</span></button>
 
 <dialog id="d-carrito"><div class="panel">
-  <div class="fila"><h2>Su pedido</h2><button class="btn f" id="b-cerrar">Cerrar</button></div>
-  <div class="tipos">
-    <label><input type="radio" name="tipo" value="dropship" checked><b>A mi cliente</b><span class="fino">Dropshipping, desde 1 unidad, con su marca</span></label>
-    <label><input type="radio" name="tipo" value="mayoreo"><b>A mi tienda</b><span class="fino">Por mayor, 5 o más de cada uno</span></label>
+  <div class="fila"><h2>Su pedido</h2><button class="btn f" data-cerrar>Cerrar</button></div>
+  <div id="armar" class="panel" style="padding:0">
+    <div class="tipos">
+      <label><input type="radio" name="tipo" value="dropship" checked><b>A mi cliente</b><span class="fino">Desde 1 unidad, a nombre de su tienda</span></label>
+      <label><input type="radio" name="tipo" value="mayoreo"><b>A mi tienda</b><span class="fino">Por mayor, 5 o más de cada uno</span></label>
+    </div>
+    <div id="lineas"></div>
+    <h3 id="t-dest">Quién recibe</h3>
+    <div class="campos" data-dir="d"></div>
+    <label class="c" id="c-cobrar" hidden>Cobrar al entregar, en colones. Vacío si ya le pagaron<input id="d-cobrar" inputmode="numeric"></label>
+    <div id="totales" class="cuentas"></div>
+    <p class="err" id="e-pedido"></p>
+    <button class="btn p ch" data-activar id="b-activar-carro" hidden>Activar Supply</button>
+    <button class="btn s ch" id="b-repetir" hidden>Sí, son dos pedidos</button>
+    <button class="btn p" id="b-pedir">Hacer el pedido</button>
   </div>
-  <div id="lineas"></div>
-  <div class="campos" id="dest">
-    <label>Quién recibe<input id="d-nombre" autocomplete="name"></label>
-    <label>Teléfono<input id="d-tel" inputmode="tel" autocomplete="tel"></label>
-    <label>Provincia<select id="d-prov"><option>San José</option><option>Alajuela</option><option>Heredia</option><option>Cartago</option><option>Puntarenas</option><option>Guanacaste</option><option>Limón</option></select></label>
-    <label>Cantón<input id="d-canton"></label>
-    <label class="todo">Señas<input id="d-senas" placeholder="Del parque 200 m norte, casa verde"></label>
-  </div>
-  <div id="totales" class="fino"></div>
-  <p class="err" id="e-pedido"></p>
-  <button class="btn p" id="b-pedir">Hacer el pedido</button>
+  <div id="listo" class="panel" style="padding:0" hidden></div>
 </div></dialog>
 
-<footer><div class="envoltura">Productos y despacho de InnovaZone S.R.L., Costa Rica. Precios en colones, impuestos incluidos. <span id="modo"></span></div></footer>
+<dialog id="d-ver"><div class="panel">
+  <div class="fila"><span class="sello" id="v-sello"></span><button class="btn f" data-cerrar>Cerrar</button></div>
+  <div class="galeria" id="v-fotos"></div>
+  <h3 id="v-titulo"></h3><p class="muted" id="v-desc"></p>
+</div></dialog>
+
+<dialog id="d-entrar"><div class="panel">
+  <div class="fila"><h2 id="en-titulo">Cree su cuenta gratis</h2><button class="btn f" data-cerrar>Cerrar</button></div>
+  <p class="fino">Sin tarjeta y sin contraseña: le mandamos un código al correo.</p>
+  <form id="f-nueva" class="panel" style="padding:0" novalidate>
+    <label class="c">Nombre de su tienda<input id="n-nombre" autocomplete="organization"></label>
+    <label class="c">Correo<input id="n-correo" type="email" inputmode="email" autocomplete="email"></label>
+    <button class="btn p" type="submit">Mandarme el código</button>
+    <button class="btn f" type="button" id="ya-tengo">Ya tengo cuenta</button>
+  </form>
+  <form id="f-codigo" class="panel" style="padding:0" novalidate hidden>
+    <p class="fino" id="codigo-txt"></p>
+    <label class="c">Código de 6 números<input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <p class="aviso" id="codigo-local" hidden></p>
+    <button class="btn p" type="submit">Entrar</button>
+    <button class="btn f" type="button" id="otro-correo">Usar otro correo</button>
+  </form>
+  <p class="err" id="e-entrar"></p>
+</div></dialog>
+
+<dialog id="d-activar"><div class="panel">
+  <div class="fila"><h2>Activar Supply</h2><button class="btn f" data-cerrar>Cerrar</button></div>
+  <p>Dropshipping desde 1 unidad, a nombre de su tienda. <b>₡2.500 al mes</b>. Primeros 14 días gratis si es su primera vez. Se cancela cuando quiera desde su cuenta.</p>
+  <p class="fino">Hoy no se cobra nada si es su primera vez. La tarjeta la captura ONVO, no pasa por nuestra página.</p>
+  <div id="sdk-supply"></div>
+  <p class="err" id="e-supply"></p>
+  <button class="btn p" id="b-supply">Sí, activar</button>
+</div></dialog>
+
+<dialog id="d-pregunta"><div class="panel">
+  <h3 id="p-titulo"></h3><p class="muted" id="p-texto"></p>
+  <div id="p-extra" class="panel" style="padding:0"></div>
+  <p class="err" id="p-error"></p>
+  <div class="fila" style="justify-content:flex-end"><button class="btn s" data-cerrar>Volver</button><button class="btn p" id="p-si">Sí</button></div>
+</div></dialog>
+
+<footer><div class="envoltura">Productos y envíos de InnovaZone S.R.L., Costa Rica. Precios en colones, impuestos incluidos. <a href="https://wa.me/50662578178" data-wa="Soporte Innova Labs: Supply, ">Soporte por WhatsApp</a>. <span id="al-dia"></span> <span id="modo"></span></div></footer>
 
 <script>
 (() => {
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const BASE = (LOCAL ? (new URLSearchParams(location.search).get('api') || 'http://localhost:8787') : 'https://innova-labs-cobro.innovazone-cr.workers.dev');
-  const API = BASE + '/api/mayoreo/';
+  const API = BASE + '/api/mayoreo/', CUENTA = BASE + '/api/cuenta/';
   const $ = (id) => document.getElementById(id);
+  const todos = (s) => [...document.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const leer = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
   const miles = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const crc = (n) => '₡' + miles(n);
-  const sesion = leer('closer_sesion');
+  const foto = (u, w) => esc(u + (u.includes('?') ? '&' : '?') + 'width=' + w);
+  let sesion = leer('closer_sesion');
   let carrito = {}; try { carrito = JSON.parse(leer('mayoreo_carrito') || '{}') || {}; } catch (_) { carrito = {}; }
-  let pag = 1, q = '', cat = '', conPrecios = false, vistos = {};
+  let pag = 1, q = '', cat = '', bodega = false, conPrecios = false, vistos = {}, yo = null, info = { funciones: {} }, geo = null, turno = 0;
 
-  async function api(ruta, op = {}) {
+  async function pedirA(base, ruta, op = {}) {
     const h = { 'Content-Type': 'application/json' };
     if (sesion) h.Authorization = 'Bearer ' + sesion;
-    const r = await fetch(API + ruta, { method: op.body ? 'POST' : 'GET', headers: h, body: op.body ? JSON.stringify(op.body) : undefined });
+    let r;
+    try { r = await fetch(base + ruta, { method: op.body ? 'POST' : 'GET', headers: h, body: op.body ? JSON.stringify(op.body) : undefined }); }
+    catch (_) { throw new Error('No hay conexión. Revise su internet e intente de nuevo.'); }
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error === 'sesion' ? 'Entre con su cuenta para seguir.' : (d.error || 'Algo falló. Intente de nuevo.'));
+    if (!r.ok) { const e = new Error(d.error === 'sesion' ? 'Entre con su cuenta para seguir.' : (d.error || 'Algo falló. Intente de nuevo.')); e.status = r.status; e.datos = d; throw e; }
     return d;
   }
+  const api = (ruta, op) => pedirA(API, ruta, op);
+  const cuentaApi = (ruta, body) => pedirA(CUENTA, ruta, { body });
   const precioDe = (p, c) => c >= 50 ? p.p50 : c >= 12 ? p.p12 : c >= 5 ? p.p5 : p.p1;
+  const nombreDe = (p) => p.titulo + (p.variante ? ' · ' + p.variante : '');
+  const selloDe = (p) => p.maximo <= 0 ? '<span class="sello mal">Agotado por ahora</span>' : p.bodega > 0 ? `<span class="sello bod">✅ ${p.bodega} en bodega</span>` : '<span class="sello">📦 Por encargo</span>';
 
+  // ---------- diálogos ----------
+  todos('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target.closest('[data-cerrar]') || e.target === d) d.close(); }));
+  const abrir = (id) => { const d = $(id); if (!d.open) d.showModal(); };
+  function preguntar({ titulo, texto, si = 'Sí', extra = '', hacer }) {
+    $('p-titulo').textContent = titulo; $('p-texto').textContent = texto; $('p-extra').innerHTML = extra; $('p-error').textContent = ''; $('p-si').textContent = si; $('p-si').disabled = false;
+    $('p-si').onclick = async () => { $('p-si').disabled = true; $('p-error').textContent = ''; try { await hacer(); $('d-pregunta').close(); } catch (e) { $('p-error').textContent = e.message; $('p-si').disabled = false; } };
+    abrir('d-pregunta');
+  }
+
+  // ---------- direcciones ----------
+  const CAMPOS = (k) => `<label>Nombre de quien recibe<input id="${k}-nombre" autocomplete="name"></label>
+    <label>Teléfono<input id="${k}-tel" inputmode="tel" autocomplete="tel" placeholder="8888 8888"></label>
+    <label>Provincia<select id="${k}-prov"></select></label><label>Cantón<select id="${k}-canton"></select></label>
+    <label>Distrito<select id="${k}-distrito"></select></label>
+    <label>Correo, para avisarle<input id="${k}-correo" type="email" inputmode="email" placeholder="Si lo tiene"></label>
+    <label class="todo">Señas exactas<input id="${k}-senas" placeholder="Del parque 200 metros norte, casa verde"></label>`;
+  todos('[data-dir]').forEach((el) => { el.innerHTML = CAMPOS(el.dataset.dir); });
+  const opciones = (lista, v, vacio) => `<option value="">${vacio}</option>` + lista.map((x) => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  function pintarGeo(k, v = {}) {
+    if (!geo) return;
+    const prov = v.provincia ?? $(`${k}-prov`).value;
+    $(`${k}-prov`).innerHTML = opciones(Object.keys(geo), prov, 'Elija');
+    const cantones = geo[prov] || {}; const canton = v.canton ?? $(`${k}-canton`).value;
+    $(`${k}-canton`).innerHTML = opciones(Object.keys(cantones), canton, 'Elija');
+    const ds = cantones[canton] || []; const distrito = v.distrito ?? $(`${k}-distrito`).value;
+    $(`${k}-distrito`).innerHTML = opciones(ds, ds.length === 1 ? ds[0] : distrito, 'Elija');
+  }
+  const leerDir = (k) => ({ nombre: $(`${k}-nombre`).value, telefono: $(`${k}-tel`).value, provincia: $(`${k}-prov`).value, canton: $(`${k}-canton`).value, distrito: $(`${k}-distrito`).value, senas: $(`${k}-senas`).value, correo: $(`${k}-correo`).value.trim() || null });
+  function ponerDir(k, v) { v = v || {}; for (const [c, id] of [['nombre', 'nombre'], ['telefono', 'tel'], ['senas', 'senas'], ['correo', 'correo']]) $(`${k}-${id}`).value = v[c] || ''; pintarGeo(k, { provincia: v.provincia || '', canton: v.canton || '', distrito: v.distrito || '' }); }
+  ['d', 't'].forEach((k) => ['prov', 'canton'].forEach((c) => $(`${k}-${c}`).addEventListener('change', () => { pintarGeo(k); if (k === 'd') recotizar(); })));
+  const cargarGeo = fetch('cr.json').then((r) => r.json()).then((d) => { geo = d; pintarGeo('d'); pintarGeo('t', yo?.direccion || {}); }).catch(() => {});
+
+  // ---------- catálogo ----------
   function tarjeta(p) {
     vistos[p.variant_id] = p;
+    if (carrito[p.variant_id]) carrito[p.variant_id].p = p;
     const enCarro = carrito[p.variant_id]?.c || '';
     const precios = conPrecios ? `<div class="precios num">
         <span>1 a 4</span><span>${crc(p.p1)}</span><span>5 a 11</span><span>${crc(p.p5)}</span>
         <span>12 a 49</span><span>${crc(p.p12)}</span><span>50 o más</span><span>${crc(p.p50)}</span>
         <span class="det">Al detalle se vende en ${crc(p.precio_detalle)}</span></div>`
-      : `<p class="bloqueo">Entre para ver el precio por cantidad.</p>`;
-    return `<article class="prod"><img loading="lazy" src="${esc(p.imagen)}&width=480" alt="${esc(p.titulo)}">
-      <div class="cuerpo"><h3>${esc(p.titulo)}${p.variante ? ' · ' + esc(p.variante) : ''}</h3>
-      <p class="fino">Se confirma existencia antes de despachar</p>${precios}
-      <div class="cant"><input type="number" min="1" max="${p.stock}" value="${enCarro || (conPrecios ? 1 : '')}" aria-label="Cantidad" data-c="${p.variant_id}">
-      <button class="btn ${enCarro ? 's' : 'p'}" data-a="${p.variant_id}">${enCarro ? 'Cambiar' : 'Agregar'}</button></div></div></article>`;
+      : '<p class="bloqueo">Entre para ver el precio por cantidad.</p>';
+    const pedir = !conPrecios ? '<div class="cant"><button class="btn p" data-ver-precio>Ver precio</button></div>'
+      : `<div class="cant"><input type="number" min="0" max="${p.maximo}" value="${enCarro || 1}" inputmode="numeric" aria-label="Cantidad" data-c="${p.variant_id}" ${p.maximo <= 0 ? 'disabled' : ''}>
+      <button class="btn ${enCarro ? 's' : 'p'}" data-a="${p.variant_id}" ${p.maximo <= 0 ? 'disabled' : ''}>${enCarro ? 'Cambiar' : 'Agregar'}</button></div>`;
+    return `<article class="prod"><button class="foto" data-ver="${p.variant_id}" aria-label="Ver fotos de ${esc(p.titulo)}"><img loading="lazy" src="${foto(p.imagen, 480)}" alt="${esc(p.titulo)}"></button>
+      <div class="cuerpo"><h3>${esc(nombreDe(p))}</h3>${selloDe(p)}${precios}${pedir}</div></article>`;
+  }
+
+  function pintarInfo(d) {
+    info = d;
+    $('paso-despacho').textContent = d.funciones.despacho_automatico
+      ? 'El pedido confirmado sale con Istmo a nombre de su tienda, sin precios, y la guía les llega por correo.'
+      : 'Preparamos el paquete a nombre de su tienda, sin precios, y a usted le llega la guía por correo.';
+    $('c-cobrar').hidden = !d.funciones.contra_entrega || tipo() !== 'dropship';
+    todos('[data-plazo]').forEach((x) => x.textContent = d.plazo_confirmar_dias);
+    if (d.actualizado) $('al-dia').textContent = 'Existencias del ' + new Date(d.actualizado).toLocaleDateString('es-CR', { day: 'numeric', month: 'long' }) + '.';
   }
 
   async function cargar(mas) {
-    if (!mas) { pag = 1; $('rejilla').innerHTML = ''; }
-    const d = await api(`catalogo?pag=${pag}&q=${encodeURIComponent(q)}&cat=${encodeURIComponent(cat)}`);
+    const mio = ++turno;
+    if (!mas) { pag = 1; $('rejilla').innerHTML = '<p class="muted">Cargando productos…</p>'; }
+    const d = await api(`catalogo?pag=${pag}&q=${encodeURIComponent(q)}&cat=${encodeURIComponent(cat)}${bodega ? '&bodega=1' : ''}`);
+    if (mio !== turno) return;
     conPrecios = d.con_precios;
-    $('aviso-precios').hidden = conPrecios;
+    $('aviso-precios').hidden = conPrecios; $('cta-hero').hidden = conPrecios;
+    pintarInfo(d);
     if (d.categorias) {
-      $('cats').innerHTML = `<button class="chip" aria-pressed="${!cat}" data-cat="">Todo</button>` + d.categorias.map((c) => `<button class="chip" data-cat="${esc(c.categoria)}" aria-pressed="${cat === c.categoria}">${esc(c.categoria)}</button>`).join('');
+      $('cats').innerHTML = `<button class="chip" data-cat="">Todo</button>` + (d.en_bodega ? `<button class="chip" data-bodega>✅ En bodega</button>` : '') + d.categorias.map((c) => `<button class="chip" data-cat="${esc(c.categoria)}">${esc(c.categoria)}</button>`).join('');
       if (!q && !cat) $('n-total').textContent = miles(d.total);
       $('escalones').innerHTML = d.escalones.map((e) => `<div class="escalon"><div class="n">${esc(e.nombre.split(',')[0])}</div><div class="fino">${esc(e.nombre.split(',')[1] || '')}</div></div>`).join('')
         + `<div class="escalon"><div class="n">Envío</div><div class="fino">${crc(d.envio.GAM)} GAM · ${crc(d.envio.FUERA)} fuera · manejo dropshipping ${crc(d.manejo_dropship)}</div></div>`;
     }
-    $('rejilla').insertAdjacentHTML('beforeend', d.productos.map(tarjeta).join(''));
+    todos('#cats .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bodega !== undefined ? bodega : !bodega && b.dataset.cat === cat)));
+    const html = d.productos.map(tarjeta).join('');
+    if (mas) $('rejilla').insertAdjacentHTML('beforeend', html); else $('rejilla').innerHTML = html || '<p class="muted">No encontramos productos con eso. Pruebe otra palabra.</p>';
     $('cuenta').textContent = `${miles(d.total)} productos`;
     $('b-mas').hidden = pag * d.por_pagina >= d.total;
+    pintarCarro();
   }
+  const recargarLista = () => cargar().catch((e) => { $('rejilla').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 
   function pintarCarro() {
     const n = Object.values(carrito).reduce((s, x) => s + x.c, 0);
-    $('n-carrito').textContent = n; $('b-carrito').hidden = !n;
+    $('n-carrito').textContent = n; $('b-carrito').hidden = !n || !sesion;
     guardar('mayoreo_carrito', JSON.stringify(carrito));
   }
   $('rejilla').addEventListener('click', (e) => {
-    const id = e.target?.dataset?.a; if (!id) return;
-    if (!conPrecios) { location.href = '/cuenta/'; return; }
-    const c = Math.max(0, Math.floor(Number(document.querySelector(`input[data-c="${id}"]`).value) || 0));
-    if (c) carrito[id] = { c, p: vistos[id] }; else delete carrito[id];
-    e.target.textContent = c ? 'Cambiar' : 'Agregar'; e.target.className = 'btn ' + (c ? 's' : 'p');
+    if (e.target.closest('[data-ver-precio]')) return entrar();
+    const v = e.target.closest('[data-ver]');
+    if (v) { const p = vistos[v.dataset.ver]; $('v-sello').outerHTML = selloDe(p).replace('<span ', '<span id="v-sello" '); $('v-titulo').textContent = nombreDe(p); $('v-desc').textContent = p.descripcion || '';
+      const fs = [...new Set([p.imagen, ...(p.imagenes || [])])];
+      $('v-fotos').innerHTML = fs.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${foto(u, 640)}" alt=""></a>`).join(''); $('v-fotos').querySelectorAll('a').forEach((a) => a.style.display = 'contents'); return abrir('d-ver'); }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const id = b.dataset.a, p = vistos[id];
+    const campo = document.querySelector(`input[data-c="${id}"]`);
+    const c = Math.min(p.maximo, Math.max(0, Math.floor(Number(campo.value) || 0)));
+    campo.value = c || 1;
+    if (c) carrito[id] = { c, p }; else delete carrito[id];
+    b.textContent = c ? 'Cambiar' : 'Agregar'; b.className = 'btn ' + (c ? 's' : 'p');
     pintarCarro();
   });
-  $('cats').addEventListener('click', (e) => { if (e.target.dataset.cat === undefined) return; cat = e.target.dataset.cat; q = ''; $('q').value = ''; cargar().then(() => document.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)))); });
-  $('b-buscar').onclick = () => { q = $('q').value.trim(); cat = ''; cargar(); };
+  $('cats').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; if (b.dataset.bodega !== undefined) { bodega = !bodega; cat = ''; } else { cat = b.dataset.cat; bodega = false; } q = ''; $('q').value = ''; recargarLista(); });
+  $('b-buscar').onclick = () => { q = $('q').value.trim(); cat = ''; bodega = false; recargarLista(); };
   $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('b-buscar').click(); });
-  $('b-mas').onclick = () => { pag++; cargar(true); };
+  $('b-mas').onclick = () => { pag++; cargar(true).catch((e) => { pag--; $('cuenta').textContent = e.message; }); };
+
+  // ---------- entrar sin salir de la página ----------
+  let destino = '', cuentaVieja = false;
+  function entrar() { $('e-entrar').textContent = ''; modoEntrar(false); abrir('d-entrar'); }
+  function modoEntrar(vieja) { cuentaVieja = vieja; $('en-titulo').textContent = vieja ? 'Entre a su cuenta' : 'Cree su cuenta gratis'; $('n-nombre').parentElement.hidden = vieja; $('ya-tengo').textContent = vieja ? 'No tengo cuenta' : 'Ya tengo cuenta'; $('f-nueva').hidden = false; $('f-codigo').hidden = true; }
+  $('b-entrar').onclick = () => { entrar(); modoEntrar(true); };
+  $('b-empezar').onclick = entrar;
+  $('ya-tengo').onclick = () => modoEntrar(!cuentaVieja);
+  $('otro-correo').onclick = () => modoEntrar(cuentaVieja);
+  $('f-nueva').addEventListener('submit', async (e) => {
+    e.preventDefault(); const b = e.target.querySelector('[type=submit]'); b.disabled = true; $('e-entrar').textContent = '';
+    destino = $('n-correo').value.trim();
+    try {
+      const r = cuentaVieja ? await cuentaApi('codigo', { destino }) : await cuentaApi('nueva', { nombre: $('n-nombre').value, correo: destino, moneda: 'CRC' });
+      $('codigo-txt').textContent = `Le mandamos un código a ${destino}. Revise también el correo no deseado.`;
+      $('codigo-local').hidden = !r.codigo_local; $('codigo-local').textContent = r.codigo_local ? `Prueba local: su código es ${r.codigo_local}` : '';
+      $('f-nueva').hidden = true; $('f-codigo').hidden = false; $('codigo').value = ''; $('codigo').focus();
+    } catch (err) { $('e-entrar').textContent = err.message; }
+    b.disabled = false;
+  });
+  $('f-codigo').addEventListener('submit', async (e) => {
+    e.preventDefault(); const b = e.target.querySelector('[type=submit]'); b.disabled = true; $('e-entrar').textContent = '';
+    try { const r = await cuentaApi('entrar', { destino, codigo: $('codigo').value }); sesion = r.sesion; guardar('closer_sesion', sesion); $('d-entrar').close(); await miSupply(); recargarLista(); }
+    catch (err) { $('e-entrar').textContent = err.message; }
+    b.disabled = false;
+  });
 
   // ---------- pedido ----------
   const tipo = () => document.querySelector('input[name="tipo"]:checked').value;
-  const dest = () => tipo() === 'dropship' ? { nombre: $('d-nombre').value, telefono: $('d-tel').value, provincia: $('d-prov').value, canton: $('d-canton').value, distrito: '', senas: $('d-senas').value } : null;
   const lineas = () => Object.entries(carrito).map(([variant_id, x]) => ({ variant_id, cantidad: x.c }));
   function pintarLineas() {
-    $('lineas').innerHTML = Object.entries(carrito).map(([id, x]) => `<div class="linea"><img src="${esc(x.p.imagen)}&width=96" alt=""><div><div>${esc(x.p.titulo)}</div><div class="fino num">${x.c} × ${crc(precioDe(x.p, x.c))}</div></div><b class="num">${crc(precioDe(x.p, x.c) * x.c)}</b></div>`).join('');
-    $('dest').hidden = tipo() !== 'dropship';
-    const sub = Object.values(carrito).reduce((s, x) => s + precioDe(x.p, x.c) * x.c, 0);
-    $('totales').innerHTML = `Productos <b class="num">${crc(sub)}</b>${tipo() === 'dropship' ? ' · más manejo y envío según la provincia' : ' · el envío a su tienda se coordina aparte'}`;
+    $('lineas').innerHTML = Object.entries(carrito).map(([id, x]) => `<div class="linea"><img src="${foto(x.p.imagen, 96)}" alt=""><div class="t">${esc(nombreDe(x.p))}<div class="fino num">${x.c} × ${crc(precioDe(x.p, x.c))} · ${x.p.bodega >= x.c ? 'en bodega' : 'por encargo'}</div></div><div style="text-align:right"><b class="num">${crc(precioDe(x.p, x.c) * x.c)}</b><br><button class="btn f" data-quitar="${id}">Quitar</button></div></div>`).join('') || '<p class="muted">No hay productos en el pedido.</p>';
   }
-  $('b-carrito').onclick = () => { pintarLineas(); $('e-pedido').textContent = ''; $('d-carrito').showModal(); };
-  $('b-cerrar').onclick = () => $('d-carrito').close();
-  document.querySelectorAll('input[name="tipo"]').forEach((r) => r.onchange = pintarLineas);
-  $('b-pedir').onclick = async () => {
-    const b = $('b-pedir'); $('e-pedido').textContent = ''; b.disabled = true;
+  $('lineas').addEventListener('click', (e) => { const b = e.target.closest('[data-quitar]'); if (!b) return; delete carrito[b.dataset.quitar]; pintarCarro(); pintarLineas(); recotizar(); const i = document.querySelector(`[data-a="${b.dataset.quitar}"]`); if (i) { i.textContent = 'Agregar'; i.className = 'btn p'; } });
+  let cotizando = 0;
+  async function recotizar() {
+    const mio = ++cotizando;
+    $('b-activar-carro').hidden = true; $('b-repetir').hidden = true; $('e-pedido').textContent = '';
+    if (!lineas().length) { $('totales').innerHTML = ''; $('b-pedir').disabled = true; return; }
+    const d = leerDir('d');
     try {
-      const r = await api('pedido', { body: { tipo: tipo(), lineas: lineas(), destinatario: dest() } });
-      const p = r.pedido;
-      $('totales').innerHTML = p.estado === 'pagado'
-        ? `<p class="aviso ok">Listo, pedido M${p.id} por ${crc(p.total)} pagado de su saldo. Nuestro equipo confirma existencia y lo prepara. Para saber cómo va, escríbanos por WhatsApp.</p>`
-        : `<p class="aviso">Pedido M${p.id} por ${crc(p.total)} guardado. Para pagar todo lo que espera saldo faltan ${crc(r.falta)}: recargue en Mi mayoreo y se paga solo, en orden de llegada.</p>`;
-      carrito = {}; pintarCarro(); $('lineas').innerHTML = ''; miMayoreo();
-    } catch (err) { $('e-pedido').textContent = err.message; }
-    b.disabled = false;
-  };
-
-  // ---------- mi mayoreo ----------
-  async function miMayoreo() {
-    if (!sesion) return;
-    try {
-      const d = await api('cuenta');
-      $('mio').hidden = false; $('b-entrar').hidden = true; $('b-mio').hidden = false;
-      $('saldo').textContent = crc(d.saldo);
-      if (d.falta && !$('monto').value) $('monto').value = d.falta;
-      $('aviso-membresia').hidden = d.membresia;
-      $('margen').value = d.margen_pct; $('remitente').value = d.remitente;
-      if (d.shopify) { $('webhook').textContent = d.shopify.webhook; $('shopify-estado').textContent = d.shopify.conectada ? 'Su Shopify está conectada: los pedidos de estos productos nos llegan desde ahí.' : 'Falta pegar la clave de firma.'; }
-      $('pedidos').innerHTML = d.pedidos.length ? d.pedidos.map((p) => `<div class="fila"><span>M${p.id} · ${p.tipo === 'dropship' ? 'a su cliente' : 'por mayor'} · ${esc(p.estado.replace('_', ' '))}</span><b class="num">${crc(p.total)}</b></div>`).join('') : 'Todavía no hay pedidos.';
-      $('modo').textContent = d.modo_prueba ? 'Modo de prueba: no se cobra plata real.' : '';
-    } catch (_) { /* sesión vencida: se ve como visitante */ }
-  }
-  // Supply: la membresía sale por el mismo camino de /cuenta (pago/iniciar con modulo «mayoreo»). Con tarjeta guardada se
-  // activa directo; sin tarjeta, ONVO la captura en su formulario y /pago/confirmar la aplica.
-  const CUENTA = BASE + '/api/cuenta/';
-  async function cuentaApi(ruta, body) {
-    const r = await fetch(CUENTA + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesion }, body: JSON.stringify(body) });
-    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'No se pudo activar. Intente de nuevo.'); return d;
-  }
-  $('b-supply').onclick = async () => {
-    const b = $('b-supply'); $('e-supply').textContent = '';
-    // Nunca se suscribe de un solo toque: primero se dice cuánto y se pide el sí.
-    if (!b.dataset.ok) {
-      b.dataset.ok = '1'; b.textContent = 'Sí, activar con 14 días gratis';
-      $('c-supply').textContent = `14 días gratis. Después, ${$('precio-supply').textContent}. Hoy no se cobra nada y lo puede quitar cuando quiera desde su cuenta.`; $('c-supply').hidden = false;
-      return;
+      const c = await api('cotizar', { body: { tipo: tipo(), lineas: lineas(), destinatario: d.provincia ? d : null } });
+      if (mio !== cotizando) return; pintarTotales(c, d.provincia);
+    } catch (e) {
+      if (mio !== cotizando) return;
+      if (e.status === 402) { pintarTotales(e.datos, d.provincia); $('b-activar-carro').hidden = false; $('e-pedido').textContent = e.message; $('b-pedir').disabled = true; return; }
+      $('totales').innerHTML = ''; $('e-pedido').textContent = e.message; $('b-pedir').disabled = true;
     }
-    b.disabled = true;
+  }
+  function pintarTotales(c, conProv) {
+    $('b-pedir').disabled = false;
+    $('totales').innerHTML = `<div><span>Productos</span><b class="num">${crc(c.subtotal)}</b></div>`
+      + (c.manejo ? `<div><span>Manejo dropshipping</span><b class="num">${crc(c.manejo)}</b></div>` : '')
+      + (conProv ? `<div><span>Envío ${c.zona === 'GAM' ? 'GAM' : 'fuera del GAM'}</span><b class="num">${crc(c.envio)}</b></div><div class="tot"><span>Total</span><b class="num">${crc(c.total)}</b></div>` : '<div><span class="fino">Elija la provincia para ver el envío.</span></div>')
+      + (c.saldo === undefined ? '' : `<div><span class="fino">Su saldo</span><span class="fino num">${crc(c.saldo)}</span></div>`)
+      + (c.todo_bodega ? '<div><span class="fino">✅ Todo sale de bodega.</span></div>' : `<div><span class="fino">📦 Hay productos por encargo: confirmamos existencia en máximo ${info.plazo_confirmar_dias} días o se le devuelve la plata al saldo.</span></div>`);
+  }
+  async function abrirCarro() {
+    $('armar').hidden = false; $('listo').hidden = true; pintarLineas(); abrir('d-carrito');
+    await cargarGeo; cambiarTipo();
+  }
+  function cambiarTipo() {
+    const m = tipo() === 'mayoreo';
+    $('t-dest').textContent = m ? 'Dirección de su tienda' : 'Quién recibe';
+    if (m && yo?.direccion && !$('d-nombre').value) ponerDir('d', yo.direccion);
+    $('c-cobrar').hidden = !info.funciones.contra_entrega || m;
+    recotizar();
+  }
+  $('b-carrito').onclick = abrirCarro;
+  todos('input[name="tipo"]').forEach((r) => r.onchange = () => { if (tipo() === 'dropship') ponerDir('d', {}); else $('d-nombre').value = ''; cambiarTipo(); });
+  async function pedir(repetir) {
+    const b = $('b-pedir'); $('e-pedido').textContent = ''; b.disabled = true; $('b-repetir').hidden = true;
+    try {
+      const d = leerDir('d');
+      const r = await api('pedido', { body: { tipo: tipo(), lineas: lineas(), destinatario: d, cobrar: Number($('d-cobrar').value.replace(/\D/g, '')) || 0, repetir } });
+      const p = r.pedido;
+      if (tipo() === 'mayoreo') api('ajustes', { body: { direccion: d } }).catch(() => {});
+      carrito = {}; pintarCarro(); ponerDir('d', {}); $('d-cobrar').value = '';
+      $('armar').hidden = true; $('listo').hidden = false;
+      $('listo').innerHTML = p.estado === 'pagado'
+        ? `<p class="aviso ok">✅ Pedido <b>M${p.id}</b> por <b>${crc(p.total)}</b> pagado de su saldo.<br>${p.confirmado_en ? '📦 Sale de bodega: queda en preparación para despacho.' : '🔎 Estamos confirmando existencia. Le avisamos por correo.'}</p><button class="btn p" data-ir="pedidos">Ver mis pedidos</button>`
+        : `<p class="aviso">⏳ Pedido <b>M${p.id}</b> por <b>${crc(p.total)}</b> guardado. Faltan <b>${crc(r.falta)}</b> de saldo: apenas recargue se paga solo.</p><button class="btn p" data-ir="saldo">Recargar ${crc(r.falta)}</button>`;
+      await miSupply(); recargarLista();
+    } catch (err) {
+      $('e-pedido').textContent = err.message; b.disabled = false;
+      if (err.status === 409 && err.datos?.duplicado) $('b-repetir').hidden = false;
+      if (err.status === 402) $('b-activar-carro').hidden = false;
+    }
+  }
+  $('b-pedir').onclick = () => pedir(false);
+  $('b-repetir').onclick = () => pedir(true);
+  $('listo').addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) { $('d-carrito').close(); pestana(b.dataset.ir, true); } });
+
+  // ---------- mi Supply ----------
+  function pestana(t, ir) {
+    todos('[data-panel]').forEach((p) => p.hidden = p.dataset.panel !== t);
+    todos('[data-t]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === t)));
+    if (ir && t) $('mio').scrollIntoView({ behavior: 'smooth' });
+  }
+  todos('[data-t]').forEach((b) => b.onclick = () => pestana(b.getAttribute('aria-selected') === 'true' ? '' : b.dataset.t));
+  async function miSupply() {
+    if (!sesion) return;
+    try { yo = await api('cuenta'); } catch (e) { if (e.status === 401) { sesion = null; guardar('closer_sesion', null); } return; }
+    const d = yo;
+    document.body.classList.add('con-sesion');
+    $('mio').hidden = false; $('b-entrar').hidden = true; $('b-cuenta').hidden = false;
+    $('m-tienda').textContent = d.tienda;
+    $('saldo').textContent = crc(d.saldo);
+    $('n-pedidos').textContent = d.pedidos.length ? `· ${d.pedidos.length}` : '';
+    $('montos').innerHTML = [...new Set([d.falta >= d.recarga_min ? d.falta : 0, 10000, 25000, 50000, 100000].filter(Boolean))].map((m) => `<button class="chip" data-monto="${m}">${m === d.falta ? 'Lo que falta ' : ''}${crc(m)}</button>`).join('');
+    if (d.falta && !$('monto').value) $('monto').value = Math.max(d.falta, d.recarga_min);
+    $('aviso-membresia').hidden = d.membresia;
+    if (document.activeElement !== $('margen')) $('margen').value = d.margen_pct;
+    $('remitente').value = d.remitente; $('sin-pago').checked = d.despachar_sin_pago;
+    if (d.shopify) { $('webhook').textContent = d.shopify.webhook; $('b-copiar').hidden = false; $('shopify-estado').textContent = d.shopify.conectada ? '✅ Clave guardada: los pedidos de estos productos nos llegan desde su Shopify.' : 'Falta pegar la clave de firma.'; }
+    $('ejemplo').textContent = `POST ${API}pedido · Authorization: Bearer izm_… · {"tipo":"dropship","origen":"api","ref":"su-numero","lineas":[{"variant_id":"…","cantidad":1}],"destinatario":{"nombre":"…","telefono":"88888888","provincia":"San José","canton":"Desamparados","distrito":"San Antonio","senas":"…"}}`;
+    cargarGeo.then(() => { if (!$('t-nombre').value) ponerDir('t', d.direccion || {}); });
+    $('modo').textContent = d.modo_prueba ? 'Modo de prueba: no se cobra plata real.' : '';
+    pintarPedidos(d.pedidos); pintarCarro();
+  }
+  function pintarPedidos(ps) {
+    $('pedidos').className = ps.length ? '' : 'fino';
+    $('pedidos').innerHTML = ps.length ? '<div style="display:grid;gap:10px">' + ps.map((p) => `<article class="pedido" data-id="${p.id}">
+      <div class="fila"><b>M${p.id} · ${p.tipo === 'dropship' ? esc(p.destinatario?.nombre || 'a su cliente') : 'por mayor'}</b><b class="num">${crc(p.total)}</b></div>
+      <div class="fila"><span class="sello ${p.estado === 'entregado' ? 'bod' : ['sin_saldo', 'retenido'].includes(p.estado) ? 'mal' : ''}">${esc(p.estado_texto)}</span><span class="fino">${new Date(p.creado).toLocaleDateString('es-CR', { day: 'numeric', month: 'short' })}</span></div>
+      <div class="fino">${p.lineas.map((l) => `${l.cantidad} × ${esc(l.titulo)}`).join('<br>')}</div>
+      ${p.guia ? `<div>🔢 Guía <b class="num">${esc(p.guia)}</b></div>` : ''}${p.motivo && ['cancelado', 'retenido', 'devuelto'].includes(p.estado) ? `<div class="fino">📝 ${esc(p.motivo)}</div>` : ''}
+      ${p.cobrar ? `<div class="fino">💵 Cobra al entregar ${crc(p.cobrar)}</div>` : ''}
+      <div class="botones">
+        ${p.whatsapp ? `<a class="btn v ch" href="${esc(p.whatsapp)}" target="_blank" rel="noopener">Avisar a mi cliente</a>` : ''}
+        ${p.rastreo && p.tipo === 'dropship' ? `<a class="btn s ch" href="${esc(LOCAL ? p.rastreo.replace(/^https?:\/\/[^/]+/, location.origin) + '&api=' + encodeURIComponent(BASE) : p.rastreo)}" target="_blank" rel="noopener">Rastreo</a>` : ''}
+        ${p.puede_liberar ? '<button class="btn p ch" data-acc="liberar">Ya me pagó: enviar</button>' : ''}
+        ${p.puede_corregir ? '<button class="btn p ch" data-acc="direccion">Corregir dirección</button>' : ''}
+        ${p.estado === 'sin_saldo' ? '<button class="btn p ch" data-acc="recargar">Recargar</button>' : ''}
+        ${p.puede_reportar ? '<button class="btn s ch" data-acc="problema">Reportar problema</button>' : ''}
+        ${p.puede_cancelar ? '<button class="btn r ch" data-acc="cancelar">Cancelar</button>' : ''}
+      </div></article>`).join('') + '</div>' : 'Todavía no hay pedidos. Agregue un producto y toque «Pedido».';
+  }
+  const refrescar = async () => { await miSupply(); recargarLista(); };
+  $('pedidos').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-acc]'); if (!b) return;
+    const id = Number(b.closest('[data-id]').dataset.id), p = yo.pedidos.find((x) => x.id === id), acc = b.dataset.acc;
+    if (acc === 'recargar') return pestana('saldo', true);
+    if (acc === 'cancelar') return preguntar({ titulo: `¿Cancelar el pedido M${id}?`, texto: p.estado === 'pagado' ? `La plata, ${crc(p.total)}, vuelve completa a su saldo.` : 'No se le ha cobrado nada.', si: 'Sí, cancelar', hacer: async () => { await api('cancelar', { body: { id } }); await refrescar(); } });
+    if (acc === 'liberar') return preguntar({ titulo: `¿Enviar el M${id}?`, texto: `Se cobran ${crc(p.total)} de su saldo y sale aunque Shopify lo marque sin pagar.`, si: 'Sí, enviar', hacer: async () => { await api('liberar', { body: { id } }); await refrescar(); } });
+    if (acc === 'problema') return preguntar({ titulo: `Problema con el M${id}`, texto: 'Cuéntenos qué pasó. Le respondemos por correo.', si: 'Enviar reporte', extra: '<textarea id="p-problema" rows="4" placeholder="Llegó golpeado, no ha llegado…"></textarea>', hacer: async () => { await api('problema', { body: { id, texto: $('p-problema').value } }); $('e-pedidos').textContent = ''; } });
+    if (acc === 'direccion') { preguntar({ titulo: `Dirección del M${id}`, texto: p.motivo || 'Revise la dirección.', si: 'Guardar y enviar', extra: `<div class="campos">${CAMPOS('x')}</div>`, hacer: async () => { await api('direccion', { body: { id, destinatario: leerDir('x') } }); await refrescar(); } });
+      await cargarGeo; ponerDir('x', p.destinatario); ['prov', 'canton'].forEach((c) => $(`x-${c}`).onchange = () => pintarGeo('x')); }
+  });
+
+  // ---------- Supply: membresía ----------
+  todos('[data-activar]').forEach((b) => b.onclick = () => { if ($('d-carrito').open) $('d-carrito').close(); $('e-supply').textContent = ''; $('sdk-supply').innerHTML = ''; const g = $('b-supply'); g.disabled = false; g.textContent = 'Sí, activar'; g.onclick = iniciarSupply; abrir('d-activar'); });
+  async function iniciarSupply() {
+    const g = $('b-supply'); g.disabled = true; $('e-supply').textContent = '';
     try {
       const d = await cuentaApi('pago/iniciar', { modulo: 'mayoreo' });
-      if (!d.pagar) { await miMayoreo(); return; }
-      const onvo = await sdkOnvo();
-      const pago = onvo.pay({
-        manualSubmit: true, publicKey: d.pagar.publicKey, paymentType: 'subscription', subscriptionId: d.pagar.subscriptionId, customerId: d.pagar.customerId, locale: 'es',
-        onError: (x) => { $('e-supply').textContent = (x && x.message) || 'La tarjeta no pasó. Pruebe otra.'; $('b-pagar-supply').disabled = false; },
-        onSuccess: async () => { await cuentaApi('pago/confirmar', { subscriptionId: d.pagar.subscriptionId }); $('sdk-supply').innerHTML = ''; $('b-pagar-supply').hidden = true; miMayoreo(); },
-      });
-      $('sdk-supply').innerHTML = ''; pago.render('#sdk-supply');
-      const g = $('b-pagar-supply'); g.hidden = false; g.disabled = false; b.hidden = true;
-      g.onclick = () => { g.disabled = true; pago.submitPayment(); };
-    } catch (err) { $('e-supply').textContent = err.message; b.disabled = false; }
-  };
-  $('b-mio').onclick = () => $('mio').scrollIntoView({ behavior: 'smooth' });
-  $('b-guardar').onclick = async () => { await api('ajustes', { body: { shopify_secreto: $('secreto').value, margen_pct: Number($('margen').value) } }); $('secreto').value = ''; miMayoreo(); };
-  $('b-remitente').onclick = async () => { await api('ajustes', { body: { remitente: $('remitente').value } }); miMayoreo(); };
-  $('b-token').onclick = async () => { const r = await api('token', { body: {} }); $('token').hidden = false; $('token').textContent = r.token + ' · ' + r.aviso; };
-  $('b-csv').onclick = async (e) => {
-    e.preventDefault();
-    const ids = Object.keys(carrito).join(',');
-    const r = await fetch(`${API}exportar.csv?margen=${encodeURIComponent($('margen').value || 60)}${ids ? '&ids=' + ids : cat ? '&cat=' + encodeURIComponent(cat) : ''}`, { headers: { Authorization: 'Bearer ' + sesion } });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'productos-mayoreo.csv'; a.click();
-  };
-
-  function sdkOnvo() {
-    return window.onvo ? Promise.resolve(window.onvo) : new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://sdk.onvopay.com/sdk.js'; s.onload = () => ok(window.onvo); s.onerror = () => mal(new Error('No cargó ONVO. Revise su internet.')); document.head.appendChild(s); });
+      if (!d.pagar) { await miSupply(); $('d-activar').close(); return; }
+      await formularioOnvo('#sdk-supply', g, $('e-supply'), 'Guardar tarjeta y activar',
+        { publicKey: d.pagar.publicKey, paymentType: 'subscription', subscriptionId: d.pagar.subscriptionId, customerId: d.pagar.customerId },
+        async () => { await cuentaApi('pago/confirmar', { subscriptionId: d.pagar.subscriptionId }); await miSupply(); $('d-activar').close(); if (lineas().length) abrirCarro(); });
+    } catch (err) { $('e-supply').textContent = err.message; g.disabled = false; g.onclick = iniciarSupply; }
   }
+  function sdkOnvo() {
+    return window.onvo ? Promise.resolve(window.onvo) : new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://sdk.onvopay.com/sdk.js'; s.onload = () => ok(window.onvo); s.onerror = () => { s.remove(); mal(new Error('No cargó el formulario de pago. Revise su internet.')); }; document.head.appendChild(s); });
+  }
+  /**
+   * El formulario de ONVO puede avisar errores al montarse, antes de que nadie toque Pagar: esos no se enseñan.
+   * Solo se muestra un error de un intento de pago, y al acreditar se borra.
+   */
+  async function formularioOnvo(donde, boton, error, texto, datos, alPagar) {
+    const onvo = await sdkOnvo();
+    let intento = false, hecho = false;
+    const pago = onvo.pay({
+      manualSubmit: true, locale: 'es', ...datos,
+      onError: (x) => { if (!intento || hecho) return; error.textContent = (x && x.message) || 'La tarjeta no pasó. Revise los datos o pruebe otra.'; boton.disabled = false; },
+      onSuccess: async () => { if (hecho) return; hecho = true; error.textContent = ''; boton.disabled = true; boton.textContent = 'Confirmando…';
+        try { await alPagar(); error.textContent = ''; } catch (e) { error.textContent = 'El pago entró y estamos confirmándolo. No pague de nuevo: en unos minutos aparece solo.'; } },
+    });
+    document.querySelector(donde).innerHTML = ''; pago.render(donde);
+    boton.textContent = texto; boton.disabled = false; boton.hidden = false;
+    boton.onclick = () => { intento = true; error.textContent = ''; boton.disabled = true; pago.submitPayment(); setTimeout(() => { if (!hecho) boton.disabled = false; }, 15000); };
+  }
+
+  // ---------- recarga ----------
+  $('montos').addEventListener('click', (e) => { const b = e.target.closest('[data-monto]'); if (b) { $('monto').value = b.dataset.monto; limpiarRecarga(); } });
+  function limpiarRecarga() { $('sdk-recarga').innerHTML = ''; $('b-pagar-recarga').hidden = true; $('b-recargar').disabled = false; $('e-recarga').textContent = ''; $('ok-recarga').hidden = true; }
+  $('monto').addEventListener('input', limpiarRecarga);
   $('b-recargar').onclick = async () => {
-    $('e-recarga').textContent = '';
+    limpiarRecarga(); $('b-recargar').disabled = true;
     try {
       const { pagar } = await api('recarga/iniciar', { body: { monto: Number(String($('monto').value).replace(/\D/g, '')) } });
-      const onvo = await sdkOnvo();
-      const pago = onvo.pay({
-        manualSubmit: true, publicKey: pagar.publicKey, paymentType: 'one_time', paymentIntentId: pagar.paymentIntentId, locale: 'es',
-        onError: (x) => { $('e-recarga').textContent = (x && x.message) || 'La tarjeta no pasó. Pruebe otra.'; $('b-pagar-recarga').disabled = false; },
-        onSuccess: async () => { await api('recarga/confirmar', { body: { paymentIntentId: pagar.paymentIntentId } }); $('sdk-recarga').innerHTML = ''; $('b-pagar-recarga').hidden = true; miMayoreo(); },
-      });
-      $('sdk-recarga').innerHTML = ''; pago.render('#sdk-recarga');
-      const b = $('b-pagar-recarga'); b.hidden = false; b.textContent = 'Pagar ' + crc(pagar.monto); b.disabled = false;
-      b.onclick = () => { b.disabled = true; pago.submitPayment(); };
-    } catch (err) { $('e-recarga').textContent = err.message; }
+      await formularioOnvo('#sdk-recarga', $('b-pagar-recarga'), $('e-recarga'), 'Pagar ' + crc(pagar.monto),
+        { publicKey: pagar.publicKey, paymentType: 'one_time', paymentIntentId: pagar.paymentIntentId },
+        async () => {
+          let ok = false;
+          for (let i = 0; i < 5 && !ok; i++) { ok = (await api('recarga/confirmar', { body: { paymentIntentId: pagar.paymentIntentId } })).ok; if (!ok) await new Promise((r) => setTimeout(r, 1500)); }
+          if (!ok) throw new Error('pendiente');
+          limpiarRecarga(); $('monto').value = ''; $('ok-recarga').hidden = false; $('ok-recarga').textContent = `✅ Recarga de ${crc(pagar.monto)} acreditada.`;
+          await miSupply();
+        });
+    } catch (err) { $('e-recarga').textContent = err.message; $('b-recargar').disabled = false; }
   };
 
+  // ---------- Shopify, tienda y API ----------
+  const conError = (id, f) => async () => { $(id).textContent = ''; try { await f(); } catch (e) { $(id).textContent = e.message; } };
+  $('b-guardar').onclick = conError('e-shopify', async () => { await api('ajustes', { body: { ...($('secreto').value ? { shopify_secreto: $('secreto').value } : {}), margen_pct: Number($('margen').value) } }); $('secreto').value = ''; await miSupply(); });
+  $('sin-pago').onchange = conError('e-shopify', async () => { await api('ajustes', { body: { despachar_sin_pago: $('sin-pago').checked } }); });
+  $('b-copiar').onclick = () => navigator.clipboard?.writeText($('webhook').textContent).then(() => $('b-copiar').textContent = 'Copiada ✅');
+  $('b-remitente').onclick = conError('e-ajustes', async () => { await api('ajustes', { body: { remitente: $('remitente').value } }); $('ok-ajustes').hidden = false; $('ok-ajustes').textContent = '✅ Nombre guardado.'; });
+  $('b-direccion').onclick = conError('e-ajustes', async () => { $('ok-ajustes').hidden = true; await api('ajustes', { body: { direccion: leerDir('t') } }); await miSupply(); $('ok-ajustes').hidden = false; $('ok-ajustes').textContent = '✅ Dirección guardada.'; });
+  $('b-token').onclick = () => preguntar({ titulo: 'Sacar una llave nueva', texto: 'Si ya tenía una, deja de servir.', si: 'Sacar llave', hacer: async () => { const r = await api('token', { body: {} }); $('token').hidden = false; $('token').textContent = r.token + ' · ' + r.aviso; } });
+  $('b-csv').onclick = conError('e-csv', async () => {
+    const b = $('b-csv'); b.disabled = true; $('csv-estado').textContent = 'Armando el archivo…';
+    try {
+      const ids = Object.keys(carrito).slice(0, 90).join(',');
+      const filtro = ids ? '&ids=' + ids : cat ? '&cat=' + encodeURIComponent(cat) : '';
+      let partes = 1, productos = 0;
+      for (let n = 1; n <= partes; n++) {
+        const r = await fetch(`${API}exportar.csv?margen=${encodeURIComponent($('margen').value || 60)}${filtro}&parte=${n}`, { headers: { Authorization: 'Bearer ' + sesion } });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'No se pudo armar el archivo.');
+        partes = Number(r.headers.get('X-Partes')) || 1; productos = Number(r.headers.get('X-Productos')) || 0;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = partes > 1 ? `productos-supply-${n}-de-${partes}.csv` : 'productos-supply.csv'; a.click();
+      }
+      $('csv-estado').textContent = `✅ Descargado: ${miles(productos)} productos${partes > 1 ? ` en ${partes} archivos` : ''}.`;
+    } catch (e) { $('csv-estado').textContent = ''; throw e; }
+    finally { b.disabled = false; }
+  });
+
+  const irA = () => { const t = location.hash.slice(1); if (['saldo', 'pedidos', 'shopify', 'ajustes'].includes(t)) { if (sesion) pestana(t, true); else { entrar(); modoEntrar(true); } } };
+  addEventListener('hashchange', irA);
   pintarCarro();
-  cargar().catch((e) => { $('rejilla').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
-  miMayoreo();
+  miSupply().then(() => { recargarLista(); irA(); });
 })();
 </script>
 <script src="/wa.js" defer></script>

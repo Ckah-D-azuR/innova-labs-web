@@ -321,7 +321,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
       sesion = r.sesion; guardar('closer_sesion', sesion); guardar('labs_ya_entro', '1');
       // Vuelve a donde venía (Estudio y sus productos mandan ?volver=/cuenta/estudio/?p=…). Solo rutas de /cuenta/.
       const volver = new URLSearchParams(location.search).get('volver');
-      if (volver && /^\/cuenta\/[\w\/?=&.:%-]*$/.test(volver)) { location.href = volver; return; }
+      if (volver && /^\/(cuenta|mayoreo)\/[\w\/?=&.:%#-]*$/.test(volver)) { location.href = volver; return; }
       $('codigo').value = ''; if (location.hash === '#nueva') history.replaceState(null, '', '#inicio'); arrancar();
     } catch (err) { $('e-codigo').textContent = err.message; }
     b.disabled = false;

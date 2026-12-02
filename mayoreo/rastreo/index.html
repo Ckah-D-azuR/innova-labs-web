@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Su envío</title>
+<style>
+:root{--bg:#F5F8FA;--card:#fff;--fg:#0F2233;--muted:#5F7482;--line:#E1E9EF;--navy:#1B4F72;--sky:#0EA5E9;--ok:#1F9D55}
+@media (prefers-color-scheme:dark){:root{--bg:#071019;--card:#0D1B27;--fg:#E6EEF3;--muted:#91A6B4;--line:#1E3242;--navy:#7BBBE3}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:14px}
+h1{margin:0;font-size:1.5rem;color:var(--navy);line-height:1.2}
+.t{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;color:var(--muted)}
+li i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.85rem}
+li.si{color:var(--fg);font-weight:600}li.si i{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn{display:block;text-align:center;text-decoration:none;background:#1F9D55;color:#fff;font-weight:700;border-radius:12px;padding:14px}
+p{margin:0}.m{color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <p class="m" id="tienda"></p>
+  <h1 id="titulo">Buscando su envío…</h1>
+  <div class="t" id="pasos" hidden><ol id="lista"></ol></div>
+  <div class="t" id="detalle" hidden></div>
+  <a class="btn" id="wa" hidden target="_blank" rel="noopener">Escribirle a la tienda por WhatsApp</a>
+</main>
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const BASE = LOCAL ? (qs.get('api') || 'http://localhost:8787') : 'https://innova-labs-cobro.innovazone-cr.workers.dev';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const crc = (n) => '₡' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const dia = (x) => x ? new Date(x).toLocaleDateString('es-CR', { day: 'numeric', month: 'long' }) : '';
+  async function ver() {
+    try {
+      const r = await fetch(`${BASE}/api/mayoreo/rastreo?c=${encodeURIComponent(qs.get('c') || '')}`);
+      const d = await r.json();
+      if (!r.ok) { $('titulo').textContent = 'No encontramos ese envío 🔎'; return; }
+      document.title = `Su envío de ${d.tienda}`;
+      $('tienda').textContent = d.tienda;
+      const orden = ['recibido', 'preparando', 'despachado', 'entregado'];
+      const caido = d.estado === 'cancelado' || d.estado === 'devuelto';
+      $('titulo').textContent = caido ? (d.estado === 'cancelado' ? 'Este pedido se canceló ❌' : 'El paquete volvió a bodega ↩️')
+        : { recibido: `${d.nombre}, recibimos su pedido 👋`, preparando: `${d.nombre}, estamos preparando su pedido 📦`, despachado: `${d.nombre}, su pedido va en camino 🚚`, entregado: `${d.nombre}, su pedido fue entregado 🎉` }[d.estado];
+      $('pasos').hidden = caido;
+      const n = orden.indexOf(d.estado);
+      $('lista').innerHTML = [['Pedido recibido', dia(d.creado)], ['En preparación', dia(d.confirmado)], ['En camino con Istmo', dia(d.despachado)], ['Entregado', dia(d.entregado)]]
+        .map(([t, f], i) => `<li class="${i <= n ? 'si' : ''}"><i>${i <= n ? '✓' : i + 1}</i><span>${t}${i <= n && f ? ` <span class="m">· ${f}</span>` : ''}</span></li>`).join('');
+      $('detalle').hidden = false;
+      $('detalle').innerHTML = (d.guia ? `<p>🔢 Guía <b>${esc(d.guia)}</b></p>` : '') + `<p>📍 Para ${esc(d.nombre)}, ${esc(d.canton)}</p>`
+        + d.productos.map((p) => `<p>🛍️ ${p.cantidad} × ${esc(p.titulo)}</p>`).join('') + (d.cobrar && !caido ? `<p>💵 Usted paga al recibir <b>${crc(d.cobrar)}</b></p>` : '');
+      const w = String(d.whatsapp_tienda || '').replace(/\D/g, '');
+      if (w) { $('wa').hidden = false; $('wa').href = `https://wa.me/${w}?text=${encodeURIComponent('Hola, tengo una consulta sobre mi pedido.')}`; }
+    } catch (_) { $('titulo').textContent = 'No pudimos cargar su envío. Intente de nuevo en un momento.'; }
+  }
+  ver();
+})();
+</script>
+</body>
+</html>
