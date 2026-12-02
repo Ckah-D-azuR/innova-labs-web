@@ -29,7 +29,8 @@
     }
     return una().then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
       if (r.status === 401) { try { localStorage.removeItem('closer_sesion'); } catch (e) {} location.href = '/cuenta/'; throw new Error('sesion'); }
-      if (r.status === 409 && op.body && op.body.idem && intento++ < 20) return new Promise(function (ok) { setTimeout(ok, 4000); }).then(function () { return api(base, ruta, op); });
+      // Solo se espera al mismo clic en curso; un 409 con código es una respuesta y se muestra ya.
+      if (r.status === 409 && !d.codigo && op.body && op.body.idem && intento++ < 20) return new Promise(function (ok) { setTimeout(ok, 4000); }).then(function () { return api(base, ruta, op); });
       if (!r.ok) { var e = new Error(d.error || 'Algo falló. Intente de nuevo.'); e.datos = d; e.status = r.status; throw e; }
       return d; }); });
   }
@@ -268,7 +269,8 @@
     var f = r.ficha, m = f.moneda, s = r.sugerido;
     var num = function (n) { return n ? plata(n, m).replace(/^(₡|US\$)/, '') : ''; };
     $(caja).innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') +
-      '<h3>Revise antes de subir</h3><div class="res"><figure id="e-ad"><p class="cargando">Armando el anuncio…</p></figure></div>' +
+      (r.enShopify ? '<p class="aviso">Esta ficha ya está en su Shopify. Lo que cambie aquí <b>no se actualiza allá</b>: le decimos qué cambiar a mano y le preparamos el archivo.</p>' : '') +
+      '<h3>' + (r.enShopify ? 'Corrija su producto' : 'Revise antes de subir') + '</h3><div class="res"><figure id="e-ad"><p class="cargando">Armando el anuncio…</p></figure></div>' +
       '<label>Título<input id="e-titulo" value="' + esc(f.titulo) + '" maxlength="90"></label>' +
       '<div class="fila"><label>Precio de venta<input id="e-precio" inputmode="decimal" value="' + esc(num(f.precio)) + '"></label><label>Precio antes, solo si es real<input id="e-antes" inputmode="decimal" value="' + esc(num(f.antes)) + '"></label><label>Su costo<input id="e-costo" inputmode="decimal" value="' + esc(num(f.costo)) + '"></label></div>' +
       (s ? '<p class="fino">💡 Sugerido: ' + plata(s.precio, m) + '. Mínimo para no perder: ' + plata(s.minimo, m) + '. Vender una unidad le cuesta cerca de ' + plata(s.gastos, m) + ' además del producto.</p>' : '') +
@@ -276,7 +278,7 @@
       (r.fotos.length ? '<p><b>Fotos de la ficha</b> <span class="fino">El anuncio va de primero.</span></p><div class="mini elegir">' + r.fotos.map(function (u) { return '<label><img src="' + esc(u) + '" alt=""><input type="checkbox" data-foto="' + esc(u) + '" checked></label>'; }).join('') + '</div>' : '') +
       '<p><b>Descripción</b> <span class="fino">Toque el texto para corregirlo.</span></p><div class="ficha desc" id="e-html" contenteditable="true">' + f.html + '</div>' +
       '<p><b>Video del producto</b></p><div id="e-video"></div><label class="subir">O suba un video MP4 suyo<input id="e-vfile" type="file" accept="video/mp4"></label>' +
-      '<div class="fila acciones">' + (est.shopify ? '<button class="btn" id="e-subir">🛍️ Subir a mi Shopify</button><button class="btn sec" id="e-csv">📄 Solo el archivo</button>' : '<button class="btn" id="e-csv">📄 Preparar el archivo para Shopify</button>') + '</div><div id="e-out"></div>';
+      '<div class="fila acciones">' + (est.shopify ? '<button class="btn" id="e-subir">' + (r.enShopify ? '🔎 Comparar con mi Shopify' : '🛍️ Subir a mi Shopify') + '</button><button class="btn sec" id="e-csv">📄 Solo el archivo</button>' : '<button class="btn" id="e-csv">📄 Preparar el archivo para Shopify</button>') + '</div><div id="e-out"></div>';
     pista('e-precio', 'e-moneda'); pista('e-antes', 'e-moneda'); pista('e-costo', 'e-moneda');
     $('e-precio').repintar();
     var lienzoAd = null;
@@ -289,11 +291,11 @@
     if (r.video_crudo) revisarVideo('e-video', 'launcher', r.trabajo, r.video_crudo); else $('e-video').innerHTML = '<p class="fino">El proveedor no trae video en ese enlace.</p>';
     $('e-vfile').onchange = function (e) { if (e.target.files[0]) subirVideo('e-video', 'launcher', r.trabajo, e.target.files[0]); };
     function publicar(destino, extra) {
-      var botones = [$('e-subir'), $('e-csv')].filter(Boolean); botones.forEach(function (b) { b.disabled = true; }); trabajando('e-out', destino === 'csv' ? 'Preparando el archivo…' : 'Subiendo a Shopify…');
+      var botones = [$('e-subir'), $('e-csv')].filter(Boolean); botones.forEach(function (b) { b.disabled = true; }); trabajando('e-out', destino === 'csv' ? 'Preparando el archivo…' : r.enShopify ? 'Comparando con su Shopify…' : 'Subiendo a Shopify…');
       var elegidas = []; cada('[data-foto]', function (i) { if (i.checked) elegidas.push(i.dataset.foto); }, $(caja));
       var edicion = Object.assign({ titulo: $('e-titulo').value, precio: $('e-precio').value, antes: $('e-antes').value, costo: $('e-costo').value, sku: $('e-sku').value, cantidad: $('e-cant').value, html: $('e-html').innerHTML, fotos: elegidas }, extra && extra.edicion);
       return armar().then(function () { return api(API_E, '/api/estudio/launcher/publicar', { body: { trabajo: r.trabajo, anuncio: lienzoAd, edicion: edicion, destino: destino, existente: extra && extra.existente, reintentar: !!(extra && extra.reintentar) } }); })
-        .then(function (p) { pintarPublicado('e-out', p, function () { publicar('shopify', { existente: 'nueva' }); }, function () { publicar('shopify', { reintentar: true }); }); return refrescar(); })
+        .then(function (p) { r.enShopify = !!p.en_shopify; if (r.enShopify && $('e-subir')) $('e-subir').textContent = '🔎 Comparar con mi Shopify'; pintarPublicado('e-out', p, function () { publicar('shopify', { existente: 'nueva' }); }, function () { publicar('shopify', { reintentar: true }); }); return refrescar(); })
         .catch(function (e) {
           alerta('e-out', e.message, 'mal');
           if (e.datos && e.datos.codigo === 'bajo_costo') { var s = document.createElement('button'); s.className = 'btn sec'; s.textContent = 'Sí, subir igual con ese precio'; s.onclick = function () { publicar(destino, { edicion: { confirmar_bajo_costo: true } }); }; $('e-out').appendChild(s); }
@@ -308,8 +310,12 @@
     if (!s) return '';
     var abrir = s.admin ? ' <a href="' + esc(s.admin) + '" target="_blank" rel="noopener">Abrir la ficha</a>' : '';
     var avisos = (s.avisos || []).map(function (a) { return '<p class="fino">' + esc(a) + '</p>'; }).join('');
-    var sigue = s.en_cola ? ' Lo seguimos revisando solos cada 10 minutos.' : '';
-    if (s.sin_precio) return '<p class="aviso mal">⚠️ ' + esc(s.error) + sigue + abrir + '</p>';
+    var sigue = s.en_cola ? ' Lo volvemos a revisar solos cada 10 minutos.' : '';
+    var lista = (s.cambios || []).length ? '<ul>' + s.cambios.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '';
+    var otras = (s.repetidas || []).map(function (u, n) { return ' <a href="' + esc(u) + '" target="_blank" rel="noopener">Repetida ' + (n + 1) + '</a>'; }).join('');
+    if (s.sin_precio || s.repetidas) return '<div class="aviso mal">⚠️ ' + esc(s.error) + sigue + abrir + otras + lista + '</div>';
+    if (s.cambios) return '<div class="aviso mal">⚠️ ' + esc(s.error) + lista + abrir + '</div>';
+    if (s.en_cola && s.admin) return '<p class="aviso mal">⚠️ ' + esc(s.error) + sigue + abrir + '</p>';
     if (s.admin) return '<p class="aviso ok">✅ Está en su Shopify como borrador, con su precio.' + abrir + '</p>' + avisos;
     if (s.existe) return '<p class="aviso">Ya hay un producto llamado «' + esc(s.existe.titulo) + '» en su tienda. <a href="' + esc(s.existe.admin) + '" target="_blank" rel="noopener">Abrirlo</a></p>';
     if (s.error) return '<p class="aviso ' + (s.en_cola && !s.incierto ? '' : 'mal') + '">' + esc(s.error) + '</p>';
@@ -318,8 +324,9 @@
   function pintarPublicado(caja, p, crearOtra, reintentar) {
     var s = p.shopify, h = estadoShopify(s);
     if (s && s.existe) h += '<button class="btn sec" id="e-otra">Crear otra ficha igual</button>';
-    if (s && s.incierto) h += '<button class="btn sec" id="e-re">Ya revisé mis borradores y no está: subirla</button>';
-    h += '<a class="btn" href="' + esc(desc(p.csv)) + '">⬇️ Descargar archivo para Shopify</a><p class="fino">En Shopify: Productos, Importar, elija el archivo. Entra como borrador.' + (p.video ? ' El video se sube aparte en la ficha, en Multimedia.' : '') + '</p>';
+    if (s && s.incierto && !s.admin) h += '<button class="btn sec" id="e-re">Ya revisé mis borradores y no está: subirla</button>';
+    if (s && s.codigo === 'no_esta') h += '<button class="btn sec" id="e-re">Subirla otra vez</button>';
+    h += '<a class="btn" href="' + esc(desc(p.csv)) + '">⬇️ Descargar archivo para Shopify</a><p class="fino">En Shopify: Productos, Importar, elija el archivo. Entra como borrador.' + (p.en_shopify ? ' Como ya hay una ficha suya, borre la anterior para no tenerla repetida.' : '') + (p.video ? ' El video se sube aparte en la ficha, en Multimedia.' : '') + '</p>';
     $(caja).innerHTML = h;
     if ($('e-otra')) $('e-otra').onclick = crearOtra;
     if ($('e-re')) $('e-re').onclick = reintentar;
@@ -404,9 +411,9 @@
   }
   function terminarRetoque(caja, trabajo, original, antes, retoqueUrl, arreglos, personas) {
     trabajando(caja, 'Poniendo su cara original y revisando el parecido…');
-    var noEntregar = function (motivo) { return api(API_E, '/api/estudio/retouch/sin-cara', { body: { trabajo: trabajo, motivo: motivo } }).then(function (r) { alerta(caja, '🛡️ No le entregamos la foto porque ' + motivo + '. Le devolvimos el crédito. Pruebe con una foto donde la cara se vea de frente.' + (r.aviso ? ' ' + r.aviso : ''), 'mal'); }); };
+    var noEntregar = function (motivo, propia) { return api(API_E, '/api/estudio/retouch/sin-cara', { body: { trabajo: trabajo, motivo: motivo, propia: !!propia } }).then(function (r) { alerta(caja, '🛡️ No le entregamos la foto porque ' + motivo + '. Le devolvimos el crédito. ' + (r.propia ? 'La falla fue de nuestra revisión, así que no le cuenta como devolución.' : 'Pruebe con una foto donde la cara se vea de frente.') + (r.aviso ? ' ' + r.aviso : ''), 'mal'); }); };
     return Piezas.cargarImg(retoqueUrl).then(function (img) { return Caras.componer(original, img, arreglos, personas); }).then(function (x) {
-      if (!x.ok) return noEntregar(x.motivo);
+      if (!x.ok) return noEntregar(x.motivo, x.propia);
       var data = aJpeg(x.canvas);
       return conReintento(function () { return api(API_E, '/api/estudio/retouch/final', { body: { trabajo: trabajo, imagen: data, caras: x.caras, parecido: x.parecido } }); }, 2)
         .then(function (r) { comparador(caja, antes, r.url, x.caras ? (x.caras === 1 ? '✅ Protegimos 1 cara: es la original, comparada con su foto.' : '✅ Protegimos ' + x.caras + ' caras: son las originales, comparadas con su foto.') : '✅ Su foto retocada.', 'ok'); })
@@ -429,7 +436,7 @@
       return api(API_E, '/api/estudio/retouch', { body: { foto: f.data, ancho: f.w, alto: f.h, arreglos: arr, nota: $('r-nota').value, caras: cs.length } })
         .then(function (r) { return terminarRetoque('r-out', r.trabajo, f.full, f.data, r.retoque, r.arreglos, r.personas); }).then(refrescar).then(function () { b.disabled = false; });
     }, function () { throw new Error('No pudimos cargar el detector de caras. Revise su internet. No se le cobró nada.'); })
-      .catch(function (e) { fallo('r-out', e); b.disabled = false; });
+      .catch(function (e) { fallo('r-out', e); b.disabled = false; if (e.datos && e.datos.codigo === 'abierto') refrescar(); });
   }
   $('r-ir').onclick = function () {
     if (!fotos.r[0]) return alerta('r-out', 'Suba una foto.', 'mal');
@@ -452,9 +459,9 @@
         var p = s.publicado, sh = p && p.shopify;
         h = '<p><b>' + esc((s.ficha || {}).titulo || '') + '</b>' + (s.ficha && s.ficha.precio ? ' · ' + plata(s.ficha.precio, s.ficha.moneda) : '') + '</p><div class="res">' + (p ? p.fotos : (s.limpias || [])).slice(0, 4).map(function (u, n) { return figura(u, p && !n ? 'anuncio' : 'foto'); }).join('') + '</div>' +
           estadoShopify(sh) +
-          '<div class="fila acciones">' + (p ? '<a class="btn sec" href="' + esc(desc(p.csv)) + '">⬇️ Archivo para Shopify</a>' : '') + (s.video ? '<a class="btn sec" href="' + esc(desc(s.video)) + '">⬇️ Video</a>' : '') + '<button class="btn" data-seguir="' + i + '">' + (p ? '✏️ Corregir y volver a subir' : 'Terminar y subir') + '</button></div>';
+          '<div class="fila acciones">' + (p ? '<a class="btn sec" href="' + esc(desc(p.csv)) + '">⬇️ Archivo para Shopify</a>' : '') + (s.video ? '<a class="btn sec" href="' + esc(desc(s.video)) + '">⬇️ Video</a>' : '') + '<button class="btn" data-seguir="' + i + '">' + (sh && sh.admin ? '✏️ Corregir' : p ? '✏️ Corregir y volver a subir' : 'Terminar y subir') + '</button></div>';
       } else if (t.producto === 'retouch') {
-        h = s.final ? '<div class="res">' + figura(s.final, 'foto') + '</div>' : '<p class="fino">Quedó sin terminar.</p><button class="btn" data-retocar="' + i + '">Terminar</button><div data-zona="' + i + '" id="h-r' + i + '"></div>';
+        h = s.final ? '<div class="res">' + figura(s.final, 'foto') + '</div>' : '<p class="fino">Quedó sin terminar. Hasta cerrarla no se puede retocar otra.</p><div class="fila acciones"><button class="btn" data-retocar="' + i + '">Terminar</button><button class="btn sec" data-descartar="' + i + '">Descartar y recuperar el crédito</button></div><div data-zona="' + i + '" id="h-r' + i + '"></div>';
       } else {
         h = '<p><b>' + esc(s.pagina.nombre) + '</b> · vista previa sin publicar</p><div class="fila acciones"><a class="btn sec" href="' + esc(API_E + '/v/' + t.id) + '" target="_blank" rel="noopener">👀 Verla</a><button class="btn" data-pub="' + esc(t.id) + '">🚀 Publicar</button></div>';
       }
@@ -462,8 +469,9 @@
     }).join('');
     var H = $('historial');
     cada('[data-terminar]', function (b) { b.onclick = function () { b.disabled = true; var t = ts[b.dataset.terminar], s = t.salida, z = H.querySelector('[data-zona="' + b.dataset.terminar + '"]'); var faltan = Object.keys(s.bases).filter(function (p) { return !(s.finales || {})[p]; }); z.innerHTML = faltan.map(function (p) { return '<figure data-hueco="' + p + '"><p class="cargando">Armando…</p></figure>'; }).join(''); Promise.all(faltan.map(function (p) { return armarPieza(z.querySelector('[data-hueco="' + p + '"]'), t.id, p, s.bases[p], s.datos, s.cajas && s.cajas[p], logo); })).then(refrescar); }; }, H);
-    cada('[data-seguir]', function (b) { b.onclick = function () { var t = ts[b.dataset.seguir], s = t.salida; elegir('launcher'); editorProducto('l-out', { trabajo: t.id, ficha: s.ficha, sugerido: s.sugerido, bases: s.bases, cajas: s.cajas, datos: s.datos, fotos: s.limpias || [], video_crudo: s.video ? null : s.video_crudo }); if (s.video) $('e-video').innerHTML = '<video src="' + esc(s.video) + '" controls playsinline muted></video>'; }; }, H);
+    cada('[data-seguir]', function (b) { b.onclick = function () { var t = ts[b.dataset.seguir], s = t.salida; elegir('launcher'); editorProducto('l-out', { trabajo: t.id, ficha: s.ficha, sugerido: s.sugerido, bases: s.bases, cajas: s.cajas, datos: s.datos, fotos: s.limpias || [], video_crudo: s.video ? null : s.video_crudo, enShopify: !!(s.shopify_admin) }); if (s.video) $('e-video').innerHTML = '<video src="' + esc(s.video) + '" controls playsinline muted></video>'; }; }, H);
     cada('[data-retocar]', function (b) { b.onclick = function () { b.disabled = true; var t = ts[b.dataset.retocar], s = t.salida; Piezas.cargarImg(s.original).then(function (o) { var c = escalar(o, 4096); return terminarRetoque('h-r' + b.dataset.retocar, t.id, c, s.original, s.retoque, s.arreglos || [], s.personas); }).then(refrescar).catch(function (e) { alerta('h-r' + b.dataset.retocar, e.message, 'mal'); }); }; }, H);
+    cada('[data-descartar]', function (b) { b.onclick = function () { b.disabled = true; var t = ts[b.dataset.descartar]; api(API_E, '/api/estudio/retouch/sin-cara', { body: { trabajo: t.id, motivo: 'descartada por la tienda' } }).then(function (r) { alerta('r-out', '✅ Descartada. Le devolvimos el crédito.' + (r.aviso ? ' ' + r.aviso : ''), 'ok'); return refrescar(); }).catch(function (e) { b.disabled = false; fallo('r-out', e); }); }; }, H);
     cada('[data-pub]', function (b) { b.onclick = function () { b.disabled = true; api(API_E, '/api/estudio/showcase/publicar', { body: { trabajo: b.dataset.pub } }).then(refrescar).catch(function (e) { b.disabled = false; fallo('w-out', e); }); }; }, H);
   }
 

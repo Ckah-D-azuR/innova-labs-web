@@ -33,8 +33,20 @@
         hallazgos.push({ x: x + b.originX / k, y: y + b.originY / k, w: b.width / k, h: b.height / k, s: s, p: (d.keypoints || []).slice(0, 4).map(function (q) { return { x: x + q.x * w, y: y + q.y * h }; }) });
       });
     }
+    // La foto girada: así aparecen las caras acostadas o de cabeza. (X,Y) de la copia girada vuelve a la foto con `volver`.
+    function girada(g, min) {
+      var k = Math.min(1, 960 / Math.max(W, H)), de_lado = g !== 2, t = lienzo((de_lado ? H : W) * k, (de_lado ? W : H) * k), q = t.getContext('2d');
+      q.translate(t.width / 2, t.height / 2); q.rotate(g * Math.PI / 2); q.drawImage(cv, -W * k / 2, -H * k / 2, W * k, H * k);
+      var volver = function (X, Y) { X /= k; Y /= k; return g === 1 ? { x: Y, y: H - X } : g === 2 ? { x: W - X, y: H - Y } : { x: W - Y, y: X }; };
+      m.detector.detect(t).detections.forEach(function (d) {
+        var s = d.categories && d.categories[0] ? d.categories[0].score : 1; if (s < min) return;
+        var b = d.boundingBox, a = volver(b.originX, b.originY), z = volver(b.originX + b.width, b.originY + b.height);
+        hallazgos.push({ x: Math.min(a.x, z.x), y: Math.min(a.y, z.y), w: Math.abs(z.x - a.x), h: Math.abs(z.y - a.y), s: s - 0.01, p: (d.keypoints || []).slice(0, 4).map(function (p) { return volver(p.x * t.width, p.y * t.height); }) });
+      });
+    }
     en(0, 0, W, H, 0.5);
-    [2, 3].concat(Math.max(W, H) > 2000 ? [4] : []).forEach(function (n) {
+    [1, 2, 3].forEach(function (g) { girada(g, 0.75); });
+    [2, 3].concat(Math.max(W, H) >= 1200 ? [4] : [], Math.max(W, H) > 2000 ? [5] : []).forEach(function (n) {
       var w = W / (n * 0.75 + 0.25), h = H / (n * 0.75 + 0.25);
       for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) en(i * w * 0.75, j * h * 0.75, w, h, 0.65);
     });
@@ -46,7 +58,7 @@
 
   /** Empareja por posición y tamaño. `principales` son las que no pueden faltar. PURA. */
   function emparejar(orig, ret, quitando) {
-    var mayor = orig.reduce(function (m, f) { return Math.max(m, f.w * f.h); }, 0), libres = ret.slice(), pares = [], faltan = 0, quitadas = 0;
+    var mayor = orig.reduce(function (m, f) { return Math.max(m, f.w * f.h); }, 0), libres = ret.slice(), pares = [], faltan = 0, quitadas = 0, sin = [];
     orig.slice().sort(function (a, b) { return b.w * b.h - a.w * a.h; }).forEach(function (o) {
       var mejor = -1, dist = 1e9;
       libres.forEach(function (r, i) {
@@ -55,10 +67,10 @@
       });
       if (mejor >= 0) pares.push({ o: o, r: libres.splice(mejor, 1)[0] });
       else if (quitando && o.w * o.h < mayor * 0.35) quitadas++;
-      else faltan++;
+      else { faltan++; sin.push(o); }
     });
     var inventadas = libres.filter(function (r) { return r.w * r.h > mayor * 0.2; }).length;
-    return { pares: pares, faltan: faltan, quitadas: quitadas, inventadas: inventadas };
+    return { pares: pares, faltan: faltan, quitadas: quitadas, inventadas: inventadas, sin: sin };
   }
 
   /** Giro, escala y traslado que llevan los puntos `a` sobre los puntos `b` (mínimos cuadrados). PURA. */
@@ -111,29 +123,95 @@
     return Math.min(forma, 1 - Math.max(0, peor - 8) / 120);
   }
 
+  /** Hacia dónde está «abajo» en una cara, según ojos y boca: 0 derecha, ±1,57 acostada. PURA. */
+  function inclinacion(f) {
+    if (!f.p || f.p.length < 4) return 0;
+    var dx = f.p[3].x - (f.p[0].x + f.p[1].x) / 2, dy = f.p[3].y - (f.p[0].y + f.p[1].y) / 2;
+    return dx || dy ? Math.atan2(-dx, dy) : 0;
+  }
+
+  // El pedazo alrededor de una cara, reducido promediando bloques. Las dos fotos pasan por el MISMO camino, calculado aquí y no
+  // por el navegador: dejarle la reducción a drawImage daba notas de 0,4 a 0,8 entre dos fotos idénticas.
+  function region(cv, cx, cy, ancho) {
+    var f = Math.max(1, Math.floor(ancho / 100)), medio = ancho * 1.3;
+    var x0 = Math.max(0, Math.floor((cx - medio) / f) * f), y0 = Math.max(0, Math.floor((cy - medio) / f) * f);
+    var w = Math.floor((Math.min(cv.width, Math.ceil(cx + medio)) - x0) / f), h = Math.floor((Math.min(cv.height, Math.ceil(cy + medio)) - y0) / f);
+    if (w < 2 || h < 2) return null;
+    var d = cv.getContext('2d').getImageData(x0, y0, w * f, h * f).data, px = new Float32Array(w * h * 4), n = f * f;
+    for (var y = 0; y < h * f; y++) for (var x = 0; x < w * f; x++) { var i = (y * w * f + x) * 4, j = (((y / f) | 0) * w + ((x / f) | 0)) * 4; px[j] += d[i] / n; px[j + 1] += d[i + 1] / n; px[j + 2] += d[i + 2] / n; px[j + 3] += d[i + 3] / n; }
+    return { px: px, w: w, h: h, x0: x0, y0: y0, f: f };
+  }
+  function leer(g, x, y, out, k) {
+    var u = (x - g.x0) / g.f - 0.5, v = (y - g.y0) / g.f - 0.5;
+    if (u < -0.5 || v < -0.5 || u > g.w - 0.5 || v > g.h - 0.5) return false;
+    u = Math.max(0, Math.min(g.w - 1.001, u)); v = Math.max(0, Math.min(g.h - 1.001, v));
+    var i = u | 0, j = v | 0, a = u - i, b = v - j, p = (j * g.w + i) * 4, q = p + g.w * 4;
+    for (var c = 0; c < 3; c++) out[k + c] = (g.px[p + c] * (1 - a) + g.px[p + 4 + c] * a) * (1 - b) + (g.px[q + c] * (1 - a) + g.px[q + 4 + c] * a) * b;
+    return true;
+  }
+
+  /**
+   * Parecido de UNA cara: lo que hay en la foto final contra el archivo original. Parte de las alineaciones posibles (la de los
+   * puntos recién detectados, la usada al pegar y ninguna) y afina posición, tamaño y giro hasta el mejor calce. PURA.
+   */
+  function medirPar(original, final, o, r, T) {
+    var N = 96, cx = r.x + r.w / 2, cy = r.y + r.h / 2, ox = o.x + o.w / 2, oy = o.y + o.h / 2, lado = r.w * 0.9, k = N / lado, ang = inclinacion(r), co = Math.cos(ang), si = Math.sin(ang);
+    var gf = region(final, cx, cy, r.w), go = region(original, ox, oy, o.w);
+    if (!gf || !go) return 0;
+    var fd = new Float32Array(N * N * 4), dentro = new Uint8Array(N * N), puntos = new Float32Array(N * N * 2), total = 0;
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var i = y * N + x; if (Math.hypot((x - N / 2) / (N * 0.47), (y - N * 0.54) / (N * 0.47)) >= 1) continue;
+      var u = (x + 0.5 - N / 2) / k, v = (y + 0.5 - N / 2) / k, X = cx + co * u - si * v, Y = cy + si * u + co * v;
+      if (!leer(gf, X, Y, fd, i * 4)) continue;
+      dentro[i] = 1; puntos[i * 2] = X; puntos[i * 2 + 1] = Y; total++;
+    }
+    if (total < 500) return 0;
+    var od = new Float32Array(N * N * 4), mk = new Float32Array(N * N);
+    function nota(t, q) { // t lleva la original a la final; q = [corrimiento x, y, tamaño, giro] alrededor de la cara
+      var det = t.a * t.d - t.b * t.c, c = Math.cos(-q[3]), s = Math.sin(-q[3]), e = 1 / (1 + q[2]), n = 0;
+      for (var i = 0; i < N * N; i++) {
+        mk[i] = 0; if (!dentro[i]) continue;
+        var dx = puntos[i * 2] - cx - q[0], dy = puntos[i * 2 + 1] - cy - q[1], X = cx + (c * dx - s * dy) * e - t.e, Y = cy + (s * dx + c * dy) * e - t.f;
+        if (leer(go, (t.d * X - t.c * Y) / det, (-t.b * X + t.a * Y) / det, od, i * 4)) { mk[i] = 1; n++; }
+      }
+      return n < total * 0.8 ? 0 : comparar(fd, od, mk, N, N);
+    }
+    var cands = [{ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }];
+    if (o.p.length === 4 && r.p.length === 4) cands.push(semejanza(o.p, r.p));
+    if (T) cands.push(T);
+    var mejor = 0, base = null;
+    cands.forEach(function (t) {
+      var X = t.a * ox + t.c * oy + t.e, Y = t.b * ox + t.d * oy + t.f, esc = Math.hypot(t.a, t.b);
+      if (Math.hypot(X - cx, Y - cy) > r.w * 0.35 || esc < 0.65 || esc > 1.5) return; // solo alineaciones que caen sobre ESTA cara
+      var n = nota(t, [0, 0, 0, 0]); if (!base || n > mejor) { mejor = n; base = t; }
+    });
+    if (!base) return 0;
+    var q = [0, 0, 0, 0], paso = [r.w * 0.05, r.w * 0.05, 0.05, 0.08], tope = [r.w * 0.2, r.w * 0.2, 0.15, 0.3];
+    for (var v2 = 0; v2 < 40 && mejor < 0.9995 && paso[0] > gf.f * 0.15; v2++) {
+      var subio = false;
+      for (var d = 0; d < 4; d++) for (var sg = -1; sg <= 1; sg += 2) {
+        var p = q.slice(); p[d] += sg * paso[d]; if (Math.abs(p[d]) > tope[d]) continue;
+        var z = nota(base, p); if (z > mejor + 1e-4) { mejor = z; q = p; subio = true; break; }
+      }
+      if (!subio) paso = paso.map(function (x) { return x / 2; });
+    }
+    return mejor;
+  }
+
+  var CASI_IGUAL = 0.97;
   /**
    * Medida independiente del pegado: se vuelven a detectar las caras en la foto FINAL y cada una se compara con el archivo
-   * original, alineada con los puntos recién detectados. Devuelve el peor parecido, o 0 si alguna cara no aparece.
+   * original. Si el detector no vuelve a ver una, solo pasa si en ese mismo lugar la foto es prácticamente la original.
+   * Devuelve el peor parecido, o 0 si alguna cara no está.
    */
   function medirCaras(m, original, final, pares) {
-    var finales = detectar(m, final), e = emparejar(pares.map(function (p) { return p.o; }), finales, false), minimo = 1;
-    if (e.faltan) return 0;
-    e.pares.forEach(function (par) {
-      var o = par.o, N = 96, T = semejanza(o.p, par.r.p), cx = par.r.x + par.r.w / 2, cy = par.r.y + par.r.h / 2, lado = par.r.w * 0.9, k = N / lado, mejor = 0;
-      var m1 = new Float32Array(N * N); for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) m1[y * N + x] = Math.hypot((x - N / 2) / (N * 0.47), (y - N * 0.54) / (N * 0.47)) < 1 ? 1 : 0;
-      var f = lienzo(N, N), fg = f.getContext('2d'); fg.drawImage(final, cx - lado / 2, cy - lado / 2, lado, lado, 0, 0, N, N); var fd = fg.getImageData(0, 0, N, N).data;
-      var paso = Math.max(1, par.r.w * 0.012);
-      // El detector tiembla uno o dos pixeles: se busca el mejor calce cercano antes de juzgar.
-      [-2, -1, 0, 1, 2].forEach(function (dx) { [-2, -1, 0, 1, 2].forEach(function (dy) { [0.98, 1, 1.02].forEach(function (s) {
-        var c = lienzo(N, N), g = c.getContext('2d'); g.setTransform(k * s, 0, 0, k * s, N / 2 - (cx + dx * paso) * k * s, N / 2 - (cy + dy * paso) * k * s); g.transform(T.a, T.b, T.c, T.d, T.e, T.f); g.drawImage(original, 0, 0);
-        mejor = Math.max(mejor, comparar(fd, g.getImageData(0, 0, N, N).data, m1, N, N));
-      }); }); });
-      minimo = Math.min(minimo, mejor);
-    });
+    var e = emparejar(pares.map(function (p) { return p.o; }), detectar(m, final), false), minimo = 1;
+    e.pares.forEach(function (par) { var antes = pares.filter(function (p) { return p.o === par.o; })[0]; minimo = Math.min(minimo, medirPar(original, final, par.o, par.r, antes && antes.T)); });
+    e.sin.forEach(function (o) { var n = medirPar(original, final, o, o, null); minimo = Math.min(minimo, n >= CASI_IGUAL ? n : 0); });
     return minimo;
   }
   var PARECIDO_MINIMO = 0.9;
-  function medir(original, final) { return cargar().then(function (m) { var o = detectar(m, original), e = emparejar(o, detectar(m, final), false); return o.length ? medirCaras(m, original, final, o.map(function (x) { return { o: x }; })) : 0; }); }
+  function medir(original, final) { return cargar().then(function (m) { var o = detectar(m, original); return o.length ? medirCaras(m, original, final, o.map(function (x) { return { o: x }; })) : 0; }); }
 
   // Pega una cara original sobre el lienzo del retoque. Devuelve el parecido medido DESPUÉS de pegar.
   function pegar(m, original, final, par) {
@@ -147,11 +225,13 @@
     // La cara original, ya alineada, sola en su capa.
     var capa = lienzo(w, h), g = capa.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(T.a, T.b, T.c, T.d, T.e - x0, T.f - y0); g.drawImage(original, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
     var seg = segmentar(m, capa);
+    var ang = inclinacion(o), ca = Math.cos(ang), sa = Math.sin(ang), fx = o.x + o.w / 2, fy = o.y + o.h / 2;
     var inv = 1 / (T.a * T.d - T.b * T.c), mask = new Float32Array(w * h), nucleo = new Float32Array(w * h), cubre = 0, ovalo = 0;
     for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
       var u = i + x0 - T.e, v = j + y0 - T.f, ox = (T.d * u - T.c * v) * inv, oy = (-T.b * u + T.a * v) * inv;
-      var d = Math.hypot((ox - cx) / rx, (oy - cy) / ry), k = j * w + i;
-      var dn = Math.hypot((ox - (o.x + o.w / 2)) / (o.w * 0.42), (oy - (o.y + o.h * 0.55)) / (o.h * 0.46));
+      var lx = (ox - fx) * ca + (oy - fy) * sa, ly = -(ox - fx) * sa + (oy - fy) * ca;
+      var d = Math.hypot(lx / rx, (ly + o.h * 0.05) / ry), k = j * w + i;
+      var dn = Math.hypot(lx / (o.w * 0.42), (ly - o.h * 0.05) / (o.h * 0.46));
       nucleo[k] = dn < 1 ? 1 : 0;
       if (d >= 1.12) continue;
       var persona = Math.min(1, seg.de([1, 3, 5], i, j, w, h));       // pelo, cara y accesorios según la silueta
@@ -170,7 +250,8 @@
     }
     g.putImageData(pd, 0, 0); fg.drawImage(capa, x0, y0);
     var s = parecido(fg.getImageData(x0, y0, w, h).data, orig, nucleo);
-    return { ok: s >= 0.9, parecido: s, motivo: s >= 0.9 ? '' : 'la cara no quedó igual' };
+    par.T = T;
+    return { ok: s >= 0.9, parecido: s, propia: true, motivo: s >= 0.9 ? '' : 'la cara no quedó igual' };
   }
 
   // El recorte de silueta del navegador solo es confiable en retratos de cerca: la cara tiene que ocupar buena parte del alto.
@@ -224,19 +305,20 @@
       if (arreglos.indexOf('fondo_estudio') >= 0 && !sirveParaFondo(o, H)) return { ok: false, motivo: 'el fondo de estudio solo sirve en retratos de cerca' };
       if (o.length) {
         var e = emparejar(o, r, arreglos.indexOf('quitar_personas') >= 0);
-        if (e.faltan) return { ok: false, motivo: 'no pudimos ubicar todas las caras en el retoque' };
+        // Una cara que el detector pierde en el retoque, pero que ahí está prácticamente igual, sigue contando.
+        if (e.sin.some(function (x) { if (medirPar(original, cv, x, x, null) < CASI_IGUAL) return true; e.pares.push({ o: x, r: x }); return false; })) return { ok: false, propia: true, motivo: 'no pudimos ubicar todas las caras en el retoque' };
         if (e.inventadas) return { ok: false, motivo: 'el retoque agregó una cara que no estaba' };
-        for (var i = 0; i < e.pares.length; i++) { var p = pegar(m, original, cv, e.pares[i]); if (!p.ok) return { ok: false, motivo: p.motivo }; }
+        for (var i = 0; i < e.pares.length; i++) { var p = pegar(m, original, cv, e.pares[i]); if (!p.ok) return { ok: false, propia: !!p.propia, motivo: p.motivo }; }
         protegidas = e.pares;
         minimo = medirCaras(m, original, cv, protegidas);
-        if (minimo < PARECIDO_MINIMO) return { ok: false, motivo: 'al revisarla, la cara no quedó igual', parecido: minimo };
+        if (minimo < PARECIDO_MINIMO) return { ok: false, propia: true, motivo: 'al revisarla, la cara no quedó igual', parecido: minimo };
       }
-      if (protegidas.length < personas) return { ok: false, motivo: 'no pudimos proteger todas las caras' };
-      if (arreglos.indexOf('fondo_estudio') >= 0 && !fondoEstudio(m, cv, o)) return { ok: false, motivo: 'no pudimos separar a la persona del fondo' };
+      if (protegidas.length < personas) return { ok: false, propia: true, motivo: 'no pudimos proteger todas las caras' };
+      if (arreglos.indexOf('fondo_estudio') >= 0 && !fondoEstudio(m, cv, o)) return { ok: false, propia: true, motivo: 'no pudimos separar a la persona del fondo' };
       return { ok: true, canvas: cv, caras: protegidas.length, parecido: Math.floor(minimo * 1000) / 1000 };
     });
   }
 
   function medirFondo(cv) { return cargar().then(function (m) { var c = lienzo(Math.min(1024, cv.width), Math.min(1024, cv.width) * cv.height / cv.width); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return duda(segmentar(m, c).c[0]); }); }
-  window.Caras = { medir: medir, comparar: comparar, mirar: mirar, componer: componer, emparejar: emparejar, semejanza: semejanza, parecido: parecido, soloConCara: soloConCara, duda: duda, sirveParaFondo: sirveParaFondo, medirFondo: medirFondo };
+  window.Caras = { medir: medir, medirPar: medirPar, medirCaras: medirCaras, detectar: detectar, inclinacion: inclinacion, comparar: comparar, mirar: mirar, componer: componer, emparejar: emparejar, semejanza: semejanza, parecido: parecido, soloConCara: soloConCara, duda: duda, sirveParaFondo: sirveParaFondo, medirFondo: medirFondo };
 })();
