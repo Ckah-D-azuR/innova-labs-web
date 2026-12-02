@@ -252,7 +252,7 @@ input:focus{border-color:var(--blue);outline:none}
       r = await res.json();
       // Ese correo ya tiene cuenta con tarjeta: se suma desde la cuenta, no se abre otra (si no, al entrar aparece la cuenta nueva y no la de siempre).
       if (res.status === 409 && r.cuenta) {
-        $('ya-cuenta').innerHTML = T.yaCuenta(PROPIOS[modulo] ? '/cuenta/#plan/' + modulo : '/cuenta/#plan');
+        $('ya-cuenta').innerHTML = T.yaCuenta(modulo ? '/cuenta/#plan/' + modulo : '/cuenta/#plan');
         $('ya-cuenta').hidden = false; b.disabled = false; b.textContent = txtSeguir; return;
       }
       if (!res.ok) throw new Error(r.error || T.sinRed);

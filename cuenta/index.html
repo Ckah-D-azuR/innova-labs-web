@@ -243,7 +243,11 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
   let sesion = leer('closer_sesion');
   let yo = null;
-  let cobrosDespues = false; // tras pagar la activación de un producto de cobro, se vuelve a #cobros
+  // A dónde lleva «Abrir» cada producto suelto y a dónde se va apenas se activa. Los de cobro viven en #cobros; Supply, en /mayoreo.
+  const ABRIR = { concierge: '/cuenta/concierge/', margin: '/cuenta/margin/', board: '/cuenta/board/', dispatch: '/cuenta/dispatch/',
+    conciliador: '#cobros', paylink: '#cobros', doorstep: '#cobros', bridge: '#cobros', mayoreo: '/mayoreo/' };
+  const abrirProducto = (k) => { const u = ABRIR[k] || '#plan'; if (u[0] === '#') location.hash = u; else location.href = u; };
+  let activando = false; // un solo «activar» a la vez: dos toques no abren dos cargos
 
   const miles = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const usd = (n) => 'US$' + (Number.isInteger(+n) ? n : Number(n).toFixed(2).replace('.', ','));
@@ -266,6 +270,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   function confirmar(titulo, texto, si) {
     const d = $('confirmar');
     $('c-titulo').textContent = titulo; $('c-texto').textContent = texto; $('c-si').textContent = si;
+    d.returnValue = ''; // cerrar con Escape no puede heredar el «sí» anterior
     d.showModal();
     return new Promise((ok) => d.addEventListener('close', () => ok(d.returnValue === 'si'), { once: true }));
   }
@@ -653,8 +658,9 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       onSuccess: async () => {
         try {
           const r = await api('pago/confirmar', { body: { subscriptionId: pagar.subscriptionId } });
-          if (['margin', 'board', 'dispatch'].includes(r && r.destino)) { location.href = `/cuenta/${r.destino}/`; return; }
-          await refrescarYo(); if (cobrosDespues) { cobrosDespues = false; location.hash = '#cobros'; return; } location.hash = '#plan'; verPlan();
+          await refrescarYo();
+          if (r && ABRIR[r.destino]) { abrirProducto(r.destino); return; }
+          location.hash = '#plan'; verPlan();
         }
         catch (err) { $('e-pago').textContent = err.message; g.disabled = false; g.textContent = 'Activar'; }
       },
@@ -719,7 +725,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         <p class="muted">Se conectan a su Shopify o WooCommerce. Cada uno se paga aparte y trae 14 días gratis.</p>
         ${d.aparte.filter((x) => x.clave !== 'concierge').map((x) => `<div class="fila" style="justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px">
           <div><b>${x.nombre}</b> · ${enCRC ? crc(x.crc) : usd(x.usd)} al mes<br><span class="fino">${({ margin: 'Ganancia real: lo cobrado contra lo caído, con el costo de cada producto.', board: 'Cada mañana, por correo, las decisiones que más plata mueven.', dispatch: 'Cada pedido sale solo al courier y se rescatan los envíos caídos.' })[x.clave] || ''}</span></div>
-          ${x.tiene ? `<a class="btn sec" href="/cuenta/${x.clave}/">Abrir ${x.nombre}</a>` : `<button class="btn" data-mod-x="${x.clave}">Probar ${x.nombre}</button>`}</div>`).join('')}
+          ${x.tiene ? `<a class="btn sec" href="${ABRIR[x.clave] || '#plan'}">Abrir ${x.nombre}</a>` : `<button class="btn" data-mod-x="${x.clave}">Probar ${x.nombre}</button>`}</div>`).join('')}
         <p class="error" id="e-ctrl" role="alert"></p>
       </section>` : ''}
 
@@ -780,35 +786,28 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       pg.disabled = true;
       try { await api('gratis', { body: {} }); await refrescarYo(); location.hash = '#tienda'; } catch (err) { $('e-plan').textContent = err.message; pg.disabled = false; }
     };
-    // Productos aparte de Closer: Concierge, Margin, Board y Dispatch. Mismo camino: tarjeta guardada o SDK de ONVO.
-    const pedirConcierge = async (b) => {
-      const k = b.dataset.modX || 'concierge';
-      const x = (d.aparte || []).find((y) => y.clave === k) || { nombre: 'Concierge', crc: 3900, usd: 9 };
-      const err = $(k === 'concierge' ? 'e-conc' : 'e-ctrl');
-      b.disabled = true; err.textContent = '';
+    // Productos sueltos (todos): siempre se pregunta antes, se manda un solo pedido y de ahí a la tarjeta o al producto.
+    const activarProducto = async (k, boton) => {
+      if (activando) return;
+      activando = true;
+      const x = (d.catalogo_productos || d.aparte || []).find((y) => y.clave === k);
+      const err = $(k === 'concierge' ? 'e-conc' : 'e-ctrl') || $('e-mod');
+      if (boton) boton.disabled = true;
+      err.textContent = '';
       try {
+        if (!x) return;
+        const precio = enCRC ? crc(x.crc) : usd(x.usd);
+        if (!(await confirmar(`Activar ${x.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${precio} al mes. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `14 días gratis. Después, ${precio} al mes con su tarjeta guardada. Lo puede quitar cuando quiera.`, 'Activar'))) return;
         const r = await api('modulo', { body: { modulo: k } });
-        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `${x.nombre}: ${enCRC ? crc(x.crc) : usd(x.usd)} al mes`); }
-        if (k !== 'concierge') { location.href = `/cuenta/${k}/`; return; }
-        verPlan();
-      } catch (e) { err.textContent = e.message; b.disabled = false; }
+        if (r.pagar) return await pagarConOnvo(r.pagar, `${x.nombre}: ${precio} al mes`);
+        await refrescarYo(); abrirProducto(k);
+      } catch (e) { err.textContent = e.message; err.scrollIntoView({ block: 'center' }); }
+      finally { activando = false; if (boton) boton.disabled = false; }
     };
-    vista.querySelectorAll('[data-mod-x]').forEach((b) => b.onclick = () => pedirConcierge(b));
-    if (sub) { const b = vista.querySelector(`[data-mod-x="${sub}"]`); if (b) pedirConcierge(b); }
-    const pc = window.CuentaCobros && window.CuentaCobros.PRODS[sub];
-    if (pc) (async () => {
-      const prod = (d.catalogo_productos || []).find((x) => x.clave === sub);
-      if (prod && prod.tiene) { location.hash = '#cobros'; return; }
-      const precio = enCRC ? crc(prod ? prod.crc : 2500) : usd(prod ? prod.usd : 5);
-      if (!(await confirmar(`Activar ${pc.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${precio} al mes. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `14 días gratis. Después, ${precio} al mes con su tarjeta guardada. Lo puede quitar cuando quiera.`, 'Activar'))) return;
-      try {
-        const r = await api('modulo', { body: { modulo: sub } });
-        if (r.pagar) { cobrosDespues = true; return pagarConOnvo(r.pagar, `${pc.nombre}: ${precio} al mes`); }
-        location.hash = '#cobros';
-      } catch (err) { $('e-mod').textContent = err.message; }
-    })();
+    vista.querySelectorAll('[data-mod-x]').forEach((b) => b.onclick = () => activarProducto(b.dataset.modX, b));
     vista.querySelectorAll('[data-mod]').forEach((b) => b.onclick = async () => {
       const m = d.catalogo_modulos.find((x) => x.clave === b.dataset.mod);
+      if (activando) return;
       if (!(await confirmar(`Agregar ${m.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes con su tarjeta guardada. Puede quitarla cuando quiera.`, 'Agregar'))) return;
       b.disabled = true; $('e-mod').textContent = '';
       try {
@@ -823,6 +822,13 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
       b.disabled = true; $('e-mod').textContent = '';
       try { await api('modulo', { body: { modulo: b.dataset.modq, accion: 'quitar', deshacer } }); verPlan(); } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
     });
+    // #plan/<clave> llega de las landings, de /suscribirse y de cada panel. Se usa una vez (recargar o volver no repite) y nunca activa sin preguntar.
+    if (sub && /^[a-z]{3,20}$/.test(sub)) {
+      history.replaceState(null, '', location.pathname + location.search + '#plan');
+      const prod = (d.catalogo_productos || []).find((x) => x.clave === sub);
+      if (prod) { if (prod.tiene) abrirProducto(sub); else activarProducto(sub); }
+      else { const b = vista.querySelector(`[data-mod="${sub}"], [data-plan="${sub}"]`); if (b) b.click(); }
+    }
     const ct = $('cambiar-tarjeta');
     if (ct) ct.onclick = async () => {
       ct.disabled = true; $('e-tarjeta').textContent = '';

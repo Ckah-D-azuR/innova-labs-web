@@ -110,6 +110,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
     <h2>Mi mayoreo</h2>
     <div class="tarjeta" id="aviso-membresia" hidden>
       <p>Por mayor, 5 o más de cada producto, ya puede pedir gratis. Para vender desde 1 unidad y que despachemos a sus clientes con su marca, active <b>Supply</b> por <b class="num" id="precio-supply">₡2.500 al mes</b>.</p>
+      <p id="c-supply" hidden></p>
       <button class="btn p" id="b-supply">Activar Supply</button>
       <div id="sdk-supply"></div><button class="btn p" id="b-pagar-supply" hidden>Guardar tarjeta y activar</button>
       <p class="err" id="e-supply"></p>
@@ -300,7 +301,14 @@ footer{border-top:1px solid var(--line);padding:24px 0 100px;color:var(--muted);
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'No se pudo activar. Intente de nuevo.'); return d;
   }
   $('b-supply').onclick = async () => {
-    const b = $('b-supply'); $('e-supply').textContent = ''; b.disabled = true;
+    const b = $('b-supply'); $('e-supply').textContent = '';
+    // Nunca se suscribe de un solo toque: primero se dice cuánto y se pide el sí.
+    if (!b.dataset.ok) {
+      b.dataset.ok = '1'; b.textContent = 'Sí, activar con 14 días gratis';
+      $('c-supply').textContent = `14 días gratis. Después, ${$('precio-supply').textContent}. Hoy no se cobra nada y lo puede quitar cuando quiera desde su cuenta.`; $('c-supply').hidden = false;
+      return;
+    }
+    b.disabled = true;
     try {
       const d = await cuentaApi('pago/iniciar', { modulo: 'mayoreo' });
       if (!d.pagar) { await miMayoreo(); return; }
