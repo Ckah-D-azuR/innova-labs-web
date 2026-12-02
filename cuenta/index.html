@@ -943,12 +943,12 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
       ${manual}
       <section class="tarjeta" style="display:flex;flex-direction:column;gap:8px">
         <h3>Borrar mis datos</h3>
-        <p class="fino">Desconecta su WhatsApp de Closer al instante y borra en menos de 24 horas las conversaciones, sus productos y su ficha. Su plan sigue hasta que lo cancele en Plan y cobro. <a href="/privacidad/">Privacidad</a></p>
+        <p class="fino">Desconecta su WhatsApp de Closer al instante y borra en menos de 24 horas las conversaciones, sus productos y su ficha. Si usa Studio, Launcher, Showcase o Retouch, también borra sus páginas de venta, imágenes y la conexión con Shopify. Su plan sigue hasta que lo cancele en Plan y cobro. <a href="/privacidad/">Privacidad</a></p>
         <p class="error" id="e-borrar" role="alert"></p>
         <button type="button" class="btn peligro" id="b-borrar">Borrar mis datos</button>
       </section>`;
     $('b-borrar').onclick = async () => {
-      if (!(await confirmar('Borrar mis datos', 'Closer deja de contestar ya y sus conversaciones se borran. No se puede deshacer.', 'Borrar'))) return;
+      if (!(await confirmar('Borrar mis datos', 'Closer deja de contestar ya y sus conversaciones se borran. También sus páginas de venta e imágenes del estudio. No se puede deshacer.', 'Borrar'))) return;
       const b = $('b-borrar'); b.disabled = true; b.textContent = 'Borrando…'; $('e-borrar').textContent = '';
       try { await api('borrar-datos', { body: { confirmar: 'BORRAR' } }); b.textContent = 'Listo: desconectado y en cola para borrar'; setTimeout(verWhatsapp, 1500); }
       catch (err) { $('e-borrar').textContent = err.message; b.disabled = false; b.textContent = 'Borrar mis datos'; }
