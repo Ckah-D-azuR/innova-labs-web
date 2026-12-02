@@ -4,221 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bridge, by Innova Labs · Lo que vende por chat, como orden en Shopify</title>
-<meta name="description" content="Bridge, by Innova Labs: lo que vende por WhatsApp con Closer o en la web con Concierge queda como orden en su Shopify, con inventario al día. US$5 al mes.">
-<meta property="og:title" content="Bridge, by Innova Labs">
-<meta property="og:description" content="Lo que vende por WhatsApp o en la web queda como orden en su Shopify. US$5 al mes.">
+<meta name="description" content="Las ventas de Closer y Concierge quedan como órdenes en Shopify, con el inventario al día.">
+<meta property="og:title" content="Bridge, by Innova Labs · Lo que vende por chat, como orden en Shopify">
+<meta property="og:description" content="Las ventas de Closer y Concierge quedan como órdenes en Shopify, con el inventario al día.">
+<meta property="og:url" content="https://labs.innovazone.shop/bridge/">
 <meta name="theme-color" content="#061019">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<style>
-:root{--night:#061019;--night2:#0A1A27;--ink:#E8F1F7;--dim:#8FA6B6;--line:rgba(255,255,255,.09);--navy:#1B4F72;--blue:#2196D0;--sky:#0EA5E9;--paper:#FFFFFF;--paper2:#F2F7FA;--pink:#0F2233;--muted:#5F7482;--pline:#E1E9EF;--display:"Space Grotesk","Avenir Next",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,sans-serif;color-scheme:dark}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-a{color:inherit}img,svg{max-width:100%}
-.wrap{width:100%;max-width:1200px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
-h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.06;margin:0}
-h2{font-size:clamp(1.9rem,4.4vw,3.2rem)}
-.eyebrow{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin-bottom:14px}
-.lead{color:var(--dim);font-size:clamp(1.02rem,1.6vw,1.18rem);max-width:640px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--display);font-weight:700;font-size:1.02rem;text-decoration:none;border-radius:999px;padding:.95em 1.6em;transition:transform .2s ease,box-shadow .2s ease;border:0;cursor:pointer;text-align:center}
-.btn:hover{transform:translateY(-2px)}
-.btn-sky{background:var(--sky);color:#fff;box-shadow:0 10px 40px -10px rgba(14,165,233,.8)}
-.btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink);background:transparent}
-.btn-ghost:hover{border-color:var(--sky)}
-section{position:relative}
-.nav{position:fixed;inset:0 0 auto 0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
-.nav.solid{background:rgba(6,16,25,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-.logo{display:flex;align-items:center;gap:.4em;font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:-.04em;text-decoration:none}
-.logo .i{color:#fff}.logo .p{background:var(--sky);color:#fff;border-radius:999px;padding:.02em .5em .08em;font-size:.86em}
-.logo .prod{color:var(--dim);font-weight:600;font-size:.82em;margin-left:.3em;letter-spacing:-.01em}
-.nav-links{display:flex;align-items:center;gap:26px;font-size:.93rem;color:var(--dim)}
-.nav-links a{text-decoration:none}.nav-links a:hover{color:#fff}
-.nav .btn{padding:.65em 1.15em;font-size:.92rem}.nav .btn,.nav .btn:hover{color:#fff}
-@media (max-width:820px){.nav-links .hide-m{display:none}.logo .prod{display:none}}
-.hero{min-height:92vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:-20% -10% auto auto;width:900px;height:900px;background:radial-gradient(closest-side,rgba(14,165,233,.22),transparent 70%);pointer-events:none}
-.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;position:relative}
-.hero h1{font-size:clamp(2.3rem,5.6vw,4.3rem)}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#38BDF8,#0EA5E9 40%,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .lead{margin:22px 0 30px}
-.ctas{display:flex;gap:12px;flex-wrap:wrap}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px;color:var(--dim);font-size:.88rem}
-.chips span{border:1px solid var(--line);border-radius:999px;padding:.35em .85em}
-.sec-link{margin-top:16px;font-size:.92rem;color:var(--dim)}.sec-link a{color:var(--sky)}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero{padding-top:96px}}
-/* ejemplo visual */
-.panel{position:relative;background:#fff;color:#0B1B26;border-radius:18px;box-shadow:0 40px 120px -30px rgba(14,165,233,.45),0 0 0 1px rgba(255,255,255,.08);padding:22px;font-size:14px}
-.panel .ej{position:absolute;top:-11px;left:16px;background:#0B1B26;color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:3px 8px;letter-spacing:.06em}
-.panel h4{font-family:var(--display);font-size:1.05rem;margin:0 0 12px;letter-spacing:-.02em}
-.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EEF2F5}
-.row:last-child{border-bottom:0}.row span{color:#6B7F8C}.row b{text-align:right}
-.tag{display:inline-block;border-radius:999px;padding:.2em .7em;font-size:.78rem;font-weight:600}
-.t-ok{background:#E8F7EF;color:#0B5D36}.t-bad{background:#FDECEC;color:#9B1C1C}.t-warn{background:#FFF4DB;color:#7A5200}.t-info{background:#E3F3FC;color:#0B5C86}
-.foto{background:linear-gradient(135deg,#F1F5F8,#DCE6EC);border-radius:12px;padding:14px;margin-bottom:12px;font-size:13px;color:#33495A}
-.foto b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6B7F8C;margin-bottom:4px}
-.msg{background:#E8F7EF;color:#0B3D26;border-radius:12px 12px 12px 3px;padding:10px 12px;margin-top:10px;line-height:1.4}
-.cuotas{display:flex;gap:8px;margin:6px 0 12px}
-.cuotas span{flex:1;text-align:center;border:1.5px solid #D5DDE3;border-radius:10px;padding:8px 4px;font-weight:600}
-.cuotas span.on{border-color:var(--sky);background:#E3F3FC;color:#0B5C86}
-.pbtn{background:#0B1B26;color:#fff;border-radius:10px;text-align:center;padding:11px;font-weight:600}
-.pbtn.alt{background:var(--sky);margin-top:8px}
-.paper{background:var(--paper);color:var(--pink)}
-.paper .lead{color:var(--muted)}
-.pad{padding:clamp(70px,11vw,130px) 0}
-.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
-.tres.dos{grid-template-columns:repeat(2,1fr)}
-.caja{background:var(--paper2);border:1px solid var(--pline);border-radius:18px;padding:22px;font-size:1.02rem}
-.caja b{display:block;font-family:var(--display);font-size:1.25rem;margin-bottom:8px;color:var(--navy)}
-.dark .caja{background:var(--night2);border-color:var(--line);color:var(--dim)}
-.dark .caja b{color:#fff}
-.num{font-family:var(--display);color:var(--sky);font-weight:700;letter-spacing:.12em;font-size:.8rem;display:block;margin-bottom:8px}
-@media (max-width:820px){.tres,.tres.dos{grid-template-columns:1fr}}
-.alerta{margin-top:30px;padding:18px 22px;border-left:4px solid var(--sky);background:var(--paper2);border-radius:0 14px 14px 0;color:var(--pink);max-width:820px}
-.precio-sec .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.card{background:#fff;color:var(--pink);border-radius:26px;padding:34px;box-shadow:0 30px 90px -30px rgba(14,165,233,.55);border:2px solid var(--sky)}
-.card .n{font-family:var(--display);font-weight:700;font-size:1.3rem}
-.card .p{font-family:var(--display);font-weight:700;font-size:4rem;letter-spacing:-.05em;line-height:1;margin:14px 0 4px}
-.card .p small{font-size:1rem;color:var(--muted);letter-spacing:0;font-weight:500}
-.card .alt{color:var(--muted);font-size:.95rem}
-.card ul{list-style:none;padding:0;margin:22px 0 26px;display:flex;flex-direction:column;gap:10px}
-.card li:before{content:"✓";color:#178A55;font-weight:700;margin-right:10px}
-.card .btn{width:100%}
-.card .nota{text-align:center;color:var(--muted);font-size:.85rem;margin-top:12px}
-.cruce{margin-top:28px;color:var(--dim)}.cruce a{color:var(--sky)}
-@media (max-width:900px){.precio-sec .wrap{grid-template-columns:1fr}}
-.faq{max-width:820px}
-.faq details{border-bottom:1px solid var(--pline);padding:18px 0}
-.faq summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:1.15rem;list-style:none;display:flex;justify-content:space-between;gap:20px}
-.faq summary:after{content:"+";color:var(--sky);font-size:1.4rem;line-height:1}
-.faq details[open] summary:after{content:"–"}
-.faq p{color:var(--muted);margin:10px 0 0}
-.final{text-align:center;padding:clamp(80px,13vw,150px) 0;overflow:hidden}
-.final:before{content:"";position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(14,165,233,.2),transparent 70%);pointer-events:none}
-.final h2{font-size:clamp(2.2rem,5.6vw,4.2rem);position:relative}
-.final .lead{margin:18px auto 30px;position:relative}
-.final .ctas{justify-content:center;position:relative}
-.otros{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:30px;position:relative}
-.otros a{border:1px solid var(--line);border-radius:999px;padding:.5em 1.1em;text-decoration:none;color:var(--dim);font-size:.92rem}.otros a:hover{border-color:var(--sky);color:#fff}
-footer{border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-size:.85rem}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{text-decoration:none}
-.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-</style>
+<link rel="stylesheet" href="/premium/base.css?v=7">
+<link rel="stylesheet" href="/premium/demos.css?v=7">
+<style>:root{--acc:#8B7CF6;--acc2:#C9C0FF}</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('anim')</script>
 </head>
-<body>
+
+<body data-producto="bridge">
 <script src="/menu.js"></script>
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="logo" href="/" aria-label="Innova Labs"><span class="i">Innova</span><span class="p">Labs</span><span class="prod">· Bridge</span></a>
-    <nav class="nav-links">
-      <a class="hide-m" href="#como">Cómo funciona</a>
-      <a class="hide-m" href="#precio">Precio</a>
-      <a class="hide-m" href="#preguntas">Preguntas</a>
-      <a class="btn btn-sky" href="/cuenta/?activar=bridge#inicio">Probar 14 días gratis</a>
-    </nav>
-  </div>
-</header>
-
-<section class="hero" id="top">
-  <div class="wrap">
-    <div>
-      <div class="eyebrow">Bridge, by Innova Labs</div>
-      <h1>Lo que vende por chat, <em>como orden en su Shopify.</em></h1>
-      <p class="lead">Cada venta que cierra Closer en WhatsApp, o Concierge en la web, queda como una orden en su Shopify. Se conecta con un clic.</p>
-      <div class="ctas">
-        <a class="btn btn-sky" href="/cuenta/?activar=bridge#inicio">Probar 14 días gratis</a>
-        <a class="btn btn-ghost" href="#como">Ver cómo funciona</a>
-      </div>
-      <div class="sec-link">¿Prefiere pagar ya? <a href="/suscribirse/?modulo=bridge">Pagar con tarjeta ahora</a></div>
-      <div class="chips"><span>US$5 o ₡2.500 al mes</span><span>14 días gratis</span><span>Sin permanencia</span><span>Conexión con un clic</span></div>
-    </div>
-    <div class="panel rv" aria-hidden="true"><span class="ej">EJEMPLO</span><h4>Venta cerrada en el chat</h4><div class="row"><span>Canal</span><b>WhatsApp con Closer</b></div><div class="row"><span>Cliente</span><b>Andrés · 8888-0000</b></div><div class="row"><span>Producto</span><b>Reloj inteligente × 2</b></div><div class="row"><span>Total</span><b>₡40.500</b></div><div class="row"><span>Orden en Shopify</span><b><span class="tag t-ok">Creada</span></b></div><div class="row"><span>Inventario</span><b>Bajó 2 unidades</b></div></div>
-  </div>
-</section>
-
-<section class="paper pad">
-  <div class="wrap">
-    <div class="eyebrow rv">El problema</div>
-    <h2 class="rv" style="max-width:900px">Si la venta se cierra en el chat, no debería quedarse solo en el chat.</h2>
-    <p class="lead rv" style="margin-top:20px">Copiar cada pedido a mano a Shopify toma tiempo y se pierden ventas en el camino. Bridge lo hace solo.</p>
-    <div class="tres"><div class="caja rv"><b>Pedidos regados</b>Cada venta aparece como orden en Shopify, junto con las de su tienda.</div><div class="caja rv"><b>Inventario que no cuadra</b>Usa el producto real de Shopify cuando lo encuentra, y el inventario baja solo.</div><div class="caja rv"><b>Órdenes repetidas</b>No repite órdenes: un mismo pedido es una sola orden.</div></div>
-  </div>
-</section>
-
-<section class="pad dark" id="como" style="background:var(--night2)">
-  <div class="wrap">
-    <div class="eyebrow rv">Cómo funciona</div>
-    <h2 class="rv">Venda en el chat. Despache desde Shopify.</h2>
-    <div class="tres"><div class="caja rv"><span class="num">01</span><b>Conecte Shopify</b>Un clic para conectar su tienda.</div><div class="caja rv"><span class="num">02</span><b>Venda por Closer o Concierge</b>El cliente cierra la compra en WhatsApp o en el chat de su web.</div><div class="caja rv"><span class="num">03</span><b>La orden aparece en Shopify</b>Con el producto real, el cliente y el total, lista para despachar.</div></div>
-  </div>
-</section>
-
-<section class="paper pad">
-  <div class="wrap">
-    <div class="eyebrow rv">Qué hace</div>
-    <h2 class="rv" style="max-width:900px">Ordenado, sin trabajo doble.</h2>
-    <div class="tres dos"><div class="caja rv"><b>Usa el producto real</b>Cuando encuentra el producto en su Shopify, ahí lo liga, y por eso baja el inventario.</div><div class="caja rv"><b>No repite órdenes</b>Si el pedido ya se pasó, no lo vuelve a crear.</div><div class="caja rv"><b>Con Conciliador, se marca pagada sola</b>Si el pago entra por SINPE y Conciliador lo confirma, la orden queda pagada.</div><div class="caja rv"><b>Closer y Concierge</b>Sirve para lo que vende por WhatsApp con Closer y por la web con Concierge.</div></div>
-    
-  </div>
-</section>
-
-<section class="pad precio-sec" id="precio">
-  <div class="wrap">
-    <div>
-      <div class="eyebrow rv">Precio</div>
-      <h2 class="rv">Un solo precio, sin letra chica.</h2>
-      <p class="lead rv" style="margin-top:20px">Pruebe 14 días gratis: hoy no se le cobra nada, y cancela cuando quiera.</p>
-      <p class="cruce rv">¿Quiere cobrar contra entrega en la página del producto? <a href="/doorstep/">Doorstep</a> lo hace en un paso.</p>
-    </div>
-    <div class="card rv">
-      <div class="n">Bridge</div>
-      <div class="p"><span id="precioN">₡2.500</span><small> al mes</small></div>
-      <div class="alt" id="precioAlt">o US$5 al mes</div>
-      <ul><li>Las ventas de Closer y Concierge como órdenes en Shopify</li><li>Usa el producto real y baja el inventario</li><li>No repite órdenes</li><li>Con Conciliador, la orden se marca pagada sola</li><li>Conexión con un clic</li><li>14 días gratis, sin permanencia</li></ul>
-      <a class="btn btn-sky" href="/cuenta/?activar=bridge#inicio">Probar 14 días gratis</a>
-      <div class="nota"><a href="/suscribirse/?modulo=bridge">Pagar con tarjeta ahora</a></div>
-    </div>
-  </div>
-</section>
-
-<section class="paper pad" id="preguntas">
-  <div class="wrap">
-    <div class="eyebrow rv">Preguntas</div>
-    <h2 class="rv" style="margin-bottom:26px">Lo que más nos preguntan.</h2>
-    <div class="faq"><details><summary>¿Necesito Closer o Concierge?</summary><p>Sí, Bridge pasa a Shopify lo que se vende con ellos. Con Closer en WhatsApp o con Concierge en su web.</p></details><details><summary>¿Baja el inventario?</summary><p>Sí, cuando encuentra el producto real en su Shopify, porque ahí lo liga.</p></details><details><summary>¿Puede crear la misma orden dos veces?</summary><p>No. Si el pedido ya pasó a Shopify, no lo repite.</p></details><details><summary>¿Cómo queda el pago?</summary><p>Si el pago entra por SINPE y usa Conciliador, la orden se marca pagada sola.</p></details><details><summary>¿Cuánto tarda en conectarse?</summary><p>Un clic para conectar su Shopify.</p></details><details><summary>¿Y si quiero cancelar?</summary><p>Cancela cuando quiera, sin permanencia y sin multas. Durante los 14 días de prueba no se le cobra nada.</p></details></div>
-  </div>
-</section>
-
-<section class="final">
-  <div class="wrap">
-    <h2 class="rv">Que cada venta del chat llegue a su Shopify.</h2>
-    <p class="lead rv">US$5 o ₡2.500 al mes. 14 días gratis.</p>
-    <div class="ctas rv"><a class="btn btn-sky" href="/cuenta/?activar=bridge#inicio">Probar 14 días gratis</a></div>
-    <div class="otros rv"><span style="color:var(--dim);align-self:center">También le sirve:</span><a href="/conciliador/">Conciliador</a><a href="/paylink/">Paylink</a><a href="/doorstep/">Doorstep</a><a href="/concierge/">Concierge</a><a href="/">Closer</a></div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
-    <span><a href="/">Closer</a> · <a href="/concierge/">Concierge</a> · <a href="/legal/">Términos</a></span>
-  </div>
-</footer>
-<script>
-(function(){
-  var cr=false; try{ cr=/-CR$/i.test(navigator.language||'')||Intl.DateTimeFormat().resolvedOptions().timeZone==='America/Costa_Rica'; }catch(e){ cr=true; }
-  if(!cr){ document.getElementById('precioN').textContent='US$5'; document.getElementById('precioAlt').textContent='o ₡2.500 al mes en Costa Rica'; }
-  var nav=document.getElementById('nav'); addEventListener('scroll',function(){ nav.classList.toggle('solid',scrollY>20); },{passive:true});
-  var els=document.querySelectorAll('.rv');
-  if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12}); els.forEach(function(e){ io.observe(e); }); }
-  else els.forEach(function(e){ e.classList.add('in'); });
-})();
-</script>
+<main>
+<section class="hero"><div class="aurora"></div><div class="rejilla"></div><div class="wrap"><div>
+<div class="eyebrow">🛒 Bridge, by Innova Labs · Cobrar</div>
+<h1>Lo que vende en el chat, <em class="g">solo en su Shopify.</em></h1>
+<p class="lead" style="margin-top:22px">Cada venta que cierra Closer en WhatsApp o Concierge en su web queda como orden en Shopify, con el producto real, el cliente y el total.</p>
+<div class="precio"><b>₡2.500</b><span>US$5</span><small>al mes</small></div>
+<div class="ctas"><a class="btn btn-wa" data-no="shopify" href="https://wa.me/50662578178?text=Quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20Bridge%20de%20Innova%20Labs" data-wa="Quiero que me avisen cuando esté Bridge de Innova Labs" target="_blank" rel="noopener">Muy pronto: avíseme</a><a data-si="shopify" hidden class="btn btn-p" href="/cuenta/?activar=bridge#nueva">Activar 14 días gratis</a><a class="btn btn-g" href="#demo">Véalo funcionar ↓</a></div><p class="nota" style="margin-top:14px" data-si="shopify" hidden>¿Prefiere pagar ya? <a href="/suscribirse/?modulo=bridge">Pagar con tarjeta ahora</a></p><p class="nota" data-no="shopify" style="margin-top:14px;color:var(--warn)">Estamos terminando la conexión con Shopify. Todavía no se vende ni se cobra.</p>
+<ul class="sellos"><li>14 días gratis</li><li>Sin permanencia</li><li>Pago seguro con ONVO</li></ul></div><div class="escena"><div class="rot" style="width:min(520px,80vw)"><div style="border-radius:24px;overflow:hidden;border:8px solid #1A2D3C;background:#fff;box-shadow:0 50px 90px -36px #000,0 0 90px -30px var(--acc)"><img src="/img/pm/bridge-1.jpg" alt="Pedidos del chat convertidos en órdenes de Shopify" fetchpriority="high"></div><div class="flot ok a"><b>Orden creada</b><small>Desde WhatsApp</small></div><div class="flot  b"><b>Inventario</b><small>De 12 a 10</small></div></div></div></div></section>
+<section class="sec alt"><div class="wrap"><div class="eyebrow rv" style="margin-bottom:22px">La necesidad</div><p class="grande">Vender por chat y copiar a mano a Shopify es trabajar dos veces.</p>
+<div class="dolor"><article class="glob rv" style="--d:0.00s"><span class="ico" aria-hidden="true">⌨️</span><q>Copie y pegue</q><p>Cada pedido hay que volverlo a escribir, con nombre, teléfono y dirección.</p></article><article class="glob rv" style="--d:0.10s"><span class="ico" aria-hidden="true">📉</span><q>El inventario miente</q><p>Se vende por chat y la web sigue ofreciendo lo que ya no está.</p></article><article class="glob rv" style="--d:0.20s"><span class="ico" aria-hidden="true">👯</span><q>Órdenes dobles</q><p>Dos personas anotan lo mismo y salen dos paquetes.</p></article></div><div class="plata rv"><b>Un pedido que no se anotó no se despacha. Uno anotado dos veces se paga dos veces.</b><p>Bridge crea una sola orden por pedido.</p></div></div></section>
+<section class="sec" id="demo"><div class="aurora"></div><div class="wrap" style="position:relative"><div class="head c rv"><div class="eyebrow">La solución, funcionando</div><h2>Mire una venta pasar del chat a Shopify</h2><p class="lead">La orden aparece y el inventario baja.</p></div><div class="rv"><div class="demo" id="d-bridge"><div class="dgrid">
+<div><div class="chat" id="bridge-chat"><div class="b yo">Quiero 2 relojes negros, para Liberia</div><div class="b ">2 × Reloj inteligente: ₡37.600<br>Envío: ₡2.900<br><b>Total: ₡40.500</b></div><div class="b yo">Sí, a nombre de Andrés</div><div class="b ">✅ Listo. Su pedido quedó anotado.</div></div></div>
+<div class="caja" style="perspective:900px"><h3>Su Shopify</h3><div class="orden" id="bridge-orden"><div><b>#1001 · Andrés</b><small>Reloj inteligente × 2 · ₡40.500</small></div><span class="pill ok">Creada</span></div>
+<div class="stock"><span>Inventario del reloj negro</span><b id="bridge-stock">12</b></div><button type="button" class="btn btn-g" id="bridge-otra" style="width:100%;margin-top:14px">Ver otra vez</button></div>
+</div></div></div></div></section>
+<section class="sec alt"><div class="wrap"><div class="head rv"><div class="eyebrow">Cómo funciona</div><h2>Tres pasos.</h2></div><div class="pasos"><article class="paso rv" style="--d:0.00s"><h3>Conecte Shopify</h3><p>Una sola vez.</p></article><article class="paso rv" style="--d:0.12s"><h3>Venda por chat</h3><p>Con Closer en WhatsApp o con Concierge en su web.</p></article><article class="paso rv" style="--d:0.24s"><h3>Despache desde Shopify</h3><p>La orden ya está ahí, lista.</p></article></div></div></section>
+<section class="sec"><div class="wrap"><div class="head rv"><div class="eyebrow">Lo que gana</div><h2>Bridge le quita este problema de encima.</h2></div><div class="benes"><div class="rv" style="--d:0.00s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">🎯</div><h3>Producto real</h3><p>Cuando lo encuentra en su Shopify, liga la orden y baja el inventario.</p></article></div></div><div class="rv" style="--d:0.12s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">1️⃣</div><h3>Sin duplicados</h3><p>Si el pedido ya pasó, no lo vuelve a crear.</p></article></div></div><div class="rv" style="--d:0.24s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">✅</div><h3>Pago al día</h3><p>Con Conciliador, la orden queda pagada cuando usted confirma el SINPE.</p></article></div></div></div></div></section>
+<section class="sec alt" style="overflow:hidden"><div class="wrap"><div class="head rv"><div class="eyebrow">Imágenes reales</div><h2>Así se ve por dentro.</h2></div></div><div class="galeria" tabindex="0" aria-label="Capturas del producto"><figure class="rv w"><div class="marco"><img src="/img/pm/bridge-1.jpg" alt="Bridge: Pedidos del chat" loading="lazy"></div><figcaption><b>Pedidos del chat</b>Los que ya están en Shopify y los que esperan su confirmación.</figcaption></figure></div></section>
+<section class="sec prueba"><div class="wrap"><div class="head c rv"><div class="eyebrow">Nacido en una tienda real</div><h2>En InnovaZone los pedidos del chat son el corazón del negocio.</h2><p class="lead">Bridge nació para que no haya que copiarlos.</p></div><div class="cifras">
+<div class="cifra rv"><b data-n="959">959</b><span>pedidos en noviembre</span><small>Registrados en InnovaZone</small></div>
+<div class="cifra rv" style="--d:.1s"><b data-n="16" data-suf=" s">16 s</b><span>en contestar</span><small>Mediana de 12.842 respuestas del bot</small></div>
+<div class="cifra rv" style="--d:.2s"><b data-n="23704">23.704</b><span>respuestas del bot</span><small>Del 16 al 30 de noviembre de 2026</small></div></div>
+<p class="fuente">Datos de InnovaZone, nuestra propia tienda, en noviembre de 2026. Muestran dónde nacen estos sistemas: no son una promesa de resultados.</p></div></section>
+<section class="sec"><div class="wrap"><div class="obj rv"><div><div class="eyebrow" style="margin-bottom:18px">La duda de siempre</div><q>Ya los anoto yo, no es tanto.</q></div><p>Con pocos pedidos se aguanta. El día que entra una tanda, el error sale caro: dirección mal copiada, producto equivocado o paquete doble.</p></div><div class="faq"><details class="rv"><summary>¿Ya se puede comprar?</summary><p>Estamos terminando la conexión con Shopify. Mientras no esté, no se vende ni se cobra.</p></details><details class="rv"><summary>¿Necesito Closer o Concierge?</summary><p>Sí. Bridge pasa a Shopify lo que se vende con ellos.</p></details><details class="rv"><summary>¿Baja el inventario?</summary><p>Sí, cuando encuentra el producto real en su Shopify.</p></details><details class="rv"><summary>¿Puedo cancelar?</summary><p>Cuando quiera, sin multas.</p></details></div></div></section>
+<section class="sec alt" id="precio"><div class="wrap"><div class="plan rv"><div class="eyebrow">Un precio, sin letra chica</div><div class="p">₡2.500</div><div class="u">US$5 · al mes</div><ul><li>Ventas de Closer y Concierge como órdenes</li><li>Producto real e inventario</li><li>Una sola orden por pedido</li><li>Aviso por correo si algo falla</li><li>Con Conciliador queda pagada al confirmar</li></ul><a class="btn btn-wa" data-no="shopify" href="https://wa.me/50662578178?text=Quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20Bridge%20de%20Innova%20Labs" data-wa="Quiero que me avisen cuando esté Bridge de Innova Labs" target="_blank" rel="noopener">Muy pronto: avíseme</a><a data-si="shopify" hidden class="btn btn-p" href="/cuenta/?activar=bridge#nueva">Activar 14 días gratis</a><p class="nota" style="margin-top:14px">14 días gratis · Sin permanencia · Pago seguro con ONVO</p></div></div></section>
+<section class="sec"><div class="wrap"><div class="head rv"><div class="eyebrow">Combina con</div></div><div class="rel"><a class="rv" href="/closer/"><i aria-hidden="true">🤖</i><span><b>Closer</b><small>Vende por WhatsApp</small></span></a><a class="rv" href="/concierge/"><i aria-hidden="true">⚡</i><span><b>Concierge</b><small>Vender por chat</small></span></a><a class="rv" href="/conciliador/"><i aria-hidden="true">🧾</i><span><b>Conciliador</b><small>Cobrar</small></span></a></div></div></section>
+</main>
+<footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
+<span><a href="/productos/">Productos</a> · <a href="/closer/">Closer</a> · <a href="/legal/">Términos</a> · <a href="/privacidad/">Privacidad</a></span></div></footer>
+<div class="fija"><a class="btn btn-wa" data-no="shopify" href="https://wa.me/50662578178?text=Quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20Bridge%20de%20Innova%20Labs" data-wa="Quiero que me avisen cuando esté Bridge de Innova Labs" target="_blank" rel="noopener">Muy pronto: avíseme</a><a data-si="shopify" hidden class="btn btn-p" href="/cuenta/?activar=bridge#nueva">Activar Bridge</a></div>
+<script src="/premium/base.js?v=7"></script>
+<script src="/premium/demos.js?v=7"></script>
+<script src="/disponible.js"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>

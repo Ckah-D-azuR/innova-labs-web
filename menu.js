@@ -18,7 +18,7 @@
     ['Productos', '/productos/'],
     ['Soluciones', null],
     ['Precios', '/productos/#precios'],
-    ['Kommo', '/productos/#kommo'],
+    ['Kommo', '/kommo/'],
     ['Mayoreo', '/mayoreo/'],
   ];
   var css =
@@ -89,7 +89,7 @@
   hoja.className = 'lm-hoja';
   hoja.setAttribute('aria-label', 'Menú');
   hoja.innerHTML = '<div class="lm-hoja-top"><a class="lm-logo" href="/">' + LOGO + '</a><button class="lm-ham" style="display:grid" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
-    '<a class="g" href="/productos/">Productos</a><a class="g" href="/productos/#precios">Precios</a><a class="g" href="/productos/#kommo">Kommo</a><a class="g" href="/mayoreo/">Mayoreo</a>' +
+    '<a class="g" href="/productos/">Productos</a><a class="g" href="/productos/#precios">Precios</a><a class="g" href="/kommo/">Kommo</a><a class="g" href="/mayoreo/">Mayoreo</a>' +
     '<div class="t">Soluciones por rubro</div><div class="r">' + RUBROS.map(function (r) { return '<a href="' + r[2] + '"><span>' + r[0] + '</span>' + r[1] + '</a>'; }).join('') + '</div>' +
     '<div class="bb"><a class="lm-b lm-c" href="' + REG + '">Crear cuenta gratis</a><a class="lm-b lm-e" href="' + ENT + '">Entrar</a></div>';
 

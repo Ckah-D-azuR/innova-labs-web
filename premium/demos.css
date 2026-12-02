@@ -1,0 +1,84 @@
+/* Piezas propias de las demostraciones. */
+.pill{display:inline-block;font:700 .74rem var(--display);padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08)}
+.pill.ok{background:rgba(60,203,127,.16);color:var(--ok)}.pill.warn{background:rgba(245,184,61,.14);color:var(--warn)}
+
+/* teléfono claro dentro de una demo */
+.claro{background:#F3F6F9;color:#14212C;border-radius:26px;padding:20px;border:7px solid #1A2D3C;box-shadow:0 36px 70px -36px #000}
+.claro .fila{border-color:#E1E9EF}.claro .fila span{color:#5F7482}.claro .fila.ok b{color:#12703F}
+.claro .gr{font:700 2.1rem var(--display);letter-spacing:-.04em}
+.claro .sub{color:#5F7482;font-size:.86rem}
+.claro .bt{display:block;width:100%;text-align:center;margin-top:16px;padding:14px;border-radius:14px;background:#1B6E9C;color:#fff;font:700 1rem var(--display);border:0;cursor:pointer;min-height:46px}
+.globo-wa{margin-top:14px;padding:13px 15px;border-radius:16px 16px 4px 16px;background:#005C4B;color:#E9F5F2;font-size:.92rem}
+
+/* chat de ejemplo */
+.chat{display:flex;flex-direction:column;gap:9px;padding:18px;border-radius:22px;background:#0B141A;min-height:290px}
+.chat .b{max-width:86%;padding:10px 13px;border-radius:14px;font-size:.92rem;background:#202C33;align-self:flex-start;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .35s,transform .35s}
+.chat .b.yo{background:#005C4B;align-self:flex-end}
+.chat .b.on{opacity:1;transform:none}
+
+/* orden de Shopify */
+.ordenes{display:grid;gap:10px;margin-top:6px}
+.orden{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:16px;background:#06121C;border:1px solid var(--line)}
+.orden small{display:block;color:var(--dim)}
+.orden.nueva{animation:entra .6s cubic-bezier(.2,.9,.3,1.2)}
+#bridge-orden{opacity:.12;transform:translateX(40px) rotateY(-25deg);transition:.6s cubic-bezier(.2,.9,.3,1.2)}
+#bridge-orden.on{opacity:1;transform:none}
+.stock{margin-top:16px;padding:18px;border-radius:16px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stock b{font:700 2.4rem var(--display);letter-spacing:-.05em;transition:color .4s,transform .4s;display:inline-block}
+.stock.baja b{color:var(--ok);transform:scale(1.15)}
+@keyframes entra{from{opacity:0;transform:translateY(-18px) scale(.94)}}
+
+/* Launcher */
+.url{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.url div{flex:1;min-width:200px;padding:13px 16px;border-radius:999px;background:#06121C;border:1.5px solid rgba(255,255,255,.14);color:var(--soft);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#launch-ficha{opacity:.14;transform:translateY(20px) rotateX(10deg);transition:.7s cubic-bezier(.2,.8,.2,1)}
+#launch-ficha.on{opacity:1;transform:none}
+#launch-ficha img{border-radius:14px;width:100%}
+.prov{border-radius:14px;overflow:hidden;position:relative;max-height:230px}
+.prov img{width:100%;object-fit:cover;object-position:bottom}
+
+/* Showcase */
+#show-pag{--cta:#1B76B8;max-width:300px;margin:0 auto;height:520px;overflow-y:auto;text-align:center}
+#show-pag img{border-radius:14px;width:100%;height:250px;object-fit:cover}
+#show-pag .bt{background:var(--cta);position:sticky;bottom:0}
+.col{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.col[aria-pressed="true"]{border-color:#fff}
+
+/* Margin */
+.cas{margin-bottom:11px}.cas div{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;color:var(--soft)}.cas b{color:var(--ink)}
+.cas i{display:block;height:10px;border-radius:9px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden}
+.cas u{display:block;height:100%;border-radius:9px;transition:width .45s cubic-bezier(.2,.8,.2,1),background .3s}
+#m-neta{font-size:clamp(2.6rem,6vw,4rem);line-height:1;display:block;margin:6px 0 18px;transition:color .3s}
+
+/* Board */
+.correo{background:#fff;color:#14212C;border-radius:22px;overflow:hidden;box-shadow:0 36px 70px -36px #000}
+.correo .cab{padding:18px 20px;background:#1B4F72;color:#fff}
+.correo .cab small{opacity:.75}.correo .cab b{display:block;font:700 1.15rem var(--display)}
+.correo .cu{padding:16px 20px 22px}
+.deci{display:flex;gap:13px;width:100%;text-align:left;background:#F2F7FA;border:1.5px solid #E1E9EF;border-radius:16px;padding:14px;margin-top:10px;cursor:pointer;font:inherit;color:inherit;animation:entra .5s both;animation-delay:var(--d)}
+.deci i{flex:none;width:30px;height:30px;border-radius:50%;background:#0EA5E9;color:#fff;display:grid;place-items:center;font:700 .9rem var(--display);font-style:normal}
+.deci small{display:block;color:#5F7482;margin-top:2px}
+.deci.hecha{background:#E8F7EE;border-color:#B4E3C8}.deci.hecha i{background:#178A55}.deci.hecha b{text-decoration:line-through}
+
+/* Dispatch */
+.linea{list-style:none;padding:0;margin:0;display:grid}
+.linea li{position:relative;padding:0 0 24px 46px;opacity:.28;transition:opacity .4s}
+.linea li:before{content:"";position:absolute;left:8px;top:3px;width:18px;height:18px;border-radius:50%;background:#1A2D3C;border:2px solid rgba(255,255,255,.2)}
+.linea li:after{content:"";position:absolute;left:17px;top:27px;bottom:3px;width:2px;background:rgba(255,255,255,.12)}
+.linea li:last-child:after{display:none}
+.linea li.on{opacity:1}.linea li.on:before{background:var(--acc);border-color:var(--ice);box-shadow:0 0 0 6px rgba(14,165,233,.18)}
+.linea li.falla:before{background:var(--bad);border-color:#ffb3b3;box-shadow:0 0 0 6px rgba(255,107,107,.18)}
+.linea small{display:block;color:var(--dim)}
+
+/* Supply */
+.cat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.prod{border-radius:18px;overflow:hidden;background:#fff;color:#14212C;display:flex;flex-direction:column}
+.prod img{aspect-ratio:1;object-fit:cover;width:100%}
+.prod div{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.prod b{font-size:.82rem;line-height:1.25;flex:1}
+.prod button{border:0;border-radius:10px;background:#1B4F72;color:#fff;font:700 .82rem var(--display);padding:9px 4px;min-height:40px;cursor:pointer}
+@media(max-width:520px){.cat{gap:7px}.prod div{padding:7px}.prod b{font-size:.72rem}}
+
+/* código de Concierge */
+pre.codigo{margin:0;padding:18px;border-radius:16px;background:#06121C;border:1px solid var(--line);overflow-x:auto;font-size:.82rem;color:var(--ice);white-space:pre-wrap;word-break:break-all}
+#demoChat{height:460px;border-radius:22px;overflow:hidden}

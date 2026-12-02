@@ -3,104 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Showcase, by Innova Labs · Página de venta con fotos reales</title>
-<meta name="description" content="Una página de venta para un solo producto, con sus fotos reales y botón a su WhatsApp. Lista para anuncios, rápida en el celular.">
-<meta property="og:title" content="Showcase, by Innova Labs">
-<meta property="og:description" content="Una página de venta para un solo producto, con sus fotos reales y botón a su WhatsApp. Lista para anuncios, rápida en el celular.">
+<title>Showcase, by Innova Labs · Una página de venta con sus fotos reales</title>
+<meta name="description" content="Una página para un producto, con sus fotos y botón a su WhatsApp. Desde ₡500, pago único.">
+<meta property="og:title" content="Showcase, by Innova Labs · Una página de venta con sus fotos reales">
+<meta property="og:description" content="Una página para un producto, con sus fotos y botón a su WhatsApp. Desde ₡500, pago único.">
+<meta property="og:url" content="https://labs.innovazone.shop/showcase/">
 <meta name="theme-color" content="#061019">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<style>
-:root{--night:#061019;--night2:#0A1A27;--ink:#E8F1F7;--dim:#8FA6B6;--line:rgba(255,255,255,.09);--navy:#1B4F72;--blue:#2196D0;--sky:#0EA5E9;--paper:#FFFFFF;--paper2:#F2F7FA;--pink:#0F2233;--muted:#5F7482;--pline:#E1E9EF;
---display:"Space Grotesk","Avenir Next",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,sans-serif;color-scheme:dark}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-a{color:inherit}img,svg{max-width:100%}.wrap{width:100%;max-width:1160px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
-h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.05;margin:0}
-h1{font-size:clamp(2.3rem,6vw,4.2rem)}h2{font-size:clamp(1.8rem,4.2vw,3rem)}
-.eyebrow{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin-bottom:14px}
-.lead{color:var(--dim);font-size:clamp(1.02rem,1.6vw,1.18rem);max-width:600px;margin:18px 0 26px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--display);font-weight:700;font-size:1.02rem;text-decoration:none;border-radius:999px;padding:.95em 1.6em;transition:transform .2s}
-.btn:hover{transform:translateY(-2px)}.btn-sky{background:var(--sky);color:#fff;box-shadow:0 10px 40px -10px rgba(14,165,233,.8)}
-.btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink)}
-nav.top{display:flex;justify-content:space-between;align-items:center;padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
-.logo{font-family:var(--display);font-weight:700;text-decoration:none;font-size:1.1rem}.logo span{background:var(--sky);color:#fff;border-radius:999px;padding:0 .45em;margin-left:.2em}
-.hero{padding-block:30px 80px;background:radial-gradient(900px 500px at 80% 10%,rgba(14,165,233,.18),transparent 60%)}
-.hero .g{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
-.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--dim);font-size:.9rem;margin-top:16px}
-.ilu{width:100%;height:auto;background:var(--paper);border-radius:24px;padding:14px}.ilu .t{font:600 14px var(--body);fill:#5F7482}.ilu .t2{font:600 11px var(--body);fill:#92400E}
-.paper{background:var(--paper);color:var(--pink)}.paper h2{color:var(--navy)}.paper .lead{color:var(--muted)}
-.pad{padding-block:clamp(60px,9vw,110px)}
-.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
-.paso{background:var(--paper2);border-radius:20px;padding:24px}.paso .n{font-family:var(--display);font-weight:700;color:var(--sky);font-size:.9rem}
-.paso svg,.item svg{width:30px;height:30px;stroke:var(--blue);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:10px 0}
-.paso h3{font-size:1.25rem;color:var(--navy)}.paso p{color:var(--muted);margin:6px 0 0}
-.items{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
-.item{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--night2)}.item svg{stroke:var(--sky)}.item h3{font-size:1.15rem}.item p{color:var(--dim);margin:6px 0 0}
-.precios{display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:18px;margin-top:36px}
-.plan{border:1px solid var(--pline);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:10px;background:#fff}
-.plan .n{font-family:var(--display);font-size:1.25rem;font-weight:700;color:var(--navy)}.plan .p{font-family:var(--display);font-size:2.6rem;font-weight:700;color:var(--pink)}
-.plan .p small{font-size:1rem;color:var(--muted);font-weight:500;margin-left:8px}.plan .u{color:var(--muted)}.plan.dest{border:2px solid var(--sky)}
-details{border-top:1px solid var(--pline);padding:18px 0}details:last-child{border-bottom:1px solid var(--pline)}summary{cursor:pointer;font-weight:700;font-family:var(--display);font-size:1.1rem;color:var(--navy)}details p{color:var(--muted);margin:10px 0 0}
-.faq{max-width:760px;margin-top:30px}
-.final{padding-block:90px;text-align:center;background:radial-gradient(700px 360px at 50% 0%,rgba(14,165,233,.22),transparent 70%)}.final .lead{margin-inline:auto}
-footer{border-top:1px solid var(--line);padding-block:26px calc(26px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:.9rem}
-footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}footer a{color:var(--dim)}
-@media (max-width:860px){.hero .g{grid-template-columns:1fr}.pasos,.items{grid-template-columns:1fr}.precios{grid-template-columns:1fr}}
-</style>
+<link rel="stylesheet" href="/premium/base.css?v=7">
+<link rel="stylesheet" href="/premium/demos.css?v=7">
+<style>:root{--acc:#38BDF8;--acc2:#BAE6FD}</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('anim')</script>
 </head>
+
 <body>
 <script src="/menu.js"></script>
-<section class="hero"><div class="wrap">
-  <nav class="top"><a class="logo" href="/">Innova<span>Labs</span></a><a class="btn btn-ghost" href="/cuenta/estudio/?p=showcase">Mi cuenta</a></nav>
-  <div class="g">
-    <div>
-      <div class="eyebrow">Showcase, by Innova Labs</div>
-      <h1>Una página que vende su producto, con sus fotos reales.</h1>
-      <p class="lead">Suba fotos, cuéntenos qué es y ponga su WhatsApp. Le damos una página lista para mandar tráfico de anuncios, rápida en el celular y con botón de compra.</p>
-      <a class="btn btn-sky" href="/cuenta/estudio/?p=showcase">Empezar ahora</a>
-      <div><span class="chip">Desde ₡500 o US$1 · pago único, sin mensualidad</span></div>
-    </div>
-    <div><svg viewBox="0 0 520 360" class="ilu" role="img" aria-label="Una página de venta en un celular">
-  <rect x="170" y="10" width="180" height="340" rx="28" fill="#0B1A27"/><rect x="180" y="24" width="160" height="312" rx="18" fill="#FFFFFF"/>
-  <rect x="192" y="38" width="136" height="120" rx="12" fill="#E9EFF4"/><g transform="translate(260 98) scale(.8)"><g><rect x="-34" y="-46" width="68" height="92" rx="16" fill="#2196D0"/><rect x="-24" y="-36" width="48" height="54" rx="8" fill="#0B1A27"/><circle cx="0" cy="32" r="6" fill="#0EA5E9"/></g></g>
-  <rect x="192" y="170" width="120" height="12" rx="6" fill="#1B4F72"/><g fill="#C9D6E0"><rect x="192" y="190" width="136" height="7" rx="3"/><rect x="192" y="203" width="110" height="7" rx="3"/></g>
-  <rect x="192" y="220" width="70" height="14" rx="7" fill="#0F2233"/><rect x="192" y="290" width="136" height="30" rx="15" fill="#0EA5E9"/>
-  <g fill="#E9EFF4"><rect x="192" y="244" width="64" height="38" rx="8"/><rect x="264" y="244" width="64" height="38" rx="8"/></g>
-  <g class="t"><text x="80" y="120" text-anchor="middle">fotos reales</text><text x="440" y="200" text-anchor="middle">botón a su</text><text x="440" y="220" text-anchor="middle">WhatsApp</text></g>
-  <path d="M120 116h60" stroke="#0EA5E9" stroke-width="2" stroke-dasharray="4 4"/><path d="M396 205h-60" stroke="#0EA5E9" stroke-width="2" stroke-dasharray="4 4"/></svg></div>
-  </div>
-</div></section>
-
-<section class="paper pad" id="como"><div class="wrap">
-  <div class="eyebrow">Cómo funciona</div><h2>Tres pasos y listo.</h2>
-  <div class="pasos"><div class="paso"><span class="n">Paso 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><h3>Suba sus fotos</h3><p>De 2 a 8 fotos reales del producto.</p></div><div class="paso"><span class="n">Paso 2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><h3>Cuéntenos</h3><p>Qué es, el precio y cómo se compra. La IA escribe la página.</p></div><div class="paso"><span class="n">Paso 3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><h3>Comparta el enlace</h3><p>En anuncios, en WhatsApp, en su perfil.</p></div></div>
-</div></section>
-
-<section class="pad"><div class="wrap">
-  <div class="eyebrow">Qué trae</div><h2>Hecho para vender, sin inventar nada.</h2>
-  <div class="items"><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><h3>Fotos reales</h3><p>Cada sección lleva la foto que mejor muestra lo que dice.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><h3>Sin precios ajenos</h3><p>Las fotos con precios o marcas de agua del proveedor no se usan.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><h3>Rápida en el celular</h3><p>Una página liviana, hecha para quien llega de un anuncio.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><h3>Visitas y clics</h3><p>Ve cuántas personas entraron y cuántas tocaron comprar.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><h3>Botón a su WhatsApp</h3><p>O a su enlace de compra, con el producto ya escrito en el mensaje.</p></div><div class="item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><h3>Solo lo que usted dice</h3><p>Envío, pago y garantía salen solo si usted los escribe.</p></div></div>
-</div></section>
-
-<section class="paper pad" id="precio"><div class="wrap">
-  <div class="eyebrow">Precio</div><h2>Paga solo lo que usa.</h2>
-  <p class="lead">Un paquete, una vez. Con tarjeta por ONVO, en colones o en dólares. Los créditos no vencen. Si algo falla, el crédito vuelve solo.</p>
-  <div class="precios"><div class="plan"><span class="n">3 páginas</span><span class="p">₡500<small>US$1</small></span><span class="u">₡167 o US$0,33 por página</span><a class="btn btn-sky" href="/cuenta/estudio/?p=showcase">Comprar</a></div><div class="plan dest"><span class="n">10 páginas</span><span class="p">₡1.500<small>US$3</small></span><span class="u">₡150 o US$0,30 por página</span><a class="btn btn-sky" href="/cuenta/estudio/?p=showcase">Comprar</a></div></div>
-</div></section>
-
-<section class="paper pad" id="preguntas" style="padding-top:0"><div class="wrap">
-  <div class="eyebrow">Preguntas</div><h2>Lo que casi todos preguntan.</h2>
-  <div class="faq"><details><summary>¿Necesito dominio o web?</summary><p>No. La página queda publicada con su propio enlace.</p></details><details><summary>¿Cuánto dura publicada?</summary><p>Queda publicada mientras exista su cuenta.</p></details><details><summary>¿Usan fotos de internet?</summary><p>No. Solo las fotos que usted sube, y solo las que no traen precios ni marcas de agua.</p></details><details><summary>¿Es una mensualidad?</summary><p>No. Paga un paquete una vez. Los créditos no vencen.</p></details></div>
-</div></section>
-
-<section class="final"><div class="wrap">
-  <h2>Una página que vende su producto, con sus fotos reales.</h2>
-  <p class="lead">Cree su cuenta gratis, sin tarjeta, y compre un paquete cuando lo vaya a usar.</p>
-  <a class="btn btn-sky" href="/cuenta/estudio/?p=showcase">Empezar ahora</a>
-</div></section>
-
-<footer><div class="wrap"><span>Showcase, by Innova Labs · InnovaZone S.R.L., Costa Rica</span><span>También: <a href="/studio/">Studio</a> · <a href="/launcher/">Launcher</a> · <a href="/retouch/">Retouch</a> · <a href="/">Closer</a> · <a href="/concierge/">Concierge</a></span></div></footer>
+<main>
+<section class="hero"><div class="aurora"></div><div class="rejilla"></div><div class="wrap"><div>
+<div class="eyebrow">🛍️ Showcase, by Innova Labs · Contenido</div>
+<h1>Un producto, una página, <em class="g">un botón a su WhatsApp.</em></h1>
+<p class="lead" style="margin-top:22px">Suba sus fotos, cuente qué es y ponga su número. Recibe una página liviana, lista para mandar la gente de sus anuncios.</p>
+<div class="precio"><b>₡500</b><span>US$1</span><small>3 páginas</small></div>
+<div class="ctas"><a class="btn btn-p" href="/cuenta/estudio/?p=showcase">Activar en mi cuenta</a><a class="btn btn-g" href="#demo">Véalo funcionar ↓</a></div>
+<ul class="sellos"><li>Pago único, sin mensualidad</li><li>Los créditos no vencen</li><li>Si falla, el crédito vuelve</li></ul></div><div class="escena"><div class="rot"><div class="fono"><div class="pant"><img src="/img/pm/showcase-cel.jpg" alt="Página de venta hecha con Showcase en un celular" fetchpriority="high"></div></div><div class="flot  a"><b>Fotos reales</b><small>Las suyas</small></div><div class="flot ok b"><b>💬 Lo quiero</b><small>Directo a su WhatsApp</small></div></div></div></div></section>
+<section class="sec alt"><div class="wrap"><div class="eyebrow rv" style="margin-bottom:22px">La necesidad</div><p class="grande">Si el anuncio manda a la gente a un perfil lleno de cosas, se pierden por el camino.</p>
+<div class="dolor"><article class="glob rv" style="--d:0.00s"><span class="ico" aria-hidden="true">🌀</span><q>Se distraen</q><p>Entran a ver un producto y terminan en cualquier otra cosa.</p></article><article class="glob rv" style="--d:0.10s"><span class="ico" aria-hidden="true">🧱</span><q>Hacer una web es caro</q><p>Dominio, plantilla, programador. Para vender una sola cosa.</p></article><article class="glob rv" style="--d:0.20s"><span class="ico" aria-hidden="true">🐢</span><q>Páginas pesadas</q><p>En el celular, si tarda, se van.</p></article></div><div class="plata rv"><b>Usted paga cada clic del anuncio. Que caigan en una página hecha para decidir.</b><p>Desde ₡150 por página en el paquete de 10.</p></div></div></section>
+<section class="sec" id="demo"><div class="aurora"></div><div class="wrap" style="position:relative"><div class="head c rv"><div class="eyebrow">La solución, funcionando</div><h2>Arme su página aquí mismo</h2><p class="lead">Cambie el nombre, el precio y la frase. Mire el celular.</p></div><div class="rv"><div class="demo" id="d-show"><div class="dgrid">
+<div class="caja"><h3>Cámbiela usted</h3>
+<label class="campo" for="show-n">Nombre del producto<input type="text" id="show-n" value="Abanico Mini Cute recargable" maxlength="48"></label>
+<label class="campo" for="show-p">Precio en colones<input type="text" id="show-p" value="7900" inputmode="numeric" maxlength="8"></label>
+<label class="campo" for="show-f">Una frase<input type="text" id="show-f" value="Aire fresco donde usted esté." maxlength="70"></label>
+<div class="campo" style="margin-bottom:8px"><span>Color del botón</span></div>
+<div class="chips"><button type="button" class="chip" data-v="#1B76B8" aria-pressed="true">Azul</button><button type="button" class="chip" data-v="#178A55" aria-pressed="false">Verde</button><button type="button" class="chip" data-v="#C2415B" aria-pressed="false">Rojo</button></div>
+<div class="veredicto" id="show-v" hidden></div></div>
+<div class="claro" id="show-pag"><img src="/img/pm/studio-antes.jpg" alt="Tres abanicos de mano" loading="lazy"><div id="sp-n" style="font:700 1.4rem var(--display);margin-top:14px;line-height:1.15"></div><p class="sub" id="sp-f" style="margin-top:8px"></p><div class="gr" id="sp-p" style="margin:10px 0"></div><button type="button" class="bt" id="sp-btn">💬 Lo quiero</button><p class="sub" style="margin:18px 0">Fotos reales, rápida en el celular y con botón a su WhatsApp.</p><img src="/img/pm/studio-antes.jpg" alt="" loading="lazy" style="object-position:right"></div>
+</div></div></div></div></section>
+<section class="sec alt"><div class="wrap"><div class="head rv"><div class="eyebrow">Cómo funciona</div><h2>Tres pasos.</h2></div><div class="pasos"><article class="paso rv" style="--d:0.00s"><h3>Suba sus fotos</h3><p>De 2 a 8 fotos reales.</p></article><article class="paso rv" style="--d:0.12s"><h3>Cuente qué es</h3><p>Precio y cómo se compra. La IA escribe la página.</p></article><article class="paso rv" style="--d:0.24s"><h3>Comparta el enlace</h3><p>En anuncios, estados y perfil.</p></article></div></div></section>
+<section class="sec"><div class="wrap"><div class="head rv"><div class="eyebrow">Lo que gana</div><h2>Showcase le quita este problema de encima.</h2></div><div class="benes"><div class="rv" style="--d:0.00s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">📱</div><h3>Rápida en el celular</h3><p>Hecha para quien llega de un anuncio.</p></article></div></div><div class="rv" style="--d:0.12s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">📊</div><h3>Visitas y clics</h3><p>Ve cuántos entraron y cuántos tocaron comprar.</p></article></div></div><div class="rv" style="--d:0.24s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">🤝</div><h3>Solo lo que usted dice</h3><p>Envío, pago y garantía salen únicamente si usted los escribe.</p></article></div></div></div></div></section>
+<section class="sec alt" style="overflow:hidden"><div class="wrap"><div class="head rv"><div class="eyebrow">Imágenes reales</div><h2>Así se ve por dentro.</h2></div></div><div class="galeria" tabindex="0" aria-label="Capturas del producto"><figure class="rv"><div class="marco"><img src="/img/pm/showcase-cel.jpg" alt="Showcase: Una página real" loading="lazy"></div><figcaption><b>Una página real</b>De una tienda de prueba.</figcaption></figure></div></section>
+<section class="sec prueba"><div class="wrap"><div class="head c rv"><div class="eyebrow">Nacido en una tienda real</div><h2>InnovaZone vende producto por producto, con su foto y su botón de chat.</h2><p class="lead">Showcase le da esa misma entrada a su tienda.</p></div><div class="cifras">
+<div class="cifra rv"><b data-n="959">959</b><span>pedidos en noviembre</span><small>Registrados en InnovaZone</small></div>
+<div class="cifra rv" style="--d:.1s"><b data-n="16" data-suf=" s">16 s</b><span>en contestar</span><small>Mediana de 12.842 respuestas del bot</small></div>
+<div class="cifra rv" style="--d:.2s"><b data-n="23704">23.704</b><span>respuestas del bot</span><small>Del 16 al 30 de noviembre de 2026</small></div></div>
+<p class="fuente">Datos de InnovaZone, nuestra propia tienda, en noviembre de 2026. Muestran dónde nacen estos sistemas: no son una promesa de resultados.</p></div></section>
+<section class="sec"><div class="wrap"><div class="obj rv"><div><div class="eyebrow" style="margin-bottom:18px">La duda de siempre</div><q>¿Para qué una página si ya tengo redes?</q></div><p>La red la distrae con todo lo demás. La página habla de un solo producto y tiene un solo botón.</p></div><div class="faq"><details class="rv"><summary>¿Necesito dominio?</summary><p>No. Queda publicada con su propio enlace.</p></details><details class="rv"><summary>¿Cuánto dura publicada?</summary><p>Mientras exista su cuenta.</p></details><details class="rv"><summary>¿Usan fotos de internet?</summary><p>No. Solo las suyas.</p></details><details class="rv"><summary>¿Es una mensualidad?</summary><p>No. Paga un paquete una vez.</p></details></div></div></section>
+<section class="sec alt" id="precio"><div class="wrap"><div class="plan rv"><div class="eyebrow">Pago único, sin mensualidad</div><div class="paquetes"><div class="paquete"><span>3 páginas</span><b>₡500</b><span class="u">US$1</span></div><div class="paquete"><span>10 páginas</span><b>₡1.500</b><span class="u">US$3</span></div></div><ul><li>Página con sus fotos reales</li><li>Botón a su WhatsApp</li><li>Visitas y clics</li><li>Su propio enlace</li></ul><a class="btn btn-p" href="/cuenta/estudio/?p=showcase">Activar en mi cuenta</a><p class="nota" style="margin-top:14px">Pago único, sin mensualidad · Los créditos no vencen · Si falla, el crédito vuelve</p></div></div></section>
+<section class="sec"><div class="wrap"><div class="head rv"><div class="eyebrow">Combina con</div></div><div class="rel"><a class="rv" href="/studio/"><i aria-hidden="true">🎨</i><span><b>Studio</b><small>Contenido</small></span></a><a class="rv" href="/launcher/"><i aria-hidden="true">🚀</i><span><b>Launcher</b><small>Contenido</small></span></a><a class="rv" href="/closer/"><i aria-hidden="true">🤖</i><span><b>Closer</b><small>Vende por WhatsApp</small></span></a></div></div></section>
+</main>
+<footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
+<span><a href="/productos/">Productos</a> · <a href="/closer/">Closer</a> · <a href="/legal/">Términos</a> · <a href="/privacidad/">Privacidad</a></span></div></footer>
+<div class="fija"><a class="btn btn-p" href="/cuenta/estudio/?p=showcase">Activar Showcase</a></div>
+<script src="/premium/base.js?v=7"></script>
+<script src="/premium/demos.js?v=7"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>

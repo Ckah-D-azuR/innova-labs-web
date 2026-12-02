@@ -3,327 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dispatch, by Innova Labs · Guías automáticas y envíos rescatados</title>
-<meta name="description" content="Dispatch, by Innova Labs: cada pedido sale solo al courier, sale la guía y los envíos caídos se rescatan solos. Shopify o WooCommerce. US$5 al mes.">
-<meta property="og:title" content="Dispatch, by Innova Labs">
-<meta property="og:description" content="Dispatch, by Innova Labs: cada pedido sale solo al courier, sale la guía y los envíos caídos se rescatan solos. Shopify o WooCommerce. US$5 al mes.">
+<title>Dispatch, by Innova Labs · Guías solas y envíos rescatados</title>
+<meta name="description" content="Cada pedido con su guía y código de barras. Si la entrega falla, el cliente decide en un enlace.">
+<meta property="og:title" content="Dispatch, by Innova Labs · Guías solas y envíos rescatados">
+<meta property="og:description" content="Cada pedido con su guía y código de barras. Si la entrega falla, el cliente decide en un enlace.">
+<meta property="og:url" content="https://labs.innovazone.shop/dispatch/">
 <meta name="theme-color" content="#061019">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<style>
-:root{
-  --night:#061019; --night2:#0A1A27; --night3:#0F2536; --ink:#E8F1F7; --dim:#8FA6B6; --line:rgba(255,255,255,.09);
-  --navy:#1B4F72; --blue:#2196D0; --sky:#0EA5E9; --money-l:#3CCB7F;
-  --paper:#FFFFFF; --paper2:#F2F7FA; --pink:#0F2233; --muted:#5F7482; --pline:#E1E9EF;
-  --display:"Space Grotesk","Avenir Next",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-img,svg{max-width:100%}
-.wrap{width:100%;max-width:1200px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
-h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.04;margin:0}
-h2{font-size:clamp(2rem,4.6vw,3.4rem)}
-.eyebrow{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin-bottom:14px}
-.lead{color:var(--dim);font-size:clamp(1.02rem,1.6vw,1.18rem);max-width:640px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--display);font-weight:700;font-size:1.02rem;text-decoration:none;border-radius:999px;padding:.95em 1.6em;transition:transform .2s ease,box-shadow .2s ease,background .2s;white-space:nowrap;border:0;cursor:pointer}
-.btn:hover{transform:translateY(-2px)}
-.btn-sky{background:var(--sky);color:#fff;box-shadow:0 10px 40px -10px rgba(14,165,233,.8)}
-.btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink);background:transparent}
-.btn-ghost:hover{border-color:var(--sky)}
-section{position:relative}
-
-/* nav */
-.nav{position:fixed;inset:0 0 auto 0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
-.nav.solid{background:rgba(6,16,25,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-.logo{display:flex;align-items:center;gap:.4em;font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:-.04em;text-decoration:none}
-.logo .i{color:#fff}.logo .p{background:var(--sky);color:#fff;border-radius:999px;padding:.02em .5em .08em;font-size:.86em}
-.logo .prod{color:var(--dim);font-weight:600;font-size:.82em;margin-left:.3em;letter-spacing:-.01em}
-.nav-links{display:flex;align-items:center;gap:26px;font-size:.93rem;color:var(--dim)}
-.nav-links a{text-decoration:none}.nav-links a:hover{color:#fff}
-.nav .btn{padding:.65em 1.15em;font-size:.92rem}
-@media (max-width:820px){.nav-links .hide-m{display:none}.logo .prod{display:none}}
-
-/* hero */
-.hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:-20% -10% auto auto;width:900px;height:900px;background:radial-gradient(closest-side,rgba(14,165,233,.22),transparent 70%);pointer-events:none}
-.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
-.hero h1{font-size:clamp(2.5rem,6vw,4.6rem)}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#38BDF8,#0EA5E9 40%,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .lead{margin:22px 0 30px}
-.ctas{display:flex;gap:12px;flex-wrap:wrap}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px;color:var(--dim);font-size:.88rem}
-.chips span{border:1px solid var(--line);border-radius:999px;padding:.35em .85em}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero{padding-top:96px}}
-
-/* navegador de ejemplo */
-.browser{background:#fff;border-radius:18px;box-shadow:0 40px 120px -30px rgba(14,165,233,.45),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;color:#0B1B26;position:relative;transform-origin:center}
-.bar{height:38px;background:#EEF2F5;display:flex;align-items:center;gap:7px;padding:0 14px}
-.bar i{width:11px;height:11px;border-radius:50%;background:#D5DDE3}.bar i:nth-child(1){background:#FF6159}.bar i:nth-child(2){background:#FFBD2E}.bar i:nth-child(3){background:#28CA42}
-.bar .url{margin-left:12px;flex:1;background:#fff;border-radius:8px;height:24px;font-size:12px;color:#6B7F8C;display:flex;align-items:center;padding:0 10px}
-.shop{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px;min-height:400px}
-.shop .foto{background:linear-gradient(135deg,#F1F5F8,#DCE6EC);border-radius:14px;display:grid;place-items:center;font-size:84px;aspect-ratio:1}
-.shop h4{font-family:var(--display);font-size:1.15rem;margin:4px 0 6px;letter-spacing:-.02em}
-.shop .precio{font-weight:700;font-size:1.3rem;color:#0B1B26}
-.shop .linea{height:9px;border-radius:5px;background:#EEF2F5;margin:9px 0}
-.shop .comprar{margin-top:14px;background:#0B1B26;color:#fff;border-radius:10px;text-align:center;padding:10px;font-weight:600;font-size:.9rem}
-.ejemplo{position:absolute;top:48px;left:14px;background:#0B1B26;color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:3px 8px;letter-spacing:.04em;z-index:3}
-.mini{position:absolute;right:14px;bottom:14px;width:min(290px,72%);background:#F4F7F9;border-radius:16px;box-shadow:0 18px 50px -10px rgba(0,0,0,.35);overflow:hidden;font-size:13px}
-.mini .h{background:var(--sky);color:#fff;padding:10px 12px;display:flex;gap:9px;align-items:center}
-.mini .av{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:700}
-.mini .h b{font-size:13px;display:block}.mini .h small{font-size:11px;opacity:.85}
-.mini .b{padding:10px;display:flex;flex-direction:column;gap:6px;min-height:200px}
-.mini .m{max-width:88%;padding:7px 10px;border-radius:12px;line-height:1.35;opacity:0;transform:translateY(6px)}
-.mini .bot{background:#fff;align-self:flex-start;border-bottom-left-radius:3px}
-.mini .yo{background:var(--sky);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
-.mini .tot{background:#E8F7EF;color:#0B5D36;font-weight:600}
-.burbuja{position:absolute;right:20px;bottom:20px;width:50px;height:50px;border-radius:50%;background:var(--sky);display:grid;place-items:center;color:#fff;box-shadow:0 10px 30px -6px rgba(0,0,0,.4)}
-@media (max-width:520px){.shop{grid-template-columns:1fr;min-height:520px}.shop .foto{aspect-ratio:16/10;font-size:64px}.mini{width:86%}}
-
-/* bloques claros */
-.paper{background:var(--paper);color:var(--pink)}
-.paper .lead{color:var(--muted)}
-.pad{padding:clamp(80px,12vw,140px) 0}
-
-/* problema */
-.problema h2{max-width:900px}
-.dudas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
-.duda{background:var(--paper2);border:1px solid var(--pline);border-radius:18px;padding:22px;font-size:1.05rem}
-.duda b{display:block;font-family:var(--display);font-size:1.3rem;margin-bottom:8px;color:var(--navy)}
-@media (max-width:820px){.dudas{grid-template-columns:1fr}}
-
-/* una línea */
-.code{margin-top:36px;background:#0B1520;border:1px solid var(--line);border-radius:18px;overflow:hidden;max-width:880px}
-.code .top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--dim);font-size:.85rem}
-.code pre{margin:0;padding:22px 20px;overflow-x:auto;font:500 clamp(.78rem,1.6vw,.98rem)/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#CFE3F0}
-.code .t{color:#7DD3FC}.code .a{color:#FDE68A}.code .s{color:#86EFAC}
-.copiar{background:rgba(255,255,255,.08);border:0;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:600 .8rem var(--body)}
-.plataformas{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
-.plat{border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:180px}
-.plat b{display:block;font-family:var(--display);font-size:1.1rem}
-.plat span{color:var(--dim);font-size:.88rem}
-
-/* escenas fijas */
-.escenas{background:var(--night2)}
-.esc-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;min-height:100vh;padding:90px 0}
-.pasos{display:flex;flex-direction:column;gap:26px}
-.paso{opacity:.28;transition:opacity .4s}
-.paso.on{opacity:1}
-.paso .n{font-family:var(--display);color:var(--sky);font-weight:700;letter-spacing:.12em;font-size:.8rem}
-.paso h3{font-size:clamp(1.5rem,2.8vw,2.2rem);margin:6px 0 8px}
-.paso p{color:var(--dim);margin:0;max-width:460px}
-.tel{justify-self:center;width:min(360px,100%);background:#F4F7F9;border-radius:28px;overflow:hidden;box-shadow:0 30px 90px -20px rgba(14,165,233,.5);color:#0B1B26}
-.tel .h{background:var(--sky);color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center}
-.tel .av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:700}
-.tel .h b{display:block}.tel .h small{opacity:.85;font-size:12px}
-.tel .b{padding:14px;display:flex;flex-direction:column;gap:8px;height:430px;justify-content:flex-end;overflow:hidden;font-size:14px}
-.tel .m{max-width:86%;padding:9px 12px;border-radius:14px;line-height:1.4}
-.tel .bot{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}
-.tel .yo{background:var(--sky);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-.tel .tot{background:#E8F7EF;color:#0B5D36}
-.tel .ok{background:#0B1B26;color:#fff}
-.tel .tag{align-self:center;font-size:11px;color:#6B7F8C;background:#E5ECF1;border-radius:6px;padding:2px 8px}
-.paso-m{display:none}
-@media (max-width:900px){
-  .esc-grid{grid-template-columns:1fr;min-height:0;gap:30px;padding:70px 0}
-  .pasos{display:none}.paso-m{display:block;text-align:center}
-  .paso-m h3{font-size:1.5rem;margin:6px 0}.paso-m p{color:var(--dim);margin:0 auto;max-width:420px}
-  .tel .b{height:380px}
-}
-
-/* demo en vivo */
-.demo .wrap{display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:center}
-.demo-caja{height:620px;border-radius:22px;background:#F4F7F9;box-shadow:0 30px 90px -25px rgba(11,27,38,.35);overflow:hidden}
-.preg{display:flex;flex-direction:column;gap:10px;margin-top:26px;align-items:flex-start}
-.preg button{background:var(--paper2);border:1px solid var(--pline);color:var(--pink);border-radius:999px;padding:.7em 1.1em;font:500 .95rem var(--body);cursor:pointer;text-align:left}
-.preg button:hover{border-color:var(--sky)}
-.vivo{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#178A55;font-size:.9rem;margin-bottom:12px}
-.vivo:before{content:"";width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 4px rgba(34,197,94,.2)}
-@media (max-width:900px){.demo .wrap{grid-template-columns:1fr}.demo-caja{height:560px}}
-
-/* prueba */
-.prueba{background:var(--night)}
-.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
-.dato{background:var(--night2);border:1px solid var(--line);border-radius:20px;padding:26px}
-.dato .num{font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,4.4vw,3.2rem);letter-spacing:-.04em;color:#fff}
-.dato p{margin:6px 0 0;color:var(--dim)}
-.fuente{color:var(--dim);font-size:.82rem;margin-top:18px}
-@media (max-width:820px){.datos{grid-template-columns:1fr}}
-
-/* precio */
-.precio-sec .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.card{background:#fff;color:var(--pink);border-radius:26px;padding:34px;box-shadow:0 30px 90px -30px rgba(14,165,233,.55);border:2px solid var(--sky)}
-.card .n{font-family:var(--display);font-weight:700;font-size:1.3rem}
-.card .p{font-family:var(--display);font-weight:700;font-size:4rem;letter-spacing:-.05em;line-height:1;margin:14px 0 4px}
-.card .p small{font-size:1rem;color:var(--muted);letter-spacing:0;font-weight:500}
-.card .alt{color:var(--muted);font-size:.95rem}
-.card ul{list-style:none;padding:0;margin:22px 0 26px;display:flex;flex-direction:column;gap:10px}
-.card li:before{content:"✓";color:#178A55;font-weight:700;margin-right:10px}
-.card .btn{width:100%}
-.card .nota{text-align:center;color:var(--muted);font-size:.85rem;margin-top:12px}
-.cruce{margin-top:28px;color:var(--dim)}
-.cruce a{color:var(--sky)}
-@media (max-width:900px){.precio-sec .wrap{grid-template-columns:1fr}}
-
-/* preguntas */
-.faq{max-width:820px}
-.faq details{border-bottom:1px solid var(--pline);padding:18px 0}
-.faq summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:1.15rem;list-style:none;display:flex;justify-content:space-between;gap:20px}
-.faq summary:after{content:"+";color:var(--sky);font-size:1.4rem;line-height:1}
-.faq details[open] summary:after{content:"–"}
-.faq p{color:var(--muted);margin:10px 0 0}
-
-/* cierre */
-.final{text-align:center;padding:clamp(90px,14vw,160px) 0;overflow:hidden}
-.final:before{content:"";position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(14,165,233,.2),transparent 70%)}
-.final h2{font-size:clamp(2.4rem,6vw,4.4rem);position:relative}
-.final .lead{margin:18px auto 30px;position:relative}
-.final .ctas{justify-content:center;position:relative}
-footer{border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-size:.85rem}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{text-decoration:none}
-
-.rv{opacity:0;transform:translateY(28px)}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.mini .m{opacity:1;transform:none}}
-</style>
-<style>
-.panel{background:#fff;border-radius:18px;box-shadow:0 40px 120px -30px rgba(14,165,233,.45),0 0 0 1px rgba(255,255,255,.08);color:#0B1B26;position:relative;padding:44px 22px 22px;opacity:0;transform:translateY(30px)}
-.panel .tag{position:absolute;top:12px;right:14px;background:#0B1B26;color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:3px 8px;letter-spacing:.04em}
-.panel h4{margin:0 0 12px;font-family:var(--display);font-size:1.05rem;color:#1B4F72}
-.k4{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k4 div{background:#F1F6F9;border-radius:12px;padding:10px 12px;font-size:12px;color:#5F7482}.k4 b{display:block;font-family:var(--display);font-size:1.35rem;color:#0B1B26}
-.k4 .g b{color:#178A55}.k4 .r b{color:#B42318}
-.fil{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #E6EDF2;padding:9px 0;font-size:13px}.fil b{font-family:var(--display)}.fil .r{color:#B42318}.fil .g{color:#178A55}
-.dec{border-left:4px solid #2196D0;background:#F0F9FF;border-radius:8px;padding:9px 11px;margin:7px 0;font-size:13px}.dec b{display:block;color:#0B1B26}
-.etq{border:2px dashed #0B1B26;border-radius:10px;padding:12px;font-size:13px;line-height:1.35}.etq .cb{height:46px;margin:8px 0;background:repeating-linear-gradient(90deg,#0B1B26 0 2px,#fff 2px 4px,#0B1B26 4px 7px,#fff 7px 8px,#0B1B26 8px 9px,#fff 9px 12px)}.etq .mt{border:2px solid #0B1B26;text-align:center;font-weight:700;padding:4px;margin-top:8px}
-.est{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;background:#E0F2FE;color:#075985}.est.ok{background:#E7F6EE;color:#178A55}.est.mal{background:#FDECEC;color:#B42318}
-</style>
+<link rel="stylesheet" href="/premium/base.css?v=7">
+<link rel="stylesheet" href="/premium/demos.css?v=7">
+<style>:root{--acc:#2DD4BF;--acc2:#99F6E4}</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('anim')</script>
 </head>
-<body>
+
+<body data-producto="dispatch">
 <script src="/menu.js"></script>
-
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="logo" href="/" aria-label="Innova Labs"><span class="i">Innova</span><span class="p">Labs</span><span class="prod">· Dispatch</span></a>
-    <nav class="nav-links">
-      <a class="hide-m" href="#como">Cómo funciona</a>
-      <a class="hide-m" href="#precio">Precio</a>
-      <a class="btn btn-sky" href="/suscribirse/?modulo=dispatch">Probar 14 días gratis</a>
-    </nav>
-  </div>
-</header>
-
-<section class="hero" id="top">
-  <div class="wrap">
-    <div>
-      <div class="eyebrow">Dispatch, by Innova Labs</div>
-      <h1>Cada pedido sale solo. <em>Y el que se cae, vuelve.</em></h1>
-      <p class="lead">Dispatch manda cada pedido nuevo a su courier, saca la guía y se la pone a su tienda. Si la entrega falla, le escribe al cliente para reintentar, corregir la dirección o cancelar, sin que usted mueva un dedo.</p>
-      <div class="ctas">
-        <a class="btn btn-sky" href="/suscribirse/?modulo=dispatch">Probar 14 días gratis</a>
-        <a class="btn btn-ghost" href="#como">Cómo funciona</a>
-      </div>
-      <div class="chips"><span>US$5 al mes</span><span>Shopify o WooCommerce</span><span>Sin permanencia</span></div>
-    </div>
-    <div class="panel" id="panelEj" aria-hidden="true"><span class="tag">EJEMPLO</span><div class="etq anim"><b>Pedido #1042 · Laura Méndez</b><br>8888-0000 · Barrio Escalante, San José<div class="cb"></div><div style="font:600 12px monospace;text-align:center">IL0001000042</div><div class="mt">COBRAR ₡24.800</div></div><div class="fil anim"><span>#1041 · Guía lista</span><span class="est">Guía lista</span></div><div class="fil anim"><span>#1039 · No contestó, cliente avisado</span><span class="est mal">No se entregó</span></div><div class="fil anim"><span>#1036 · Reintento pedido por el cliente</span><span class="est ok">Entregado</span></div></div>
-  </div>
-</section>
-
-<section class="paper pad problema">
-  <div class="wrap">
-    <div class="eyebrow rv">El problema</div>
-    <h2 class="rv">Copiar pedidos al courier a mano cuesta horas. Y cada entrega fallida es plata tirada.</h2>
-    <p class="lead rv" style="margin-top:20px">Una dirección mal escrita, un cliente que no contestó o un «venga otro día» terminan en devolución si nadie lo sigue. Dispatch lo sigue solo.</p>
-    <div class="dudas"><div class="duda rv"><b>Guía al instante</b>Cada pedido pagado o contra entrega sale con su guía y código de barras.</div><div class="duda rv"><b>Rescate de caídos</b>Si la entrega falla, el cliente recibe un enlace para reintentar, corregir o cancelar.</div><div class="duda rv"><b>Su mensajero también</b>Sin courier con API, su mensajero marca «entregado» desde el enlace de la etiqueta.</div></div>
-  </div>
-</section>
-
-<section class="pad" id="como">
-  <div class="wrap">
-    <div class="eyebrow rv">Cómo funciona</div>
-    <h2 class="rv">Elija su courier. Del resto se encarga Dispatch.</h2>
-    <p class="lead rv" style="margin-top:20px">En Costa Rica, Istmo: cada pedido sale con su código de barras, la dirección se valida por provincia, cantón y distrito, y la carga sube sola al portal de Istmo con su propia cuenta. También Uber Direct y Envia.com, que reúne a más de 100 couriers de Latinoamérica. Para Correos de Costa Rica o su propio mensajero, Dispatch hace la guía con código de barras y la lista de carga del día.</p>
-    <div class="plataformas"><div class="plat rv"><b>Istmo</b><span>Todo Costa Rica, con su propia cuenta</span></div><div class="plat rv"><b>Uber Direct</b><span>Entrega el mismo día</span></div><div class="plat rv"><b>Envia.com</b><span>Más de 100 couriers de Latinoamérica</span></div><div class="plat rv"><b>Guía propia</b><span>Correos de Costa Rica, su mensajero o cualquier courier</span></div></div>
-  </div>
-</section>
-
-<section class="prueba pad" id="prueba">
-  <div class="wrap">
-    <div class="eyebrow rv">Hecho en una tienda real</div>
-    <h2 class="rv">Hecho con lo que aprendimos mandando los pedidos de InnovaZone.</h2>
-    <p class="lead rv" style="margin-top:20px">InnovaZone manda sus pedidos con courier y rescata los envíos caídos con reglas claras: máximo 2 avisos en 3 días, nunca de noche, sin descuentos ni promesas de hora. Dispatch trae esas reglas.</p>
-  </div>
-</section>
-
-<section class="pad precio-sec" id="precio">
-  <div class="wrap">
-    <div>
-      <div class="eyebrow rv">Precio</div>
-      <h2 class="rv">Menos que una sola devolución al mes.</h2>
-      <p class="lead rv" style="margin-top:20px">Un solo plan, sin letra chica. Pruebe 14 días gratis: hoy no se le cobra nada, y cancela cuando quiera.</p>
-      <p class="cruce rv">¿Quiere ver cuánto le cuesta lo caído? <a href="/margin/">Margin</a> le da lo cobrado contra lo caído.</p>
-    </div>
-    <div class="card rv">
-      <div class="n">Dispatch</div>
-      <div class="p"><span id="precioN">US$5</span><small> al mes</small></div>
-      <div class="alt" id="precioAlt">o ₡2.500 al mes en Costa Rica</div>
-      <ul><li>Guía automática de cada pedido</li><li>Istmo, Uber Direct, Envia.com o guía propia</li><li>Etiqueta con código de barras y monto a cobrar</li><li>Rescate de entregas fallidas por correo</li><li>Enlace para su mensajero, sin cuenta</li><li>14 días gratis, sin permanencia</li></ul>
-      <a class="btn btn-sky" href="/suscribirse/?modulo=dispatch">Probar 14 días gratis</a>
-      <div class="nota">🔒 Pago seguro con ONVO. Nosotros nunca vemos su tarjeta.</div>
-    </div>
-  </div>
-</section>
-
-<section class="paper pad" id="preguntas">
-  <div class="wrap">
-    <div class="eyebrow rv">Preguntas</div>
-    <h2 class="rv" style="margin-bottom:26px">Lo que más nos preguntan.</h2>
-    <div class="faq"><details><summary>¿Quién paga el envío?</summary><p>Usted, directo a su courier y con su propia llave. Dispatch no cobra por guía: es el precio fijo al mes.</p></details><details><summary>¿Funciona con Istmo?</summary><p>Sí, es la misma conexión con la que InnovaZone manda sus pedidos. Usted pone su usuario del portal de carga de Istmo y el rango de guías que le dieron; Dispatch valida cada dirección y sube la carga sola cada hora. El PDF de etiquetas se lo manda Istmo a su correo.</p></details><details><summary>¿Y Correos de Costa Rica o Moovin?</summary><p>Hoy, con guía propia: Dispatch hace la guía, la etiqueta y la lista de carga del día. Cuando abran su conexión directa, se suma sola.</p></details><details><summary>¿Qué le dice al cliente si falla la entrega?</summary><p>Un correo corto con un enlace: llevarlo otra vez a la misma dirección, corregir la dirección o el teléfono, o cancelarlo. Nunca da descuentos ni promete horas.</p></details><details><summary>¿Puedo revisar antes de que salga?</summary><p>Sí. Puede apagar el envío automático y mandar cada pedido con un toque.</p></details><details><summary>¿Y si quiero cancelar?</summary><p>Cancela cuando quiera desde su cuenta, sin multas. Durante los 14 días de prueba no se le cobra nada.</p></details></div>
-  </div>
-</section>
-
-<section class="final">
-  <div class="wrap">
-    <h2 class="rv">Que los pedidos salgan solos.</h2>
-    <p class="lead rv">Shopify o WooCommerce. US$5 al mes. 14 días gratis.</p>
-    <div class="ctas rv"><a class="btn btn-sky" href="/suscribirse/?modulo=dispatch">Probar 14 días gratis</a></div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
-    <span><a href="/">Closer</a> · <a href="/concierge/">Concierge</a> · <a href="/margin/">Margin</a> · <a href="/board/">Board</a> · <a href="/dispatch/">Dispatch</a> · <a href="/legal/">Términos</a></span>
-  </div>
-</footer>
-
-<script>
-// Chat de dudas: Concierge con la ficha de Innova Labs, igual que en las otras landings.
-window.CONCIERGE_W = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799/w.js' : '/concierge/w.js';
-(function () { var s = document.createElement('script'); s.src = window.CONCIERGE_W; s.async = true; s.setAttribute('data-tienda', 'innova-labs'); s.setAttribute('data-sugerencias', '¿Con qué couriers funciona?|¿Sirve con Correos de Costa Rica?'); document.body.appendChild(s); })();
-(function () {
-  var cr = /-CR$/i.test(navigator.language || '') || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'America/Costa_Rica');
-  if (cr) { document.getElementById('precioN').textContent = '₡2.500'; document.getElementById('precioAlt').textContent = 'o US$5 al mes'; }
-})();
-var nav = document.getElementById('nav');
-addEventListener('scroll', function () { nav.classList.toggle('solid', scrollY > 20); }, { passive: true });
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script>
-(function () {
-  var quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!window.gsap || quieto) { document.querySelectorAll('.rv,.panel').forEach(function (e) { e.style.opacity = 1; e.style.transform = 'none'; }); return; }
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.to('#panelEj', { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: .15 });
-  gsap.from('#panelEj .anim', { opacity: 0, y: 8, duration: .5, stagger: .18, delay: .6 });
-  gsap.utils.toArray('.rv').forEach(function (e) { gsap.to(e, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: e, start: 'top 88%' } }); });
-})();
-</script>
+<main>
+<section class="hero"><div class="aurora"></div><div class="rejilla"></div><div class="wrap"><div>
+<div class="eyebrow">🚚 Dispatch, by Innova Labs · Control</div>
+<h1>Cada pedido sale con guía. <em class="g">El que se cae, vuelve.</em></h1>
+<p class="lead" style="margin-top:22px">Dispatch arma la guía de cada pedido para su courier. Si la entrega falla, su cliente recibe un enlace para reintentar, corregir la dirección o cancelar.</p>
+<div class="precio"><b>₡2.500</b><span>US$5</span><small>al mes</small></div>
+<div class="ctas"><a class="btn btn-wa" data-no="dispatch" href="https://wa.me/50662578178?text=Quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20Dispatch%20de%20Innova%20Labs" data-wa="Quiero que me avisen cuando esté Dispatch de Innova Labs" target="_blank" rel="noopener">Muy pronto: avíseme</a><a data-si="dispatch" hidden class="btn btn-p" href="/cuenta/?activar=dispatch#nueva">Activar 14 días gratis</a><a class="btn btn-g" href="#demo">Véalo funcionar ↓</a></div><p class="nota" style="margin-top:14px" data-si="dispatch" hidden>¿Prefiere pagar ya? <a href="/suscribirse/?modulo=dispatch">Pagar con tarjeta ahora</a></p><p class="nota" data-no="dispatch" style="margin-top:14px;color:var(--warn)">Estamos terminando Dispatch. Todavía no se vende ni se cobra.</p>
+<ul class="sellos"><li>14 días gratis</li><li>Sin permanencia</li><li>Pago seguro con ONVO</li></ul></div><div class="escena"><div class="rot"><div class="fono"><div class="pant"><img src="/img/pm/dispatch-2.jpg" alt="Pantalla del cliente cuando falla una entrega" fetchpriority="high"></div></div><div class="flot bad a"><b>No se entregó</b><small>El cliente ya fue avisado</small></div><div class="flot ok b"><b>Reintento pedido</b><small>Sin llamar a nadie</small></div></div></div></div></section>
+<section class="sec alt"><div class="wrap"><div class="eyebrow rv" style="margin-bottom:22px">La necesidad</div><p class="grande">Copiar pedidos al courier toma horas. Y cada entrega fallida se paga igual.</p>
+<div class="dolor"><article class="glob rv" style="--d:0.00s"><span class="ico" aria-hidden="true">⌨️</span><q>Guía por guía</q><p>La tarde se va copiando nombres y direcciones.</p></article><article class="glob rv" style="--d:0.10s"><span class="ico" aria-hidden="true">📵</span><q>No contestó</q><p>Nadie da seguimiento y el paquete se devuelve.</p></article><article class="glob rv" style="--d:0.20s"><span class="ico" aria-hidden="true">🗺️</span><q>Dirección mala</q><p>Un distrito equivocado y el viaje se pierde.</p></article></div><div class="plata rv"><b>Una devolución es envío de ida, de vuelta y un producto que no se vendió.</b><p>Rescatar una sola ya paga el mes.</p></div></div></section>
+<section class="sec" id="demo"><div class="aurora"></div><div class="wrap" style="position:relative"><div class="head c rv"><div class="eyebrow">La solución, funcionando</div><h2>Siga un envío que falla</h2><p class="lead">Y escoja como si fuera el cliente.</p></div><div class="rv"><div class="demo" id="d-disp"><div class="dgrid"><div class="caja"><h3>Pedido #1042</h3><ul class="linea" id="disp-linea">
+<li><b>Entra el pedido</b><small>Pagado o contra entrega</small></li><li><b>Sale la guía</b><small>Con código de barras y monto a cobrar</small></li><li><b>Va en camino</b><small>Con el courier que usted escoja</small></li><li><b>No se pudo entregar</b><small>El cliente recibe un enlace para decidir</small></li></ul></div>
+<div class="claro" aria-live="polite"><div class="sub">Lo que ve su cliente si la entrega falla</div><div style="font:700 1.3rem var(--display);margin:8px 0 14px">El mensajero no logró entregar su pedido. ¿Qué hacemos?</div>
+<div id="disp-acc" hidden><button type="button" class="chip bt" data-v="otra">Llevarlo otra vez</button><button type="button" class="chip bt" data-v="dir">Corregir la dirección</button><button type="button" class="chip bt" data-v="no" style="background:#FDECEC;color:#B42318">Ya no lo quiero</button></div>
+<div class="veredicto" id="disp-v" hidden style="background:#0F2536"></div><button type="button" class="bt" id="disp-otra" style="background:#E1E9EF;color:#14212C">Repetir el recorrido</button></div></div></div></div></div></section>
+<section class="sec alt"><div class="wrap"><div class="head rv"><div class="eyebrow">Cómo funciona</div><h2>Tres pasos.</h2></div><div class="pasos"><article class="paso rv" style="--d:0.00s"><h3>Conecte su tienda</h3><p>Shopify o WooCommerce.</p></article><article class="paso rv" style="--d:0.12s"><h3>Elija su courier</h3><p>Istmo, Uber Direct, Envia.com o guía propia.</p></article><article class="paso rv" style="--d:0.24s"><h3>Deje que avise</h3><p>Si algo falla, el cliente decide en su enlace.</p></article></div></div></section>
+<section class="sec"><div class="wrap"><div class="head rv"><div class="eyebrow">Lo que gana</div><h2>Dispatch le quita este problema de encima.</h2></div><div class="benes"><div class="rv" style="--d:0.00s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">🏷️</div><h3>Guía con código</h3><p>Con la dirección validada y el monto a cobrar.</p></article></div></div><div class="rv" style="--d:0.12s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">🔁</div><h3>Rescate</h3><p>Reintentar, corregir o cancelar, desde un enlace.</p></article></div></div><div class="rv" style="--d:0.24s"><div class="tilt" style="height:100%"><article class="bene"><div class="ico" aria-hidden="true">🛵</div><h3>Su mensajero también</h3><p>Puede marcar la entrega desde la etiqueta.</p></article></div></div></div></div></section>
+<section class="sec alt" style="overflow:hidden"><div class="wrap"><div class="head rv"><div class="eyebrow">Imágenes reales</div><h2>Así se ve por dentro.</h2></div></div><div class="galeria" tabindex="0" aria-label="Capturas del producto"><figure class="rv"><div class="marco"><img src="/img/pm/dispatch-1.jpg" alt="Dispatch: La etiqueta" loading="lazy"></div><figcaption><b>La etiqueta</b>Con código de barras. De una tienda de prueba.</figcaption></figure><figure class="rv"><div class="marco"><img src="/img/pm/dispatch-2.jpg" alt="Dispatch: El rescate" loading="lazy"></div><figcaption><b>El rescate</b>Lo que ve el cliente.</figcaption></figure></div></section>
+<section class="sec prueba"><div class="wrap"><div class="head c rv"><div class="eyebrow">Nacido en una tienda real</div><h2>Hecho con lo aprendido mandando los pedidos de InnovaZone.</h2><p class="lead">Con reglas claras: pocos avisos, nunca de noche y sin prometer hora.</p></div><div class="cifras">
+<div class="cifra rv"><b data-n="959">959</b><span>pedidos en noviembre</span><small>Registrados en InnovaZone</small></div>
+<div class="cifra rv" style="--d:.1s"><b data-n="16" data-suf=" s">16 s</b><span>en contestar</span><small>Mediana de 12.842 respuestas del bot</small></div>
+<div class="cifra rv" style="--d:.2s"><b data-n="23704">23.704</b><span>respuestas del bot</span><small>Del 16 al 30 de noviembre de 2026</small></div></div>
+<p class="fuente">Datos de InnovaZone, nuestra propia tienda, en noviembre de 2026. Muestran dónde nacen estos sistemas: no son una promesa de resultados.</p></div></section>
+<section class="sec"><div class="wrap"><div class="obj rv"><div><div class="eyebrow" style="margin-bottom:18px">La duda de siempre</div><q>¿Tengo que cambiar de courier?</q></div><p>No. Usa su propia cuenta con Istmo, Uber Direct o Envia.com, o le hace la guía para el que ya tiene.</p></div><div class="faq"><details class="rv"><summary>¿Ya se puede comprar?</summary><p>Dispatch está en preparación. Todavía no se vende.</p></details><details class="rv"><summary>¿Quién paga el envío?</summary><p>Usted, directo a su courier.</p></details><details class="rv"><summary>¿Cobran por guía?</summary><p>No. Es un precio fijo al mes.</p></details><details class="rv"><summary>¿Puedo cancelar?</summary><p>Cuando quiera, sin multas.</p></details></div></div></section>
+<section class="sec alt" id="precio"><div class="wrap"><div class="plan rv"><div class="eyebrow">Un precio, sin letra chica</div><div class="p">₡2.500</div><div class="u">US$5 · al mes</div><ul><li>Guía de cada pedido</li><li>Istmo, Uber Direct, Envia.com o guía propia</li><li>Etiqueta con código de barras</li><li>Rescate de entregas fallidas</li><li>Enlace para su mensajero</li></ul><a class="btn btn-wa" data-no="dispatch" href="https://wa.me/50662578178?text=Quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20Dispatch%20de%20Innova%20Labs" data-wa="Quiero que me avisen cuando esté Dispatch de Innova Labs" target="_blank" rel="noopener">Muy pronto: avíseme</a><a data-si="dispatch" hidden class="btn btn-p" href="/cuenta/?activar=dispatch#nueva">Activar 14 días gratis</a><p class="nota" style="margin-top:14px">14 días gratis · Sin permanencia · Pago seguro con ONVO</p></div></div></section>
+<section class="sec"><div class="wrap"><div class="head rv"><div class="eyebrow">Combina con</div></div><div class="rel"><a class="rv" href="/margin/"><i aria-hidden="true">📈</i><span><b>Margin</b><small>Control</small></span></a><a class="rv" href="/board/"><i aria-hidden="true">🧠</i><span><b>Board</b><small>Control</small></span></a><a class="rv" href="/doorstep/"><i aria-hidden="true">🚪</i><span><b>Doorstep</b><small>Cobrar</small></span></a></div></div></section>
+</main>
+<footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
+<span><a href="/productos/">Productos</a> · <a href="/closer/">Closer</a> · <a href="/legal/">Términos</a> · <a href="/privacidad/">Privacidad</a></span></div></footer>
+<div class="fija"><a class="btn btn-wa" data-no="dispatch" href="https://wa.me/50662578178?text=Quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20Dispatch%20de%20Innova%20Labs" data-wa="Quiero que me avisen cuando esté Dispatch de Innova Labs" target="_blank" rel="noopener">Muy pronto: avíseme</a><a data-si="dispatch" hidden class="btn btn-p" href="/cuenta/?activar=dispatch#nueva">Activar Dispatch</a></div>
+<script src="/premium/base.js?v=7"></script>
+<script src="/premium/demos.js?v=7"></script>
+<script src="/disponible.js"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>
