@@ -594,6 +594,7 @@
     pintar(`<div class="titulo"><div><h1>Ayuda</h1><p class="muted">Pídalo con sus palabras. Si cambia algo, primero le pedimos confirmar.</p></div></div>
       <div class="charla" id="charla" aria-live="polite"></div>
       <div class="sugerencias" id="sug">${d.sugerencias.map((s) => `<button type="button">${esc(s)}</button>`).join('')}</div>
+      <p class="fino">¿Prefiere escribirnos? <a href="https://wa.me/50662578178?text=${encodeURIComponent('Soporte Innova Labs: ')}" data-wa="soporte">Soporte por WhatsApp</a>.</p>
       ${d.casos.length ? `<section class="tarjeta"><h2>Sus casos</h2>${d.casos.map((c) => `<div class="renglon"><div class="txt"><b>#${c.id} · ${esc(c.texto)}</b><span>${esc(fecha(c.creado))}${c.respuesta ? ' · ' + esc(c.respuesta) : ''}</span></div><span class="chip ${c.estado === 'cerrado' ? 'ok' : 'aviso'}">${c.estado === 'cerrado' ? 'Respondido' : 'Abierto'}</span></div>`).join('')}</section>` : ''}
       <form class="preguntar" id="f-ayuda"><input id="q" autocomplete="off" placeholder="¿En qué le ayudo?" maxlength="500" aria-label="Su consulta"><button class="btn" type="submit">Enviar</button></form>`);
     const caja = $('charla');
