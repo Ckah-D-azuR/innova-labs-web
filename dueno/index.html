@@ -9,7 +9,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://innova-labs-dueno.innovazone-cr.workers.dev http://localhost:8895; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Tablero Innova Labs</title>
-<link rel="stylesheet" href="tablero.css">
+<link rel="stylesheet" href="tablero.css?v=3">
 </head>
 <body>
 <main id="entrada" class="entrada" hidden>
@@ -35,7 +35,7 @@
         <label for="correo">Correo</label>
         <input id="correo" name="username" type="email" autocomplete="username" required>
         <label for="clave">Contraseña</label>
-        <div class="conojo"><input id="clave" name="password" type="password" autocomplete="current-password" required><button type="button" data-ver="clave">Mostrar</button></div>
+        <div class="conojo"><input id="clave" name="password" type="password" autocomplete="current-password" required><button type="button" data-ver="clave" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button></div>
         <button class="boton">Continuar</button>
         <button type="button" class="enlace" data-ir="fPedir">Primera vez u olvidé mi contraseña</button>
       </form>
@@ -44,14 +44,14 @@
         <h1>Revise su correo</h1>
         <p class="gris">Le mandamos un código de 8 números. Vence en 10 minutos.</p>
         <label for="codigo">Código</label>
-        <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+        <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
         <label class="marcar"><input type="checkbox" id="recordar"><span><b>Recordar este equipo</b><small>Por 30 días no le pide código aquí. No lo marque en un equipo prestado.</small></span></label>
         <button class="boton">Entrar</button>
         <button type="button" class="enlace" data-ir="fEntrar">Volver</button>
       </form>
 
       <form id="fPedir" hidden>
-        <h1>Crear su contraseña</h1>
+        <h1>Crear o cambiar su contraseña</h1>
         <p class="gris">Primero comprobamos que es usted: le mandamos un código a su correo.</p>
         <label for="correo2">Correo</label>
         <input id="correo2" type="email" autocomplete="username" required>
@@ -64,9 +64,9 @@
         <p class="gris">Solo usted la sabe. Use 12 caracteres o más; una frase corta funciona muy bien.</p>
         <input id="usuario" name="username" type="email" autocomplete="username" class="fuera" tabindex="-1" aria-hidden="true">
         <label for="codigo2">Código que le llegó</label>
-        <input id="codigo2" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+        <input id="codigo2" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
         <label for="nueva">Contraseña nueva</label>
-        <div class="conojo"><input id="nueva" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button type="button" data-ver="nueva">Mostrar</button></div>
+        <div class="conojo"><input id="nueva" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button type="button" data-ver="nueva" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button></div>
         <div class="fuerza"><i id="barra"></i></div>
         <p class="chico gris" id="consejo">Faltan 12 caracteres.</p>
         <label for="otra">Repítala</label>
@@ -77,7 +77,7 @@
       </form>
 
       <p id="aviso" class="aviso" role="alert"></p>
-      <p class="seguro">🔒 Conexión cifrada · contraseña y código al correo</p>
+      <p class="seguro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Conexión cifrada · contraseña y código al correo</p>
     </div>
   </section>
 </main>
@@ -95,6 +95,6 @@
   <main id="tablero"></main>
 </div>
 <div id="globo" class="globo" hidden></div>
-<script src="tablero.js"></script>
+<script src="tablero.js?v=3"></script>
 </body>
 </html>

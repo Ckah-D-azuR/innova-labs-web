@@ -1,4 +1,6 @@
 (function () {
+  // No se deja meter dentro de otra página.
+  if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) {} return; }
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var API = LOCAL ? 'http://localhost:8895' : 'https://innova-labs-dueno.innovazone-cr.workers.dev';
   var $ = function (id) { return document.getElementById(id); };
@@ -190,7 +192,7 @@
     if (!l.length) return vacio('productos', 'Nada con esa búsqueda', 'Pruebe con otro nombre o toque «Todos».');
     return l.map(function (x) {
       var tono = x.vivo >= 8 ? 'bien' : x.vivo >= 5 ? 'ojo' : 'mal';
-      return '<details data-p="' + x.id + '"' + (abiertos[x.id] ? ' open' : '') + '><summary><span class="punto puntaje ' + tono + '">' + num(x.vivo, 1) + '</span><span class="texto"><b>' + esc(x.nombre) + '</b><small>' + plural(x.activos, 'tienda', 'tiendas') + ' · ' + usd(x.costo30_usd) + ' de IA</small></span>' + sello(x) + '<span class="flecha">›</span></summary><div class="detalle">' +
+      return '<details data-p="' + esc(x.id) + '"' + (abiertos[x.id] ? ' open' : '') + '><summary><span class="punto puntaje ' + tono + '">' + num(x.vivo, 1) + '</span><span class="texto"><b>' + esc(x.nombre) + '</b><small>' + plural(x.activos, 'tienda', 'tiendas') + ' · ' + usd(x.costo30_usd) + ' de IA</small></span>' + sello(x) + '<span class="flecha">›</span></summary><div class="detalle">' +
         par('Tiendas activas', num(x.activos)) + par('Uso de tiendas, 30 días', x.uso30 == null ? 'sin datos' : num(x.uso30) + ' ' + esc(x.usoEs)) + (x.casa30 ? par('En su propia web, 30 días', num(x.casa30) + ' ' + esc(x.usoEs)) : '') +
         par('Costo de IA, 30 días', usd(x.costo30_usd)) + par('Cobrado, 30 días', grande(x.cobrado30.total_usd, x.cobrado30.total_crc)) + par('Nota publicada', num(x.vivo, 1) + ' de 10') + (x.borrador != null ? par('Nota sin publicar', num(x.borrador, 1) + ' de 10') : '') +
         '<p class="gris chico">Se calificó: ' + esc(x.mide) + '.</p></div></details>';
@@ -247,9 +249,12 @@
 
   function enviar(ruta, cuerpo) {
     return fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
-      .then(function (r) { return r.json(); }).catch(function () { return { error: 'No hay conexión. Intente de nuevo.' }; });
+      .then(function (r) { return r.json().catch(function () { return { error: 'El servidor falló. Intente de nuevo en un momento.' }; }); }, function () { return { error: 'No hay conexión. Intente de nuevo.' }; });
   }
-  function avisar(t, info) { var a = $('aviso'); a.textContent = t || ''; a.className = 'aviso' + (info ? ' info' : ''); }
+  function avisar(t, info) {
+    var a = $('aviso'); a.textContent = t || ''; a.className = 'aviso' + (info ? ' info' : '');
+    [].forEach.call(document.querySelectorAll('#entrada input'), function (i) { if (t && !info && !i.closest('form').hidden && i.type !== 'checkbox') { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'aviso'); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); } });
+  }
   var PASOS = ['fEntrar', 'fCodigo', 'fPedir', 'fNueva'];
   function ir(id) {
     PASOS.forEach(function (p) { $(p).hidden = p !== id; });
@@ -293,13 +298,13 @@
     var correo = $('correo2').value;
     return enviar('/api/clave/pedir', { correo: correo }).then(function (r) {
       if (r.error) { avisar(r.error); return; }
-      limpiar(); $('usuario').value = correo; ir('fNueva'); avisar('Si es el correo del dueño, el código llega en un momento.', true); enLocal(r, 'codigo2');
+      limpiar(); reto = r.reto || ''; $('usuario').value = correo; ir('fNueva'); avisar('Si es el correo del dueño, el código llega en un momento.', true); enLocal(r, 'codigo2');
     });
   });
   paso('fNueva', function () {
     if ($('nueva').value !== $('otra').value) { avisar('Las dos contraseñas no son iguales.'); return null; }
     var dura = $('recordar2').checked;
-    return enviar('/api/clave/nueva', { codigo: $('codigo2').value, clave: $('nueva').value, recordar: dura }).then(function (r) {
+    return enviar('/api/clave/nueva', { reto: reto, codigo: $('codigo2').value, clave: $('nueva').value, recordar: dura }).then(function (r) {
       if (!r.sesion) { avisar(r.error || 'No se pudo guardar.'); return; }
       $('correo').value = $('usuario').value; adentro(r, dura);
     });
@@ -310,13 +315,15 @@
     $('consejo').textContent = n >= 16 ? 'Muy buena longitud.' : n >= 12 ? 'Sirve. Más larga es mejor.' : 'Faltan ' + (12 - n) + ' caracteres.';
   }
   $('nueva').addEventListener('input', medir);
+  // El código se puede pegar con espacios o guiones.
+  ['codigo', 'codigo2'].forEach(function (i) { $(i).addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 8); }); });
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-ir],[data-ver],[data-salir]');
     if (!t) return;
     if (t.hasAttribute('data-salir')) return cerrar(true);
     if (t.hasAttribute('data-ir')) { var a = t.getAttribute('data-ir'); if (a === 'fPedir' && !$('correo2').value) $('correo2').value = $('correo').value; limpiar(); return ir(a); }
     var c = $(t.getAttribute('data-ver')), ver = c.type === 'password';
-    c.type = ver ? 'text' : 'password'; t.textContent = ver ? 'Ocultar' : 'Mostrar';
+    c.type = ver ? 'text' : 'password'; t.textContent = ver ? 'Ocultar' : 'Mostrar'; t.setAttribute('aria-pressed', ver);
     if (c.id === 'nueva') $('otra').type = c.type;
   });
   function cerrar(todo) {
