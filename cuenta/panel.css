@@ -152,3 +152,6 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
 
 .pestanas{align-self:flex-start;position:sticky;top:62px;z-index:4;background:var(--soft);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 @media(min-width:900px){.pestanas{top:70px}}
+
+.grafico .antes{fill:none;stroke:#8e8e96;stroke-width:1.5;stroke-dasharray:4 4;opacity:.75;pointer-events:none}
+input[type=date]{color-scheme:dark}

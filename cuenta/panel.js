@@ -81,7 +81,7 @@
     return Uint8Array.from(s, (c) => c.charCodeAt(0) & 255);
   }
   function reciboPdf(r, d) {
-    const num = 'IL-' + r.id.replace(/^inv_/, '').slice(-10).replace(/_/g, '-').toUpperCase();
+    const num = r.numero || 'Sin número todavía';
     const pagado = r.estado === 'pagado';
     return pdf([
       { x: 'Innova Labs', n: 1, t: 22, alto: 22 }, { x: 'InnovaZone S.R.L., cédula jurídica 3-102-942590', gris: 1, t: 10, alto: 15 }, { x: 'labs.innovazone.shop', gris: 1, t: 10, alto: 30 },
@@ -98,12 +98,12 @@
 
   // ================= GRÁFICO =================
   // Una sola serie por vez, un eje, barras desde cero, globo al pasar o enfocar, y la tabla a un toque.
-  function grafico(caja, dias, valores, formato, titulo) {
+  function grafico(caja, dias, valores, formato, titulo, antes = []) {
     const ancho = Math.max(280, caja.clientWidth || 600), alto = ancho < 520 ? 200 : 250;
     const izq = 54, abajo = 22, arriba = 8;
-    const maximo = Math.max(...valores, 0);
+    const maximo = Math.max(...valores, ...antes, 0);
     const paso = (() => { if (!maximo) return 1; const b = Math.pow(10, Math.floor(Math.log10(maximo / 3))); return [1, 2, 5, 10].map((k) => k * b).find((p) => p * 3 >= maximo) || 10 * b; })();
-    const entero = valores.every(Number.isInteger);
+    const entero = [...valores, ...antes].every(Number.isInteger);
     const p = entero ? Math.max(1, Math.round(paso)) : paso;
     const tope = p * 3;
     const w = (ancho - izq) / dias.length, bw = Math.max(1.5, Math.min(34, w - 2));
@@ -117,10 +117,12 @@
       const barra = v > 0 ? `<path class="barra-d" d="M${x} ${Y(0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>` : '';
       s += `<g tabindex="0" data-i="${i}" aria-label="${esc(diaCorto(dias[i]))}: ${esc(formato(v))}">${barra}<rect class="zona" x="${izq + w * i}" y="${arriba}" width="${w}" height="${alto - arriba - abajo}"/></g>`;
     });
+    // El período anterior va como una línea tenue, día contra día.
+    if (antes.some((v) => v > 0)) s += `<polyline class="antes" points="${dias.map((_, i) => antes[i] === undefined ? '' : `${izq + w * i + w / 2},${Y(antes[i])}`).filter(Boolean).join(' ')}"/>`;
     caja.innerHTML = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="${esc(titulo)} por día">${s}</svg>`;
     const globo = document.createElement('div'); globo.className = 'globo'; globo.hidden = true; caja.appendChild(globo);
     caja.querySelectorAll('g[data-i]').forEach((g) => {
-      const ver = () => { const i = +g.dataset.i; globo.innerHTML = `<b>${esc(formato(valores[i]))}</b>${esc(diaCorto(dias[i]))}`; globo.hidden = false;
+      const ver = () => { const i = +g.dataset.i; globo.innerHTML = `<b>${esc(formato(valores[i]))}</b>${esc(diaCorto(dias[i]))}${antes[i] === undefined ? '' : `<br>antes: ${esc(formato(antes[i]))}`}`; globo.hidden = false;
         const cx = izq + w * i + w / 2; const k = caja.clientWidth / ancho; globo.style.left = Math.min(Math.max(cx * k, 56), caja.clientWidth - 56) + 'px'; globo.style.top = Math.max(Y(valores[i]) * k - 8, 44) + 'px'; };
       const quitar = () => { globo.hidden = true; };
       g.addEventListener('pointerenter', ver); g.addEventListener('focus', ver); g.addEventListener('click', ver);
@@ -144,7 +146,7 @@
   async function inicio() {
     const periodo = leer('labs_periodo') || '30d';
     pintar(esqueleto());
-    const d = await api('panel?p=' + periodo);
+    const d = await api('panel?p=' + (periodo.startsWith('rango:') ? `rango&desde=${periodo.split(':')[1]}&hasta=${periodo.split(':')[2]}` : periodo));
     if (!sigue('inicio')) return;
     const yo = C.yo(), m = d.moneda;
     let metrica = leer('labs_metrica') || (d.closer ? 'monto' : 'cobrado');
@@ -173,7 +175,8 @@
     }
     pintar(`${prueba(yo.modo !== 'live')}
       <div class="titulo"><div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted">${esc(d.periodo.etiqueta)}, comparado con el período anterior.</p></div>
-        <div class="segmento" role="group" aria-label="Período">${PERIODOS.map((p) => `<button data-p="${p[0]}" aria-pressed="${p[0] === d.periodo.clave}">${p[1]}</button>`).join('')}</div></div>
+        <div class="segmento" role="group" aria-label="Período">${PERIODOS.map((p) => `<button data-p="${p[0]}" aria-pressed="${p[0] === d.periodo.clave}">${p[1]}</button>`).join('')}<button id="p-rango" aria-pressed="${d.periodo.clave === 'rango'}">Fechas</button></div></div>
+      <form class="tarjeta" id="f-rango" hidden><div class="formulario dos-col"><label class="c">Desde<input type="date" id="r-desde" value="${d.periodo.dias[0]}" max="${d.periodo.dias.at(-1)}"></label><label class="c">Hasta<input type="date" id="r-hasta" value="${d.periodo.dias.at(-1)}"></label></div><p class="fino">Hasta 180 días.</p><p class="error" id="e-rango" role="alert"></p><button class="btn chico" type="submit" style="align-self:flex-start">Ver</button></form>
       ${alertas(d.alertas)}
       ${falta ? `<section class="tarjeta"><div class="fila"><h2>Deje su cuenta lista</h2><span class="chip">${pasos.length - falta} de ${pasos.length}</span></div><div class="pasos-i">${pasos.map((p) => `<a href="${p[2]}" class="${p[1] ? 'hecho' : ''}"><span class="check" aria-hidden="true">${p[1] ? '✓' : ''}</span><span>${esc(p[0])}</span></a>`).join('')}</div></section>` : ''}
       <div class="metricas" role="group" aria-label="Elija qué graficar">${METRICAS.map(([k, n, dinero]) => `<button class="metrica" data-m="${k}" aria-pressed="${k === metrica}"><span>${n}</span><b>${dinero ? esc(corta(d.kpis[k].valor, m)) : miles(d.kpis[k].valor)}</b>${delta(d.kpis[k])}</button>`).join('')}</div>
@@ -198,15 +201,17 @@
     const dibujar = () => {
       const x = METRICAS.find((y) => y[0] === metrica);
       const f = (v, eje) => x[2] ? (eje ? corta(v, m) : plata(v, m)) : miles(v);
-      $('g-t').textContent = x[1]; $('g-nota').textContent = x[3];
-      grafico($('g'), d.periodo.dias, d.series[metrica], f, x[1]);
+      $('g-t').textContent = x[1]; $('g-nota').textContent = x[3] + ' La línea tenue es el período anterior.';
+      grafico($('g'), d.periodo.dias, d.series[metrica], f, x[1], d.series_antes?.[metrica] || []);
       $('g-t2').innerHTML = d.periodo.dias.map((dia, i) => `<div class="renglon"><span>${esc(diaCorto(dia))}</span><span class="monto">${esc(f(d.series[metrica][i]))}</span></div>`).reverse().join('');
     };
     dibujar();
+    $('p-rango').onclick = () => { $('f-rango').hidden = !$('f-rango').hidden; };
+    $('f-rango').onsubmit = (e) => { e.preventDefault(); const a = $('r-desde').value, b = $('r-hasta').value; if (!a || !b || a > b) { $('e-rango').textContent = 'Revise las fechas.'; return; } poner('labs_periodo', `rango:${a}:${b}`); inicio().catch((x) => toast(x.message)); };
     C.vista.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { poner('labs_periodo', b.dataset.p); inicio().catch((e) => toast(e.message)); });
     C.vista.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { metrica = b.dataset.m; poner('labs_metrica', metrica); C.vista.querySelectorAll('[data-m]').forEach((o) => o.setAttribute('aria-pressed', o === b)); dibujar(); });
     $('g-tabla').onclick = () => { const t = $('g-t2'); t.hidden = !t.hidden; $('g').hidden = !t.hidden; $('g-tabla').textContent = t.hidden ? 'Ver tabla' : 'Ver gráfico'; };
-    $('g-csv').onclick = () => descargar(`innova-labs-${d.periodo.clave}.csv`, csv([['Día', ...METRICAS.map((x) => x[1] + (x[2] ? ' ' + m : ''))], ...d.periodo.dias.map((dia, i) => [dia, ...METRICAS.map((x) => d.series[x[0]][i])])]), 'text/csv;charset=utf-8');
+    $('g-csv').onclick = () => descargar(`innova-labs-${d.periodo.clave}.csv`, csv([['Día', ...METRICAS.map((x) => x[1] + (x[2] ? ' ' + m : '')), 'Día anterior', ...METRICAS.map((x) => x[1] + ' antes')], ...d.periodo.dias.map((dia, i) => [dia, ...METRICAS.map((x) => d.series[x[0]][i]), d.periodo.dias_antes?.[i] || '', ...METRICAS.map((x) => d.series_antes?.[x[0]]?.[i] ?? '')])]), 'text/csv;charset=utf-8');
     let t; window.onresize = () => { clearTimeout(t); t = setTimeout(() => { if (sigue('inicio') && $('g') && !$('g').hidden) dibujar(); }, 150); };
   }
 
@@ -462,18 +467,18 @@
     const TIPOS = [['', 'Todos'], ['suscripcion', 'Suscripción'], ['saldo', 'Saldo'], ['chats', 'Chats'], ['creditos', 'Créditos'], ['supply', 'Supply']];
     const bajar = (r) => descargar(`recibo-innova-labs-${String(r.fecha).slice(0, 10)}.pdf`, reciboPdf(r, d), 'application/pdf');
     pintar(`${prueba(d.modo_prueba)}
-      <div class="titulo"><div><h1>Recibos</h1><p class="muted">Cada cobro, con su recibo en PDF.</p></div></div>
+      <div class="titulo"><div><h1>Recibos</h1><p class="muted">Cada cobro, numerado y con su PDF. El de cada recarga también le llega al correo.</p></div></div>
       <section class="tarjeta"><div class="fila"><div><h3>Factura electrónica</h3><p class="fino">${d.datos_fiscales ? 'Sus datos fiscales ya están guardados.' : 'Deje sus datos fiscales listos desde ahora.'}</p></div><div class="fila" style="gap:8px"><span class="chip">Muy pronto</span><a class="btn sec chico" href="#ajustes/fiscal">${d.datos_fiscales ? 'Ver datos' : 'Completar datos'}</a></div></div></section>
       ${d.incompleto ? '<p class="aviso-prueba">ONVO no contestó por todos sus cargos: puede faltar algún recibo. Recargue en un momento.</p>' : ''}
       <section class="tarjeta"><div class="fila"><div class="segmento" role="group" aria-label="Tipo">${TIPOS.map((t, i) => `<button data-t="${t[0]}" aria-pressed="${!i}">${t[1]}</button>`).join('')}</div>${d.recibos.length ? '<button class="btn sec chico" id="rc-csv">CSV</button>' : ''}</div><div id="rc"></div></section>`);
     const lista = (t) => {
       const l = d.recibos.filter((r) => !t || r.tipo === t);
-      $('rc').innerHTML = l.length ? l.map((r) => `<div class="renglon"><div class="txt"><b>${esc(r.concepto)}</b><span>${esc(fecha(r.fecha))}${r.estado === 'pendiente' ? ' · pendiente' : ''}</span></div><span class="monto">${esc(plata(r.monto, r.moneda))}</span><button class="btn sec chico" data-r="${esc(r.id)}" aria-label="Descargar PDF de ${esc(r.concepto)}">PDF</button></div>`).join('') : '<p class="muted">Todavía no hay cobros de este tipo.</p>';
+      $('rc').innerHTML = l.length ? l.map((r) => `<div class="renglon"><div class="txt"><b>${esc(r.concepto)}</b><span>${r.numero ? esc(r.numero) + ' · ' : ''}${esc(fecha(r.fecha))}${r.estado === 'pendiente' ? ' · pendiente' : ''}</span></div><span class="monto">${esc(plata(r.monto, r.moneda))}</span><button class="btn sec chico" data-r="${esc(r.id)}" aria-label="Descargar PDF de ${esc(r.concepto)}">PDF</button></div>`).join('') : '<p class="muted">Todavía no hay cobros de este tipo.</p>';
       $('rc').querySelectorAll('[data-r]').forEach((b) => b.onclick = () => bajar(d.recibos.find((r) => r.id === b.dataset.r)));
     };
     lista('');
     C.vista.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { C.vista.querySelectorAll('[data-t]').forEach((o) => o.setAttribute('aria-pressed', o === b)); lista(b.dataset.t); });
-    if ($('rc-csv')) $('rc-csv').onclick = () => descargar('recibos-innova-labs.csv', csv([['Fecha', 'Concepto', 'Monto', 'Moneda', 'Estado'], ...d.recibos.map((r) => [r.fecha, r.concepto, r.monto, r.moneda, r.estado])]), 'text/csv;charset=utf-8');
+    if ($('rc-csv')) $('rc-csv').onclick = () => descargar('recibos-innova-labs.csv', csv([['Número', 'Fecha', 'Concepto', 'Monto', 'Moneda', 'Estado'], ...d.recibos.map((r) => [r.numero || '', r.fecha, r.concepto, r.monto, r.moneda, r.estado])]), 'text/csv;charset=utf-8');
     const pedido = id && d.recibos.find((r) => r.id === id);
     if (pedido) { history.replaceState(null, '', location.pathname + location.search + '#facturas'); bajar(pedido); }
   }
@@ -487,10 +492,12 @@
     const usa = d.conexiones.filter((c) => c.usa), resto = d.conexiones.filter((c) => !c.usa);
     const tarjeta = (c) => `<article class="producto" data-con="${c.clave}"><div class="fila"><h3>${esc(c.nombre)}</h3><span class="chip ${CON[c.estado][0]}">${CON[c.estado][1]}</span></div>
       <p class="fino">${esc(c.para)}</p><p class="muted" style="overflow-wrap:anywhere">${esc(c.detalle)}</p>${c.ultimo ? `<p class="fino">Última vez: ${esc(fecha(c.ultimo, { hour: 'numeric', minute: '2-digit' }))}</p>` : ''}
-      <div class="botones">${c.enlace && c.boton ? `<a class="btn ${c.estado === 'error' || (c.usa && c.estado === 'sin_conectar') ? '' : 'sec'} chico" href="${esc(c.enlace)}">${esc(c.boton)}</a>` : ''}</div></article>`;
+      ${c.desde_cuando ? `<p class="error">Caída desde el ${esc(fecha(c.desde_cuando, { hour: 'numeric', minute: '2-digit' }))}.</p>` : ''}
+      <div class="botones">${c.enlace && c.boton ? `<a class="btn ${c.estado === 'error' || (c.usa && c.estado === 'sin_conectar') ? '' : 'sec'} chico" href="${esc(c.enlace)}">${esc(c.boton)}</a>` : ''}${c.probar && esDueno() ? `<button class="btn sec chico" data-probar="${c.clave}">Probar ahora</button>` : ''}</div></article>`;
     pintar(`<div class="titulo"><div><h1>Conexiones</h1><p class="muted">Lo que une Innova Labs con su tienda. Si algo se cae, sale en rojo y le avisamos.</p></div></div>
       ${usa.length ? `<h2>Las que usa</h2><div class="productos">${usa.map(tarjeta).join('')}</div>` : vacio('Todavía no usa ninguna', 'Active un producto y aquí ve lo que hay que conectar.', '<a class="btn" href="#productos">Ver productos</a>')}
       <h2>Otras</h2><div class="productos">${resto.map(tarjeta).join('')}</div>`);
+    C.vista.querySelectorAll('[data-probar]').forEach((b) => b.onclick = () => correr(b, null, async () => { const r = await api('conexiones/probar', { body: { clave: b.dataset.probar } }); await conexiones(); toast(r.mensaje); }));
   }
 
   // ================= AJUSTES =================
