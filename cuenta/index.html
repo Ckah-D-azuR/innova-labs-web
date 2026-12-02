@@ -723,6 +723,8 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
         <p class="error" id="e-conc" role="alert"></p>
       </section>
 
+      ${(d.aparte || []).filter((x) => x.pronto && x.tiene && (x.clave === 'board' || x.clave === 'dispatch')).map((x) => `<section class="tarjeta" role="status"><p><b>⏳ ${x.nombre} todavía está en preparación.</b></p><p class="muted">No se le va a cobrar: antes del primer cobro cancelamos su prueba y le avisamos por correo.</p></section>`).join('')}
+
       ${(d.aparte || []).some((x) => x.clave !== 'concierge') ? `<section class="tarjeta">
         <h2>Para controlar su tienda</h2>
         <p class="muted">Se conectan a su Shopify o WooCommerce. Cada uno se paga aparte y trae 14 días gratis.</p>
