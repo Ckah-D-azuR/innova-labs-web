@@ -37,6 +37,7 @@ button{font:inherit}
 /* ---------- entrar ---------- */
 #entrar{max-width:440px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 16px 40px;display:flex;flex-direction:column;gap:22px}
 #entrar .tarjeta{gap:16px}
+.lm~#entrar>.logo,header.lm~* #entrar>.logo{display:none}
 /* ---------- marco ---------- */
 .marco{display:flex;min-height:100vh}
 .lado{display:none}
@@ -143,6 +144,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
 </style>
 </head>
 <body>
+<script src="/menu.js"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-inicio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></symbol>
   <symbol id="i-chats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
@@ -157,18 +159,17 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
 <section id="entrar" hidden>
   <a class="logo" href="/" aria-label="Innova Labs"><svg height="34" width="140" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
   <div>
-    <h1 id="t-entrar">Entrar a su cuenta de Closer</h1>
-    <p class="muted" style="margin-top:6px">Sin contraseña: le mandamos un código.</p>
+    <h1 id="t-entrar">Cree su cuenta gratis</h1>
+    <p class="muted" style="margin-top:6px" id="t-sub">Sin tarjeta y sin contraseña. Después activa Closer, Concierge o el producto que quiera.</p>
   </div>
   <form class="tarjeta" id="f-nueva" novalidate hidden>
-    <h2>Crear su cuenta gratis</h2>
-    <p class="fino">Sin tarjeta. Después elige qué activar: Closer Gratis con 50 chats al mes, Concierge o una función suelta.</p>
+    <p class="fino">✅ Closer Gratis con 50 chats al mes, sin tarjeta.<br>📦 Concierge, cobros, contenido y control se activan desde aquí cuando quiera.</p>
     <label class="c">Nombre de la tienda<input id="n-nombre" autocomplete="organization" required></label>
     <label class="c">Correo<input id="n-correo" type="email" autocomplete="email" inputmode="email" required placeholder="tienda@correo.com"></label>
     <label class="c">WhatsApp de la tienda, si quiere<input id="n-wa" inputmode="tel" autocomplete="tel" placeholder="8888 8888"></label>
     <p class="error" id="e-nueva" role="alert"></p>
     <button class="btn ancho" type="submit">Crear cuenta y mandarme el código</button>
-    <button class="btn sec ancho" type="button" id="ya-tengo">Ya tengo cuenta</button>
+    <button class="btn sec ancho" type="button" id="ya-tengo">Ya tengo cuenta, entrar</button>
   </form>
   <form class="tarjeta" id="f-destino" novalidate>
     <label class="c">Correo o WhatsApp de la tienda<input name="destino" id="destino" autocomplete="email" inputmode="email" required placeholder="tienda@correo.com o 8888 8888"></label>
@@ -279,7 +280,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
   let destinoActual = '';
   function mostrarEntrar() {
     $('app').hidden = true; $('entrar').hidden = false;
-    if (location.hash === '#nueva') verNueva(true);
+    verNueva(!(location.hash === '#entrar' || (location.hash !== '#nueva' && leer('labs_ya_entro') === '1')));
     api('canales').then((c) => {
       $('canales-txt').textContent = c.whatsapp && c.correo ? 'El código le llega por correo o por WhatsApp, según lo que escriba.'
         : c.correo ? 'Por ahora el código le llega por correo.' : 'Por ahora el código le llega por WhatsApp.';
@@ -302,7 +303,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
     try {
       const r = await api('entrar', { body: { destino: destinoActual, codigo: $('codigo').value } });
-      sesion = r.sesion; guardar('closer_sesion', sesion);
+      sesion = r.sesion; guardar('closer_sesion', sesion); guardar('labs_ya_entro', '1');
       // Vuelve a donde venía (Estudio y sus productos mandan ?volver=/cuenta/estudio/?p=…). Solo rutas de /cuenta/.
       const volver = new URLSearchParams(location.search).get('volver');
       if (volver && /^\/cuenta\/[\w\/?=&.:%-]*$/.test(volver)) { location.href = volver; return; }
@@ -310,7 +311,9 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     } catch (err) { $('e-codigo').textContent = err.message; }
     b.disabled = false;
   });
-  const verNueva = (si) => { $('t-entrar').textContent = si ? 'Su cuenta de Innova Labs' : 'Entrar a su cuenta de Closer'; $('f-nueva').hidden = !si; $('f-destino').hidden = si; $('f-codigo').hidden = true; $('pie-entrar').hidden = si; (si ? $('n-nombre') : $('destino')).focus(); };
+  // Kevin 2-dic: «no veo dónde registrarme». Crear cuenta va primero; quien ya entró antes en este aparato ve «Entrar».
+  const verNueva = (si) => { $('t-entrar').textContent = si ? 'Cree su cuenta gratis' : 'Entrar a su cuenta de Innova Labs';
+    $('t-sub').textContent = si ? 'Sin tarjeta y sin contraseña. Después activa Closer, Concierge o el producto que quiera.' : 'Sin contraseña: le mandamos un código.'; $('f-nueva').hidden = !si; $('f-destino').hidden = si; $('f-codigo').hidden = true; $('pie-entrar').hidden = si; (si ? $('n-nombre') : $('destino')).focus(); };
   $('ir-nueva').onclick = (e) => { e.preventDefault(); verNueva(true); };
   $('ya-tengo').onclick = () => verNueva(false);
   $('f-nueva').addEventListener('submit', async (e) => {
@@ -346,7 +349,7 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
     $('lado-tienda').textContent = `${yo.nombre} · ${etiquetaPlan()}`;
     ir();
   }
-  window.addEventListener('hashchange', () => { if (yo) ir(); });
+  window.addEventListener('hashchange', () => { if (yo) ir(); else if (location.hash === '#nueva' || location.hash === '#entrar') verNueva(location.hash === '#nueva'); });
 
   // Cobros (1-dic): Conciliador, Paylink, Doorstep y Bridge viven en cobros.js. #shopify/ok y #shopify/error vuelven del OAuth de Shopify.
   const ctxCobros = () => ({ vista, esc, confirmar, sesion: () => sesion, yo: () => yo });

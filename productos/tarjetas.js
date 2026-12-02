@@ -1,0 +1,35 @@
+/* Innova Labs · pinta las tarjetas de producto desde /productos/datos.js. Lo usan /productos/ y la portada.
+   <div data-lp-grupo="cobrar"></div> → todas las del grupo. <div data-lp-ids="closer,concierge"></div> → esas, en ese orden. */
+(function () {
+  'use strict';
+  var P = window.LABS_PRODUCTOS || [];
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function waUrl(t) { return window.LabsWA && window.LabsWA.url ? window.LabsWA.url(t) : 'https://wa.me/50662578178?text=' + encodeURIComponent(t); }
+  function tarjeta(p) {
+    var precio = p.desdeUsd
+      ? '<b>Desde ' + esc(p.usd) + '</b><span class="per">' + esc(p.per) + '</span>'
+      : '<b>' + esc(p.crc) + '</b><span class="u">' + esc(p.usd) + '</span><span class="per">' + esc(p.per) + (p.desde ? ' · ' + esc(p.desde) : '') + '</span>';
+    var bts = [];
+    if (p.pronto) bts.push('<a class="w" href="' + waUrl(p.wa) + '" data-wa="' + esc(p.wa) + '" target="_blank" rel="noopener">Avisarme por WhatsApp</a>');
+    else if (p.wa) bts.push('<a class="w" href="' + waUrl(p.wa) + '" data-wa="' + esc(p.wa) + '" target="_blank" rel="noopener">' + esc(p.activarTxt || 'Escribirnos') + '</a>');
+    else bts.push('<a class="a" href="' + esc(p.activar) + '">' + esc(p.activarTxt || 'Activar') + '</a>');
+    if (p.ver && p.ver !== p.activar) bts.push('<a class="v" href="' + esc(p.ver) + '">Cómo funciona</a>');
+    var planes = p.planes ? '<div class="lp-planes">' + p.planes.map(function (x) { return '<div class="lp-plan"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span><small>' + esc(x[2]) + '</small></div>'; }).join('') + '</div>' : '';
+    var tag = p.estrella ? '<span class="lp-tag s">⭐ El más pedido</span>' : p.pronto ? '<span class="lp-tag">Muy pronto</span>' : '';
+    return '<article class="lp-card' + (p.estrella ? ' estrella' : '') + '" id="p-' + esc(p.id) + '">' + tag +
+      '<div class="lp-top"><div class="lp-ico" aria-hidden="true">' + p.ico + '</div><div class="lp-n">' + esc(p.nombre) + '<small>' + esc(p.marca || 'by Innova Labs') + '</small></div></div>' +
+      '<p class="lp-que">' + esc(p.que) + '</p>' + planes +
+      '<div class="lp-precio">' + precio + '</div><div class="lp-bt">' + bts.join('') + '</div></article>';
+  }
+  function pintar(raiz) {
+    (raiz || document).querySelectorAll('[data-lp-grupo],[data-lp-ids]').forEach(function (el) {
+      var lista = el.hasAttribute('data-lp-ids')
+        ? el.getAttribute('data-lp-ids').split(',').map(function (id) { return P.filter(function (p) { return p.id === id.trim(); })[0]; }).filter(Boolean)
+        : P.filter(function (p) { return p.g === el.getAttribute('data-lp-grupo'); });
+      el.classList.add('lp-grid');
+      el.innerHTML = lista.map(tarjeta).join('');
+    });
+  }
+  window.LabsTarjetas = { pintar: pintar, tarjeta: tarjeta };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { pintar(); }); else pintar();
+})();

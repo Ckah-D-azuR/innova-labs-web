@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Productos · Innova Labs</title>
+<meta name="description" content="Todos los productos de Innova Labs: Closer, Concierge, Conciliador, Paylink, Doorstep, Bridge, Studio, Launcher, Showcase, Retouch, Margin, Board, Dispatch, Supply, Sync y Kommo. Precios en colones y dólares.">
+<meta property="og:title" content="Productos · Innova Labs">
+<meta property="og:description" content="Los mismos sistemas con los que vende InnovaZone, listos para su tienda. Desde ₡500.">
+<meta name="theme-color" content="#061019">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/productos/productos.css">
+<style>
+:root{--night:#061019;--night2:#0A1A27;--ink:#E8F1F7;--dim:#8FA6B6;--line:rgba(255,255,255,.08);--navy:#1B4F72;--blue:#2196D0;--sky:#0EA5E9;
+  --display:"Space Grotesk","Avenir Next",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:128px}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.04;margin:0}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--display);font-weight:700;font-size:1rem;text-decoration:none;border-radius:999px;padding:.95em 1.6em;transition:transform .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-sky{background:var(--sky);color:#fff;box-shadow:0 10px 40px -10px rgba(14,165,233,.8)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink)}.btn-ghost:hover{border-color:var(--sky)}
+
+/* héroe */
+.hero{position:relative;padding:clamp(48px,9vw,110px) 0 clamp(28px,5vw,48px);overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-40% -10% auto auto;width:70vw;height:70vw;max-width:900px;max-height:900px;background:radial-gradient(circle,rgba(14,165,233,.22),transparent 62%);pointer-events:none}
+.hero:after{content:"";position:absolute;inset:auto auto -50% -20%;width:60vw;height:60vw;background:radial-gradient(circle,rgba(27,79,114,.35),transparent 65%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.3rem,7vw,4.6rem);max-width:15ch;margin-top:14px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#0EA5E9,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(1.05rem,2.2vw,1.25rem);color:#B9CBD7;max-width:56ch;margin:18px 0 0}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.hero .sello{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px;font-size:.88rem;color:var(--dim)}
+.hero .sello span:before{content:"✓";color:var(--sky);font-weight:700;margin-right:6px}
+
+/* chips de grupos */
+.chips{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:40;background:rgba(6,16,25,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.chips .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
+.chips .wrap::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:#B9CBD7;text-decoration:none;font-size:.9rem;font-weight:500;transition:.15s}
+.chips a:hover,.chips a.on{background:rgba(14,165,233,.14);border-color:rgba(14,165,233,.5);color:#fff}
+
+/* grupos */
+.grupo{padding:clamp(40px,7vw,72px) 0 0}
+.grupo-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.grupo-h h2{font-size:clamp(1.7rem,4vw,2.5rem);display:flex;align-items:center;gap:12px}
+.grupo-h h2 span{font-size:.8em}
+.grupo-h p{margin:8px 0 0;color:var(--dim);max-width:60ch}
+
+/* funciones de Closer */
+.funs{margin-top:14px;border-radius:22px;border:1px solid var(--line);background:#0A1A27;padding:clamp(18px,3vw,26px)}
+.funs h3{font-size:1.15rem}.funs>p{color:var(--dim);margin:6px 0 16px;font-size:.93rem}
+.funs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.funs li a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);text-decoration:none;font-size:.93rem;transition:.15s}
+.funs li a:hover{border-color:rgba(14,165,233,.5)}
+.funs li b{color:var(--sky);white-space:nowrap;font-weight:700;font-size:.86rem}
+
+/* todos los precios */
+.precios{padding:clamp(56px,9vw,96px) 0 0}
+.precios h2{font-size:clamp(1.8rem,4.5vw,2.8rem);margin:10px 0 8px}
+.precios .sub{color:var(--dim);margin:0 0 24px;max-width:60ch}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 32px;border-top:1px solid var(--line)}
+.lista a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:15px 2px;border-bottom:1px solid var(--line);text-decoration:none}
+.lista a:hover .n{color:var(--sky)}
+.lista .n{font-weight:600;color:#fff;transition:color .15s}.lista .n small{display:block;color:var(--dim);font-weight:400;font-size:.8rem;margin-top:2px}
+.lista .p{text-align:right;white-space:nowrap;font-family:var(--display);font-weight:700;color:#fff}.lista .p small{display:block;color:var(--sky);font-size:.8rem}
+
+/* prueba de InnovaZone */
+.prueba{margin-top:clamp(56px,9vw,96px);padding:clamp(48px,8vw,80px) 0;background:linear-gradient(180deg,#0A1A27,#061019);border-block:1px solid var(--line)}
+.prueba h2{font-size:clamp(1.8rem,4.5vw,2.8rem);max-width:20ch;margin-top:10px}
+.prueba .sub{color:#B9CBD7;max-width:60ch;margin:14px 0 30px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.stat{padding:22px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.stat .v{font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,5vw,3rem);letter-spacing:-.04em;color:#fff;line-height:1}
+.stat .l{margin-top:8px;color:#B9CBD7;font-size:.93rem}.stat small{display:block;color:var(--dim);font-size:.78rem;margin-top:6px}
+
+/* cierre */
+.final{padding:clamp(64px,10vw,110px) 0;text-align:center}
+.final h2{font-size:clamp(2rem,5.5vw,3.4rem);max-width:18ch;margin:0 auto}
+.final p{color:#B9CBD7;margin:16px auto 28px;max-width:52ch}
+.final .ctas{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:.82rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:520px){.hero .ctas .btn{flex:1}.final .ctas .btn{width:100%}}
+</style>
+</head>
+<body>
+<script src="/menu.js"></script>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Productos de Innova Labs</div>
+    <h1>Todo lo que usa InnovaZone para vender, <em>listo para su tienda.</em></h1>
+    <p class="lead">Elija lo que necesita y actívelo usted mismo desde su cuenta, sin llamadas y sin instalar nada. Paga en colones o en dólares, y cancela cuando quiera.</p>
+    <div class="ctas">
+      <a class="btn btn-sky" href="/cuenta/#nueva">Crear cuenta gratis</a>
+      <a class="btn btn-ghost" href="#precios">Ver todos los precios</a>
+    </div>
+    <div class="sello"><span>Cuenta gratis, sin tarjeta</span><span>Closer gratis hasta 50 chats</span><span>Pago seguro con ONVO</span></div>
+  </div>
+</section>
+
+<nav class="chips" data-lm-queda aria-label="Grupos de productos"><div class="wrap" id="chips"></div></nav>
+
+<main id="grupos"></main>
+
+<section class="precios" id="precios">
+  <div class="wrap">
+    <div class="eyebrow">Precios</div>
+    <h2>Todos los precios, en una sola lista</h2>
+    <p class="sub">En Costa Rica se cobra en colones. Fuera de Costa Rica, en dólares. Los mensuales se cancelan cuando quiera.</p>
+    <div class="lista" id="lista"></div>
+  </div>
+</section>
+
+<section class="prueba">
+  <div class="wrap">
+    <div class="eyebrow">La prueba</div>
+    <h2>No es una idea. Es lo que vende InnovaZone todos los días.</h2>
+    <p class="sub">Cada producto de esta página nació en nuestra propia tienda de tecnología en Costa Rica. Primero lo usamos nosotros; después se lo damos a usted.</p>
+    <div class="stats">
+      <div class="stat"><div class="v">959</div><div class="l">pedidos de InnovaZone en noviembre</div><small>Julio 662 · noviembre 959</small></div>
+      <div class="stat"><div class="v">16 s</div><div class="l">en contestar, la mitad de las veces</div><small>Mediana de 12.842 respuestas, 16 al 30 de noviembre</small></div>
+      <div class="stat"><div class="v">23.704</div><div class="l">respuestas del bot en dos semanas</div><small>Del 16 al 30 de noviembre, de día y de noche</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Empiece hoy, gratis y sin tarjeta.</h2>
+    <p>Cree su cuenta en un minuto. Desde ahí activa Closer o cualquier otro producto cuando lo necesite.</p>
+    <div class="ctas">
+      <a class="btn btn-sky" href="/cuenta/#nueva">Crear cuenta gratis</a>
+      <a class="btn btn-ghost" href="https://wa.me/50662578178" data-wa="Quiero saber qué producto de Innova Labs me sirve">Preguntar por WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Innova Labs, la empresa de software de Innova Group · InnovaZone S.R.L., cédula jurídica 3-102-942590</span>
+    <span>InnovaZone · Silicon Valley y Costa Rica · <a href="/privacidad/">Privacidad</a></span>
+  </div>
+</footer>
+
+<script src="/productos/datos.js"></script>
+<script>
+(function () {
+  var G = window.LABS_GRUPOS, P = window.LABS_PRODUCTOS, F = window.LABS_FUNCIONES;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  document.getElementById('chips').innerHTML = G.map(function (g) { return '<a href="#' + g.id + '">' + g.ico + ' ' + esc(g.titulo) + '</a>'; }).join('') + '<a href="#precios">💰 Precios</a>';
+  document.getElementById('grupos').innerHTML = G.map(function (g) {
+    var extra = g.id === 'vender'
+      ? '<div class="funs"><h3>Funciones de Closer, sueltas</h3><p>Para quien no quiere un plan completo. Los planes Inicio y Crecer ya las traen todas.</p><ul>' +
+        F.map(function (f) { return '<li><a href="/suscribirse/?modulo=' + f[2] + '"><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></a></li>'; }).join('') + '</ul></div>'
+      : '';
+    return '<section class="grupo" id="' + g.id + '"><div class="wrap"><div class="grupo-h"><div><h2><span aria-hidden="true">' + g.ico + '</span>' + esc(g.titulo) + '</h2><p>' + esc(g.sub) + '</p></div></div>' +
+      '<div data-lp-grupo="' + g.id + '"></div>' + extra + '</div></section>';
+  }).join('');
+  document.getElementById('lista').innerHTML = P.map(function (p) {
+    var monto = p.desdeUsd ? 'Desde ' + p.usd : p.crc;
+    var otro = p.desdeUsd ? 'por usuario al mes' : p.usd + ' · ' + p.per.split(' · ')[0];
+    return '<a href="#p-' + p.id + '"><span class="n">' + esc(p.nombre) + (p.pronto ? ' · muy pronto' : '') + '<small>' + esc(p.que.split('. ')[0]) + '</small></span><span class="p">' + esc(monto) + '<small>' + esc(otro) + '</small></span></a>';
+  }).join('');
+  // Chip activo según la sección que se ve.
+  var chips = document.querySelectorAll('.chips a');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        chips.forEach(function (c) {
+          var on = c.getAttribute('href') === '#' + e.target.id;
+          c.classList.toggle('on', on);
+          if (on && c.scrollIntoView && innerWidth < 900) c.parentNode.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' });
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('.grupo,#precios').forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+<script src="/productos/tarjetas.js"></script>
+<script>
+(function () {
+  var s = document.createElement('script');
+  s.src = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799/w.js' : '/concierge/w.js';
+  s.async = true; s.setAttribute('data-tienda', 'innova-labs'); s.setAttribute('data-globo', 'no');
+  document.body.appendChild(s);
+})();
+</script>
+<script src="/wa.js" defer></script>
+</body>
+</html>

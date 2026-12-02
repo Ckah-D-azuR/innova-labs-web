@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Innova Labs · Ventas en piloto automático</title>
-<meta name="description" content="Closer, by Innova Labs: el vendedor con IA que atiende el WhatsApp de InnovaZone día y noche. Contesta en segundos, cotiza con envío y toma el pedido. Desde US$0.">
+<title>Innova Labs · Los sistemas con los que vende InnovaZone</title>
+<meta name="description" content="Innova Labs: los sistemas con los que vende InnovaZone, para su tienda. Closer, el vendedor con IA para WhatsApp, más cobros, contenido, control, mayoreo y CRM. Cuenta gratis, sin tarjeta.">
 <meta property="og:title" content="Innova Labs · Ventas en piloto automático">
 <meta property="og:description" content="El vendedor con IA que ya vende todos los días en el WhatsApp de InnovaZone. Ahora, para su tienda.">
 <meta name="theme-color" content="#061019">
@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/productos/productos.css">
 <style>
 :root{
   --night:#061019; --night2:#0A1A27; --night3:#0F2536; --ink:#E8F1F7; --dim:#8FA6B6; --line:rgba(255,255,255,.09);
@@ -36,6 +37,42 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.02;margi
 .btn-ghost{border:1.5px solid rgba(255,255,255,.22);color:var(--ink)}
 .btn-ghost:hover{border-color:var(--sky)}
 a.btn.btn-wa,.final a.btn.btn-wa{background:#25D366;color:#fff;margin-left:8px;border-color:#25D366}.btn-wa:hover{filter:brightness(1.05)}
+
+
+/* ---------- portada Innova Labs (Kevin 2-dic): qué resolvemos, productos y prueba; Closer sigue de estrella ---------- */
+.labs{position:relative;padding:calc(64px + env(safe-area-inset-top,0px) + clamp(40px,8vw,96px)) 0 clamp(40px,7vw,72px);overflow:hidden;background:radial-gradient(90% 70% at 85% 0%,rgba(14,165,233,.2),transparent 60%),radial-gradient(70% 60% at 0% 100%,rgba(27,79,114,.45),transparent 65%),var(--night)}
+.labs .wrap{position:relative;z-index:1}
+.labs-top{display:grid;grid-template-columns:1fr;gap:40px;align-items:center}
+.labs-vis{display:none}
+@media (min-width:980px){.labs-top{grid-template-columns:1.25fr .75fr}.labs-vis{display:grid;grid-template-columns:1fr 1fr;gap:12px;transform:perspective(1200px) rotateY(-12deg) rotateX(4deg)}}
+.labs-vis div{padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px -24px rgba(0,0,0,.8);animation:flota 6s ease-in-out infinite}
+.labs-vis div:nth-child(2n){animation-delay:-3s;transform:translateY(18px)}
+.labs-vis div.on{border-color:rgba(14,165,233,.6);background:linear-gradient(180deg,rgba(14,165,233,.22),rgba(14,165,233,.05))}
+.labs-vis i{font-style:normal;font-size:24px}.labs-vis b{display:block;font-family:var(--display);color:#fff;margin-top:8px;font-size:1.05rem}.labs-vis small{color:#7DD3FC;font-weight:600}
+@keyframes flota{50%{translate:0 -8px}}
+@media (prefers-reduced-motion:reduce){.labs-vis div{animation:none}}
+.labs h1{font-size:clamp(2.4rem,6.6vw,5rem);max-width:16ch;margin-top:16px}
+.labs h1 em{font-style:normal;background:linear-gradient(90deg,#0EA5E9,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+.labs .lead{font-size:clamp(1.05rem,2vw,1.25rem);color:#B9CBD7;max-width:52ch;margin:20px 0 0}
+.labs .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.labs .sello{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:.88rem;color:var(--dim)}
+.labs .sello span:before{content:"✓";color:var(--sky);font-weight:700;margin-right:6px}
+.resuelve{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:clamp(36px,6vw,56px)}
+.resuelve a{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid var(--line);text-decoration:none;transition:transform .25s,border-color .25s,background .25s}
+.resuelve a:hover{transform:translateY(-3px);border-color:rgba(14,165,233,.5);background:rgba(14,165,233,.07)}
+.resuelve .i{font-size:26px}.resuelve b{font-family:var(--display);font-size:1.12rem;color:#fff;letter-spacing:-.02em}
+.resuelve span{color:#9FB4C3;font-size:.9rem;line-height:1.45}.resuelve small{color:var(--sky);font-weight:600;font-size:.82rem;margin-top:auto;padding-top:6px}
+.prueba-iz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;margin-top:clamp(28px,5vw,44px);border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--line)}
+.prueba-iz div{background:#0A1A27;padding:18px 20px}
+.prueba-iz b{display:block;font-family:var(--display);font-size:clamp(1.7rem,4vw,2.3rem);letter-spacing:-.04em;color:#fff;line-height:1}
+.prueba-iz span{display:block;color:#9FB4C3;font-size:.86rem;margin-top:6px}
+.estrella-bar{background:linear-gradient(90deg,#1B4F72,#0EA5E9);color:#fff;text-align:center;font-family:var(--display);font-weight:700;letter-spacing:.06em;font-size:.9rem;padding:14px 16px}
+.estrella-bar a{color:#fff}
+.mas{padding:clamp(64px,10vw,110px) 0 clamp(24px,4vw,40px)}
+.mas h2{font-size:clamp(2rem,5vw,3.2rem);max-width:18ch;margin-top:12px}
+.mas .sub{color:var(--dim);max-width:58ch;margin:14px 0 28px}
+.mas .todo{display:flex;justify-content:center;margin-top:26px}
+@media (max-width:620px){.labs .ctas .btn{flex:1}.resuelve{grid-template-columns:1fr 1fr;gap:8px}.resuelve a{padding:14px;border-radius:16px;gap:6px}.resuelve span:not(.i){display:none}.resuelve b{font-size:.98rem}.resuelve .i{font-size:22px}}
 
 /* ---------- nav ---------- */
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
@@ -455,6 +492,7 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
 </script>
 </head>
 <body>
+<script src="/menu.js"></script>
 
 <header class="nav" id="nav">
   <div class="wrap">
@@ -470,6 +508,46 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
     </nav>
   </div>
 </header>
+
+<!-- ================= 0 · INNOVA LABS (Kevin 2-dic: la portada es de Innova Labs; Closer sigue de estrella) ================= -->
+<section class="labs" id="innova-labs">
+  <div class="wrap">
+    <div class="labs-top"><div>
+    <div class="eyebrow">Innova Labs · software de InnovaZone</div>
+    <h1>Los sistemas con los que vende InnovaZone, <em>ahora para su tienda.</em></h1>
+    <p class="lead">Contestar cada chat, cobrar sin errores, hacer los anuncios y saber cuánto gana. Lo que nosotros usamos todos los días, listo para activar desde su cuenta, sin llamadas.</p>
+    <div class="ctas">
+      <a class="btn btn-sky" href="/cuenta/#nueva">Crear cuenta gratis</a>
+      <a class="btn btn-ghost" href="/productos/">Ver todos los productos</a>
+    </div>
+    <div class="sello"><span>Sin tarjeta</span><span>Closer gratis hasta 50 chats</span><span>En colones o en dólares</span></div>
+    </div>
+    <div class="labs-vis" aria-hidden="true">
+      <div class="on"><i>🤖</i><b>Closer</b><small>Vende por WhatsApp</small></div>
+      <div><i>⚡</i><b>Concierge</b><small>Vende en su web</small></div>
+      <div><i>🧾</i><b>Conciliador</b><small>Revisa comprobantes</small></div>
+      <div><i>🎨</i><b>Studio</b><small>Hace sus anuncios</small></div>
+      <div><i>📈</i><b>Margin</b><small>Su ganancia real</small></div>
+      <div><i>📦</i><b>Supply</b><small>Productos por mayor</small></div>
+    </div>
+    </div>
+    <div class="resuelve">
+      <a href="/productos/#vender"><span class="i">💬</span><b>Nadie contesta a tiempo</b><span>Closer y Concierge atienden su WhatsApp y su web en segundos, cotizan con envío y toman el pedido.</span><small>Vender por chat →</small></a>
+      <a href="/productos/#cobrar"><span class="i">🧾</span><b>Cobros que no cuadran</b><span>Comprobantes revisados por IA, enlaces de pago con cuotas y pago al recibir.</span><small>Cobrar →</small></a>
+      <a href="/productos/#contenido"><span class="i">🎨</span><b>Anuncios que toman días</b><span>De la foto real del producto al anuncio, la infografía y la ficha en Shopify.</span><small>Contenido →</small></a>
+      <a href="/productos/#control"><span class="i">📊</span><b>No sabe cuánto gana</b><span>Ganancia real por día y por producto, decisiones cada mañana y guías solas.</span><small>Control →</small></a>
+      <a href="/mayoreo/"><span class="i">📦</span><b>No tiene qué vender</b><span>Los productos reales de InnovaZone por mayor o por dropshipping, con su marca.</span><small>Mayoreo →</small></a>
+      <a href="/productos/#kommo"><span class="i">🔗</span><b>Clientes regados</b><span>Kommo al precio oficial, ya conectado con Closer, y sus pedidos en su CRM.</span><small>CRM y Kommo →</small></a>
+    </div>
+    <div class="prueba-iz" aria-label="Lo que hace en InnovaZone">
+      <div><b>959</b><span>pedidos de InnovaZone en noviembre</span></div>
+      <div><b>16 s</b><span>en contestar, mediana de 12.842 respuestas</span></div>
+      <div><b>23.704</b><span>respuestas del bot del 16 al 30 de noviembre</span></div>
+      <div><b>16</b><span>productos listos para activar hoy</span></div>
+    </div>
+  </div>
+</section>
+<div class="estrella-bar">⭐ PRODUCTO ESTRELLA · CLOSER, EL VENDEDOR CON IA PARA WHATSAPP</div>
 
 <!-- ================= 1 · EL DOLOR ================= -->
 <section class="hero" id="top">
@@ -799,6 +877,17 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
       <div class="pack best"><span class="tagb">el mejor precio</span><span class="save" data-usd="ahorra 38 %" data-crc="ahorra 37 %">ahorra 38 %</span><div class="pn">+1.000 chats</div><div class="pp"><span data-usd="US$25" data-crc="₡11.900">US$25</span> <s data-usd="US$40" data-crc="₡19.000">US$40</s></div></div>
     </div>
     <div class="price-foot"><span>Sin permanencia</span><span>Hoy no se cobra nada</span><span>14 días gratis en los planes pagos</span></div>
+  </div>
+</section>
+
+<!-- ================= 8b · MÁS PRODUCTOS (Kevin 2-dic) ================= -->
+<section class="mas" id="productos">
+  <div class="wrap">
+    <div class="eyebrow">Más de Innova Labs</div>
+    <h2>Closer vende. Esto le ayuda con todo lo demás.</h2>
+    <p class="sub">Cobrar, hacer contenido, controlar la ganancia y conseguir productos. Cada uno se activa solo desde su cuenta y se cancela cuando quiera.</p>
+    <div data-lp-ids="concierge,conciliador,paylink,studio,margin,supply"></div>
+    <div class="todo"><a class="btn btn-ghost" href="/productos/">Ver los 16 productos y sus precios →</a></div>
   </div>
 </section>
 
@@ -1179,6 +1268,8 @@ gsap.from('.final .box',{scale:.9,opacity:0,duration:1,ease:'power3.out',scrollT
   document.body.appendChild(s);
 })();
 </script>
+<script src="/productos/datos.js"></script>
+<script src="/productos/tarjetas.js"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>

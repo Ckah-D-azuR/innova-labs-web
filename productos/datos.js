@@ -1,0 +1,54 @@
+/* Innova Labs · catálogo de productos, una sola fuente para /productos/ y la portada (Kevin 2-dic).
+   Precios = innova-labs-cobro src/reglas.ts y las landings de cada uno. Cambiar un precio = cambiarlo en los tres lados.
+   «pronto: true» = todavía sin página ni cobro en vivo: sale con botón a WhatsApp, nunca con «Activar». */
+window.LABS_GRUPOS = [
+  { id: 'vender', ico: '💬', titulo: 'Vender por chat', sub: 'Un vendedor con IA que contesta en segundos, cotiza con envío y toma el pedido, de día y de noche.' },
+  { id: 'cobrar', ico: '💳', titulo: 'Cobrar', sub: 'Comprobantes revisados, enlaces de pago, pago al recibir y órdenes en Shopify.' },
+  { id: 'contenido', ico: '🎨', titulo: 'Contenido', sub: 'Anuncios, fichas y páginas de venta hechas desde sus fotos reales. Pago único.' },
+  { id: 'control', ico: '📊', titulo: 'Control', sub: 'Ganancia real, decisiones cada mañana y envíos que salen solos.' },
+  { id: 'mayoreo', ico: '📦', titulo: 'Mayoreo', sub: 'Los productos reales de InnovaZone, por mayor o por dropshipping.' },
+  { id: 'kommo', ico: '🔗', titulo: 'CRM y Kommo', sub: 'Sus chats y pedidos, solos en su CRM.' },
+];
+
+window.LABS_PRODUCTOS = [
+  { id: 'closer', g: 'vender', estrella: true, ico: '🤖', nombre: 'Closer', que: 'Vendedor con IA para el WhatsApp de su tienda. Contesta en segundos, cotiza con envío, toma el pedido y le da seguimiento a quien no compró.',
+    crc: '₡12.900', usd: 'US$29', per: 'al mes · plan Inicio, 500 chats', desde: 'Gratis hasta 50 chats',
+    planes: [['Gratis', '₡0', '50 chats al mes, sin tarjeta'], ['Inicio', '₡12.900 · US$29', '500 chats al mes'], ['Crecer', '₡44.900 · US$99', '1.000 chats al mes']],
+    ver: '/', activar: '/cuenta/#nueva', activarTxt: 'Probar gratis' },
+  { id: 'concierge', g: 'vender', ico: '⚡', nombre: 'Concierge', que: 'El mismo vendedor con IA, dentro de su página web. Shopify, WooCommerce o web propia, con una sola línea de código.',
+    crc: '₡3.900', usd: 'US$9', per: 'al mes · 1.000 chats', ver: '/concierge/', activar: '/suscribirse/?modulo=concierge' },
+  { id: 'conciliador', g: 'cobrar', ico: '🧾', nombre: 'Conciliador', que: 'La IA lee el comprobante, detecta si es falso o repetido y lo pega al pedido correcto. SINPE Móvil, transferencia, Pix, Yape y Nequi.',
+    crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/conciliador/', activar: '/cuenta/?activar=conciliador#nueva' },
+  { id: 'paylink', g: 'cobrar', ico: '💳', nombre: 'Paylink', que: 'Enlace de pago con tarjeta para mandar por WhatsApp, con cuotas sin recargo cada 7, 15 o 30 días.',
+    crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/paylink/', activar: '/cuenta/?activar=paylink#nueva' },
+  { id: 'doorstep', g: 'cobrar', ico: '🚪', nombre: 'Doorstep', que: 'Botón «Comprar y pagar al recibir» para Shopify. El cliente compra en un solo paso, sin tarjeta.',
+    crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/doorstep/', activar: '/cuenta/?activar=doorstep#nueva' },
+  { id: 'bridge', g: 'cobrar', ico: '🛒', nombre: 'Bridge', que: 'Lo que vende por WhatsApp o en su web queda como orden en su Shopify, con el inventario al día.',
+    crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/bridge/', activar: '/cuenta/?activar=bridge#nueva' },
+  { id: 'studio', g: 'contenido', ico: '🎨', nombre: 'Studio', que: 'Suba la foto real de su producto y reciba un anuncio para Facebook e Instagram y una infografía para WhatsApp.',
+    crc: '₡990', usd: 'US$2', per: 'pago único · 10 imágenes', ver: '/studio/', activar: '/cuenta/estudio/?p=studio' },
+  { id: 'launcher', g: 'contenido', ico: '🚀', nombre: 'Launcher', que: 'Pegue el enlace del proveedor y reciba la ficha en su Shopify, en borrador, con fotos limpias y su anuncio.',
+    crc: '₡990', usd: 'US$2', per: 'pago único · 5 productos', ver: '/launcher/', activar: '/cuenta/estudio/?p=launcher' },
+  { id: 'showcase', g: 'contenido', ico: '🛍️', nombre: 'Showcase', que: 'Una página de venta para un producto, con sus fotos reales y botón a su WhatsApp. Lista para anuncios.',
+    crc: '₡500', usd: 'US$1', per: 'pago único · 3 páginas', ver: '/showcase/', activar: '/cuenta/estudio/?p=showcase' },
+  { id: 'retouch', g: 'contenido', ico: '✨', nombre: 'Retouch', que: 'Retoque de fotos personales con IA: luz, color, fondo y gente que estorba. Su cara original queda intacta.',
+    crc: '₡500', usd: 'US$1', per: 'pago único · 5 fotos', ver: '/retouch/', activar: '/cuenta/estudio/?p=retouch' },
+  { id: 'margin', g: 'control', ico: '📈', nombre: 'Margin', que: 'Su ganancia neta real por día, por producto y por anuncio, con el costo de cada producto. Shopify o WooCommerce.',
+    crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/margin/', activar: '/suscribirse/?modulo=margin' },
+  { id: 'board', g: 'control', ico: '🧠', nombre: 'Board', que: 'Cada mañana, asesores con IA le mandan por correo qué decidir según los números de su tienda.',
+    crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/board/', activar: '/suscribirse/?modulo=board' },
+  { id: 'dispatch', g: 'control', ico: '🚚', nombre: 'Dispatch', que: 'Cada pedido sale solo al courier con su guía, y los envíos caídos se rescatan solos.',
+    crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/dispatch/', activar: '/suscribirse/?modulo=dispatch' },
+  { id: 'supply', g: 'mayoreo', ico: '📦', nombre: 'Supply', que: 'Productos reales de InnovaZone por mayor y por dropshipping desde 1 unidad, despachados a su cliente con su marca.',
+    crc: '₡2.500', usd: 'US$5', per: 'al mes', ver: '/mayoreo/', activar: '/mayoreo/', activarTxt: 'Ver productos' },
+  { id: 'sync', g: 'kommo', ico: '🔄', nombre: 'Sync', que: 'Cada chat y cada pedido de Closer y Concierge aparece solo en su CRM: HubSpot, Pipedrive, Zoho, Bitrix24, Salesforce o Kommo.',
+    crc: '₡3.900', usd: 'US$9', per: 'al mes', pronto: true, wa: 'Quiero Sync, el conector de CRM de Innova Labs' },
+  { id: 'kommo', g: 'kommo', ico: '💼', nombre: 'Kommo', marca: 'con Innova Labs', que: 'El CRM para vender por WhatsApp, con Innova Labs como partner. Se lo dejamos conectado con Closer.',
+    crc: '', usd: 'US$15', per: 'por usuario al mes · precio oficial, mínimo 6 meses', desdeUsd: true, wa: 'Quiero cotizar Kommo con Innova Labs', activarTxt: 'Cotizar por WhatsApp' },
+];
+
+window.LABS_FUNCIONES = [
+  ['Vendedor con IA', '₡6.900 · US$15', 'vendedor'], ['Seguimiento a quien no compró', '₡3.900 · US$9', 'seguimiento'], ['Recompra', '₡3.900 · US$9', 'recompra'],
+  ['Atención y garantías', '₡3.900 · US$9', 'atencion'], ['Cobra desde el chat', '₡3.900 · US$9', 'cobro'], ['Conexión con Shopify o Kommo', '₡3.900 · US$9', 'conexion'],
+  ['Reporte de ventas', '₡2.500 · US$5', 'reporte'], ['Botón de ubicación', '₡2.500 · US$5', 'ubicacion'], ['Panel de chats y pedidos', '₡2.500 · US$5', 'panel'],
+];
