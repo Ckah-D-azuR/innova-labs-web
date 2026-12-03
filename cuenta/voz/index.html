@@ -78,7 +78,8 @@ details summary{cursor:pointer;font-weight:600}
   <section id="panel" hidden>
     <div class="tarjeta" id="enlace" hidden style="margin-bottom:16px;border-color:var(--sky)">
       <h1>Enlazar esta Mac</h1>
-      <p>La app le mostró un código. Revise que sea el mismo y toque Enlazar.</p>
+      <p>La app le mostró un código. Revise que sea el mismo y que la Mac sea la suya.</p>
+      <div id="enlaceMac" class="aviso" hidden></div>
       <div class="fila" style="align-items:center"><input id="codigo" class="codigo" maxlength="9" autocomplete="off" spellcheck="false" aria-label="Código de la app"><div><button class="btn" id="btnEnlazar" type="button">Enlazar</button></div></div>
       <div id="enlaceMsg" hidden></div>
     </div>
@@ -181,6 +182,17 @@ details summary{cursor:pointer;font-weight:600}
     });
   }
 
+  // Antes de enlazar se ve qué Mac pidió el código: si no es suya, no toque Enlazar.
+  function revisar() {
+    var c = $('codigo').value.replace(/[^A-Za-z0-9]/g, '');
+    if (c.length !== 8) { $('enlaceMac').hidden = true; return; }
+    api('voz/enlace?codigo=' + encodeURIComponent($('codigo').value)).then(function (d) {
+      if (d.error) { msg($('enlaceMac'), d.error, 'mal'); $('btnEnlazar').disabled = true; return; }
+      $('btnEnlazar').disabled = false;
+      msg($('enlaceMac'), 'Lo pidió la Mac «' + d.mac + '» hace ' + (d.hace_min < 1 ? 'menos de un minuto' : d.hace_min === 1 ? '1 minuto' : d.hace_min + ' minutos') + '. Si no es suya, no la enlace.', '');
+    });
+  }
+  $('codigo').addEventListener('input', revisar);
   $('btnEnlazar').onclick = enlazar;
   $('codigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') enlazar(); });
   $('btnGuardar').onclick = function () {
@@ -200,7 +212,7 @@ details summary{cursor:pointer;font-weight:600}
     if (d._s === 401) { try { localStorage.removeItem('closer_sesion'); } catch (e) {} location.reload(); return; }
     if (d.error && !d.descarga) { ver('cargando'); $('cargando').innerHTML = '<p class="aviso mal">' + esc(d.error) + '</p>'; return; }
     ver('panel'); pintar(d);
-    if (codigo) { $('enlace').hidden = false; $('codigo').value = codigo; $('btnEnlazar').focus(); }
+    if (codigo) { $('enlace').hidden = false; $('codigo').value = codigo; revisar(); $('btnEnlazar').focus(); }
   });
 })();
 </script>
