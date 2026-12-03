@@ -526,6 +526,12 @@
 
       ${cuentas.cuentas.length > 1 ? `<section class="tarjeta"><h2>Cambiar de cuenta</h2>${cuentas.cuentas.map((c) => `<div class="renglon"><div class="txt"><b>${esc(c.nombre)}</b><span>${c.rol === 'principal' ? 'Principal' : c.rol === 'dueno' ? 'Dueño' : 'Asistente'}</span></div>${c.id === cuentas.actual ? '<span class="chip ok">Está aquí</span>' : `<button class="btn sec chico" data-cuenta="${c.id}">Entrar</button>`}</div>`).join('')}</section>` : ''}
 
+      <form class="tarjeta" id="f-clave" novalidate><h2>Contraseña</h2><div class="formulario dos-col">
+        <label class="c">Contraseña actual<input type="password" id="k-actual" autocomplete="current-password"></label>
+        <label class="c">Contraseña nueva<input type="password" id="k-nueva" autocomplete="new-password" placeholder="Al menos 10 caracteres"></label></div>
+        <p class="error" id="e-clave" role="alert"></p><button class="btn" type="submit" style="align-self:flex-start">Cambiar contraseña</button>
+        <label class="interruptor"><span>Pedir además un código al correo cada vez que entro<br><span class="fino">Escriba su contraseña actual y mueva el interruptor.</span></span><input type="checkbox" id="k-paso2" ${C.yo().seguridad?.segundo_paso ? 'checked' : ''}></label></form>
+
       <section class="tarjeta"><h2>Seguridad</h2><p class="muted">${d.otras_sesiones ? `Su cuenta está abierta en ${d.otras_sesiones} ${d.otras_sesiones === 1 ? 'sesión más' : 'sesiones más'}.` : 'Solo está abierta aquí.'}</p>
         <div class="fila" style="justify-content:flex-start"><button class="btn sec" id="cerrar-otras" ${d.otras_sesiones ? '' : 'disabled'}>Cerrar las demás sesiones</button><button class="btn sec" id="salir-aqui">Salir de aquí</button></div>
         <p class="fino">Cerrar las demás saca también a su equipo: vuelven a entrar con su correo. Para dejar de pagar, cancele en <a href="#plan">Suscripción</a>. Para borrar su WhatsApp y sus conversaciones, vaya a <a href="#whatsapp">WhatsApp</a>.</p></section>
@@ -542,6 +548,18 @@
     C.vista.querySelectorAll('[data-aviso]').forEach((x) => x.onchange = async () => { try { await avisos({ notificaciones: { [x.dataset.aviso]: x.checked } }); toast('Guardado'); } catch (e) { x.checked = !x.checked; $('e-avisos').textContent = e.message; } });
     $('n-guardar').onclick = () => correr($('n-guardar'), 'e-avisos', async () => { await avisos({ saldo_bajo: { CRC: Number($('n-crc').value.replace(/\D/g, '')), USD: Number($('n-usd').value.replace(/\D/g, '')) } }); toast('Avisos guardados'); });
     C.vista.querySelectorAll('[data-cuenta]').forEach((b) => b.onclick = () => correr(b, 'e-avisos', async () => { const r = await api('equipo/cambiar', { body: { tienda_id: +b.dataset.cuenta } }); C.entrarCon(r.sesion); }));
+    $('f-clave').onsubmit = (ev) => {
+      ev.preventDefault();
+      correr(ev.target.querySelector('button[type=submit]'), 'e-clave', async () => {
+        await api('clave/cambiar', { body: { actual: $('k-actual').value, nueva: $('k-nueva').value } });
+        $('k-actual').value = ''; $('k-nueva').value = ''; toast('Contraseña cambiada. Las demás sesiones se cerraron.');
+      });
+    };
+    $('k-paso2').onchange = async () => {
+      const x = $('k-paso2'); $('e-clave').textContent = '';
+      try { await api('clave/segundo-paso', { body: { activo: x.checked, actual: $('k-actual').value } }); await C.refrescarYo(); $('k-actual').value = ''; toast(x.checked ? 'Segundo paso encendido' : 'Segundo paso apagado'); }
+      catch (e) { x.checked = !x.checked; $('e-clave').textContent = $('k-actual').value ? e.message : 'Escriba primero su contraseña actual.'; }
+    };
     $('cerrar-otras').onclick = () => correr($('cerrar-otras'), 'e-avisos', async () => { await api('sesiones/cerrar', { body: {} }); toast('Listo'); await ajustes(''); });
     $('salir-aqui').onclick = () => C.salir();
     if (sub === 'fiscal') setTimeout(() => $('s-fiscal').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);

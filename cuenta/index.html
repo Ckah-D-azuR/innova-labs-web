@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi cuenta · Innova Labs</title>
-<meta name="description" content="Su cuenta de Innova Labs: cómo va su tienda, productos, saldo, cobros y ayuda.">
+<meta name="description" content="Entre a su cuenta de Innova Labs: ventas, chats, productos, saldo y facturas de su tienda.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
@@ -37,6 +37,10 @@ button{font:inherit}
 /* ---------- entrar ---------- */
 #entrar{max-width:440px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 16px 40px;display:flex;flex-direction:column;gap:22px}
 #entrar .tarjeta{gap:16px}
+.con-ojo{position:relative;display:block}.con-ojo input{padding-right:84px}
+.ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--blue);font-weight:600;font-size:.85rem;min-height:36px;padding:0 10px;cursor:pointer}
+.confianza{display:flex;flex-direction:column;gap:6px;text-align:center;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.confianza svg{width:14px;height:14px;vertical-align:-2px}
 .lm~#entrar>.logo,header.lm~* #entrar>.logo{display:none}
 /* ---------- marco ---------- */
 .marco{display:flex;min-height:100vh}
@@ -173,36 +177,67 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 <section id="entrar" hidden>
   <a class="logo" href="/" aria-label="Innova Labs"><svg height="34" width="140" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
   <div>
-    <h1 id="t-entrar">Cree su cuenta gratis</h1>
-    <p class="muted" style="margin-top:6px" id="t-sub">Sin tarjeta y sin contraseña. Después activa Closer, Concierge o el producto que quiera.</p>
+    <h1 id="t-entrar">Entre a su cuenta</h1>
+    <p class="muted" style="margin-top:6px" id="t-sub">Con su correo y su contraseña.</p>
   </div>
-  <form class="tarjeta" id="f-nueva" novalidate hidden>
-    <p class="fino">✅ Closer Gratis con 50 chats al mes, sin tarjeta.<br>📦 Concierge, cobros, contenido y control se activan desde aquí cuando quiera.</p>
-    <label class="c">Nombre de la tienda<input id="n-nombre" autocomplete="organization" required></label>
-    <label class="c">Correo<input id="n-correo" type="email" autocomplete="email" inputmode="email" required placeholder="tienda@correo.com"></label>
-    <label class="c">WhatsApp de la tienda, si quiere<input id="n-wa" inputmode="tel" autocomplete="tel" placeholder="8888 8888"></label>
+  <form class="tarjeta paso-acceso" id="f-nueva" novalidate hidden>
+    <label class="c">Nombre de su tienda<input id="n-nombre" autocomplete="organization" maxlength="120" required></label>
+    <label class="c">Correo<input id="n-correo" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
+    <label class="c">Cree una contraseña<span class="con-ojo"><input id="n-clave" type="password" autocomplete="new-password" maxlength="128" required aria-describedby="n-ayuda"><button type="button" class="ojo" data-ver="n-clave" aria-label="Mostrar u ocultar la contraseña">Ver</button></span></label>
+    <p class="fino" id="n-ayuda">Al menos 10 caracteres. Una frase corta funciona muy bien.</p>
     <p class="error" id="e-nueva" role="alert"></p>
-    <button class="btn ancho" type="submit">Crear cuenta y mandarme el código</button>
-    <p class="fino" style="text-align:center">Al continuar acepta los <a href="/legal/" target="_blank" rel="noopener">Términos</a>.</p>
-    <button class="btn sec ancho" type="button" id="ya-tengo">Ya tengo cuenta, entrar</button>
+    <button class="btn ancho" type="submit">Crear cuenta gratis</button>
+    <p class="fino">Sin tarjeta. Al crear la cuenta acepta los <a href="/legal/" target="_blank" rel="noopener">términos</a> y la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</p>
   </form>
-  <form class="tarjeta" id="f-destino" novalidate>
-    <label class="c">Correo o WhatsApp de la tienda<input name="destino" id="destino" autocomplete="email" inputmode="email" required placeholder="tienda@correo.com o 8888 8888"></label>
+  <form class="tarjeta paso-acceso" id="f-entrar" novalidate hidden>
+    <label class="c">Correo<input id="l-correo" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
+    <label class="c">Contraseña<span class="con-ojo"><input id="l-clave" type="password" autocomplete="current-password" maxlength="128" required><button type="button" class="ojo" data-ver="l-clave" aria-label="Mostrar u ocultar la contraseña">Ver</button></span></label>
+    <div class="fila"><label class="casilla"><input type="checkbox" id="l-recordar" checked><span>Recordar este equipo</span></label><a href="#olvide" class="fino">¿Olvidó su contraseña?</a></div>
+    <p class="error" id="e-entrar" role="alert"></p>
+    <button class="btn ancho" type="submit">Entrar</button>
+    <button class="btn sec ancho" type="button" id="sin-clave">Todavía no tengo contraseña</button>
+  </form>
+  <form class="tarjeta paso-acceso" id="f-destino" novalidate hidden>
+    <label class="c">Correo de su cuenta<input id="destino" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
     <p class="error" id="e-destino" role="alert"></p>
-    <button class="btn ancho" type="submit">Mandarme el código</button>
-    <p class="fino" id="canales-txt"></p>
+    <button class="btn ancho" type="submit">Mandarme un código</button>
+    <button class="btn sec ancho" type="button" data-volver>Volver</button>
   </form>
-  <form class="tarjeta" id="f-codigo" novalidate hidden>
+  <form class="tarjeta paso-acceso" id="f-codigo" novalidate hidden>
     <p id="codigo-txt"></p>
     <label class="c">Código de 6 números<input name="codigo" id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
     <p class="aviso-prueba" id="codigo-local" hidden></p>
     <p class="error" id="e-codigo" role="alert"></p>
-    <button class="btn ancho" type="submit">Entrar</button>
-    <button class="btn sec ancho" type="button" id="otro-dato">Usar otro correo o número</button>
+    <button class="btn ancho" type="submit">Confirmar</button>
+    <button class="btn sec ancho" type="button" data-volver>Volver</button>
+    <p class="fino">¿No llegó? Revise el correo no deseado o vuelva y pídalo otra vez.</p>
   </form>
-  <p class="fino" id="pie-entrar">¿Todavía no tiene cuenta? <a href="#nueva" id="ir-nueva">Créela gratis, sin tarjeta</a>.</p>
-  <p class="fino" style="text-align:center">¿No le llega el código o tiene una duda? <a href="https://wa.me/50662578178" data-wa="Soporte Innova Labs: no puedo entrar a mi cuenta">Escríbanos por WhatsApp</a></p>
-  <p class="fino" style="text-align:center"><a href="/privacidad/">Privacidad</a> · <a href="/legal/">Términos</a></p>
+  <form class="tarjeta paso-acceso" id="f-olvide" novalidate hidden>
+    <label class="c">Correo de su cuenta<input id="o-correo" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
+    <p class="error" id="e-olvide" role="alert"></p><p class="ok-msg" id="ok-olvide" role="status"></p>
+    <button class="btn ancho" type="submit">Mandarme el enlace</button>
+    <button class="btn sec ancho" type="button" data-volver>Volver</button>
+  </form>
+  <form class="tarjeta paso-acceso" id="f-reset" novalidate hidden>
+    <label class="c">Contraseña nueva<span class="con-ojo"><input id="r-nueva-clave" type="password" autocomplete="new-password" maxlength="128" required><button type="button" class="ojo" data-ver="r-nueva-clave" aria-label="Mostrar u ocultar la contraseña">Ver</button></span></label>
+    <p class="fino">Al menos 10 caracteres.</p>
+    <p class="error" id="e-reset" role="alert"></p>
+    <button class="btn ancho" type="submit">Guardar y entrar</button>
+    <button class="btn sec ancho" type="button" data-volver>Volver</button>
+  </form>
+  <form class="tarjeta paso-acceso" id="f-poner" novalidate hidden>
+    <label class="c">Su contraseña<span class="con-ojo"><input id="p-nueva-clave" type="password" autocomplete="new-password" maxlength="128" required><button type="button" class="ojo" data-ver="p-nueva-clave" aria-label="Mostrar u ocultar la contraseña">Ver</button></span></label>
+    <p class="fino">Al menos 10 caracteres. Desde ahora entra con su correo y esta contraseña.</p>
+    <p class="error" id="e-poner" role="alert"></p>
+    <button class="btn ancho" type="submit">Guardar contraseña</button>
+    <button class="btn sec ancho" type="button" id="poner-salir">Salir</button>
+  </form>
+  <p class="fino" id="pie-entrar" style="text-align:center"></p>
+  <footer class="confianza">
+    <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.500V7.5a4 4 0 0 1 8 0v3"/></svg> Conexión segura</p>
+    <p>Innova Labs es de InnovaZone S.R.L., empresa registrada en Costa Rica, cédula jurídica 3-102-942590.</p>
+    <p><a href="/legal/">Términos</a> · <a href="/privacidad/">Privacidad</a> · <a href="https://wa.me/50662578178" data-wa="Soporte Innova Labs: ayuda para entrar a mi cuenta">Soporte por WhatsApp</a></p>
+  </footer>
 </section>
 
 <!-- ================= CUENTA ================= -->
@@ -250,6 +285,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
 <dialog id="mas" aria-label="Más secciones"><div class="fila"><h2>Más</h2><button class="btn sec chico" id="cerrar-mas">Cerrar</button></div><div class="rejilla"><a href="#crm" data-dueno><svg><use href="#i-crm"/></svg>Su CRM</a><a href="#plan" data-dueno><svg><use href="#i-plan"/></svg>Suscripción</a><a href="#facturas" data-dueno><svg><use href="#i-recibo"/></svg>Recibos</a><a href="#tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a><a href="#conexiones" data-dueno><svg><use href="#i-enchufe"/></svg>Conexiones</a><a href="#whatsapp" data-dueno><svg><use href="#i-wa"/></svg>WhatsApp</a><a href="#funciones" data-dueno><svg><use href="#i-func"/></svg>Funciones</a><a href="#cobros" data-dueno><svg><use href="#i-plan"/></svg>Cobros</a><a href="#equipo" data-dueno><svg><use href="#i-equipo"/></svg>Equipo</a><a href="#ajustes" data-dueno><svg><use href="#i-ajustes"/></svg>Ajustes</a><a href="#ayuda"><svg><use href="#i-ayuda"/></svg>Ayuda</a><a href="https://wa.me/50662578178" data-wa="soporte"><svg><use href="#i-wa"/></svg>Soporte WhatsApp</a><button type="button" data-salir><svg><use href="#i-equipo"/></svg>Salir</button></div></dialog>
 
+<dialog id="pide-wa"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2>El WhatsApp de su tienda</h2><p class="muted" id="wa-txt">Closer lo ocupa para atender a sus clientes.</p><label class="c">Número<input id="wa-num" inputmode="tel" autocomplete="tel" placeholder="8888 8888"></label><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no" formnovalidate>Volver</button><button class="btn" value="si">Continuar</button></div></form></dialog>
+
 <dialog id="confirmar"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2 id="c-titulo"></h2><p id="c-texto" class="muted"></p><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no">Volver</button><button class="btn" value="si" id="c-si"></button></div></form></dialog>
 
 <script src="cobros.js"></script>
@@ -278,6 +315,12 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   const hora = (iso) => iso ? new Date(iso).toLocaleString('es-CR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Costa_Rica' }) : '';
 
   async function api(ruta, op = {}) {
+    // Al pasar a un plan de Closer sin WhatsApp guardado, se pide en ese momento.
+    if (ruta === 'cambiar' && op.body && ['inicio', 'crecer'].includes(op.body.plan) && !op.body.whatsapp && yo && !yo.whatsapp) {
+      const n = await pedirWhatsapp('Closer lo ocupa para atender a sus clientes.');
+      if (!n) throw new Error('Para activar Closer ocupamos el WhatsApp de su tienda.');
+      op = { ...op, body: { ...op.body, whatsapp: n } };
+    }
     const h = { 'Content-Type': 'application/json' };
     if (sesion) h.Authorization = 'Bearer ' + sesion;
     let res;
@@ -285,8 +328,14 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     catch (_) { throw new Error('Sin conexión. Revise su internet e intente de nuevo.'); }
     const d = await res.json().catch(() => ({}));
     if (res.status === 401 && d.error === 'sesion') { salir(true); throw new Error('Su sesión venció. Entre de nuevo.'); }
-    if (!res.ok) throw new Error(d.error || 'Algo falló. Intente de nuevo.');
+    // Activar Closer pide el WhatsApp en el momento y repite lo mismo con el número.
+    if (d.pide_whatsapp) { const n = await pedirWhatsapp(d.error); if (n) return api(ruta, { ...op, body: { ...op.body, whatsapp: n } }); throw new Error('Para activar Closer ocupamos el WhatsApp de su tienda.'); }
+    if (!res.ok) throw Object.assign(new Error(d.error || 'Algo falló. Intente de nuevo.'), { datos: d, status: res.status });
     return d;
+  }
+  function pedirWhatsapp(texto) {
+    const d = $('pide-wa'); $('wa-txt').textContent = texto; d.returnValue = ''; d.showModal();
+    return new Promise((ok) => d.addEventListener('close', () => ok(d.returnValue === 'si' ? $('wa-num').value.trim() : null), { once: true }));
   }
 
   function confirmar(titulo, texto, si) {
@@ -298,70 +347,120 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   }
 
   // ================= ENTRAR =================
-  let destinoActual = '';
+  let destinoActual = '', claveNueva = '', recordarActual = true, reto = '', modoCodigo = 'correo';
+  const TITULOS = {
+    'f-entrar': ['Entre a su cuenta', 'Con su correo y su contraseña.'],
+    'f-nueva': ['Cree su cuenta gratis', 'Después activa el producto que quiera. Lo gratis no pide tarjeta.'],
+    'f-destino': ['Cree su contraseña', 'Primero confirmemos su correo con un código. Sirve para las cuentas que todavía no tienen contraseña.'],
+    'f-codigo': ['Revise su correo', 'Le mandamos un código para confirmar que es usted.'],
+    'f-olvide': ['Recupere su contraseña', 'Le mandamos un enlace para poner una nueva.'],
+    'f-reset': ['Ponga su contraseña nueva', 'Por seguridad, se cierran las demás sesiones.'],
+    'f-poner': ['Proteja su cuenta', 'Cree su contraseña para seguir.'],
+  };
+  function paso(id) {
+    document.querySelectorAll('.paso-acceso').forEach((f) => { f.hidden = f.id !== id; });
+    $('t-entrar').textContent = TITULOS[id][0]; $('t-sub').textContent = TITULOS[id][1];
+    const pie = $('pie-entrar');
+    pie.innerHTML = id === 'f-entrar' ? '¿Todavía no tiene cuenta? <a href="#nueva">Créela gratis</a>.' : id === 'f-nueva' ? '¿Ya tiene cuenta? <a href="#entrar">Entre aquí</a>.' : '';
+    const primero = $(id).querySelector('input'); if (primero && matchMedia('(min-width:700px)').matches) primero.focus();
+  }
   function mostrarEntrar() {
     $('app').hidden = true; $('entrar').hidden = false;
-    verNueva(!(location.hash === '#entrar' || (location.hash !== '#nueva' && leer('labs_ya_entro') === '1')));
-    api('canales').then((c) => {
-      $('canales-txt').textContent = c.whatsapp && c.correo ? 'El código le llega por correo o por WhatsApp, según lo que escriba.'
-        : c.correo ? 'Por ahora el código le llega por correo.' : 'Por ahora el código le llega por WhatsApp.';
-    }).catch(() => {});
+    const h = location.hash;
+    if (h.startsWith('#clave/')) return paso('f-reset');
+    if (h === '#olvide') return paso('f-olvide');
+    // Kevin 2-dic: «no veo dónde registrarme». Quien nunca entró en este aparato ve «Crear cuenta»; quien ya entró, «Entrar».
+    paso(h === '#entrar' || (h !== '#nueva' && leer('labs_ya_entro') === '1') ? 'f-entrar' : 'f-nueva');
   }
-  $('f-destino').addEventListener('submit', async (e) => {
-    e.preventDefault(); $('e-destino').textContent = '';
-    const b = e.submitter || e.target.querySelector('button'); b.disabled = true;
-    destinoActual = $('destino').value.trim();
-    try {
+  /** Un envío a la vez, con el error en su lugar. */
+  function alEnviar(id, errorEn, texto, fn) {
+    $(id).addEventListener('submit', async (e) => {
+      e.preventDefault(); $(errorEn).textContent = '';
+      const b = $(id).querySelector('button[type=submit]'), antes = b.textContent; b.disabled = true; b.textContent = texto;
+      try { await fn(); } catch (err) { $(errorEn).textContent = err.message; if (err.datos?.usa_clave) { $('l-correo').value = destinoActual; paso('f-entrar'); $('e-entrar').textContent = err.message; } if (err.datos?.vencido && id === 'f-codigo') paso('f-entrar'); }
+      b.disabled = false; b.textContent = antes;
+    });
+  }
+  async function adentro(token) {
+    sesion = token; guardar('closer_sesion', sesion); guardar('labs_ya_entro', '1'); claveNueva = '';
+    ['l-clave', 'n-clave', 'r-nueva-clave', 'p-nueva-clave', 'codigo'].forEach((i) => { $(i).value = ''; });
+    // Vuelve a donde venía (Estudio y sus productos mandan ?volver=/cuenta/estudio/?p=…). Solo rutas de /cuenta/.
+    const volver = new URLSearchParams(location.search).get('volver');
+    if (volver && /^\/(cuenta|mayoreo)\/[\w\/?=&.:%#-]*$/.test(volver)) {
+      const y = await api('yo').catch(() => null);
+      if (y?.seguridad?.tiene_clave) { location.href = volver; return; }
+    }
+    if (/^#(nueva|entrar|olvide|clave)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#inicio');
+    await arrancar();
+  }
+  function pedirPrimerPaso(r, texto) {
+    $('codigo-txt').textContent = texto;
+    $('codigo-local').hidden = !r.codigo_local; $('codigo-local').textContent = r.codigo_local ? `Prueba local, sin correo: su código es ${r.codigo_local}` : '';
+    $('codigo').value = ''; paso('f-codigo');
+  }
+  alEnviar('f-entrar', 'e-entrar', 'Entrando…', async () => {
+    destinoActual = $('l-correo').value.trim(); recordarActual = $('l-recordar').checked;
+    const r = await api('clave/entrar', { body: { correo: destinoActual, clave: $('l-clave').value, recordar: recordarActual } });
+    if (r.paso === 'codigo') { modoCodigo = 'paso2'; reto = r.reto; return pedirPrimerPaso(r, `Segundo paso: escriba el código que llegó a ${destinoActual}.`); }
+    await adentro(r.sesion);
+  });
+  alEnviar('f-nueva', 'e-nueva', 'Creando…', async () => {
+    destinoActual = $('n-correo').value.trim(); claveNueva = $('n-clave').value; recordarActual = true;
+    const r = await api('nueva', { body: { nombre: $('n-nombre').value, correo: destinoActual, clave: claveNueva } });
+    modoCodigo = 'correo'; pedirPrimerPaso(r, `Escriba el código que le mandamos a ${destinoActual}.`);
+  });
+  alEnviar('f-destino', 'e-destino', 'Mandando…', async () => {
+    destinoActual = $('destino').value.trim(); claveNueva = ''; recordarActual = true;
+    const r = await api('codigo', { body: { destino: destinoActual } });
+    modoCodigo = 'correo'; pedirPrimerPaso(r, `Si ${destinoActual} tiene una cuenta, le llegó un código.`);
+  });
+  alEnviar('f-codigo', 'e-codigo', 'Revisando…', async () => {
+    const r = modoCodigo === 'paso2' ? await api('clave/codigo', { body: { reto, codigo: $('codigo').value } })
+      : await api('entrar', { body: { destino: destinoActual, codigo: $('codigo').value, recordar: recordarActual, ...(claveNueva ? { clave_nueva: claveNueva } : {}) } });
+    await adentro(r.sesion);
+  });
+  alEnviar('f-olvide', 'e-olvide', 'Mandando…', async () => {
+    $('ok-olvide').textContent = '';
+    const r = await api('clave/olvide', { body: { correo: $('o-correo').value.trim() } });
+    $('ok-olvide').innerHTML = esc(r.mensaje) + (r.enlace_local ? ` <a href="${esc(r.enlace_local)}">Prueba local: abrir el enlace</a>` : '');
+  });
+  alEnviar('f-reset', 'e-reset', 'Guardando…', async () => {
+    const token = location.hash.split('/')[1] || '';
+    const r = await api('clave/restablecer', { body: { token, clave: $('r-nueva-clave').value, recordar: true } });
+    history.replaceState(null, '', location.pathname + location.search + '#inicio');
+    await adentro(r.sesion);
+  });
+  alEnviar('f-poner', 'e-poner', 'Guardando…', async () => {
+    try { await api('clave/poner', { body: { clave: $('p-nueva-clave').value } }); }
+    catch (err) {
+      if (!err.datos?.verificar) throw err;
+      // La sesión vino de un alta de pago: se confirma el correo con un código y la contraseña entra junto con él.
+      destinoActual = yo.usuario?.correo || yo.correo; claveNueva = $('p-nueva-clave').value; modoCodigo = 'correo';
       const r = await api('codigo', { body: { destino: destinoActual } });
-      $('codigo-txt').textContent = r.canal === 'correo' ? `Si ${destinoActual} tiene una cuenta, le llegó un código al correo.` : `Si ${destinoActual} tiene una cuenta, le llegó un código por WhatsApp.`;
-      $('codigo-local').hidden = !r.codigo_local; $('codigo-local').textContent = r.codigo_local ? `Prueba local, sin correo: su código es ${r.codigo_local}` : '';
-      $('f-destino').hidden = true; $('f-codigo').hidden = false; $('codigo').focus();
-    } catch (err) { $('e-destino').textContent = err.message; }
-    b.disabled = false;
+      return pedirPrimerPaso(r, `Confirme que ${destinoActual} es suyo con el código que le mandamos.`);
+    }
+    await arrancar();
   });
-  $('f-codigo').addEventListener('submit', async (e) => {
-    e.preventDefault(); $('e-codigo').textContent = '';
-    const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
-    try {
-      const r = await api('entrar', { body: { destino: destinoActual, codigo: $('codigo').value } });
-      sesion = r.sesion; guardar('closer_sesion', sesion); guardar('labs_ya_entro', '1');
-      // Vuelve a donde venía (Estudio y sus productos mandan ?volver=/cuenta/estudio/?p=…). Solo rutas de /cuenta/.
-      const volver = new URLSearchParams(location.search).get('volver');
-      if (volver && /^\/(cuenta|mayoreo)\/[\w\/?=&.:%#-]*$/.test(volver)) { location.href = volver; return; }
-      $('codigo').value = ''; if (location.hash === '#nueva') history.replaceState(null, '', '#inicio'); arrancar();
-    } catch (err) { $('e-codigo').textContent = err.message; }
-    b.disabled = false;
-  });
-  // Kevin 2-dic: «no veo dónde registrarme». Crear cuenta va primero; quien ya entró antes en este aparato ve «Entrar».
-  const verNueva = (si) => { $('t-entrar').textContent = si ? 'Cree su cuenta gratis' : 'Entrar a su cuenta de Innova Labs';
-    $('t-sub').textContent = si ? 'Sin tarjeta y sin contraseña. Después activa Closer, Concierge o el producto que quiera.' : 'Sin contraseña: le mandamos un código.'; $('f-nueva').hidden = !si; $('f-destino').hidden = si; $('f-codigo').hidden = true; $('pie-entrar').hidden = si; (si ? $('n-nombre') : $('destino')).focus(); };
-  $('ir-nueva').onclick = (e) => { e.preventDefault(); verNueva(true); };
-  $('ya-tengo').onclick = () => verNueva(false);
-  $('f-nueva').addEventListener('submit', async (e) => {
-    e.preventDefault(); $('e-nueva').textContent = '';
-    const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
-    try {
-      const r = await api('nueva', { body: { nombre: $('n-nombre').value, correo: $('n-correo').value, whatsapp: $('n-wa').value } });
-      destinoActual = $('n-correo').value.trim();
-      $('codigo-txt').textContent = `Le mandamos un código a ${destinoActual}. Escríbalo para entrar.`;
-      $('codigo-local').hidden = !r.codigo_local; $('codigo-local').textContent = r.codigo_local ? `Prueba local, sin correo: su código es ${r.codigo_local}` : '';
-      $('f-nueva').hidden = true; $('f-codigo').hidden = false; $('codigo').focus();
-    } catch (err) { $('e-nueva').textContent = err.message; }
-    b.disabled = false;
-  });
-  $('otro-dato').onclick = () => { $('f-codigo').hidden = true; $('f-destino').hidden = false; $('destino').focus(); };
+  $('sin-clave').onclick = () => { $('destino').value = $('l-correo').value; paso('f-destino'); };
+  document.querySelectorAll('[data-volver]').forEach((b) => b.onclick = () => { history.replaceState(null, '', location.pathname + location.search + '#entrar'); paso('f-entrar'); });
+  $('poner-salir').onclick = () => salir(false);
+  document.querySelectorAll('[data-ver]').forEach((b) => b.onclick = () => { const i = $(b.dataset.ver), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Ver'; });
 
   async function salir(local) {
     if (!local && sesion) api('salir', { body: {} }).catch(() => {});
     sesion = null; yo = null; guardar('closer_sesion', null);
+    if (!local) history.replaceState(null, '', location.pathname + location.search + '#entrar');
     mostrarEntrar();
   }
   document.querySelectorAll('[data-salir]').forEach((b) => b.onclick = () => salir(false));
 
   // ================= MARCO =================
   async function arrancar() {
-    if (!sesion) return mostrarEntrar();
+    // Un enlace de «contraseña nueva» se atiende aunque haya otra sesión abierta en este aparato.
+    if (!sesion || location.hash.startsWith('#clave/')) return mostrarEntrar();
     try { yo = await api('yo'); } catch (_) { return; }
+    // Las cuentas de antes crean su contraseña la próxima vez que entran (Kevin 2-dic).
+    if (yo.seguridad && !yo.seguridad.tiene_clave) { $('app').hidden = true; $('entrar').hidden = false; return paso('f-poner'); }
     $('entrar').hidden = true; $('app').hidden = false;
     // Landings de Conciliador, Paylink, Doorstep y Bridge: /cuenta/?activar=<clave> lleva directo a activarlo.
     const act = new URLSearchParams(location.search).get('activar');
@@ -371,7 +470,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     porRol();
     ir();
   }
-  window.addEventListener('hashchange', () => { if (yo) ir(); else if (location.hash === '#nueva' || location.hash === '#entrar') verNueva(location.hash === '#nueva'); });
+  window.addEventListener('hashchange', () => { if (location.hash.startsWith('#clave/')) return mostrarEntrar(); if (yo && !$('app').hidden) ir(); else if (/^#(nueva|entrar|olvide)$/.test(location.hash)) mostrarEntrar(); });
 
   // Cobros (1-dic): Conciliador, Paylink, Doorstep y Bridge viven en cobros.js. #shopify/ok y #shopify/error vuelven del OAuth de Shopify.
   const ctxCobros = () => ({ vista, esc, confirmar, sesion: () => sesion, yo: () => yo });
