@@ -310,6 +310,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
 <dialog id="confirmar"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2 id="c-titulo"></h2><p id="c-texto" class="muted"></p><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no">Volver</button><button class="btn" value="si" id="c-si"></button></div></form></dialog>
 
+<script src="/ventas.js?v=1"></script>
 <script src="cobros.js"></script>
 <script src="panel.js"></script>
 <script src="arranque.js?v=1"></script>
@@ -799,7 +800,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     const caja = $('caja-pago');
     caja.hidden = false; caja.scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('pago-titulo').textContent = titulo;
-    $('pago-txt').textContent = `${pagar.dias_prueba > 1 ? `${pagar.dias_prueba} días gratis.` : 'Arranca mañana.'} La tarjeta la guarda ONVO Pay; hoy no se cobra nada. Puede cancelar cuando quiera desde aquí.`;
+    const per = pagar.periodo;
+    $('pago-txt').textContent = `${pagar.dias_prueba > 1 ? `${pagar.dias_prueba} días gratis.` : 'Arranca mañana.'}${per ? ` Después, un solo cobro de ${Ventas.plata(per.total, yo.plan.moneda || 'USD')} ${Ventas.cada(per.meses)}, con ${per.pct} % de descuento.` : ''} La tarjeta la guarda ONVO Pay; hoy no se cobra nada. Puede cancelar cuando quiera desde aquí.`;
     $('e-pago').textContent = '';
     const g = $('pago-guardar');
     const pago = onvo.pay({
@@ -856,7 +858,19 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     const solo = /^m_/.test(d.plan.clave) ? (d.aparte || []).find((x) => 'm_' + x.clave === d.plan.clave) : null;
     const sinPlan = d.plan.clave === 'ninguno';
     const enCRC = d.plan.moneda === 'CRC';
-    const precioPlan = (p) => enCRC ? `${crc(p.crc)}<small> /mes</small>` : `${usd(p.usd)}<small> /mes</small>`;
+    // Pagar 1, 3, 6 o 12 meses. `cat` vacío = el cobro todavía no vende por varios meses y todo se ve como antes.
+    const V = window.Ventas, MON = enCRC ? 'CRC' : 'USD';
+    const cat = V && d.periodos && Object.keys(d.periodos.planes || {}).length ? d.periodos : null;
+    const miClave = String(d.plan.clave).replace(/^m_/, '');
+    let eleg = Number(new URLSearchParams(location.search).get('meses')) || (d.meses > 1 ? d.meses : 1);
+    if (![1, 3, 6, 12].includes(eleg)) eleg = 1;
+    const opc = (k, m) => (cat && m > 1 ? V.opcion(cat, k, MON, m) : null);
+    // «₡123.840 al año» o «₡12.900 al mes», según lo elegido.
+    const cuanto = (k, m, mensual) => { const o = opc(k, m); return o ? `${V.plata(o.total, MON)} ${V.cada(m)}` : `${enCRC ? crc(mensual) : usd(mensual)} al mes`; };
+    const conAhorro = (k, m) => (opc(k, m) ? ' ' + V.ahorro(cat, k, MON, m) + '.' : '');
+    const mesesPara = (k) => (opc(k, eleg) ? eleg : 1);
+    const precioPlan = (p) => { const o = opc(p.clave, eleg); if (o) return `${V.plata(o.total, MON)}<small> ${V.cada(eleg)}</small>`; return enCRC ? `${crc(p.crc)}<small> /mes</small>` : `${usd(p.usd)}<small> /mes</small>`; };
+    const puedePeriodo = cat && !d.sin_cargo && !d.cancela_al_final && ['trialing', 'active'].includes(d.estado) && !['gratis', 'ninguno'].includes(d.plan.clave) && V.lista(cat, miClave, MON);
     const PL = [{ clave: 'inicio', nombre: 'Inicio', usd: 29, crc: 12900, chats: 500, txt: '500 chats al mes · las 9 funciones de Closer' }, { clave: 'crecer', nombre: 'Crecer', usd: 99, crc: 44900, chats: 1000, txt: '1.000 chats al mes · todo lo de Inicio' }];
     const estadoTxt = d.estado === 'trialing' ? `<span class="chip">En prueba hasta el ${esc(fecha(d.prueba_hasta))}</span>`
       : d.estado === 'active' ? '<span class="chip ok">Al día</span>' : d.estado === 'past_due' ? '<span class="chip aviso">Cobro pendiente</span>'
@@ -868,11 +882,12 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       <h1>Plan y cobro</h1>
       <section class="tarjeta">
         <div class="fila"><div><p class="fino">Su plan</p><h2 style="font-size:1.4rem">${esc(d.plan.nombre)}</h2></div>${estadoTxt}</div>
-        <p class="precio">${d.plan.clave === 'gratis' || sinPlan ? (enCRC ? '₡0' : 'US$0') + '<small> /mes</small>' : precioPlan(d.plan)}</p>
+        <p class="precio">${d.plan.clave === 'gratis' || sinPlan ? (enCRC ? '₡0' : 'US$0') + '<small> /mes</small>' : opc(miClave, d.meses) ? `${V.plata(opc(miClave, d.meses).total, MON)}<small> ${V.cada(d.meses)}</small>` : enCRC ? `${crc(d.plan.crc)}<small> /mes</small>` : `${usd(d.plan.usd)}<small> /mes</small>`}</p>
+        ${opc(miClave, d.meses) ? `<p class="vm-ahorro"><b>${V.ahorro(cat, miClave, MON, d.meses)}</b></p>` : ''}
         <p class="muted">${solo ? `${solo.nombre}, un producto de Innova Labs que se cobra solo.` : sinPlan ? 'Todavía no tiene Closer activo.' : `${miles(d.plan.chats)} chats al mes${incl ? ' · las 9 funciones de Closer' : ''}`}${d.closer_gratis ? ' · Closer Gratis con 50 chats al mes' : ''}</p>
         ${!d.closer ? (solo ? '<button class="btn sec" id="plan-gratis" style="align-self:flex-start">Sumar Closer Gratis, opcional</button>' : '<button class="btn wa" id="plan-gratis" style="align-self:flex-start">Activar Closer Gratis, sin tarjeta</button>') : ''}
         ${d.cancela_al_final ? `<p class="aviso-prueba">Pidió cancelar. ${solo ? solo.nombre : 'Closer'} sigue igual hasta el ${esc(fecha(d.estado === 'trialing' ? d.prueba_hasta : d.proximo_cobro?.fecha || d.prueba_hasta))} y después ${solo ? 'no se le cobra más' : 'pasa a Gratis'}.</p>` : ''}
-        ${d.proximo_cobro ? `<p>Próximo cobro: <b>${enCRC ? crc(d.plan.crc) : usd(d.proximo_cobro.usd)}</b> el <b>${esc(fecha(d.proximo_cobro.fecha))}</b>.</p>` : ''}
+        ${d.proximo_cobro ? `<p>Próximo cobro: <b>${opc(miClave, d.meses) ? V.plata(opc(miClave, d.meses).total, MON) : enCRC ? crc(d.plan.crc) : usd(d.proximo_cobro.usd)}</b> el <b>${esc(fecha(d.proximo_cobro.fecha))}</b>.</p>` : ''}
         ${(() => { const ex = d.modulos_extra.filter((m) => !m.cancela_al_final); const s = ex.reduce((a, m) => a + ((enCRC ? m.crc : m.usd) || 0), 0); return ex.length ? `<p class="muted">Más ${enCRC ? crc(s) : usd(s)} al mes de ${ex.length === 1 ? 'lo que tiene aparte' : ex.length + ' cosas aparte'}, cada una con su fecha.</p>` : ''; })()}
         ${d.falla_desde ? '<p class="error">El último cobro no pasó. Revise su tarjeta: a los 7 días sin pago, la cuenta pasa a Gratis.</p>' : ''}
         <div class="fila" style="border-top:1px solid var(--line);padding-top:12px"><span id="tarjeta-txt">${t ? `Tarjeta ${esc((t.marca || '').toUpperCase())} •••• ${esc(t.ultimos4)}${t.vence ? ' · vence ' + esc(t.vence) : ''}` : 'Sin tarjeta guardada'}</span>
@@ -894,6 +909,12 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
         <div class="fila"><button class="btn sec" id="pago-cancelar" type="button">Cancelar</button><button class="btn" id="pago-guardar" type="button">Activar</button></div>
       </section>
 
+      ${puedePeriodo ? `<section class="tarjeta" id="caja-meses"><h2>${d.meses === 12 ? 'Cada cuánto paga' : 'Pague más meses y ahorre'}</h2>
+        <div class="vm" id="sel-mio"></div>
+        <button class="btn" id="cambiar-meses" type="button" hidden></button>
+        <p class="fino">El cobro nuevo sale cuando termine lo que ya pagó o su prueba: nunca se cobra doble.</p>
+        <p class="error" id="e-meses" role="alert"></p></section>` : ''}
+
       ${(d.aparte || []).filter((x) => x.sin_cobro && x.tiene).map((x) => `<section class="tarjeta" role="status"><p><b>⏳ ${x.nombre} todavía está en preparación.</b></p><p class="muted">No se le va a cobrar: antes del primer cobro cancelamos su prueba y le avisamos por correo.</p></section>`).join('')}
 
       <section class="tarjeta"><div class="fila"><div><h2>Otros productos</h2><p class="muted">Concierge, cobros, imágenes y control se activan desde Productos.</p></div><a class="btn sec chico" href="#productos">Ver productos</a></div>
@@ -911,7 +932,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
       <section class="tarjeta">
         <h2>${d.closer ? 'Cambiar de plan' : 'Closer completo'}</h2>
-        <div class="opciones">${PL.map((p) => `<div class="op ${d.plan.clave === p.clave ? 'actual' : ''}"><b>${p.nombre}</b><span class="precio">${precioPlan(p)}</span><span class="fino">${p.txt}</span>
+        <div class="vm" id="sel-planes"></div>
+        <div class="opciones">${PL.map((p) => `<div class="op ${d.plan.clave === p.clave ? 'actual' : ''}"><b>${p.nombre}</b><span class="precio" data-precio-plan="${p.clave}">${precioPlan(p)}</span><span class="fino">${p.txt}</span><span class="fino" data-ahorro-plan="${p.clave}" style="color:#15803D;font-weight:600">${opc(p.clave, eleg) ? V.ahorro(cat, p.clave, MON, eleg) : ''}</span>
           ${d.plan.clave === p.clave ? '<span class="chip ok" style="align-self:flex-start">Su plan</span>' : `<button class="btn ${p.clave === 'inicio' && !incl ? '' : 'sec'}" data-plan="${p.clave}">Pasar a ${p.nombre}</button>`}</div>`).join('')}</div>
         <p class="fino">${d.sin_tarjeta ? 'Trae 14 días gratis si es su primer plan de pago. La tarjeta se pide al elegir.' : 'El cambio rige ya. El precio nuevo se cobra cuando termina lo que ya pagó o su prueba: nunca se cobra doble.'}</p>
         <p class="error" id="e-plan" role="alert"></p>
@@ -923,7 +945,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
           <p class="muted">Tiene: ${d.funciones.incluidas.map((k) => esc((d.catalogo_modulos.find((m) => m.clave === k) || {}).nombre || k)).join(', ') || 'ninguna'}. Cada función suelta trae 14 días gratis.</p>
           ${d.closer || d.venta_sin_closer ? '' : '<p class="aviso-prueba">Muy pronto: en una cuenta sin Closer las funciones sueltas todavía no se venden. Active Closer Gratis, sin tarjeta, y ya puede agregarlas.</p>'}
           <div class="opciones">${d.catalogo_modulos.filter((m) => d.funciones.pueden_sumarse.includes(m.clave)).map((m) => `<div class="op"><b>${esc(m.nombre)}</b><span class="precio">${enCRC ? crc(m.crc) : usd(m.usd)}<small> /mes</small></span>${m.pronto ? '<span class="chip" style="align-self:flex-start">Muy pronto</span>' : `<button class="btn sec" data-mod="${m.clave}">Agregar</button>`}</div>`).join('')}</div>
-          ${d.modulos_extra.length ? `<div class="pasos">${d.modulos_extra.map((m) => `<div class="fila" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(m.nombre)} · ${enCRC && m.crc ? crc(m.crc) : usd(m.usd)}/mes${m.cancela_al_final ? ' · <span class="chip aviso">se quita al final del mes</span>' : m.estado === 'trialing' ? ` · <span class="chip">prueba hasta ${esc(fecha(m.prueba_hasta))}</span>` : ''}</span>
+          ${d.modulos_extra.length ? `<div class="pasos">${d.modulos_extra.map((m) => `<div class="fila" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(m.nombre)} · ${cuanto(m.modulo, m.meses, enCRC && m.crc ? m.crc : m.usd)}${m.cancela_al_final ? ' · <span class="chip aviso">se quita al final del mes</span>' : m.estado === 'trialing' ? ` · <span class="chip">prueba hasta ${esc(fecha(m.prueba_hasta))}</span>` : ''}</span>
+            ${!m.cancela_al_final && m.meses !== 12 && ['trialing', 'active'].includes(m.estado) && opc(m.modulo, 12) ? `<button class="btn sec chico" data-anual="${m.modulo}">Pagar el año y ahorrar ${V.plata(opc(m.modulo, 12).ahorro, MON)}</button>` : ''}
             ${m.cancela_al_final ? `<button class="btn sec" data-modq="${m.modulo}" data-deshacer="1">Mantener</button>` : `<button class="btn peligro" data-modq="${m.modulo}">Quitar</button>`}</div>`).join('')}</div>` : ''}
           <p class="fino">Closer completo, con las 9, es el plan Inicio: ${enCRC ? crc(12900) : usd(29)} al mes.</p>`}
         <p class="error" id="e-mod" role="alert"></p>
@@ -944,11 +967,12 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     });
     vista.querySelectorAll('[data-plan]').forEach((b) => b.onclick = async () => {
       const p = PL.find((x) => x.clave === b.dataset.plan);
-      if (!(await confirmar(`Pasar a ${p.nombre}`, d.sin_tarjeta ? `${miles(p.chats)} chats al mes. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `Desde hoy tiene ${miles(p.chats)} chats al mes. El primer cobro de ${enCRC ? crc(p.crc) : usd(p.usd)} es cuando termine lo que ya pagó o su prueba.`, 'Seguir'))) return;
+      const m = mesesPara(p.clave), mensual = enCRC ? p.crc : p.usd;
+      if (!(await confirmar(`Pasar a ${p.nombre}`, (d.sin_tarjeta ? `${miles(p.chats)} chats al mes por ${cuanto(p.clave, m, mensual)}. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `Desde hoy tiene ${miles(p.chats)} chats al mes. El primer cobro de ${cuanto(p.clave, m, mensual)} es cuando termine lo que ya pagó o su prueba.${d.meses > 1 && d.estado === 'active' ? ' Lo que le queda pagado por adelantado se convierte en días del plan nuevo.' : ''}`) + conAhorro(p.clave, m), 'Seguir'))) return;
       b.disabled = true; $('e-plan').textContent = '';
       try {
-        const r = await api('cambiar', { body: { plan: p.clave } });
-        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `Plan ${p.nombre}: ${enCRC ? crc(p.crc) : usd(p.usd)} al mes`); }
+        const r = await api('cambiar', { body: { plan: p.clave, meses: m } });
+        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `Plan ${p.nombre}: ${cuanto(p.clave, m, mensual)}`); }
         await refrescarYo();
         if (await seguirCombo()) return;
         if (!d.closer) { location.hash = '#arranque/closer'; return; }
@@ -971,10 +995,10 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       try {
         if (!x) return;
         if (x.pronto) { err.textContent = `${x.nombre}: muy pronto. Todavía no está a la venta y no se le cobra nada.`; err.scrollIntoView({ block: 'center' }); return; }
-        const precio = enCRC ? crc(x.crc) : usd(x.usd);
-        if (!(await confirmar(`Activar ${x.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${precio} al mes. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `14 días gratis. Después, ${precio} al mes con su tarjeta guardada. Lo puede quitar cuando quiera.`, 'Activar'))) return;
-        const r = await api('modulo', { body: { modulo: k } });
-        if (r.pagar) return await pagarConOnvo(r.pagar, `${x.nombre}: ${precio} al mes`);
+        const m = x.combo ? 1 : mesesPara(k), precio = cuanto(k, m, enCRC ? x.crc : x.usd);
+        if (!(await confirmar(`Activar ${x.nombre}`, (d.sin_tarjeta ? `14 días gratis. Después, ${precio}. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `14 días gratis. Después, ${precio} con su tarjeta guardada. Lo puede quitar cuando quiera.`) + conAhorro(k, m), 'Activar'))) return;
+        const r = await api('modulo', { body: { modulo: k, meses: m } });
+        if (r.pagar) return await pagarConOnvo(r.pagar, `${x.nombre}: ${precio}`);
         await refrescarYo(); trasActivar(k);
       } catch (e) { err.textContent = e.message; err.scrollIntoView({ block: 'center' }); }
       finally { activando = false; if (boton) boton.disabled = false; }
@@ -984,11 +1008,12 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       const m = d.catalogo_modulos.find((x) => x.clave === b.dataset.mod);
       if (activando) return;
       const yaBridge = m.clave === 'conexion' && d.modulos_extra.some((e) => e.modulo === 'bridge' && !e.cancela_al_final);
-      if (!(await confirmar(`Agregar ${m.nombre}`, (yaBridge ? 'Ojo: Conexión ya trae Bridge. Después de agregarla, quite Bridge para no pagarlo dos veces. ' : '') + (d.sin_tarjeta ? `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${enCRC ? crc(m.crc) : usd(m.usd)} al mes con su tarjeta guardada. Puede quitarla cuando quiera.`), 'Agregar'))) return;
+      const n = mesesPara(m.clave), precio = cuanto(m.clave, n, enCRC ? m.crc : m.usd);
+      if (!(await confirmar(`Agregar ${m.nombre}`, (yaBridge ? 'Ojo: Conexión ya trae Bridge. Después de agregarla, quite Bridge para no pagarlo dos veces. ' : '') + (d.sin_tarjeta ? `14 días gratis. Después, ${precio}. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${precio} con su tarjeta guardada. Puede quitarla cuando quiera.`) + conAhorro(m.clave, n), 'Agregar'))) return;
       b.disabled = true; $('e-mod').textContent = '';
       try {
-        const r = await api('modulo', { body: { modulo: m.clave } });
-        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `${m.nombre}: ${enCRC ? crc(m.crc) : usd(m.usd)} al mes`); }
+        const r = await api('modulo', { body: { modulo: m.clave, meses: n } });
+        if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `${m.nombre}: ${precio}`); }
         if (m.clave === 'conexion') { await refrescarYo(); location.hash = '#kommo'; return; }
         verPlan();
       } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
@@ -999,6 +1024,44 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       b.disabled = true; $('e-mod').textContent = '';
       try { await api('modulo', { body: { modulo: b.dataset.modq, accion: 'quitar', deshacer } }); verPlan(); } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
     });
+    vista.querySelectorAll('[data-anual]').forEach((b) => b.onclick = async () => {
+      const x = d.modulos_extra.find((y) => y.modulo === b.dataset.anual);
+      if (!(await confirmar(`Pagar ${x.nombre} por año`, `Un solo cobro de ${cuanto(x.modulo, 12, 0)}, cuando termine lo que ya pagó o su prueba.${conAhorro(x.modulo, 12)}`, 'Pagar por año'))) return;
+      b.disabled = true; $('e-mod').textContent = '';
+      try { await api('modulo', { body: { modulo: x.modulo, accion: 'periodo', meses: 12 } }); verPlan(); } catch (err) { $('e-mod').textContent = err.message; b.disabled = false; }
+    });
+    if (cat) {
+      const ps = $('sel-planes');
+      if (ps) ps.appendChild(V.selector(cat, eleg, (m) => {
+        eleg = m;
+        PL.forEach((p) => {
+          const a = vista.querySelector(`[data-precio-plan="${p.clave}"]`), b = vista.querySelector(`[data-ahorro-plan="${p.clave}"]`);
+          if (a) a.innerHTML = precioPlan(p);
+          if (b) b.textContent = opc(p.clave, eleg) ? V.ahorro(cat, p.clave, MON, eleg) : '';
+        });
+      }));
+    }
+    if (puedePeriodo) {
+      let mio = d.meses > 1 ? d.meses : 12;
+      const boton = $('cambiar-meses'), caja = $('sel-mio'), texto = document.createElement('p');
+      texto.className = 'vm-ahorro'; texto.setAttribute('aria-live', 'polite');
+      const mensual = V.opcion(cat, miClave, MON, 1);
+      const pintar = () => {
+        const o = V.opcion(cat, miClave, MON, mio);
+        texto.innerHTML = mio === 1 ? `<b>${V.plata(mensual.total, MON)} al mes</b>, sin descuento.` : `<b>${V.ahorro(cat, miClave, MON, mio)}</b><br>Un solo cobro de ${V.plata(o.total, MON)} ${V.cada(mio)}, le sale en ${V.plata(o.por_mes, MON)} al mes.`;
+        boton.hidden = mio === d.meses; boton.textContent = mio === 1 ? 'Volver a pagar cada mes' : `Pagar ${V.cada(mio)}`;
+      };
+      caja.appendChild(V.selector(cat, mio, (m) => { mio = m; pintar(); }, [miClave])); caja.appendChild(texto); pintar();
+      boton.onclick = async () => {
+        if (!(await confirmar(boton.textContent, `${cuanto(miClave, mio, mensual.total)}, cuando termine lo que ya pagó o su prueba.${conAhorro(miClave, mio)}`, 'Confirmar'))) return;
+        boton.disabled = true; $('e-meses').textContent = '';
+        try {
+          const r = await api('cambiar', { body: /^m_/.test(d.plan.clave) ? { modulo: miClave, meses: mio } : { plan: miClave, meses: mio } });
+          if (r.pagar) { boton.disabled = false; return pagarConOnvo(r.pagar, `${d.plan.nombre}: ${cuanto(miClave, mio, mensual.total)}`); }
+          await refrescarYo(); verPlan();
+        } catch (err) { $('e-meses').textContent = err.message; boton.disabled = false; }
+      };
+    }
     if (window.CuentaPanel) window.CuentaPanel.cobros(ctxPanel(), () => verPlan());
     // #plan/<clave> llega de las landings, de /suscribirse y de cada panel. Se usa una vez (recargar o volver no repite) y nunca activa sin preguntar.
     if (sub && /^[a-z]{3,20}$/.test(sub)) {

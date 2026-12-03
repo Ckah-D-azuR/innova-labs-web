@@ -452,9 +452,9 @@
     h.textContent = 'Suscripción';
     const s = document.createElement('section'); s.className = 'tarjeta';
     s.innerHTML = `<div class="fila"><h2>Sus cobros</h2><a class="btn sec chico" href="#facturas">Recibos y facturas</a></div>
-      ${d.cargos.length ? `<p><span class="grande">${esc(plata(d.al_mes, d.moneda))}</span> <span class="muted">al mes</span></p>
+      ${d.cargos.length ? `<p><span class="grande">${esc(plata(d.al_mes, d.moneda))}</span> <span class="muted">al mes${d.cargos.some((c) => c.meses > 1) ? ' en promedio' : ''}</span></p>
       <div>${d.cargos.map((c) => `<div class="renglon" style="flex-wrap:wrap"><div class="txt"><b>${esc(c.nombre)}</b><span>${c.cancela ? `Cancelado. Sigue hasta el ${esc(fecha(c.hasta))}.` : `${c.estado === 'trialing' ? 'En prueba. Primer cobro' : c.estado === 'past_due' ? 'Cobro pendiente desde' : 'Próximo cobro'} ${esc(fecha(c.proximo))}`}</span></div>
-        <span class="monto">${esc(plata(c.monto, c.moneda))}</span><button class="btn ${c.cancela ? 'sec' : 'peligro'} chico" data-sus="${esc(c.clave)}">${c.cancela ? 'Deshacer' : 'Cancelar'}</button></div>`).join('')}</div>
+        <span class="monto">${esc(plata(c.monto, c.moneda))}${c.meses > 1 ? `<small style="display:block;font-weight:500;text-align:right">${c.meses === 12 ? 'al año' : 'cada ' + c.meses + ' meses'}</small>` : ''}</span><button class="btn ${c.cancela ? 'sec' : 'peligro'} chico" data-sus="${esc(c.clave)}">${c.cancela ? 'Deshacer' : 'Cancelar'}</button></div>`).join('')}</div>
       <p class="fino">Cobros con fecha en los próximos 30 días: ${esc(plata(d.proximos_30, d.moneda))}.</p>` : '<p class="muted">No tiene cobros activos.</p>'}
       <p class="error" id="e-sus" role="alert"></p>`;
     h.insertAdjacentElement('afterend', s);

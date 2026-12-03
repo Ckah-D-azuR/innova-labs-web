@@ -64,6 +64,14 @@ input:focus{border-color:var(--blue);outline:none}
 .moneda label:has(input:checked){border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
 .moneda input{position:absolute;opacity:0;pointer-events:none}
 .nota-cuenta{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:.92rem}
+.plan .det{color:var(--wa)!important;font-weight:600}.plan .det s{color:var(--muted);font-weight:400;margin-right:6px}
+.seguro{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.9rem}
+.seguro li{display:flex;gap:8px}.seguro li::before{content:"✓";color:var(--wa);font-weight:700}
+.dudas{border-top:1px solid var(--line);padding-top:6px}
+.dudas details{border-bottom:1px solid var(--line);padding:12px 0}
+.dudas summary{cursor:pointer;font-weight:600;font-size:.95rem}
+.dudas p{margin-top:8px;color:var(--muted);font-size:.92rem}
+.recomendado{align-self:flex-start;background:var(--blue);color:#fff!important;border-radius:999px;padding:2px 10px;font-size:.72rem!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -88,21 +96,34 @@ input:focus{border-color:var(--blue);outline:none}
         <label><input type="radio" name="moneda" value="USD" checked>US$ dólares</label>
         <label><input type="radio" name="moneda" value="CRC">₡ colones</label>
       </div>
+      <div class="vm" id="periodo" hidden></div>
       <div class="planes" id="planes" role="radiogroup" aria-label="Plan">
-        <label class="plan"><input type="radio" name="plan" value="inicio" checked><b>Inicio</b><span class="p"><span data-precio="inicio">US$29</span><small data-t="mes"> /mes</small></span><span data-t="inicioTxt">500 chats al mes · precio de fundador de por vida</span></label>
-        <label class="plan"><input type="radio" name="plan" value="crecer"><b>Crecer</b><span class="p"><span data-precio="crecer">US$99</span><small data-t="mes"> /mes</small></span><span data-t="crecerTxt">1.000 chats al mes · Kommo o Shopify</span></label>
+        <label class="plan"><input type="radio" name="plan" value="inicio" checked><span class="recomendado" data-t="recomendado">Recomendado para empezar</span><b>Inicio</b><span class="p"><span data-precio="inicio">US$29</span><small data-t="mes"> /mes</small></span><span class="det" data-det="inicio" hidden></span><span data-t="inicioTxt">500 chats al mes · precio de fundador de por vida</span></label>
+        <label class="plan"><input type="radio" name="plan" value="crecer"><b>Crecer</b><span class="p"><span data-precio="crecer">US$99</span><small data-t="mes"> /mes</small></span><span class="det" data-det="crecer" hidden></span><span data-t="crecerTxt">1.000 chats al mes · Kommo o Shopify</span></label>
       </div>
-      <div class="planes" id="modulo-caja" hidden style="grid-template-columns:1fr"><div class="plan" style="cursor:default;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)"><b id="m-nombre"></b><span class="p"><span id="m-precio"></span><small data-t="mes"> /mes</small></span><span id="m-txt"></span></div></div>
+      <div class="planes" id="modulo-caja" hidden style="grid-template-columns:1fr"><div class="plan" style="cursor:default;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)"><b id="m-nombre"></b><span class="p"><span id="m-precio"></span><small data-t="mes"> /mes</small></span><span class="det" id="m-det" hidden></span><span id="m-txt"></span></div></div>
       <label class="c"><span data-t="correo">Correo</span><input type="email" name="correo" autocomplete="email" required maxlength="160"></label>
       <p class="error" id="error1" role="alert"></p>
       <p class="nota-cuenta" id="ya-cuenta" hidden></p>
       <button class="btn" id="seguir" type="submit" data-t="seguir">Seguir a la tarjeta</button>
+      <ul class="seguro">
+        <li data-t="s1">Hoy paga cero. Le avisamos por correo antes del primer cobro.</li>
+        <li data-t="s2">Cancela usted desde su cuenta, sin llamar a nadie.</li>
+        <li data-t="s3">La tarjeta la guarda ONVO Pay. Innova Labs nunca ve el número.</li>
+        <li data-t="s4">Empresa registrada en Costa Rica y Estados Unidos.</li>
+      </ul>
       <p class="fino" data-t="acepta" style="text-align:center;margin-top:-4px">Al continuar acepta los <a href="/legal/" target="_blank" rel="noopener">Términos</a>.</p>
       <p class="fino" data-t="gratis">¿Prefiere empezar sin tarjeta? <a href="/cuenta/#nueva">Cree su cuenta gratis</a>.</p>
       <p class="fino" data-t="yaTiene">¿Ya tiene cuenta? <a href="/cuenta/">Entre aquí</a> y sume lo que quiera desde «Plan y cobro».</p>
       <p class="fino" style="text-align:center"><a href="/privacidad/" data-t="privacidad">Privacidad</a> · <a href="/legal/" data-t="terminos">Términos</a></p>
       <p class="sello-empresa" style="display:flex;align-items:center;justify-content:center;gap:7px;margin:14px auto 0;font-size:.84rem;line-height:1.35;opacity:.85;padding-bottom:84px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#32d17a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>Empresa registrada en Costa Rica y Estados Unidos</span></p>
     </form>
+    <div class="dudas" id="dudas" style="margin-top:26px">
+      <details><summary data-t="q1">¿Cuándo me cobran?</summary><p data-t="a1">El día 15. Antes de esa fecha puede cancelar desde su cuenta y no paga nada.</p></details>
+      <details id="q-meses" hidden><summary data-t="q2">Si pago varios meses, ¿cómo se cobra?</summary><p data-t="a2">En un solo cobro al terminar la prueba, y se renueva por el mismo tiempo. Si cancela, sigue funcionando hasta el final de lo que ya pagó y no se renueva.</p></details>
+      <details><summary data-t="q3">¿Necesito instalar algo o saber de programación?</summary><p data-t="a3">No instala programas. Después de la tarjeta, su cuenta le va diciendo qué conectar, paso a paso.</p></details>
+      <details><summary data-t="q4">¿Puedo cambiar de plan después?</summary><p data-t="a4">Sí, desde «Plan y cobro» en su cuenta. Nunca se cobra doble.</p></details>
+    </div>
   </section>
   <!-- Paso 2: tarjeta con el SDK de ONVO -->
   <section id="paso2" hidden>
@@ -128,6 +149,7 @@ input:focus{border-color:var(--blue);outline:none}
     </div>
   </section>
 </div></main>
+<script src="/ventas.js?v=1"></script>
 <script src="https://sdk.onvopay.com/sdk.js"></script>
 <script>
 (() => {
@@ -143,6 +165,11 @@ input:focus{border-color:var(--blue);outline:none}
   const EN = qs0.get('lang') === 'en' || (qs0.get('lang') !== 'es' && !enCR && /^en/i.test(navigator.language || ''));
   const T = EN ? {
     verPlanes: 'See plans', gratis: 'Prefer to start without a card? <a href="/cuenta/#nueva">Create a free account</a>.', modoPrueba: 'Test mode: nothing real is charged.', sub: '14 days free. Nothing is charged today. No contract: cancel anytime.',
+    recomendado: 'Best to start', s1: 'You pay nothing today. We email you before the first charge.', s2: 'You cancel from your account, no calls.', s3: 'ONVO Pay stores your card. Innova Labs never sees the number.', s4: 'Company registered in Costa Rica and the United States.',
+    q1: 'When am I charged?', a1: 'On day 15. Cancel from your account before that and you pay nothing.',
+    q2: 'If I pay several months, how is it charged?', a2: 'In one charge when the trial ends, renewing for the same period. If you cancel, it keeps working until the end of what you paid and does not renew.',
+    q3: 'Do I need to install anything or code?', a3: 'No software to install. After the card, your account tells you what to connect, step by step.',
+    q4: 'Can I change plans later?', a4: 'Yes, from your account. You are never charged twice.',
     pagarEn: 'Pay in', mes: ' /mo', inicioTxt: '500 chats a month · founder price for life', crecerTxt: '1,000 chats a month · Kommo or Shopify',
     correo: 'Email', seguir: 'Continue to card',
     acepta: 'By continuing you accept the <a href="/legal/" target="_blank" rel="noopener">Terms</a> (in Spanish).', terminos: 'Terms', privacidad: 'Privacy',
@@ -240,12 +267,52 @@ input:focus{border-color:var(--blue);outline:none}
   }
   const q = qs0.get('plan');
   if (!modulo && q && PLANES[q]) form.querySelector(`input[name=plan][value="${q}"]`).checked = true;
+  // Pagar 1, 3, 6 o 12 meses: aparece solo si el cobro ya tiene esos precios.
+  let cat = null, meses = [3, 6, 12].includes(Number(qs0.get('meses'))) ? Number(qs0.get('meses')) : 1;
+  const clave = () => modulo || form.querySelector('input[name=plan]:checked').value;
+  const mesesHoy = () => (cat && Ventas.opcion(cat, clave(), moneda(), meses) ? meses : 1);
+  function pintarTarjetas() {
+    const m = cat ? meses : 1;
+    const una = (k, precioEl, det) => {
+      if (!precioEl || !PLANES[k]) return;
+      const o = cat && m > 1 ? Ventas.opcion(cat, k, moneda(), m) : null;
+      precioEl.textContent = o ? Ventas.plata(o.por_mes, moneda()) : plata(PLANES[k]);
+      det.hidden = !o; det.innerHTML = '';
+      if (!o) return;
+      const s = document.createElement('s'); s.textContent = plata(PLANES[k]); det.appendChild(s);
+      det.appendChild(document.createTextNode(EN ? `${Ventas.plata(o.total, moneda())} ${Ventas.cada(m)} · save ${Ventas.plata(o.ahorro, moneda())}` : `${Ventas.plata(o.total, moneda())} ${Ventas.cada(m)} · ahorra ${Ventas.plata(o.ahorro, moneda())}`));
+    };
+    if (modulo) { PLANES[modulo] = PLANES['m_' + modulo]; una(modulo, $('m-precio'), $('m-det')); }
+    else ['inicio', 'crecer'].forEach((k) => una(k, form.querySelector(`[data-precio="${k}"]`), form.querySelector(`[data-det="${k}"]`)));
+  }
+  function pintarPeriodo() {
+    pintarTarjetas();
+    const caja = $('periodo');
+    if (!cat || !Ventas.lista(cat, clave(), moneda())) { caja.hidden = true; $('q-meses').hidden = true; return; }
+    caja.hidden = false; $('q-meses').hidden = false; caja.innerHTML = '';
+    caja.appendChild(Ventas.selector(cat, mesesHoy(), (m) => { meses = m; pintarPeriodo(); }, [clave()]));
+    const o = Ventas.opcion(cat, clave(), moneda(), mesesHoy()), p = document.createElement('p'); p.className = 'vm-ahorro'; p.setAttribute('aria-live', 'polite');
+    const max = Ventas.opcion(cat, clave(), moneda(), 12);
+    if (o.meses > 1) {
+      const b = document.createElement('b'); b.textContent = Ventas.ahorro(cat, clave(), moneda(), o.meses); p.appendChild(b); p.appendChild(document.createElement('br'));
+      p.appendChild(document.createTextNode(EN ? `One charge of ${Ventas.plata(o.total, moneda())} ${Ventas.cada(o.meses)}, ${Ventas.plata(o.por_mes, moneda())} a month. Today you pay nothing.` : `Un solo cobro de ${Ventas.plata(o.total, moneda())} ${Ventas.cada(o.meses)}, le sale en ${Ventas.plata(o.por_mes, moneda())} al mes. Hoy paga cero.`));
+    } else if (max) p.textContent = EN ? `Pay 12 months and save ${max.pct} %: ${Ventas.plata(max.ahorro, moneda())} a year.` : `Con 12 meses ahorra ${max.pct} %: ${Ventas.plata(max.ahorro, moneda())} menos al año.`;
+    caja.appendChild(p);
+  }
+  if (window.Ventas) Ventas.cargar().then((c) => { cat = c; pintarPeriodo(); });
+  form.querySelectorAll('input[name=plan]').forEach((i) => i.addEventListener('change', () => pintarPeriodo()));
+
   const pintarPrecios = () => {
     document.querySelectorAll('[data-precio]').forEach((e) => { e.textContent = plata(PLANES[e.dataset.precio]); });
     if (modulo) $('m-precio').textContent = plata(PLANES['m_' + modulo]);
+    pintarPeriodo();
   };
   form.querySelectorAll('input[name=moneda]').forEach((i) => i.addEventListener('change', pintarPrecios));
   pintarPrecios();
+
+  const CAMPOS = ['correo'];
+  try { const g = JSON.parse(localStorage.getItem('labs_alta') || '{}'); CAMPOS.forEach((k) => { if (g[k] && !form[k].value) form[k].value = g[k]; }); } catch (_) {}
+  form.addEventListener('input', () => { try { localStorage.setItem('labs_alta', JSON.stringify(Object.fromEntries(CAMPOS.map((k) => [k, form[k].value])))); } catch (_) {} });
 
   const fecha = (iso) => iso ? new Date(iso).toLocaleDateString(EN ? 'en-US' : 'es-CR', { day: 'numeric', month: 'long' }) : T.fecha;
 
@@ -254,6 +321,7 @@ input:focus{border-color:var(--blue);outline:none}
     $('error1').textContent = ''; $('ya-cuenta').hidden = true;
     const datos = Object.fromEntries(new FormData(form));
     if (modulo) { datos.plan = undefined; datos.modulo = modulo; }
+    datos.meses = mesesHoy();
     // Torneo de páginas: la variante y las utm_* con que llegó quedan atribuidas a la prueba y al pago.
     const qs = new URLSearchParams(location.search);
     if (qs.get('v')) datos.v = qs.get('v');
@@ -280,11 +348,14 @@ input:focus{border-color:var(--blue);outline:none}
       b.disabled = false; b.textContent = txtSeguir; return;
     }
     const p = modulo ? PLANES['m_' + modulo] : PLANES[datos.plan];
-    const precio = plata(p);
+    const per = r.periodo && r.periodo.meses > 1 ? r.periodo : null;
+    const precio = per ? Ventas.plata(per.total, moneda()) : plata(p);
+    const cadaT = per ? Ventas.cada(per.meses) : T.alMes;
+    $('dudas').hidden = true;
     const cual = p.modulo ? T.de(p.nombre) : T.del(p.nombre);
     $('aviso-prueba').hidden = !String(r.publicKey).startsWith('onvo_test_');
-    $('r-plan').textContent = `${p.modulo ? p.nombre : T.plan(p.nombre)} · ${precio} ${T.alMes}`;
-    $('r-cobro').textContent = T.hoy(precio, fecha(r.trialEnd));
+    $('r-plan').textContent = `${p.modulo ? p.nombre : T.plan(p.nombre)} · ${precio} ${cadaT}`;
+    $('r-cobro').textContent = T.hoy(precio, fecha(r.trialEnd)) + (per ? ' ' + Ventas.ahorro(cat, clave(), moneda(), per.meses) + '.' : '');
     $('paso1').hidden = true; $('paso2').hidden = false;
     window.scrollTo(0, 0);
 
@@ -308,7 +379,8 @@ input:focus{border-color:var(--blue);outline:none}
           const res = await fetch(API + '/api/confirmado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: r.subscriptionId, altaToken: r.altaToken }) });
           estado = await res.json();
         } catch (_) { /* el webhook y Kevin lo ven igual */ }
-        $('l-texto').textContent = T.corre(cual, precio, fecha(estado.trialEnd || r.trialEnd));
+        try { localStorage.removeItem('labs_alta'); } catch (_) {}
+        $('l-texto').textContent = T.corre(cual, per ? `${precio} ${cadaT}` : precio, fecha(estado.trialEnd || r.trialEnd));
         // Alta → su cuenta con la sesión ya abierta, en el paso que sigue: WhatsApp para Closer, su web para Concierge. Nadie le escribe a mano.
         // Los productos con paso a paso entran directo a él; Closer y sus funciones sueltas, al de Closer.
         const guiado = !modulo || !PROPIOS[modulo] ? 'closer' : ['concierge', 'conciliador', 'paylink', 'mayoreo', 'margin'].includes(modulo) ? modulo : null;

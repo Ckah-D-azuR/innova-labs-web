@@ -94,6 +94,7 @@
     '<div class="bb"><a class="lm-b lm-c" href="' + REG + '">Crear cuenta gratis</a><a class="lm-b lm-e" href="' + ENT + '">Entrar</a></div>';
 
   // Costo por hora junto a cada precio mensual (Kevin 3-dic).
+  if (!window.Ventas && !window.__vm) { window.__vm = 1; var pv = document.createElement('script'); pv.src = '/ventas.js?v=1'; pv.async = true; (document.head || document.documentElement).appendChild(pv); }
   if (!window.LabsHora) { window.LabsHora = 1; var ph = document.createElement('script'); ph.src = '/hora.js?v=1'; ph.async = true; (document.head || document.documentElement).appendChild(ph); }
 
   function poner() {
