@@ -63,13 +63,45 @@
     g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.font = '700 ' + Math.round(r * 0.66) + 'px ' + SG; g.fillText('-' + off + '%', cx, cy + r * 0.22); g.textAlign = 'left';
   }
 
+  // Con menos de 3 beneficios se completa con datos de la ficha de la tienda, sin repetir. Igual que nodosAnuncio del servidor.
+  function llano(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  function nodosDe(d) {
+    var out = (d.beneficios || []).slice();
+    (d.ficha || []).forEach(function (f) { if (out.length < 3 && !out.some(function (b) { return llano(b).indexOf(llano(f.v)) >= 0; })) out.push(f.n + ': ' + f.v); });
+    return out.slice(0, 5);
+  }
+  // Anuncio sin nodos: todo centrado, el producto en su cuadro lo más grande que quepa y precio con botón en una barra.
+  function anuncioLimpio(g, img, d, logo, titular) {
+    var W = 1080, ancho = d.off ? 790 : 1000;
+    var f = ajustar(g, titular, '700', SG, 70, 40, ancho, 2);
+    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14;
+    g.fillStyle = '#FFFFFF'; f.ls.forEach(function (l, i) { g.fillText(l, 40, 164 + i * f.t * 1.06); });
+    var y = 164 + (f.ls.length - 1) * f.t * 1.06;
+    if (titular !== d.nombre) { var sn = ajustar(g, d.nombre, '600', IN, 30, 24, ancho, 1); y += 48; g.fillStyle = '#A9DCF7'; g.fillText(sn.ls[0], 40, y); }
+    g.shadowBlur = 0;
+    var extras = (d.extras || []).slice(0, 3), hBarra = 104, yBarra = W - 24 - hBarra;
+    var arriba = Math.max(y + 28, d.off ? 206 : 0), abajo = yBarra - 18 - (extras.length ? 44 : 0), S = Math.min(780, abajo - arriba);
+    enCuadro(g, img, { x: (W - S) / 2, y: arriba + (abajo - arriba - S) / 2, lado: S });
+    if (extras.length) { var e = ajustar(g, extras.map(function (t) { return '✓ ' + t; }).join('     '), '600', IN, 28, 17, 1000, 1); g.fillStyle = '#E2EEF6'; g.textAlign = 'center'; g.fillText(e.ls[0], W / 2, yBarra - 22); g.textAlign = 'left'; }
+    var xb = 190, wb = 700;
+    if (d.precio) {
+      var fp = ajustar(g, d.precio, '700', SG, d.antes ? 54 : 66, 30, 420, 1);
+      g.fillStyle = '#FFFFFF'; redondo(g, 40, yBarra, 480, hBarra, 28); g.fill(); g.textAlign = 'center';
+      if (d.antes) { g.font = '500 28px ' + IN; var wa = g.measureText(d.antes).width; g.textAlign = 'left'; tachado(g, d.antes, 280 - wa / 2, yBarra + 34, '#7A8C99'); g.textAlign = 'center'; }
+      g.font = '700 ' + fp.t + 'px ' + SG; g.fillStyle = '#0B5E8C'; g.fillText(d.precio, 280, yBarra + (d.antes ? 88 : 75)); g.textAlign = 'left';
+      xb = 544; wb = 496;
+    }
+    g.fillStyle = '#0EA5E9'; redondo(g, xb, yBarra, wb, hBarra, 52); g.fill();
+    var cta = ajustar(g, (d.cta || 'Pídalo hoy') + '  ›', '700', SG, 46, 22, wb - 50, 1); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.fillText(cta.ls[0], xb + wb / 2, yBarra + 68); g.textAlign = 'left';
+  }
+
   /* ---------- anuncio 1:1 ---------- */
   // La imagen generada va ENTERA en su propio cuadro: ningún texto cae encima y nada se recorta. No depende de adivinar dónde
   // está el producto: una caja parcial del revisor ya tapaba y cortaba productos.
   var CUADRO = { x: 22, y: 318, lado: 740 };
   function fondo(g, img, W) { g.save(); g.filter = 'blur(40px) brightness(.32)'; g.drawImage(img, -90, -90, W + 180, W + 180); g.restore(); }
-  function enCuadro(g, img) {
-    var S = CUADRO.lado, x = CUADRO.x, y = CUADRO.y, k = Math.min(S / img.naturalWidth, S / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+  function enCuadro(g, img, cuadro) {
+    var q = cuadro || CUADRO, S = q.lado, x = q.x, y = q.y, k = Math.min(S / img.naturalWidth, S / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
     g.save(); redondo(g, x + (S - w) / 2, y + (S - h) / 2, w, h, 18); g.clip(); g.drawImage(img, x + (S - w) / 2, y + (S - h) / 2, w, h); g.restore();
   }
   function anuncio(base, d, caja, logoSrc) {
@@ -77,11 +109,13 @@
       var img = r[1], logo = r[2], W = 1080, c = lienzo(W, W), g = c.getContext('2d');
       g.fillStyle = '#07111C'; g.fillRect(0, 0, W, W);
       fondo(g, img, W);
-      enCuadro(g, img);
+      var todos = nodosDe(d), titular = d.titular || d.beneficios[0] || d.nombre, ancho = d.off ? 830 : 1000;
+      var nodos = todos.filter(function (b) { return b !== titular; }).slice(0, 3), limpio = !nodos.length && !d.regalia;
+      if (!limpio) enCuadro(g, img);
       g.textBaseline = 'alphabetic';
       logoEn(g, logo, d, 40, 84, '#E8F1F7');
       insignia(g, d.off, 970, 118, 76);
-      var titular = d.titular || d.beneficios[0] || d.nombre, ancho = d.off ? 830 : 1000;
+      if (limpio) { anuncioLimpio(g, img, d, logo, titular); return c; }
       var f = ajustar(g, titular, '700', SG, 66, 40, ancho, 2);
       g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14;
       g.fillStyle = '#FFFFFF'; f.ls.forEach(function (l, i) { g.fillText(l, 40, 164 + i * f.t * 1.06); });
@@ -108,9 +142,9 @@
         tope = py - 14;
       }
       // Nodos con ícono, unidos al borde del cuadro, nunca encima del producto.
-      var nodos = d.beneficios.filter(function (b) { return b !== titular; }).slice(0, 3), paso = Math.min(112, (tope - ny) / Math.max(1, nodos.length)), borde = CUADRO.x + CUADRO.lado;
+      var paso = Math.min(150, (tope - ny) / Math.max(1, nodos.length)), borde = CUADRO.x + CUADRO.lado, inicio = ny + Math.max(0, (tope - ny - paso * nodos.length) / 2);
       nodos.forEach(function (t, i) {
-        var cy = ny + paso * (i + 0.5);
+        var cy = inicio + paso * (i + 0.5);
         g.strokeStyle = 'rgba(125,211,252,.75)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(borde + 4, cy); g.lineTo(cx + 6, cy); g.stroke();
         g.fillStyle = '#7DD3FC'; g.beginPath(); g.arc(borde + 5, cy, 5, 0, 7); g.fill();
         icono(g, iconoDe(t), cx + 28, cy, 26, '#0EA5E9', '#FFFFFF');
@@ -147,31 +181,56 @@
     x0 = Math.max(0, x0 - aire); y0 = Math.max(0, y0 - aire); x1 = Math.min(W - 1, x1 + aire); y1 = Math.min(H - 1, y1 + aire);
     return { c: c, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   }
+  // Tira con las fotos de la tienda: enteras, cada una en su tarjeta.
+  function tiraDeFotos(g, fotos, y, alto) {
+    g.fillStyle = '#12395A'; g.font = '700 38px ' + SG; g.fillText('Fotos del producto', 60, y + 40);
+    var n = fotos.length, w = n === 1 ? 640 : (960 - (n - 1) * 18) / n, x = n === 1 ? 220 : 60, h = alto - 76;
+    fotos.forEach(function (f) {
+      var k = Math.min((w - 16) / f.naturalWidth, (h - 16) / f.naturalHeight), fw = f.naturalWidth * k, fh = f.naturalHeight * k;
+      g.fillStyle = '#F2F7FA'; redondo(g, x, y + 62, w, h, 22); g.fill();
+      g.save(); redondo(g, x + (w - fw) / 2, y + 62 + (h - fh) / 2, fw, fh, 14); g.clip(); g.drawImage(f, x + (w - fw) / 2, y + 62 + (h - fh) / 2, fw, fh); g.restore();
+      x += w + 18;
+    });
+  }
   function infografia(base, d, logoSrc) {
-    return Promise.all([FUENTES, cargarImg(base), logoSrc ? cargarImg(logoSrc) : null]).then(function (r) {
+    var reales = Promise.all((d.reales || []).slice(0, 3).map(function (u) { return cargarImg(u).catch(function () { return null; }); }));
+    return Promise.all([FUENTES, cargarImg(base), logoSrc ? cargarImg(logoSrc) : null, reales]).then(function (r) {
+      var fotos = r[3].filter(Boolean);
       var img = r[1], logo = r[2], W = 1080, H = 1920, c = lienzo(W, H), g = c.getContext('2d');
       g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H); g.fillStyle = '#0EA5E9'; g.fillRect(0, 0, W, 14);
       logoEn(g, logo, d, 60, 96, '#1B4F72');
       insignia(g, d.off, 960, 128, 76);
       var anchoT = d.off ? 790 : 960;
-      var f = ajustar(g, d.nombre, '700', SG, 82, 50, anchoT, 3); g.fillStyle = '#12395A';
+      // Sin beneficios escritos, 3 o más datos de la ficha pasan a la columna. Con menos de 3 nodos la columna quedaría hueca:
+      // el producto va al centro y grande, y lo poco que haya va en franjas debajo.
+      var ben = (d.beneficios || []).slice(0, 5), ficha = (d.ficha || []).slice(0, 6), ideal = (d.idealPara || []).slice(0, 3), extras = (d.extras || []).slice(0, 3);
+      if (!ben.length && ficha.length >= 3) { ben = ficha.slice(0, 5).map(function (x) { return x.n + ': ' + x.v; }); ficha = ficha.slice(5); }
+      var solo = ben.length < 3, franjas = solo ? ben : [];
+      if (solo) ben = [];
+      var f = ajustar(g, d.nombre, '700', SG, solo ? 108 : 82, 50, anchoT, 3); g.fillStyle = '#12395A';
       f.ls.forEach(function (l, i) { g.fillText(l, 60, 208 + i * f.t * 1.06); });
       var yT = 208 + (f.ls.length - 1) * f.t * 1.06;
       if (d.titular && d.titular !== d.nombre) { var tt = ajustar(g, d.titular, '600', IN, 40, 28, anchoT, 1); g.fillStyle = '#0B7DBB'; yT += 60; g.fillText(tt.ls[0], 60, yT); }
       yT += 30; g.fillStyle = '#0EA5E9'; g.fillRect(60, yT, 150, 8);
       var arriba = yT + 36;
       // ---- Se mide de abajo hacia arriba para que no queden huecos ----
-      var ficha = (d.ficha || []).slice(0, 6), ideal = (d.idealPara || []).slice(0, 3), extras = (d.extras || []).slice(0, 3);
-      var hPie = 74, hCta = 118, hPrecio = d.precio ? 150 : 0, hConf = extras.length ? 112 : 0, hIdeal = ideal.length ? 132 : 0, hFicha = ficha.length ? 74 + Math.ceil(ficha.length / 2) * 96 : 0, hReg = d.regalia ? 80 : 0;
-      var abajo = H - (hPie + hCta + hPrecio + hConf + hIdeal + hFicha + hReg);
+      var hPie = 74, hCta = 118, hPrecio = d.precio ? (solo ? 186 : 150) : 0, hConf = extras.length ? 112 : 0, hIdeal = ideal.length ? 132 : 0, hFicha = ficha.length ? 74 + Math.ceil(ficha.length / 2) * 96 : 0, hReg = d.regalia ? 80 : 0;
+      var fijo = hPie + hCta + hPrecio + hConf + hIdeal + hFicha + hReg + franjas.length * 92;
+      var hFotos = fotos.length && (d.beneficios || []).length + (d.ficha || []).length < 3 ? Math.max(0, Math.min(420, H - fijo - arriba - 640)) : 0;
+      if (hFotos < 240) hFotos = 0;
+      var abajo = H - (fijo + hFotos);
       var altoP = abajo - arriba - 20;
       // RIGHT SIDE: producto entero, sin recortar.
-      var pr = limpiarBlanco(img), bx = 430, bw = W - bx - 40, k = Math.min(bw / pr.w, altoP / pr.h), pw = pr.w * k, ph = pr.h * k, px = bx + (bw - pw) / 2, py = arriba + (altoP - ph) / 2;
+      var pr = limpiarBlanco(img), bx = solo ? 70 : 430, bw = solo ? W - 140 : W - bx - 40, k = Math.min(bw / pr.w, (solo ? altoP - 70 : altoP) / pr.h), pw = pr.w * k, ph = pr.h * k, px = bx + (bw - pw) / 2, py = arriba + (altoP - ph) / 2;
       var radio = Math.min(bw * 0.62, altoP / 2), hx = px + pw / 2, hy = py + ph / 2, halo = g.createRadialGradient(hx, hy, 20, hx, hy, radio); halo.addColorStop(0, '#DDF0FB'); halo.addColorStop(1, '#FFFFFF');
-      g.fillStyle = halo; g.beginPath(); g.arc(hx, hy, radio, 0, 7); g.fill();
+      if (solo) {
+        // Escenario a todo lo ancho, para que alrededor del producto no quede una hoja en blanco.
+        halo = g.createRadialGradient(hx, hy, 40, hx, hy, Math.max(560, altoP * 0.7)); halo.addColorStop(0, '#FFFFFF'); halo.addColorStop(1, '#CFE9F9');
+        g.fillStyle = halo; redondo(g, 40, arriba, W - 80, altoP, 40); g.fill();
+      } else { g.fillStyle = halo; g.beginPath(); g.arc(hx, hy, radio, 0, 7); g.fill(); }
       g.globalCompositeOperation = 'multiply'; g.drawImage(pr.c, pr.x, pr.y, pr.w, pr.h, px, py, pw, ph); g.globalCompositeOperation = 'source-over';
       // LEFT COLUMN: nodos con icono unidos al producto.
-      var ben = d.beneficios.slice(0, 5), paso = Math.min(190, altoP / Math.max(1, ben.length)), yb = arriba + (altoP - paso * ben.length) / 2 + paso / 2;
+      var paso = Math.min(190, altoP / Math.max(1, ben.length)), yb = arriba + (altoP - paso * ben.length) / 2 + paso / 2;
       ben.forEach(function (t, i) {
         var destino = py + ph * (i + 0.5) / ben.length;
         g.strokeStyle = '#9BD3F2'; g.lineWidth = 3; g.beginPath(); g.moveTo(150, yb); g.lineTo(398, yb); g.lineTo(Math.max(412, px + 8), destino); g.stroke();
@@ -184,6 +243,11 @@
       });
       // BOTTOM: ficha técnica, ideal para, sello de confianza, precio y botón.
       var y = abajo;
+      franjas.forEach(function (t) {
+        g.fillStyle = '#E6F4FB'; redondo(g, 60, y + 8, 960, 76, 38); g.fill(); icono(g, iconoDe(t), 102, y + 46, 28, '#0B7DBB', '#FFFFFF');
+        var l = ajustar(g, t, '600', IN, 35, 24, 840, 1); g.fillStyle = '#0F2233'; g.fillText(l.ls[0], 148, y + 46 + l.t * 0.35); y += 92;
+      });
+      if (hFotos) { tiraDeFotos(g, fotos, y, hFotos); y += hFotos; }
       if (ficha.length) {
         g.fillStyle = '#12395A'; g.font = '700 38px ' + SG; g.fillText('Ficha técnica', 60, y + 46); y += 74;
         ficha.forEach(function (x, i) {
@@ -206,11 +270,12 @@
         var e = ajustar(g, extras.map(function (t) { return '✓ ' + t; }).join('     '), '600', IN, 33, 21, 1010, 1); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.fillText(e.ls[0], W / 2, y + 68); g.textAlign = 'left'; y += hConf;
       }
       if (d.precio) {
-        g.font = '700 108px ' + SG; var wp = g.measureText(d.precio).width, wa = 0;
+        var tp = solo ? 138 : 108;
+        g.font = '700 ' + tp + 'px ' + SG; var wp = g.measureText(d.precio).width, wa = 0;
         if (d.antes) { g.font = '500 48px ' + IN; wa = g.measureText(d.antes).width + 36; }
         var xx = (W - wp - wa) / 2;
-        if (d.antes) { g.font = '500 48px ' + IN; tachado(g, d.antes, xx, y + 112, '#7A8C99'); xx += wa; }
-        g.font = '700 108px ' + SG; g.fillStyle = '#0B5E8C'; g.fillText(d.precio, xx, y + 118); y += hPrecio;
+        if (d.antes) { g.font = '500 48px ' + IN; tachado(g, d.antes, xx, y + tp + 4, '#7A8C99'); xx += wa; }
+        g.font = '700 ' + tp + 'px ' + SG; g.fillStyle = '#0B5E8C'; g.fillText(d.precio, xx, y + tp + 10); y += hPrecio;
       }
       g.fillStyle = '#0EA5E9'; redondo(g, 150, y + 14, 780, 92, 46); g.fill();
       var cta = ajustar(g, (d.cta || 'Pídalo hoy') + '  ›', '700', SG, 44, 28, 720, 1); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.fillText(cta.ls[0], W / 2, y + 75);

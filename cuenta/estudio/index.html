@@ -70,12 +70,19 @@ details summary{cursor:pointer;font-weight:600}
 #s-out,#l-out,#w-out,#r-out,#w-edicion,#w-pub-out,#e-out,#historial{display:flex;flex-direction:column;gap:12px}
 #historial.res{display:flex}
 @media (max-width:560px){.tabs{grid-template-columns:1fr 1fr}}
+.faltas{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.falta{border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:.82rem;cursor:pointer}.falta.hay{background:var(--okbg);color:var(--ok);border-color:transparent}
+.completar{border:2px solid var(--sky);scroll-margin-top:70px}.preg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;align-items:end}.preg .ancho{grid-column:1/-1}
+#s-completar:empty,#w-completar:empty{display:none}
+.enlaces{display:flex;gap:14px;align-items:center}
+/* En pantallas donde el botón flotante de WhatsApp caería encima del formulario, el soporte va arriba. */
+@media (max-width:1240px){body #labs-wa{display:none}}
+@media (min-width:1241px){.soporte{display:none}}
 </style>
 </head>
 <body>
 <header class="cabeza">
   <a class="marca" href="/cuenta/">Innova<span>Labs</span> · Estudio</a>
-  <a class="fino" href="/cuenta/">← Mi cuenta</a>
+  <span class="enlaces"><a class="fino soporte" href="https://wa.me/50662578178" data-wa="soporte">💬 Soporte</a><a class="fino" href="/cuenta/">← Mi cuenta</a></span>
 </header>
 <main>
   <div id="sin-sesion" class="tarjeta" hidden>
@@ -118,6 +125,8 @@ details summary{cursor:pointer;font-weight:600}
         </div>
       </details>
       <div class="chips"><label><input type="checkbox" id="s-ad" checked> Anuncio 1:1</label><label><input type="checkbox" id="s-info" checked> Infografía 9:16</label></div>
+      <div id="s-fuerza"></div>
+      <div id="s-completar"></div>
       <button class="btn" id="s-ir" style="align-self:flex-start">Crear imágenes</button>
       <div id="s-out"></div>
     </section>
@@ -163,6 +172,8 @@ details summary{cursor:pointer;font-weight:600}
         <div class="fila" style="margin-top:10px"><label>Envío<input id="w-envio" placeholder="Envíos a todo el país"></label><label>Pago<input id="w-pago" placeholder="Pago contra entrega"></label><label>Garantía<input id="w-gar" placeholder="La que usted ofrece"></label></div>
         <p class="fino" style="margin-top:6px">Solo se menciona lo que usted escriba aquí.</p>
       </details>
+      <div id="w-fuerza"></div>
+      <div id="w-completar"></div>
       <button class="btn" id="w-ir" style="align-self:flex-start">Ver vista previa</button>
       <div id="w-out"></div>
       <div id="w-lista"></div>
@@ -195,9 +206,10 @@ details summary{cursor:pointer;font-weight:600}
   </div>
 </main>
 
-<script src="piezas.js?v=3"></script>
+<script src="piezas.js?v=4"></script>
+<script src="completar.js?v=1"></script>
 <script src="caras.js?v=3"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>

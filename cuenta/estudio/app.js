@@ -238,6 +238,7 @@
     if (Number.isNaN(leerPrecio($('s-precio').value, m)) || Number.isNaN(leerPrecio($('s-antes').value, m))) return alerta('s-out', 'Revise el precio: no lo entendemos. Escríbalo como ' + (m === 'CRC' ? '12.900' : '19,99') + '.', 'mal');
     if (!porSaldo('studio') && est.saldos.studio < 1) return sinSaldo('s-out');
     if (!porSaldo('studio') && est.saldos.studio < piezas.length) return alerta('s-out', 'Le queda 1 imagen. Deje marcada solo una de las dos, o compre un paquete arriba.', 'mal');
+    if (window.Completar) { var asi = b.dataset.asi; delete b.dataset.asi; if (!asi && Completar.preguntar('studio', $('s-completar'), function () { b.dataset.asi = '1'; b.onclick(); })) return; $('s-completar').innerHTML = ''; }
     b.disabled = true; trabajando('s-out', 'Creando sus imágenes y revisando que el producto salga idéntico. Tarda cerca de un minuto…');
     api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: m, beneficios: $('s-benef').value, ficha: $('s-ficha').value, confianza: $('s-conf').value, regalia: $('s-regalia').value, cta: $('s-cta').value, piezas: piezas } })
       .then(function (r) { return seguir('s-out', r); })
@@ -399,6 +400,7 @@
     var m = $('w-moneda').value;
     if (Number.isNaN(leerPrecio($('w-precio').value, m)) || Number.isNaN(leerPrecio($('w-antes').value, m))) return alerta('w-out', 'Revise el precio: no lo entendemos.', 'mal');
     if (est.saldos.showcase < 1) return sinSaldo('w-out');
+    if (window.Completar) { var asi = b.dataset.asi; delete b.dataset.asi; if (!asi && Completar.preguntar('showcase', $('w-completar'), function () { b.dataset.asi = '1'; b.onclick(); })) return; $('w-completar').innerHTML = ''; }
     b.disabled = true; trabajando('w-out', 'Revisando fotos y escribiendo su página…');
     api(API_E, '/api/estudio/showcase', { body: { fotos: fotos.w.map(function (x) { return x.data; }), nombre: $('w-nombre').value, precio: $('w-precio').value, antes: $('w-antes').value, moneda: m, descripcion: $('w-desc').value, que_trae: $('w-trae').value, ficha: $('w-ficha').value, whatsapp: $('w-wa').value, enlace: $('w-link').value, pixel: $('w-pixel').value, envio: $('w-envio').value, pago: $('w-pago').value, garantia: $('w-gar').value } })
       .then(function (r) {
@@ -555,6 +557,7 @@
   pista('s-precio', 's-moneda'); pista('s-antes', 's-moneda'); pista('l-costo', 'l-moneda'); pista('l-precio', 'l-moneda'); pista('l-antes', 'l-moneda'); pista('w-precio', 'w-moneda'); pista('w-antes', 'w-moneda');
   cada('.tab', function (t) { t.onclick = function () { elegir(t.dataset.p); }; });
   ['s-ad', 's-info'].forEach(function (k) { $(k).addEventListener('change', function () { if (porSaldo('studio') && actual === 'studio') pintarPrecio(); }); });
+  if (window.Completar) Completar.iniciar();
   var compra = q.get('compra');
   if (compra === 'ok') alerta('aviso-compra', '✅ Pago recibido. Ya puede usar sus créditos.', 'ok');
   if (compra === 'pendiente') alerta('aviso-compra', 'Todavía no vemos el pago. Si ya pagó, en unos minutos se suma solo.');
