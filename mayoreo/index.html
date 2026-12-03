@@ -261,25 +261,6 @@ body.con-sesion .hero{display:none}
   <h3 id="v-titulo"></h3><p class="muted" id="v-desc"></p>
 </div></dialog>
 
-<dialog id="d-entrar"><div class="panel">
-  <div class="fila"><h2 id="en-titulo">Cree su cuenta gratis</h2><button class="btn f" data-cerrar>Cerrar</button></div>
-  <p class="fino">Sin tarjeta y sin contraseña: le mandamos un código al correo.</p>
-  <form id="f-nueva" class="panel" style="padding:0" novalidate>
-    <label class="c">Nombre de su tienda<input id="n-nombre" autocomplete="organization"></label>
-    <label class="c">Correo<input id="n-correo" type="email" inputmode="email" autocomplete="email"></label>
-    <button class="btn p" type="submit">Mandarme el código</button>
-    <button class="btn f" type="button" id="ya-tengo">Ya tengo cuenta</button>
-  </form>
-  <form id="f-codigo" class="panel" style="padding:0" novalidate hidden>
-    <p class="fino" id="codigo-txt"></p>
-    <label class="c">Código de 6 números<input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-    <p class="aviso" id="codigo-local" hidden></p>
-    <button class="btn p" type="submit">Entrar</button>
-    <button class="btn f" type="button" id="otro-correo">Usar otro correo</button>
-  </form>
-  <p class="err" id="e-entrar"></p>
-</div></dialog>
-
 <dialog id="d-activar"><div class="panel">
   <div class="fila"><h2>Activar Supply</h2><button class="btn f" data-cerrar>Cerrar</button></div>
   <p>Dropshipping desde 1 unidad, a nombre de su tienda. <b>₡2.500 al mes</b>, que son ₡3,4 por hora. Primeros 14 días gratis si es su primera vez. Se cancela cuando quiera desde su cuenta.</p>
@@ -438,31 +419,13 @@ body.con-sesion .hero{display:none}
   $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('b-buscar').click(); });
   $('b-mas').onclick = () => { pag++; cargar(true).catch((e) => { pag--; $('cuenta').textContent = e.message; }); };
 
-  // ---------- entrar sin salir de la página ----------
-  let destino = '', cuentaVieja = false;
-  function entrar() { $('e-entrar').textContent = ''; modoEntrar(false); abrir('d-entrar'); }
-  function modoEntrar(vieja) { cuentaVieja = vieja; $('en-titulo').textContent = vieja ? 'Entre a su cuenta' : 'Cree su cuenta gratis'; $('n-nombre').parentElement.hidden = vieja; $('ya-tengo').textContent = vieja ? 'No tengo cuenta' : 'Ya tengo cuenta'; $('f-nueva').hidden = false; $('f-codigo').hidden = true; }
-  $('b-entrar').onclick = () => { entrar(); modoEntrar(true); };
-  $('b-empezar').onclick = entrar;
-  $('ya-tengo').onclick = () => modoEntrar(!cuentaVieja);
-  $('otro-correo').onclick = () => modoEntrar(cuentaVieja);
-  $('f-nueva').addEventListener('submit', async (e) => {
-    e.preventDefault(); const b = e.target.querySelector('[type=submit]'); b.disabled = true; $('e-entrar').textContent = '';
-    destino = $('n-correo').value.trim();
-    try {
-      const r = cuentaVieja ? await cuentaApi('codigo', { destino }) : await cuentaApi('nueva', { nombre: $('n-nombre').value, correo: destino, moneda: 'CRC' });
-      $('codigo-txt').textContent = `Le mandamos un código a ${destino}. Revise también el correo no deseado.`;
-      $('codigo-local').hidden = !r.codigo_local; $('codigo-local').textContent = r.codigo_local ? `Prueba local: su código es ${r.codigo_local}` : '';
-      $('f-nueva').hidden = true; $('f-codigo').hidden = false; $('codigo').value = ''; $('codigo').focus();
-    } catch (err) { $('e-entrar').textContent = err.message; }
-    b.disabled = false;
-  });
-  $('f-codigo').addEventListener('submit', async (e) => {
-    e.preventDefault(); const b = e.target.querySelector('[type=submit]'); b.disabled = true; $('e-entrar').textContent = '';
-    try { const r = await cuentaApi('entrar', { destino, codigo: $('codigo').value }); sesion = r.sesion; guardar('closer_sesion', sesion); $('d-entrar').close(); await miSupply(); recargarLista(); }
-    catch (err) { $('e-entrar').textContent = err.message; }
-    b.disabled = false;
-  });
+  // ---------- entrar: una sola puerta, la de /cuenta, y de vuelta aquí ----------
+  function entrar(vieja) {
+    const api = new URLSearchParams(location.search).get('api'), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && api;
+    location.href = '/cuenta/?' + (local ? 'api=' + encodeURIComponent(api) + '&' : '') + 'volver=' + encodeURIComponent('/mayoreo/' + location.hash) + (vieja === true ? '#entrar' : '#nueva');
+  }
+  $('b-entrar').onclick = () => entrar(true);
+  $('b-empezar').onclick = () => entrar(false);
 
   // ---------- pedido ----------
   const tipo = () => document.querySelector('input[name="tipo"]:checked').value;
@@ -690,7 +653,7 @@ body.con-sesion .hero{display:none}
     finally { b.disabled = false; }
   });
 
-  const irA = () => { const t = location.hash.slice(1); if (['saldo', 'pedidos', 'shopify', 'ajustes'].includes(t)) { if (sesion) pestana(t, true); else { entrar(); modoEntrar(true); } } };
+  const irA = () => { const t = location.hash.slice(1); if (['saldo', 'pedidos', 'shopify', 'ajustes'].includes(t)) { if (sesion) pestana(t, true); else entrar(true); } };
   addEventListener('hashchange', irA);
   pintarCarro();
   miSupply().then(() => { recargarLista(); irA(); });

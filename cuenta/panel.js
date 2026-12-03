@@ -447,7 +447,7 @@
       ${d.cargos.length ? `<p><span class="grande">${esc(plata(d.al_mes, d.moneda))}</span> <span class="muted">al mes</span></p>
       <div>${d.cargos.map((c) => `<div class="renglon" style="flex-wrap:wrap"><div class="txt"><b>${esc(c.nombre)}</b><span>${c.cancela ? `Cancelado. Sigue hasta el ${esc(fecha(c.hasta))}.` : `${c.estado === 'trialing' ? 'En prueba. Primer cobro' : c.estado === 'past_due' ? 'Cobro pendiente desde' : 'Próximo cobro'} ${esc(fecha(c.proximo))}`}</span></div>
         <span class="monto">${esc(plata(c.monto, c.moneda))}</span><button class="btn ${c.cancela ? 'sec' : 'peligro'} chico" data-sus="${esc(c.clave)}">${c.cancela ? 'Deshacer' : 'Cancelar'}</button></div>`).join('')}</div>
-      <p class="fino">En los próximos 30 días: ${esc(plata(d.proximos_30, d.moneda))}.</p>` : '<p class="muted">No tiene cobros activos.</p>'}
+      <p class="fino">Cobros con fecha en los próximos 30 días: ${esc(plata(d.proximos_30, d.moneda))}.</p>` : '<p class="muted">No tiene cobros activos.</p>'}
       <p class="error" id="e-sus" role="alert"></p>`;
     h.insertAdjacentElement('afterend', s);
     s.querySelectorAll('[data-sus]').forEach((b) => b.onclick = async () => {
@@ -530,6 +530,7 @@
         <label class="c">Contraseña actual<input type="password" id="k-actual" autocomplete="current-password"></label>
         <label class="c">Contraseña nueva<input type="password" id="k-nueva" autocomplete="new-password" placeholder="Al menos 10 caracteres"></label></div>
         <p class="error" id="e-clave" role="alert"></p><button class="btn" type="submit" style="align-self:flex-start">Cambiar contraseña</button>
+        <h3 style="margin-top:8px;border-top:1px solid var(--line);padding-top:14px">Segundo paso, opcional</h3>
         <label class="interruptor"><span>Pedir además un código al correo cada vez que entro<br><span class="fino">Escriba su contraseña actual y mueva el interruptor.</span></span><input type="checkbox" id="k-paso2" ${C.yo().seguridad?.segundo_paso ? 'checked' : ''}></label></form>
 
       <section class="tarjeta"><h2>Seguridad</h2><p class="muted">${d.otras_sesiones ? `Su cuenta está abierta en ${d.otras_sesiones} ${d.otras_sesiones === 1 ? 'sesión más' : 'sesiones más'}.` : 'Solo está abierta aquí.'}</p>
@@ -571,7 +572,7 @@
     const d = await api('equipo');
     if (!sigue('equipo')) return;
     const ROL = { dueno: 'Dueño', asistente: 'Asistente' };
-    pintar(`<div class="titulo"><div><h1>Equipo</h1><p class="muted">Cada persona entra con su correo y un código. Sin contraseñas.</p></div></div>
+    pintar(`<div class="titulo"><div><h1>Equipo</h1><p class="muted">Cada persona entra con su propio correo y su propia contraseña.</p></div></div>
       <section class="tarjeta"><h2>Quién tiene acceso</h2>
         <div class="renglon"><div class="txt"><b>${esc(d.principal.nombre)}</b><span>${esc(d.principal.correo)}</span></div><span class="chip ok">Principal</span></div>
         ${d.miembros.map((m) => `<div class="renglon" style="flex-wrap:wrap" data-miembro="${m.id}"><div class="txt"><b>${esc(m.nombre || m.correo)}</b><span>${esc(m.correo)} · ${m.estado === 'invitado' ? 'invitación pendiente' : 'entró ' + esc(fecha(m.ultima_entrada))}</span></div>
