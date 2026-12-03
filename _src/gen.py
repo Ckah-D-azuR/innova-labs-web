@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 from productos import PRODUCTOS  # noqa: E402
 from portada import portada  # noqa: E402
+from competencia import seccion as compara  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 V = '15'  # sube al cambiar css o js, para que el navegador no use el viejo
@@ -127,7 +128,7 @@ CIFRAS = '''<div class="cifras">
 def landing(p):
     pr = p['precio']
     acc = p['acc']
-    estilo = '<link rel="stylesheet" href="/premium/demos.css?v=%s">\n<style>:root{--acc:%s;--acc2:%s}</style>\n' % (V, acc[0], acc[1])
+    estilo = '<link rel="stylesheet" href="/premium/demos.css?v=%s">\n<link rel="stylesheet" href="/premium/compara.css?v=%s">\n<style>:root{--acc:%s;--acc2:%s}</style>\n' % (V, V, acc[0], acc[1])
     o = [cabeza(p['title'], p['desc'], RUTA[p['id']], estilo)]
     o.append('<body%s>\n<script src="/menu.js"></script>\n<main>' % (' data-producto="%s"' % p['id'] if p.get('pronto') else ''))
     # hero
@@ -179,6 +180,8 @@ def landing(p):
     # objeción y preguntas
     o.append('<section class="sec"><div class="wrap"><div class="obj rv"><div><div class="eyebrow" style="margin-bottom:18px">La duda de siempre</div><q>%s</q></div><p>%s</p></div><div class="faq">%s</div></div></section>' % (
         e(p['obj'][0]), e(p['obj'][1]), ''.join(pregunta(p, f[0], f[1], f[2:]) for f in p['faq'])))
+    # comparado con la competencia, con fuente de cada precio
+    o.append(compara(p['id'], p['nombre'], e))
     # precio
     paq = ''
     if p.get('paquetes'):
