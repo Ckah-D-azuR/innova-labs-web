@@ -424,7 +424,7 @@
         cuerpo: elegir('pasarela', [['onvo', 'ONVO Pay', 'Tarjeta, en colones o dólares'], ['stripe', 'Stripe', 'Tarjeta'], ['propio', 'Mi propio enlace de pago', 'Usted confirma cada pago']], [pasarela()]),
         principal: 'Continuar', hacer: () => { const v = marcados('pasarela')[0]; if (!v) falla('Elija una.'); E.s.datos.pasarela = v; },
       }) },
-      { id: 'llave', seg: 60, exige: true, si: () => pasarela() !== '' && !guardada(), ver: () => (pasarela() === 'propio' ? {
+      { id: 'llave', seg: 60, exige: true, si: () => !guardada(), ver: () => (!pasarela() ? saltarA('pasarela') : pasarela() === 'propio' ? {
         titulo: 'Pegue su enlace de pago.', sub: 'El enlace completo que ya usa para cobrar.',
         cuerpo: campo('a-plantilla', 'Su enlace', { valor: E.s.mem.plantilla, modo: 'url', ej: 'https://' }) + nota('Si su enlace acepta el monto, escriba {monto} donde va y lo llenamos en cada cobro.'),
         principal: 'Guardar', hacer: async () => { E.s.mem.plantilla = val('a-plantilla'); await guardarPay({ plantilla: E.s.mem.plantilla }); },
