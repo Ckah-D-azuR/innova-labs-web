@@ -42,6 +42,10 @@
     if (raiz.hidden) return; tarjetaChat.style.setProperty('--ry', ((e.clientX / innerWidth - .35) * 11).toFixed(2) + 'deg'); tarjetaChat.style.setProperty('--rx', ((.5 - e.clientY / innerHeight) * 8).toFixed(2) + 'deg');
   }, { passive: true });
 
+  // En celular, quien ya tiene cuenta la encuentra arriba sin bajar.
+  var barra = document.querySelector('header.lm .lm-ham');
+  if (barra) { var ya = document.createElement('a'); ya.className = 'entra-arriba'; ya.href = '#entrar'; ya.textContent = 'Entrar'; barra.parentNode.insertBefore(ya, barra); }
+
   // ---- Medidor de la contraseña nueva (el sistema pide 10 caracteres) ----
   var medidores = ['n-clave', 'r-nueva-clave', 'p-nueva-clave'].map(function (id) {
     var campo = $(id); if (!campo) return null;
@@ -54,7 +58,7 @@
       var n = x.campo.value.length, falta = 10 - n;
       x.m.querySelector('b').style.width = Math.min(100, n * 10) + '%';
       x.m.classList.toggle('completo', falta <= 0);
-      var vacio = x.campo.id === 'r-nueva-clave' ? 'Mínimo 10' : '', s = x.m.querySelector('span'), oido = x.m.querySelector('em'), aviso = falta <= 0 ? 'La contraseña ya tiene el largo necesario.' : ''; s.textContent = falta <= 0 ? '✓ Lista' : n ? 'Faltan ' + falta : vacio; if (oido.textContent !== aviso) oido.textContent = aviso;
+      var vacio = x.campo.id !== 'p-nueva-clave' ? 'Mínimo 10' : '', s = x.m.querySelector('span'), oido = x.m.querySelector('em'), aviso = falta <= 0 ? 'La contraseña ya tiene el largo necesario.' : ''; s.textContent = falta <= 0 ? '✓ Lista' : n ? 'Faltan ' + falta : vacio; if (oido.textContent !== aviso) oido.textContent = aviso;
     });
   }
 

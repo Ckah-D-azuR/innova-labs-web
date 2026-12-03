@@ -26,6 +26,9 @@ body.en-entrada header.lm .lm-cta .lm-e{display:none}
 #entrar.completo .ejemplo{border-color:rgba(140,214,255,.65)}
 @keyframes globo{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
 #entrar h1:focus{outline:none}
+#entrar .junto{white-space:nowrap}
+header.lm .entra-arriba{display:none}
+@media(max-width:899px){body.en-entrada:has(#entrar[data-paso="f-nueva"]) header.lm .entra-arriba{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-left:auto;margin-right:10px;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#f5f5f7;text-decoration:none;font-weight:600;font-size:.9rem}}
 #entrar[data-paso="f-codigo"] #t-sub{display:none}
 #entrar #f-reset>.fino{display:none}
 #entrar .titular{position:relative;max-width:560px}
@@ -111,6 +114,8 @@ body.en-entrada header.lm .lm-cta .lm-e{display:none}
   #entrar .puerta{margin:0}
   #entrar .tarjeta{padding:28px 26px}
 }
-@media(max-width:899px) and (max-height:700px){#entrar .vitrina{display:none}#entrar h1{font-size:2.1rem}#entrar:not([hidden]){gap:10px;padding-top:14px}#entrar label.c{gap:4px}#entrar input:not([type=checkbox]){min-height:48px;padding:11px 14px}#entrar .tarjeta{gap:10px;padding:14px}#entrar .btn.ancho{min-height:50px}}
+/* Pantallas medianas, como Safari en un iPhone: el chat queda en un solo globo. */
+@media(max-width:899px) and (max-height:720px){#entrar .ejemplo .cli{display:none}#entrar .ejemplo{padding:9px 10px 10px;gap:6px}#entrar .ejemplo .cab{padding-bottom:4px}#entrar .ejemplo .ava{width:30px;height:30px}#entrar .ejemplo .quien{flex-direction:row;align-items:baseline;gap:8px}#entrar h1{font-size:2rem}#entrar #orbe{height:92px}#entrar:not([hidden]){gap:10px}#entrar label.c{gap:4px}#entrar input:not([type=checkbox]){min-height:48px;padding:11px 14px}#entrar .tarjeta{gap:10px;padding:14px}#entrar .btn.ancho{min-height:50px}#entrar #t-sub{margin-top:5px;font-size:.9rem}}
+@media(max-width:899px) and (max-height:650px){#entrar .vitrina{display:none}#entrar h1{font-size:2.1rem}#entrar:not([hidden]){gap:10px;padding-top:14px}#entrar label.c{gap:4px}#entrar input:not([type=checkbox]){min-height:48px;padding:11px 14px}#entrar .tarjeta{gap:10px;padding:14px}#entrar .btn.ancho{min-height:50px}}
 @media(min-width:900px) and (max-height:760px){#entrar .ejemplo{zoom:.86;margin-bottom:18px}#entrar #orbe{height:34vh}#entrar h1{font-size:3.6rem}}
 @media(prefers-reduced-motion:reduce){#entrar *,#entrar *::before,#entrar *::after{animation:none!important;transition:none!important}}

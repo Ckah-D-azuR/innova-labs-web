@@ -153,7 +153,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
 body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#crm"]{display:none!important}
 </style>
 <link rel="stylesheet" href="panel.css">
-<link rel="stylesheet" href="entrada.css?v=5">
+<link rel="stylesheet" href="entrada.css?v=7">
 </head>
 <body>
 <script src="/menu.js"></script>
@@ -184,7 +184,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     <div class="vitrina">
       <canvas id="orbe" aria-hidden="true"></canvas>
       <div class="ejemplo" aria-hidden="true">
-        <div class="cab"><span class="ava"><b id="ej-ini">✦</b></span><span class="quien"><b id="ej-nombre">Su tienda</b><i>Chat de ejemplo</i></span></div>
+        <div class="cab"><span class="ava"><b id="ej-ini">✦</b></span><span class="quien"><b id="ej-nombre">Su tienda</b><i>Chat de ejemplo con Closer</i></span></div>
         <p class="cli">¿Hola? ¿Todavía atienden?</p>
         <p class="ven">¡Hola! Bienvenido a <b id="ej-tienda">su tienda</b>. ¿Qué anda buscando?</p>
         <p class="cli mas">Quiero hacer un pedido.</p>
@@ -252,7 +252,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   </form>
   <p class="fino" id="pie-entrar" style="text-align:center"></p>
   <footer class="confianza">
-    <p>Innova Labs es de InnovaZone S.R.L., cédula jurídica 3-102-942590.<br>La tarjeta la captura ONVO, no pasa por nuestra página.</p>
+    <p>Innova Labs es de InnovaZone S.R.L., <span class="junto">cédula jurídica 3-102-942590</span>.<br>La tarjeta la captura ONVO, no pasa por nuestra página.</p>
     <p><a href="/legal/">Términos</a> · <a href="/privacidad/">Privacidad</a> · <a href="https://wa.me/50662578178" data-wa="Soporte Innova Labs: ayuda para entrar a mi cuenta">Soporte por WhatsApp</a></p>
   </footer>
   </div>
@@ -309,7 +309,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
 <script src="cobros.js"></script>
 <script src="panel.js"></script>
-<script src="entrada.js?v=4" defer></script>
+<script src="entrada.js?v=6" defer></script>
 <script>
 (() => {
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -372,9 +372,9 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   const TITULOS = {
     'f-entrar': ['Su tienda le espera.', 'Entre con su correo y su contraseña.'],
     'f-nueva': ['Su vendedor empieza hoy.', 'Gratis y sin tarjeta: 50 chats al mes.'],
-    'f-destino': ['Confirmemos que es usted.', 'Primero confirmemos su correo con un código. Sirve para quienes ya eran clientes o recibieron una invitación.'],
+    'f-destino': ['Confirmemos que es usted.', 'Le mandamos un código para crear su contraseña.'],
     'f-codigo': ['Revise su correo.', ''],
-    'f-olvide': ['Vuelva a entrar.', 'Le mandamos un enlace para poner una contraseña nueva.'],
+    'f-olvide': ['Recupere su acceso.', 'Le mandamos un enlace para poner una contraseña nueva.'],
     'f-reset': ['Una contraseña nueva.', 'Por seguridad, se cierran las demás sesiones.'],
     'f-poner': ['Proteja su cuenta.', 'Cree su contraseña para seguir.'],
   };
@@ -398,7 +398,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     $(id).addEventListener('submit', async (e) => {
       e.preventDefault(); $(errorEn).textContent = '';
       const b = $(id).querySelector('button[type=submit]'), antes = b.textContent; b.disabled = true; b.textContent = texto;
-      try { await fn(); } catch (err) { $(errorEn).textContent = err.message; if (err.datos?.usa_clave) { $('l-correo').value = destinoActual; paso('f-entrar'); $('e-entrar').textContent = err.message; } if (err.datos?.vencido && id === 'f-codigo') paso('f-entrar'); }
+      try { await fn(); } catch (err) { $(errorEn).textContent = err.message; if (err.datos?.usa_clave) { $('l-correo').value = destinoActual; paso('f-entrar'); $('e-entrar').textContent = err.message; } if (err.datos?.vencido && id === 'f-codigo') { paso('f-entrar'); $('e-entrar').textContent = err.message; } }
       b.disabled = false; b.textContent = antes;
     });
   }
@@ -417,7 +417,9 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     if (/^#(nueva|entrar|olvide|clave)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#inicio');
     await arrancar();
   }
+  let origenCodigo = 'f-entrar'; // «Volver» en el código regresa a donde se pidió, con los datos puestos
   function pedirPrimerPaso(r, texto) {
+    origenCodigo = document.querySelector('.paso-acceso:not([hidden])')?.id || origenCodigo;
     $('codigo-txt').textContent = texto;
     $('codigo-local').hidden = !r.codigo_local; $('codigo-local').textContent = r.codigo_local ? `Prueba local, sin correo: su código es ${r.codigo_local}` : '';
     $('codigo').value = ''; paso('f-codigo');
@@ -466,7 +468,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     if (!(await volvio())) await arrancar();
   });
   $('sin-clave').onclick = () => { $('destino').value = $('l-correo').value; paso('f-destino'); };
-  document.querySelectorAll('[data-volver]').forEach((b) => b.onclick = () => { history.replaceState(null, '', location.pathname + location.search + '#entrar'); paso('f-entrar'); });
+  document.querySelectorAll('[data-volver]').forEach((b) => b.onclick = () => { const d = b.closest('#f-codigo') && origenCodigo !== 'f-codigo' ? origenCodigo : 'f-entrar'; history.replaceState(null, '', location.pathname + location.search + (d === 'f-nueva' ? '#nueva' : '#entrar')); paso(d); });
   $('poner-salir').onclick = () => salir(false);
   document.querySelectorAll('[data-ver]').forEach((b) => b.onclick = () => { const i = $(b.dataset.ver), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Ver'; });
 
