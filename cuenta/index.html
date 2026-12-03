@@ -398,7 +398,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     $(id).addEventListener('submit', async (e) => {
       e.preventDefault(); $(errorEn).textContent = '';
       const b = $(id).querySelector('button[type=submit]'), antes = b.textContent; b.disabled = true; b.textContent = texto;
-      try { await fn(); } catch (err) { $(errorEn).textContent = err.message; if (err.datos?.usa_clave) { $('l-correo').value = destinoActual; paso('f-entrar'); $('e-entrar').textContent = err.message; } if (err.datos?.vencido && id === 'f-codigo') { paso('f-entrar'); $('e-entrar').textContent = err.message; } }
+      try { await fn(); } catch (err) { $(errorEn).textContent = err.message; if (err.datos?.usa_clave) { $('l-correo').value = destinoActual; paso('f-entrar'); $('e-entrar').textContent = err.message; } if (err.datos?.vencido && id === 'f-codigo') { const d = origenCodigo === 'f-nueva' || origenCodigo === 'f-destino' ? origenCodigo : 'f-entrar'; paso(d); $(d === 'f-nueva' ? 'e-nueva' : d === 'f-destino' ? 'e-destino' : 'e-entrar').textContent = err.message; } }
       b.disabled = false; b.textContent = antes;
     });
   }
