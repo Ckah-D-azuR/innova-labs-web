@@ -509,7 +509,7 @@
     const campo = (id, nombre, valor, extra = '') => `<label class="c">${nombre}<input id="${id}" value="${esc(valor)}" ${extra}></label>`;
     pintar(`<div class="titulo"><div><h1>Ajustes</h1><p class="muted">Su tienda, sus datos para facturar y sus avisos.</p></div></div>
       <form class="tarjeta" id="f-perfil" novalidate><h2>Tienda</h2><div class="formulario dos-col">
-        ${campo('p-nombre', 'Nombre de la tienda', d.nombre, 'autocomplete="organization"')}${campo('p-wa', 'WhatsApp de contacto', d.whatsapp || '', 'inputmode="tel" autocomplete="tel"')}
+        ${campo('p-nombre', 'Nombre de la tienda', C.yo().sin_nombre ? '' : d.nombre, 'autocomplete="organization"')}${campo('p-wa', 'WhatsApp de contacto', d.whatsapp || '', 'inputmode="tel" autocomplete="tel"')}
         <label class="c ancho-total">Correo principal<input value="${esc(d.correo)}" readonly><span class="fino">Con este correo entra el dueño. Para que entre otra persona, invítela en <a href="#equipo">Equipo</a>.</span></label></div>
         <h2 id="s-fiscal" style="margin-top:10px">Datos fiscales</h2><p class="fino">Salen en sus recibos y se usarán en la factura electrónica.</p><div class="formulario dos-col">
         <label class="c">Tipo de identificación<select id="p-tipo"><option value="">Sin datos fiscales</option>${d.tipos_id.map((t) => `<option value="${t.clave}" ${f.fe_tipo_id === t.clave ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select></label>

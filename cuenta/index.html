@@ -199,7 +199,6 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   <div class="puerta">
   <p class="sellos"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Conexión segura</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Empresa registrada en Costa Rica</span></p>
   <form class="tarjeta paso-acceso" id="f-nueva" novalidate hidden>
-    <label class="c">Nombre de su tienda<input id="n-nombre" autocomplete="organization" maxlength="120" required></label>
     <label class="c">Correo<input id="n-correo" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
     <label class="c">Cree una contraseña<span class="con-ojo"><input id="n-clave" type="password" autocomplete="new-password" maxlength="128" required aria-describedby="n-ayuda"><button type="button" class="ojo" data-ver="n-clave" aria-label="Ver u ocultar la contraseña">Ver</button></span></label>
     <p class="fino" id="n-ayuda">Al menos 10 caracteres. Una frase corta funciona muy bien.</p>
@@ -303,7 +302,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
 <dialog id="mas" aria-label="Más secciones"><div class="fila"><h2>Más</h2><button class="btn sec chico" id="cerrar-mas">Cerrar</button></div><div class="rejilla"><a href="#crm" data-dueno><svg><use href="#i-crm"/></svg>Su CRM</a><a href="#plan" data-dueno><svg><use href="#i-plan"/></svg>Suscripción</a><a href="#facturas" data-dueno><svg><use href="#i-recibo"/></svg>Recibos</a><a href="#tienda"><svg><use href="#i-tienda"/></svg>Mi tienda</a><a href="#conexiones" data-dueno><svg><use href="#i-enchufe"/></svg>Conexiones</a><a href="#whatsapp" data-dueno><svg><use href="#i-wa"/></svg>WhatsApp</a><a href="#funciones" data-dueno><svg><use href="#i-func"/></svg>Funciones</a><a href="#cobros" data-dueno><svg><use href="#i-plan"/></svg>Cobros</a><a href="#equipo" data-dueno><svg><use href="#i-equipo"/></svg>Equipo</a><a href="#ajustes" data-dueno><svg><use href="#i-ajustes"/></svg>Ajustes</a><a href="#ayuda"><svg><use href="#i-ayuda"/></svg>Ayuda</a><a href="https://wa.me/50662578178" data-wa="soporte"><svg><use href="#i-wa"/></svg>Soporte WhatsApp</a><button type="button" data-salir><svg><use href="#i-equipo"/></svg>Salir</button></div></dialog>
 
-<dialog id="pide-wa"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2>El WhatsApp de su tienda</h2><p class="muted" id="wa-txt">Closer lo ocupa para atender a sus clientes.</p><label class="c">Número<input id="wa-num" inputmode="tel" autocomplete="tel" placeholder="8888 8888"></label><div class="fila" style="justify-content:flex-end"><button class="btn sec" type="button" id="wa-no">Volver</button><button class="btn" value="si">Continuar</button></div></form></dialog>
+<dialog id="pide-wa"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2>Datos de su tienda</h2><p class="muted" id="wa-txt"></p><label class="c" id="dt-nombre">Nombre de su tienda<input id="wa-nom" maxlength="120" autocomplete="organization"></label><label class="c" id="dt-wa">WhatsApp de su tienda<input id="wa-num" inputmode="tel" autocomplete="tel" placeholder="8888 8888"></label><div class="fila" style="justify-content:flex-end"><button class="btn sec" type="button" id="wa-no">Volver</button><button class="btn" value="si">Continuar</button></div></form></dialog>
 
 <dialog id="confirmar"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2 id="c-titulo"></h2><p id="c-texto" class="muted"></p><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no">Volver</button><button class="btn" value="si" id="c-si"></button></div></form></dialog>
 
@@ -334,11 +333,11 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   const hora = (iso) => iso ? new Date(iso).toLocaleString('es-CR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Costa_Rica' }) : '';
 
   async function api(ruta, op = {}) {
-    // Al pasar a un plan de Closer sin WhatsApp guardado, se pide en ese momento.
-    if (ruta === 'cambiar' && op.body && ['inicio', 'crecer'].includes(op.body.plan) && !op.body.whatsapp && yo && !yo.whatsapp) {
-      const n = await pedirWhatsapp('Closer lo ocupa para atender a sus clientes.');
-      if (!n) throw new Error('Para activar Closer ocupamos el WhatsApp de su tienda.');
-      op = { ...op, body: { ...op.body, whatsapp: n } };
+    // Al pasar a un plan de Closer se piden en ese momento los datos de la tienda que falten.
+    if (ruta === 'cambiar' && op.body && ['inicio', 'crecer'].includes(op.body.plan) && !op.body.whatsapp && yo && (!yo.whatsapp || yo.sin_nombre)) {
+      const datos = await pedirDatos('Closer los ocupa para atender a sus clientes.', { nombre: yo.sin_nombre, whatsapp: !yo.whatsapp });
+      if (!datos) throw new Error('Para activar Closer ocupamos los datos de su tienda.');
+      op = { ...op, body: { ...op.body, ...datos } };
     }
     const h = { 'Content-Type': 'application/json' };
     if (sesion) h.Authorization = 'Bearer ' + sesion;
@@ -347,16 +346,24 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     catch (_) { throw new Error('Sin conexión. Revise su internet e intente de nuevo.'); }
     const d = await res.json().catch(() => ({}));
     if (res.status === 401 && d.error === 'sesion') { salir(true); throw new Error('Su sesión venció. Entre de nuevo.'); }
-    // Activar Closer pide el WhatsApp en el momento y repite lo mismo con el número.
-    if (d.pide_whatsapp) { const n = await pedirWhatsapp(d.error); if (n) return api(ruta, { ...op, body: { ...op.body, whatsapp: n } }); throw new Error('Para activar Closer ocupamos el WhatsApp de su tienda.'); }
+    // Activar o conectar algo pide en el momento los datos de la tienda que falten, y repite lo mismo con ellos.
+    if (d.pide_nombre || d.pide_whatsapp) {
+      const datos = await pedirDatos(d.error, { nombre: d.pide_nombre, whatsapp: d.pide_whatsapp });
+      if (!datos) throw new Error('Para seguir ocupamos los datos de su tienda.');
+      const r = await api(ruta, { ...op, body: { ...op.body, ...datos } });
+      if (datos.nombre_tienda) refrescarYo().catch(() => {});
+      return r;
+    }
     if (!res.ok) throw Object.assign(new Error(d.error || 'Algo falló. Intente de nuevo.'), { datos: d, status: res.status });
     return d;
   }
-  function pedirWhatsapp(texto) {
-    const d = $('pide-wa'); $('wa-txt').textContent = texto; d.returnValue = ''; d.showModal();
-    return new Promise((ok) => d.addEventListener('close', () => ok(d.returnValue === 'si' ? $('wa-num').value.trim() : null), { once: true }));
+  function pedirDatos(texto, falta) {
+    const d = $('pide-wa'); $('wa-txt').textContent = texto; d.returnValue = '';
+    $('dt-nombre').hidden = !falta.nombre; $('dt-wa').hidden = !falta.whatsapp;
+    d.showModal();
+    return new Promise((ok) => d.addEventListener('close', () => ok(d.returnValue === 'si'
+      ? { ...(falta.nombre ? { nombre_tienda: $('wa-nom').value.trim() } : {}), ...(falta.whatsapp ? { whatsapp: $('wa-num').value.trim() } : {}) } : null), { once: true }));
   }
-
   $('wa-no').onclick = () => $('pide-wa').close('no');
 
   function confirmar(titulo, texto, si) {
@@ -432,7 +439,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   });
   alEnviar('f-nueva', 'e-nueva', 'Creando…', async () => {
     destinoActual = $('n-correo').value.trim(); claveNueva = $('n-clave').value; recordarActual = true;
-    const r = await api('nueva', { body: { nombre: $('n-nombre').value, correo: destinoActual, clave: claveNueva } });
+    const r = await api('nueva', { body: { correo: destinoActual, clave: claveNueva } });
     modoCodigo = 'correo'; pedirPrimerPaso(r, `Escriba el código que le mandamos a ${destinoActual}.`);
   });
   alEnviar('f-destino', 'e-destino', 'Mandando…', async () => {
@@ -726,7 +733,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       try {
         const r = await api('catalogo', { body: { url: $('cat-url').value } });
         if (r.error && !r.ultimo_ok) { $('e-cat').textContent = r.error; b.disabled = false; b.textContent = 'Traer productos'; return; }
-        await verTienda();
+        await refrescarYo(); await verTienda(); // el nombre de la tienda pudo salir de su web
       } catch (err) { $('e-cat').textContent = err.message; b.disabled = false; b.textContent = 'Traer productos'; }
     };
     const ap = $('cat-apagar');

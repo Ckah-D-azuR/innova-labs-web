@@ -266,6 +266,7 @@ body.con-sesion .hero{display:none}
   <p>Dropshipping desde 1 unidad, a nombre de su tienda. <b>₡2.500 al mes</b>, que son ₡3,4 por hora. Primeros 14 días gratis si es su primera vez. Se cancela cuando quiera desde su cuenta.</p>
   <p class="fino">Hoy no se cobra nada si es su primera vez. La tarjeta la captura ONVO, no pasa por nuestra página.</p>
   <div id="sdk-supply"></div>
+  <label class="c" id="s-nom-caja" hidden>Nombre de su tienda<input id="s-nombre" maxlength="120" autocomplete="organization"></label>
   <p class="err" id="e-supply"></p>
   <button class="btn p" id="b-supply">Sí, activar</button>
 </div></dialog>
@@ -561,12 +562,14 @@ body.con-sesion .hero{display:none}
   async function iniciarSupply() {
     const g = $('b-supply'); g.disabled = true; $('e-supply').textContent = '';
     try {
-      const d = await cuentaApi('pago/iniciar', { modulo: 'mayoreo' });
+      const nombre = $('s-nombre').value.trim();
+      const d = await cuentaApi('pago/iniciar', { modulo: 'mayoreo', ...(nombre ? { nombre_tienda: nombre } : {}) });
+      $('s-nom-caja').hidden = true;
       if (!d.pagar) { await miSupply(); $('d-activar').close(); return; }
       await formularioOnvo('#sdk-supply', g, $('e-supply'), 'Guardar tarjeta y activar',
         { publicKey: d.pagar.publicKey, paymentType: 'subscription', subscriptionId: d.pagar.subscriptionId, customerId: d.pagar.customerId },
         async () => { await cuentaApi('pago/confirmar', { subscriptionId: d.pagar.subscriptionId }); await miSupply(); $('d-activar').close(); if (lineas().length) abrirCarro(); });
-    } catch (err) { $('e-supply').textContent = err.message; g.disabled = false; g.onclick = iniciarSupply; }
+    } catch (err) { $('e-supply').textContent = err.message; if (err.datos?.pide_nombre) { $('s-nom-caja').hidden = false; $('s-nombre').focus(); } g.disabled = false; g.onclick = iniciarSupply; }
   }
   function sdkOnvo() {
     return window.onvo ? Promise.resolve(window.onvo) : new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://sdk.onvopay.com/sdk.js'; s.onload = () => ok(window.onvo); s.onerror = () => { s.remove(); mal(new Error('No cargó el formulario de pago. Revise su internet.')); }; document.head.appendChild(s); });
