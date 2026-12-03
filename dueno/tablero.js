@@ -34,11 +34,33 @@
     productos: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
     embudo: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
     salud: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
-    grafica: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>'
+    grafica: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>',
+    supply: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/><path d="M8 13.5l2 2 4-4"/>'
   };
   function icono(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONOS[n] + '</svg>'; }
-  var SECCIONES = [['inicio', 'Inicio'], ['plata', 'Plata'], ['tiendas', 'Tiendas'], ['productos', 'Productos'], ['embudo', 'Embudo'], ['salud', 'Salud']];
-  function seccion() { var s = location.hash.slice(1); return SECCIONES.some(function (x) { return x[0] === s; }) ? s : 'inicio'; }
+  var SECCIONES = [['inicio', 'Inicio'], ['supply', 'Supply'], ['plata', 'Plata'], ['tiendas', 'Tiendas'], ['productos', 'Productos'], ['embudo', 'Embudo'], ['salud', 'Salud']];
+  // #supply-M123 (el botón del aviso de Telegram) abre Supply con ese pedido marcado.
+  function seccion() { var s = location.hash.slice(1).replace(/^supply-M\d+$/, 'supply'); return SECCIONES.some(function (x) { return x[0] === s; }) ? s : 'inicio'; }
+  function pedidoMarcado() { var m = /^#supply-M(\d+)$/.exec(location.hash); return m ? Number(m[1]) : 0; }
+  // Supply (3-dic): pedidos de mayoreo por confirmar. Se confirman con esta misma sesión, sin clave aparte.
+  var supply = null, confirmando = {};
+  function cuando(iso) {
+    var h = Math.round((new Date(iso) - Date.now()) / 3600000);
+    if (h <= 0) return 'vence ya';
+    return h < 24 ? 'vence en ' + plural(h, 'hora', 'horas') : 'vence en ' + plural(Math.round(h / 24), 'día', 'días');
+  }
+  function tarjetaPedido(p) {
+    var encargo = p.lineas.some(function (l) { return l.encargo; });
+    var marcado = p.id === pedidoMarcado();
+    var urgente = p.vence_en && new Date(p.vence_en) - Date.now() < 24 * 3600000;
+    return '<div class="tarjeta pedidoSupply' + (marcado ? ' marcado' : '') + '" id="supply-M' + p.id + '"><div class="dentro">' +
+      '<div class="encima"><h2>Pedido M' + p.id + '</h2><b>' + crc(p.total) + '</b></div>' +
+      '<p class="sub">' + esc(p.tienda) + ' · ' + (p.tipo === 'dropship' ? 'a su cliente' : 'por mayor') + (p.canton ? ' · ' + esc(p.canton) : '') + '</p>' +
+      '<ul class="lineasSupply">' + p.lineas.map(function (l) { return '<li>' + num(l.cantidad) + ' × ' + esc(l.titulo) + (l.encargo ? ' <em class="ojo">por encargo</em>' : ' <em>en bodega</em>') + '</li>'; }).join('') + '</ul>' +
+      (p.vence_en ? '<p class="sub' + (urgente ? ' alerta' : '') + '">' + (encargo ? 'Confirme que lo consigue: ' : 'Confirme existencia: ') + cuando(p.vence_en) + '. Si no, se cancela solo y la plata vuelve a la tienda.</p>' : '') +
+      '<button type="button" class="boton" data-confirmar="' + p.id + '"' + (confirmando[p.id] ? ' disabled' : '') + '>' + (confirmando[p.id] ? 'Confirmando…' : 'Confirmar y despachar') + '</button>' +
+      '</div></div>';
+  }
 
   function tarjeta(titulo, cuerpo) { return '<div class="tarjeta"><div class="dentro"><div class="encima"><h2>' + titulo + '</h2></div>' + cuerpo + '</div></div>'; }
   function tarjetaLista(titulo, filas, extra) { return '<div class="tarjeta"><div class="dentro" style="padding-bottom:6px"><div class="encima" style="margin:0"><h2>' + titulo + '</h2>' + (extra || '') + '</div></div><div class="lista">' + filas + '</div></div>'; }
@@ -101,6 +123,13 @@
   }
 
   var vistas = {
+    supply: function () {
+      if (!supply) return '<div class="pila" aria-label="Leyendo Supply"><div class="esqueleto"></div></div>';
+      if (!supply.conectado) return vacio('supply', 'Supply no está conectado', 'Falta enlazar el tablero con el cobro de Supply.');
+      if (supply.error) return '<div class="franja">' + esc(supply.error) + '</div>';
+      if (!supply.pedidos.length) return vacio('supply', 'Nada por confirmar', 'Cuando una tienda pague un pedido de Supply, aparece aquí para que confirme y se despache.');
+      return '<div class="pila">' + supply.pedidos.map(tarjetaPedido).join('') + '</div>';
+    },
     inicio: function () {
       var d = datos, t = d.plata[ver_.periodo];
       // Mientras no entre plata, Inicio abre en las visitas: una gráfica con algo que ver.
@@ -202,9 +231,11 @@
   function menu() {
     var malas = datos ? datos.salud.alertas.filter(function (a) { return a.nivel === 'mal'; }).length : 0;
     var ojos = datos ? datos.salud.alertas.length - malas : 0;
+    var porConfirmar = supply && supply.pedidos ? supply.pedidos.length : 0;
     $('menu').innerHTML = SECCIONES.map(function (s) {
-      var n = s[0] === 'salud' ? (malas || ojos) : 0;
-      return '<a href="#' + s[0] + '"' + (s[0] === seccion() ? ' aria-current="page"' : '') + '>' + icono(s[0]) + '<span>' + s[1] + '</span>' + (n ? '<em class="' + (malas ? '' : 'ojo') + '">' + n + '</em>' : '') + '</a>';
+      var n = s[0] === 'salud' ? (malas || ojos) : s[0] === 'supply' ? porConfirmar : 0;
+      var clase = s[0] === 'supply' ? 'ojo' : (malas ? '' : 'ojo');
+      return '<a href="#' + s[0] + '"' + (s[0] === seccion() ? ' aria-current="page"' : '') + '>' + icono(s[0]) + '<span>' + s[1] + '</span>' + (n ? '<em class="' + clase + '">' + n + '</em>' : '') + '</a>';
     }).join('');
   }
 
@@ -231,8 +262,40 @@
     $('entrada').hidden = dentro; $('app').hidden = !dentro;
     if (!dentro) { clearInterval(reloj); reloj = null; datos = null; $('tablero').innerHTML = ''; }
   }
+  function cargarSupply() {
+    return fetch(API + '/api/supply', { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) {
+      if (!r.ok) throw new Error();
+      return r.json().then(function (d) { supply = d; });
+    }).catch(function () { supply = { conectado: true, error: 'No se pudo leer Supply. Toque Actualizar.', pedidos: [] }; }).then(function () {
+      if (!datos) return;
+      var y = scrollY; pintar(); scrollTo(0, y);
+      var m = pedidoMarcado(); if (m && $('supply-M' + m)) $('supply-M' + m).scrollIntoView({ block: 'center' });
+    });
+  }
+  function nota(t, mal) {
+    var n = $('notaSupply');
+    if (!n) { n = document.createElement('div'); n.id = 'notaSupply'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
+    n.textContent = t; n.className = mal ? 'mal' : ''; n.hidden = false;
+    clearTimeout(nota.t); nota.t = setTimeout(function () { n.hidden = true; }, 6000);
+  }
+  function confirmar(id) {
+    confirmando[id] = true; pintar();
+    fetch(API + '/api/supply/confirmar', { method: 'POST', headers: { Authorization: 'Bearer ' + sesion, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (x) {
+        if (x.s === 401) { sesion = ''; guardar(''); mostrar(false); ir('fEntrar'); avisar('Su sesión terminó. Entre de nuevo.', true); return; }
+        nota(x.d.ok ? 'Pedido M' + id + ' confirmado. La tienda ya fue avisada y sale a despacho.' : (x.d.error || x.d.aviso || 'No se pudo confirmar.'), !x.d.ok);
+      })
+      .catch(function () { nota('No se pudo confirmar. Revise su internet e intente de nuevo.', true); })
+      .then(function () { delete confirmando[id]; return cargarSupply(); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-confirmar]');
+    if (b && !b.disabled) confirmar(Number(b.getAttribute('data-confirmar')));
+  });
   function cargar() {
     $('refrescar').textContent = 'Leyendo…';
+    cargarSupply();
     if (!datos) { fallo = false; pintar(); }
     return fetch(API + '/api/tablero', { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) {
       if (r.status === 401) { sesion = ''; guardar(''); mostrar(false); ir('fEntrar'); avisar('Su sesión terminó. Entre de nuevo.', true); return; }
