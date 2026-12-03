@@ -482,8 +482,8 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
     <div class="hero-copy">
       <div class="brandline"><b>Closer</b>, by Innova Labs</div>
       <div class="clock"><span class="dot red-dot"></span><span>9:20 p. m. · usted está atendiendo</span></div>
-      <h1>Le pidieron <span class="moon"><span id="painN">40</span> citas</span> por WhatsApp. Nadie las agendó.</h1>
-      <p class="lead">Preguntaron si hay espacio el sábado, cuánto cuesta y a qué hora. Mientras usted atendía, <b>agendaron con otro</b>.</p>
+      <h1>Le escribieron <span class="moon"><span id="painN">40</span> clientes</span> por WhatsApp. Nadie les contestó.</h1>
+      <p class="lead">Preguntaron cuánto cuesta, dónde está y si atiende el sábado. Mientras usted atendía, <b>le escribieron a otro</b>.</p>
       <div class="hero-ctas">
         <a class="btn btn-sky" href="/suscribirse/?plan=inicio">Que no vuelva a pasar</a>
         <a class="btn btn-ghost" href="#solucion">Ver la solución ↓</a>
@@ -557,17 +557,17 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
     </div>
     <div class="steps"><div class="rail"><i id="railFill"></i></div>
       <article class="step" data-chat="ej1">
-        <div class="n ej">Ejemplo · Agenda citas solo · su barbería</div>
-        <h3>«¿Tiene espacio el sábado?» La cita queda reservada sin que usted suelte la máquina.</h3>
-        <p>El bot ve sus horarios libres, ofrece las horas, reserva la cita y le manda al cliente un recordatorio antes.</p>
-        <div class="chips"><span class="chip ej">Ejemplo</span><span class="chip">Ofrece horarios</span><span class="chip">Reserva la cita</span><span class="chip">Recordatorio</span></div>
+        <div class="n ej">Ejemplo · Contesta precios y dudas · su barbería</div>
+        <h3>«¿Cuánto el corte?» Respuesta en segundos, sin que usted suelte la máquina.</h3>
+        <p>El bot contesta con los precios y la información de su negocio. La hora de la cita la confirma usted.</p>
+        <div class="chips"><span class="chip ej">Ejemplo</span><span class="chip">Da precios</span><span class="chip">Contesta dudas</span><span class="chip">Usted confirma la hora</span></div>
         <div class="src">Chat de ejemplo con precios inventados, para mostrar cómo atendería su tienda.</div>
       </article>
       <article class="step" data-chat="ej2">
-        <div class="n ej">Ejemplo · Cobra el adelanto · su barbería</div>
-        <h3>Cobra el adelanto de la cita y se acaban los que no llegan.</h3>
-        <p>Para que la cita no se pierda, el bot cobra un adelanto con enlace seguro y la deja confirmada apenas entra el pago.</p>
-        <div class="chips"><span class="chip ej">Ejemplo</span><span class="chip">Adelanto de la cita</span><span class="chip">Cobra con tarjeta</span><span class="chip">Menos ausencias</span></div>
+        <div class="n ej">Ejemplo · Explica el servicio · su barbería</div>
+        <h3>Explica cada servicio y su precio a cualquier hora.</h3>
+        <p>El cliente pregunta qué incluye y cuánto sale. El bot le responde con lo que usted cargó de su negocio.</p>
+        <div class="chips"><span class="chip ej">Ejemplo</span><span class="chip">Explica servicios</span><span class="chip">Da precios</span><span class="chip">A cualquier hora</span></div>
         <div class="src">Chat de ejemplo con precios inventados, para mostrar cómo atendería su tienda.</div>
       </article>
       <article class="step" data-chat="camara">
@@ -832,8 +832,8 @@ document.documentElement.classList.add('p-'+LABS_P,'c-'+LABS_C);})();
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- chats reales de agente_conversations, con nombres y direcciones tapados ---------- */
-const CHATS = {ej1:{"clk": "9:31", "day": "Ejemplo", "glow": "#FCD34D", "ej": true, "store": "Su barbería", "av": "SB", "msgs": [{"r": "in", "t": "9:30 p. m.", "x": "Buenas, ¿tiene espacio el sábado para un corte?"}, {"r": "card", "t": "9:30 p. m.", "x": "Corte de cabello + barba", "s": "Citas por WhatsApp", "img": "/img/ej/barber-adds-final-touches-to-a-haircut.jpg"}, {"r": "out", "t": "9:30 p. m.", "x": "Buenas 💈 El sábado tengo espacio a las *9:00 a. m.*, *11:30 a. m.* y *3:00 p. m.*\nCorte + barba: *₡7.000*.\n¿Cuál hora le reservo?"}, {"r": "in", "t": "9:31 p. m.", "x": "La de 11:30"}, {"r": "out", "t": "9:31 p. m.", "x": "✅ Listo, le reservé el *sábado a las 11:30 a. m.*\n📅 Le escribo un recordatorio el viernes."}]},
-  ej2:{"clk": "7:49", "day": "Ejemplo", "glow": "#FCD34D", "ej": true, "store": "Su barbería", "av": "SB", "msgs": [{"r": "in", "t": "7:48 p. m.", "x": "¿Cuánto cuesta el lavado y secado?"}, {"r": "card", "t": "7:48 p. m.", "x": "Lavado y secado", "s": "Salón de belleza", "img": "/img/ej/blowdrying-hair.jpg"}, {"r": "out", "t": "7:48 p. m.", "x": "El lavado y secado sale en *₡9.500* 💇‍♀️\nEsta semana tengo campo el jueves a las 2:00 p. m. o el viernes a las 10:00 a. m.\nPara apartar la cita se adelantan *₡3.000*."}, {"r": "in", "t": "7:49 p. m.", "x": "El viernes"}, {"r": "out", "t": "7:49 p. m.", "x": "✅ Cita apartada para el *viernes a las 10:00 a. m.* Con el adelanto queda confirmada:", "btn": "pay"}]},
+const CHATS = {ej1:{"clk": "9:31", "day": "Ejemplo", "glow": "#FCD34D", "ej": true, "store": "Su barbería", "av": "SB", "msgs": [{"r": "in", "t": "9:30 p. m.", "x": "Buenas, ¿tiene espacio el sábado para un corte?"}, {"r": "card", "t": "9:30 p. m.", "x": "Corte de cabello + barba", "s": "Precios y dudas por WhatsApp", "img": "/img/ej/barber-adds-final-touches-to-a-haircut.jpg"}, {"r": "out", "t": "9:30 p. m.", "x": "Buenas 💈 El corte + barba sale en *₡7.000*.\nEl sábado la barbería abre y la hora se la confirma el equipo.\n¿Le ayudo con algo más?"}, {"r": "in", "t": "9:31 p. m.", "x": "¿Aceptan SINPE?"}, {"r": "out", "t": "9:31 p. m.", "x": "Sí, puede pagar por *SINPE Móvil* 👌"}]},
+  ej2:{"clk": "7:49", "day": "Ejemplo", "glow": "#FCD34D", "ej": true, "store": "Su barbería", "av": "SB", "msgs": [{"r": "in", "t": "7:48 p. m.", "x": "¿Cuánto cuesta el lavado y secado?"}, {"r": "card", "t": "7:48 p. m.", "x": "Lavado y secado", "s": "Salón de belleza", "img": "/img/ej/blowdrying-hair.jpg"}, {"r": "out", "t": "7:48 p. m.", "x": "El lavado y secado sale en *₡9.500* 💇‍♀️\nIncluye el lavado y el secado.\n¿Le ayudo con algo más?"}, {"r": "in", "t": "7:49 p. m.", "x": "¿Atienden el viernes?"}, {"r": "out", "t": "7:49 p. m.", "x": "Sí, el viernes atienden 😊 La hora se la confirma el equipo del salón."}]},
   
   perfume:{clk:'4:27', day:'24 de noviembre', glow:'#0EA5E9', msgs:[
     {r:'in', t:'4:27 a. m.', x:'¡Hola! Quiero más información de Perfume Árabe ASADA MYSTICAL Negro 100 ml.'},
