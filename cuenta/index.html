@@ -151,6 +151,9 @@ dialog::backdrop{background:rgba(7,16,25,.55)}
 input.chk{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:#2196D0}
 label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
 body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#crm"]{display:none!important}
+.pasos-hook{display:grid;gap:10px;margin-bottom:10px}
+.tabs-hook{display:flex;gap:6px;flex-wrap:wrap}
+.tabs-hook .chip{cursor:pointer;border:0}
 </style>
 <link rel="stylesheet" href="panel.css">
 <link rel="stylesheet" href="entrada.css?v=9">
@@ -1195,22 +1198,37 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
           <div style="display:flex;gap:8px;flex-wrap:wrap">${porMandar ? `<button class="btn" id="crm-reintentar">Reintentar ${porMandar === 1 ? 'el pendiente' : `los ${miles(porMandar)} pendientes`}</button>` : ''}<button class="btn sec" id="crm-probar">Mandar un contacto de prueba</button><button class="btn sec" id="crm-salir">Desconectar</button></div>
           <p class="fino" id="crm-msg" role="status"></p></section>` : ''}
       ${d.conectado && d.proveedor !== 'webhook' ? '<section class="tarjeta" id="caja-embudo"><h2>Dónde caen sus negocios</h2><p class="muted" id="emb-estado">Leyendo sus embudos…</p></section>' : ''}
-      <section class="tarjeta"><h2>Zapier, Make o su propio sistema</h2>
-        <p class="muted">Cree una dirección que reciba datos: en Zapier se llama «Catch Hook» y en Make «Custom webhook». Péguela aquí y le mandamos un pedido de prueba para que arme el resto.</p>
-        <form id="f-hook" style="display:flex;gap:8px;flex-wrap:wrap" novalidate><input id="hook" style="flex:1 1 260px" inputmode="url" placeholder="https://hooks.zapier.com/hooks/catch/…" value="${esc(d.webhook || '')}" aria-label="Dirección del webhook"><button class="btn sec" type="submit">Conectar</button></form>
-        <p class="fino" id="hook-msg" role="status" style="word-break:break-word"></p>
-        <details><summary class="fino" style="cursor:pointer">Para su programador: cómo revisar la firma</summary><p class="fino">Cada envío trae <span class="num">X-Sync-Tiempo</span> y <span class="num">X-Sync-Firma</span>, un HMAC-SHA256 del tiempo, un punto y el cuerpo, con su clave secreta.</p></details>
+      <section class="tarjeta" id="caja-hook"><h2>Zapier, Make o su propio sistema</h2>
+        <p class="muted">Tres pasos y menos de dos minutos. Nada se guarda hasta que la prueba llegue.</p>
+        <div class="pasos-hook">
+          <div class="op"><b>1. Cree la dirección que recibe</b>
+            <div class="tabs-hook" role="tablist"><button type="button" class="chip ok" data-hk="zapier" role="tab">Zapier</button><button type="button" class="chip" data-hk="make" role="tab">Make</button><button type="button" class="chip" data-hk="otro" role="tab">Otro</button></div>
+            <p class="fino" id="hk-txt"></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sec" id="hk-copiar">Copiar ejemplo de datos</button><a class="btn sec" href="/sync/ayuda/" target="_blank" rel="noopener">Ver la guía</a></div>
+          </div>
+          <div class="op"><b>2. Péguela y toque «Probar»</b>
+            <form id="f-hook" style="display:flex;gap:8px;flex-wrap:wrap" novalidate><input id="hook" style="flex:1 1 240px" inputmode="url" placeholder="https://hooks.zapier.com/hooks/catch/…" value="${esc(d.webhook || '')}" aria-label="Dirección que recibe"><button class="btn" type="submit" id="hk-probar">Probar</button></form>
+            <div id="hk-res" role="status" aria-live="polite"></div>
+          </div>
+          <div class="op"><b>3. Encender</b>
+            <p class="fino">${d.webhook ? `Hoy manda a <span class="num" style="word-break:break-all">${esc(d.webhook)}</span>.` : 'Se habilita cuando la prueba llegue.'}</p>
+            <button class="btn" id="hk-guardar" ${d.webhook ? '' : 'disabled'}>${d.webhook ? 'Guardar otra dirección' : 'Guardar y encender'}</button>
+          </div>
+        </div>
+        <details><summary class="fino" style="cursor:pointer">Para su programador: la firma</summary><p class="fino">Cada envío trae <span class="num">X-Sync-Tiempo</span> y <span class="num">X-Sync-Firma</span>: «sha256=» y un HMAC-SHA256 de «tiempo.cuerpo» con su clave secreta. Hay ejemplos en la guía.</p><button type="button" class="btn sec" id="hk-secreto">Ver mi clave secreta</button> <span class="num" id="hk-sec" style="word-break:break-all"></span></details>
       </section>
-      <section class="tarjeta"><h2>${disponibles.length ? 'Conecte su CRM con un clic' : 'Otros CRM'}</h2>
+      <section class="tarjeta"><h2>Conecte su CRM con un clic</h2>
         <div class="opciones tres">${disponibles.map((c) => `<div class="op"><b>${c.nombre}</b>
           ${c.clave === 'bitrix24' ? '<input id="bx-portal" placeholder="mitienda.bitrix24.es" aria-label="Dirección de su Bitrix24">' : ''}
           <button class="btn sec" data-crm="${c.clave}">${d.proveedor === c.clave ? 'Volver a conectar' : 'Conectar'}</button></div>`).join('')}
+          ${pronto.map((c) => `<div class="op"><b>${c.nombre}</b><span class="chip" style="align-self:flex-start">Muy pronto</span><span class="fino">Mientras tanto, conéctelo por Zapier o Make.</span>
+            ${(d.avisame || []).includes(c.clave) ? '<button class="btn sec" disabled>✓ Le avisamos</button>' : `<button class="btn sec" data-avisame="${c.clave}">Avísenme</button>`}</div>`).join('')}
           <div class="op"><b>Kommo</b>${d.kommo ? `<span class="chip ok" style="align-self:flex-start">${esc(d.kommo)}</span><span class="fino">Los clientes y pedidos de Concierge también llegan a su Kommo.</span>` : '<span class="fino">Closer contesta su WhatsApp dentro de Kommo y Concierge le deja ahí sus pedidos.</span><a class="btn sec" href="#kommo">Ver Kommo</a>'}
             <a class="fino" href="/kommo/">¿No tiene Kommo? Cómprelo con nosotros</a></div>
         </div>
-        ${pronto.length ? `<p class="fino">Muy pronto con un clic: ${pronto.map((c) => c.nombre).join(', ')}. Mientras tanto, se conectan por Zapier o Make.</p>` : ''}
         <p class="error" id="e-crm" role="alert"></p>
       </section>
+      <section class="tarjeta" id="caja-llaves"><p class="muted">Cargando llaves…</p></section>
       ${d.ultimos && d.ultimos.length ? `<section class="tarjeta"><h2>Últimos envíos</h2>${d.ultimos.map((x) => `<p class="fino">${esc(hora(x.creado))} · <b>${x.tipo === 'pedido' ? 'Pedido' : 'Cliente'}</b> de ${x.origen === 'closer' ? 'WhatsApp' : 'la web'} · ${ESTADO_ENVIO[x.estado] || x.estado}${x.motivo ? `<br>${esc(x.motivo)}` : ''}</p>`).join('')}</section>` : ''}`;
     const s = $('act-sync');
     // Activar pasa por la misma pregunta y el mismo único pedido de todos los productos.
@@ -1220,14 +1238,52 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       try { const r = await api('crm/iniciar', { body: { proveedor: b.dataset.crm, portal: b.dataset.crm === 'bitrix24' ? $('bx-portal').value : undefined } }); location.href = r.url; }
       catch (err) { $('e-crm').textContent = err.message; b.disabled = false; }
     });
+    // ---- Paso interactivo del webhook (3-dic): elegir, pegar, «Probar» con ✅ recibido en vivo, y recién ahí encender. ----
+    const HK = {
+      zapier: 'En Zapier: «Create Zap» → disparador «Webhooks by Zapier» → «Catch Hook». Copie la dirección que le da y péguela abajo. Después elija qué hacer con el pedido: su CRM, una hoja de Google o un correo.',
+      make: 'En Make: «Create a new scenario» → módulo «Webhooks» → «Custom webhook» → «Add». Copie la dirección y péguela abajo. Al tocar «Probar», Make reconoce los campos solo.',
+      otro: 'Su sistema necesita una dirección https que reciba un POST con JSON. Le mandamos el pedido de ejemplo firmado para que su programador lo revise.',
+    };
+    let hkProbada = '';
+    const pintarTab = (k) => { vista.querySelectorAll('[data-hk]').forEach((x) => x.classList.toggle('ok', x.dataset.hk === k)); $('hk-txt').textContent = HK[k]; $('hook').placeholder = k === 'make' ? 'https://hook.us1.make.com/…' : k === 'zapier' ? 'https://hooks.zapier.com/hooks/catch/…' : 'https://su-sistema.com/recibir'; };
+    vista.querySelectorAll('[data-hk]').forEach((x) => x.onclick = () => pintarTab(x.dataset.hk));
+    pintarTab('zapier');
+    $('hk-copiar').onclick = async () => {
+      const ej = { version: 1, evento: 'pedido.tomado', canal: 'whatsapp', titulo: 'Producto de prueba · María Pérez', contacto: { nombre: 'María Pérez', telefono: '+50688887777', correo: 'maria@ejemplo.com' }, pedido: { producto: 'Producto de prueba', cantidad: '1', direccion: 'San José, Escazú', pago: 'Contra entrega', total: 18900 }, moneda: yo.moneda || 'CRC' };
+      try { await navigator.clipboard.writeText(JSON.stringify(ej, null, 2)); $('hk-copiar').textContent = '✅ Copiado'; } catch (_) { $('hk-copiar').textContent = 'Está en la guía'; }
+      setTimeout(() => { $('hk-copiar').textContent = 'Copiar ejemplo de datos'; }, 1800);
+    };
+    $('hook').oninput = () => { if ($('hook').value.trim() !== hkProbada) { $('hk-guardar').disabled = !d.webhook; } };
     $('f-hook').onsubmit = async (e) => {
-      e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; $('hook-msg').textContent = 'Probando…';
+      e.preventDefault(); const b = $('hk-probar'); b.disabled = true; b.textContent = 'Probando…';
+      $('hk-res').innerHTML = '<p class="fino">Mandando un pedido de ejemplo…</p>';
+      try {
+        const r = await api('crm/webhook/probar', { body: { url: $('hook').value } });
+        if (r.recibido) {
+          hkProbada = $('hook').value.trim(); $('hk-guardar').disabled = false;
+          $('hk-res').innerHTML = `<p class="ok-msg">✅ Recibido en ${miles(r.ms)} ms. Ya puede encenderlo en el paso 3.</p><details><summary class="fino" style="cursor:pointer">Ver lo que llegó</summary><pre class="fino" style="white-space:pre-wrap;word-break:break-word">${esc(JSON.stringify(r.enviado, null, 2))}</pre></details>`;
+        } else {
+          $('hk-res').innerHTML = `<p class="error">❌ No llegó${r.codigo ? ` (respondió ${r.codigo})` : ''}. ${esc(r.motivo || '')}</p><p class="fino">Revise que copió la dirección completa y que el Zap o escenario esté encendido o esperando datos.</p>`;
+        }
+      } catch (err) { $('hk-res').innerHTML = `<p class="error">${esc(err.message)}</p>`; }
+      b.disabled = false; b.textContent = 'Probar';
+    };
+    $('hk-guardar').onclick = async () => {
+      const g = $('hk-guardar'); g.disabled = true; g.textContent = 'Encendiendo…';
       try {
         const r = await api('crm/webhook', { body: { url: $('hook').value } });
         await verCrm();
-        $('hook-msg').textContent = r.prueba === 'ok' ? `✅ Conectado y probado. Su clave secreta para revisar la firma: ${r.secreto}` : `Quedó guardado, pero la prueba no entró. ${r.prueba}`;
-      } catch (err) { $('hook-msg').textContent = err.message; b.disabled = false; }
+        const m = $('hk-res'); if (m) m.innerHTML = r.prueba === 'ok' ? '<p class="ok-msg">✅ Encendido. Cada cliente y pedido nuevo le llega ahí solo.</p>' : `<p class="error">Quedó guardado, pero la prueba no entró. ${esc(r.prueba)}</p>`;
+      } catch (err) { $('hk-res').innerHTML = `<p class="error">${esc(err.message)}</p>`; g.disabled = false; g.textContent = 'Guardar y encender'; }
     };
+    $('hk-secreto').onclick = async () => {
+      try { const r = await api('crm/webhook/secreto', { body: {} }); $('hk-sec').textContent = r.secreto || 'Se crea al tocar «Probar».'; } catch (err) { $('hk-sec').textContent = err.message; }
+    };
+    vista.querySelectorAll('[data-avisame]').forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      try { await api('crm/avisame', { body: { proveedor: b.dataset.avisame } }); b.textContent = '✓ Le avisamos'; } catch (err) { b.disabled = false; $('e-crm').textContent = err.message; }
+    });
+    pintarLlaves().catch((err) => { const x = $('ll-estado'); if (x) x.textContent = err.message; });
     const pr = $('crm-probar');
     if (pr) pr.onclick = async () => {
       pr.disabled = true; $('crm-msg').textContent = 'Mandando…';
@@ -1246,6 +1302,35 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       await api('crm/desconectar', { body: {} }); verCrm();
     };
     if ($('caja-embudo')) pintarEmbudos().catch((err) => { const x = $('emb-estado'); if (x) x.textContent = err.message; });
+  }
+  // ---- Llave de API de solo lectura (3-dic): el programador de la tienda consulta sus chats y pedidos. ----
+  async function pintarLlaves() {
+    const caja = $('caja-llaves');
+    if (!caja) return;
+    const d = await api('api-llaves');
+    const base = API.replace('/api/cuenta/', '/api/v1');
+    caja.innerHTML = `<h2>Para su programador: llave de solo lectura</h2>
+      <p class="muted">Con esta llave su programador consulta sus pedidos y chats desde su sistema. Solo puede leer: no cambia ni borra nada.</p>
+      ${d.llaves.length ? d.llaves.map((k) => `<div class="fila" style="gap:8px"><span><b>${esc(k.nombre)}</b> · <span class="num">${esc(k.prefijo)}…</span><br><span class="fino">Creada el ${esc(hora(k.creada))}${k.ultimo_uso ? ` · último uso ${esc(hora(k.ultimo_uso))}` : ' · sin usar'}</span></span><button class="btn sec" data-revocar="${k.id}">Revocar</button></div>`).join('') : '<p class="fino">Todavía no tiene llaves.</p>'}
+      ${d.llaves.length < d.max ? `<form id="f-llave" style="display:flex;gap:8px;flex-wrap:wrap" novalidate><input id="ll-nombre" style="flex:1 1 200px" placeholder="Para qué es, ej. Mi ERP" aria-label="Nombre de la llave"><button class="btn sec" type="submit">Crear llave</button></form>` : `<p class="fino">Tiene el máximo de ${d.max}. Revoque una para crear otra.</p>`}
+      <div id="ll-nueva" role="status"></div>
+      <details><summary class="fino" style="cursor:pointer">Cómo se usa</summary><pre class="fino" style="white-space:pre-wrap;word-break:break-all">curl -H "Authorization: Bearer ilk_…" "${esc(base)}/pedidos?desde=2026-12-01&amp;limite=50"
+curl -H "Authorization: Bearer ilk_…" "${esc(base)}/chats"</pre><p class="fino">Máximo 60 consultas por minuto. Más detalle en la <a href="/sync/ayuda/#api" target="_blank" rel="noopener">guía</a>.</p></details>
+      <p class="error" id="ll-estado" role="alert"></p>`;
+    const f = $('f-llave');
+    if (f) f.onsubmit = async (e) => {
+      e.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
+      try {
+        const r = await api('api-llaves', { body: { nombre: $('ll-nombre').value } });
+        await pintarLlaves();
+        $('ll-nueva').innerHTML = `<p class="ok-msg">✅ Su llave nueva. Cópiela ya: por seguridad no se vuelve a mostrar.</p><div class="copiar"><input id="ll-copia" readonly value="${esc(r.nueva)}" aria-label="Llave nueva"><button type="button" class="btn sec" id="ll-copiar">Copiar</button></div>`;
+        $('ll-copiar').onclick = () => { $('ll-copia').select(); navigator.clipboard?.writeText(r.nueva).then(() => { $('ll-copiar').textContent = 'Copiada'; }).catch(() => {}); };
+      } catch (err) { $('ll-estado').textContent = err.message; b.disabled = false; }
+    };
+    caja.querySelectorAll('[data-revocar]').forEach((b) => b.onclick = async () => {
+      if (!(await confirmar('Revocar la llave', 'El sistema que la use deja de poder leer sus datos en el acto. No se puede deshacer.', 'Revocar'))) return;
+      await api('api-llaves/revocar', { body: { id: Number(b.dataset.revocar) } }); pintarLlaves();
+    });
   }
   async function pintarEmbudos() {
     const d = await api('crm/embudos');

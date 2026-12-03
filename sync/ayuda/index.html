@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guía de Sync · Conectar su CRM con Zapier, Make o su sistema</title>
+<meta name="description" content="Cómo conectar Closer y Concierge a su CRM con Zapier, Make o su propio sistema en menos de dos minutos, y cómo usar la llave de solo lectura.">
+<meta name="theme-color" content="#061019">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/premium/base.css?v=15">
+<style>
+:root{--acc:#22D3EE;--acc2:#A5F3FC}
+.guia{max-width:820px;margin:0 auto;padding:110px clamp(16px,4vw,40px) 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.guia>*{min-width:0}
+.guia h1{white-space:normal}
+.guia h1{font-size:clamp(2rem,5vw,3rem)}
+.guia h2{font-size:clamp(1.35rem,3vw,1.8rem);margin-top:14px}
+.guia p,.guia li{color:var(--dim,#8FA6B6);line-height:1.6}
+.guia ol{padding-left:20px;display:grid;gap:6px}
+.guia b{color:var(--ink,#E8F1F7)}
+.caja{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 20px}
+.guia pre{background:#0A1A27;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px;overflow-x:auto;font-size:.82rem;line-height:1.5;color:#CFE6F3}
+.guia code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;color:#A5F3FC}
+.indice{display:flex;flex-wrap:wrap;gap:8px}
+.indice a{border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;text-decoration:none;font-size:.9rem}
+.copiar{float:right;font-size:.78rem;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<script src="/menu.js"></script>
+<main class="guia">
+  <div>
+    <p class="eyebrow">🔄 Sync, by Innova Labs · Guía</p>
+    <h1>Conecte su CRM en menos de dos minutos.</h1>
+    <p>Cada cliente que deja su teléfono o su correo y cada pedido que toman Closer por WhatsApp y Concierge en su web le llegan solos. Elija cómo:</p>
+  </div>
+  <nav class="indice"><a href="#zapier">Zapier</a><a href="#make">Make</a><a href="#otro">Su propio sistema</a><a href="#datos">Qué datos llegan</a><a href="#firma">La firma</a><a href="#api">Llave de solo lectura</a></nav>
+
+  <section class="caja" id="zapier">
+    <h2>Con Zapier</h2>
+    <ol>
+      <li>En Zapier toque <b>Create Zap</b>. Como disparador elija <b>Webhooks by Zapier</b> y luego <b>Catch Hook</b>.</li>
+      <li>Copie la dirección que le da Zapier. Empieza con <code>https://hooks.zapier.com/hooks/catch/</code>.</li>
+      <li>En <a href="/cuenta/#crm">Su cuenta → Su CRM</a>, péguela en el paso 2 y toque <b>Probar</b>. Debe salir <b>✅ Recibido</b>.</li>
+      <li>De vuelta en Zapier, toque <b>Test trigger</b>: ya ve el pedido de ejemplo con todos sus campos.</li>
+      <li>Agregue la acción que quiera: crear el contacto en su CRM, una fila en Google Sheets o un correo. Use los campos de la tabla de abajo.</li>
+      <li>En Su CRM, toque <b>Guardar y encender</b>, y en Zapier, <b>Publish</b>.</li>
+    </ol>
+  </section>
+
+  <section class="caja" id="make">
+    <h2>Con Make</h2>
+    <ol>
+      <li>En Make cree un escenario y agregue el módulo <b>Webhooks → Custom webhook</b>. Toque <b>Add</b> y copie la dirección.</li>
+      <li>Déjelo escuchando con <b>Run once</b>.</li>
+      <li>En <a href="/cuenta/#crm">Su cuenta → Su CRM</a>, péguela y toque <b>Probar</b>. Make reconoce los campos solo con el pedido de ejemplo.</li>
+      <li>Agregue el módulo de su CRM o de su hoja y arrastre los campos.</li>
+      <li>En Su CRM, toque <b>Guardar y encender</b>, y en Make, encienda el escenario.</li>
+    </ol>
+    <p>¿Quiere armar la estructura de datos a mano? En Make, «Data structure → Generate», pegue el ejemplo de abajo.</p>
+  </section>
+
+  <section class="caja" id="otro">
+    <h2>Con su propio sistema</h2>
+    <p>Su sistema necesita una dirección <b>https</b> que reciba un <b>POST</b> con JSON y responda con un código 200. Si responde otro código, reintentamos solos al minuto, a los 5 minutos, a los 30 minutos, a las 2 horas y a las 6 horas. El mismo cliente o pedido nunca llega dos veces como nuevo.</p>
+  </section>
+
+  <section class="caja" id="datos">
+    <h2>Qué datos llegan</h2>
+    <p>Hay dos tipos: <code>chat.nuevo</code>, cuando un cliente deja teléfono o correo, y <code>pedido.tomado</code>, cuando confirma un pedido.</p>
+    <pre id="ej"><button class="copiar" data-copiar="ej">Copiar</button>{
+  "version": 1,
+  "fuente": "sync.innovalabs",
+  "evento": "pedido.tomado",
+  "tienda_id": 123,
+  "canal": "whatsapp",
+  "conversacion": "wa:50688887777",
+  "fecha": "2026-12-03T15:04:05.000Z",
+  "contacto": { "nombre": "María Pérez", "telefono": "+50688887777", "correo": "maria@ejemplo.com" },
+  "pedido": { "producto": "Producto de prueba", "cantidad": "1", "direccion": "San José, Escazú", "pago": "Contra entrega", "total": 18900 },
+  "moneda": "CRC",
+  "titulo": "Producto de prueba · María Pérez",
+  "nota": "Pedido tomado por Closer por WhatsApp…"
+}</pre>
+    <p>En <code>chat.nuevo</code>, <code>pedido</code> viene vacío. <code>canal</code> es <code>whatsapp</code> para Closer o <code>web</code> para Concierge. La prueba trae además <code>"prueba": true</code>.</p>
+  </section>
+
+  <section class="caja" id="firma">
+    <h2>La firma, para su programador</h2>
+    <p>Cada envío trae <code>X-Sync-Tiempo</code> y <code>X-Sync-Firma: sha256=…</code>. La firma es un HMAC-SHA256 del texto <code>tiempo + "." + cuerpo</code> con su clave secreta, que ve en Su CRM. Rechace lo que no coincida o tenga más de 5 minutos.</p>
+    <pre id="node"><button class="copiar" data-copiar="node">Copiar</button>// Node.js
+const crypto = require('crypto');
+function valida(cuerpo, tiempo, firma, clave) {
+  const esperada = 'sha256=' + crypto.createHmac('sha256', clave).update(tiempo + '.' + cuerpo).digest('hex');
+  const viejo = Math.abs(Date.now() / 1000 - Number(tiempo)) > 300;
+  return !viejo &amp;&amp; crypto.timingSafeEqual(Buffer.from(esperada), Buffer.from(firma));
+}</pre>
+    <pre id="py"><button class="copiar" data-copiar="py">Copiar</button># Python
+import hmac, hashlib, time
+def valida(cuerpo: bytes, tiempo: str, firma: str, clave: str) -> bool:
+    esperada = 'sha256=' + hmac.new(clave.encode(), tiempo.encode() + b'.' + cuerpo, hashlib.sha256).hexdigest()
+    return abs(time.time() - int(tiempo)) &lt;= 300 and hmac.compare_digest(esperada, firma)</pre>
+    <pre id="php"><button class="copiar" data-copiar="php">Copiar</button>// PHP
+function valida($cuerpo, $tiempo, $firma, $clave) {
+  $esperada = 'sha256=' . hash_hmac('sha256', $tiempo . '.' . $cuerpo, $clave);
+  return abs(time() - (int)$tiempo) &lt;= 300 &amp;&amp; hash_equals($esperada, $firma);
+}</pre>
+  </section>
+
+  <section class="caja" id="api">
+    <h2>Llave de solo lectura</h2>
+    <p>Si su programador prefiere consultar en vez de recibir, cree una llave en <a href="/cuenta/#crm">Su CRM</a>. La llave <b>solo lee</b>: no cambia ni borra nada. Se ve completa una sola vez y se revoca cuando quiera.</p>
+    <pre id="api-ej"><button class="copiar" data-copiar="api-ej">Copiar</button>curl -H "Authorization: Bearer ilk_…" \
+  "https://innova-labs-cobro.innovazone-cr.workers.dev/api/v1/pedidos?desde=2026-12-01&amp;limite=50"</pre>
+    <ul>
+      <li><code>GET /api/v1/pedidos</code>: pedidos de WhatsApp y de la web, del más viejo al más nuevo.</li>
+      <li><code>GET /api/v1/chats</code>: conversaciones, con su última actividad.</li>
+      <li><code>GET /api/v1/yo</code>: el nombre de su tienda y los permisos de la llave.</li>
+      <li>Filtros: <code>desde</code>, una fecha ISO, y <code>limite</code>, de 1 a 200. Para seguir, use el valor <code>siguiente</code> de la respuesta como el próximo <code>desde</code>.</li>
+      <li>Máximo 60 consultas por minuto por llave. Es para servidores: el navegador no la acepta, así nadie la ve en una página.</li>
+    </ul>
+  </section>
+
+  <p>¿Se trabó en algún paso? <a href="https://wa.me/50662578178?text=Necesito%20ayuda%20para%20conectar%20Sync" target="_blank" rel="noopener">Escríbanos por WhatsApp</a> y se lo dejamos funcionando.</p>
+</main>
+<footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Empresa registrada en Costa Rica y Estados Unidos</span>
+<span><a href="/sync/">Sync</a> · <a href="/productos/">Productos</a> · <a href="/privacidad/">Privacidad</a> · <a href="/legal/">Términos</a></span></div></footer>
+<script>
+document.querySelectorAll('[data-copiar]').forEach((b) => b.onclick = () => {
+  const t = document.getElementById(b.dataset.copiar).innerText.replace(/^Copiar\s*/, '');
+  navigator.clipboard?.writeText(t).then(() => { b.textContent = 'Copiado'; setTimeout(() => (b.textContent = 'Copiar'), 1500); }).catch(() => {});
+});
+</script>
+</body>
+</html>
