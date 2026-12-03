@@ -77,7 +77,7 @@ body.arr-abierto .wa-flotante,body.arr-abierto #wa-flotante{display:none!importa
 #arranque .arr-sello{margin:0;padding:7px 10px;border-radius:12px;background:rgba(252,211,77,.12);color:#fcd34d;font-size:.76rem;line-height:1.4;text-align:center}
 #arranque .arr-globos{display:flex;flex-direction:column;gap:7px;height:clamp(150px,28vh,300px);overflow-y:auto;padding:2px}
 #arranque .arr-globos>*{margin:0;flex:none;max-width:86%;width:fit-content;border-radius:18px;font-size:.9rem;line-height:1.4;animation:arr-globo .3s cubic-bezier(.2,.9,.3,1.3) both;overflow-wrap:anywhere}
-#arranque .arr-globos>p{padding:8px 13px}
+#arranque .arr-globos>.bot,#arranque .arr-globos>.cli{padding:8px 13px}
 #arranque .arr-globos .bot{align-self:flex-start;background:#2a2a30;border-bottom-left-radius:6px}
 #arranque .arr-globos .cli{align-self:flex-end;background:linear-gradient(135deg,#0a84d6,#0a6cc4);color:#fff;border-bottom-right-radius:6px}
 #arranque .arr-globos .ficha{display:flex;gap:10px;align-items:center;padding:7px 12px 7px 7px;background:#1c1c22}
@@ -123,6 +123,7 @@ body.arr-abierto .wa-flotante,body.arr-abierto #wa-flotante{display:none!importa
   #arranque h1{font-size:3.1rem}
   #arranque .arr-sub{font-size:1.14rem}
   #arranque footer{max-width:400px;padding-bottom:34px}
+  #arranque .arr-muestra img,#arranque .arr-muestra figure>span{aspect-ratio:16/9}
 }
 /* Teclado abierto o pantalla corta: primero se ven la pregunta, el campo y el botón. */
 @media(max-height:650px){#arranque .arr-hoja{padding:12px 0;gap:8px}#arranque h1{font-size:1.65rem}#arranque .arr-sub{font-size:.92rem}#arranque .arr-cuerpo{margin-top:4px}#arranque .arr-logo{width:56px;height:56px}#arranque footer{padding-bottom:8px}#arranque .arr-principal{min-height:50px}}

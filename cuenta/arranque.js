@@ -129,7 +129,7 @@
     const uno = (f.productos || []).find((p) => p.nombre);
     return {
       titulo: 'Pruébelo con sus productos.', sub,
-      cuerpo: chatPrueba([...(uno ? [`¿Cuánto cuesta ${uno.nombre.split(' ').slice(0, 3).join(' ')}?`] : ['Hola']), '¿Hacen envíos?', '¿Cómo puedo pagar?']) + (extra || ''),
+      cuerpo: chatPrueba([...(uno ? [`¿Cuánto cuesta ${uno.nombre.replace(/[^\p{L}\p{N} .-]/gu, ' ').trim().split(/\s+/).slice(0, 3).join(' ')}?`] : ['Hola']), '¿Hacen envíos?', '¿Cómo puedo pagar?']) + (extra || ''),
       montar: montarChat, principal: 'Seguir',
     };
   }
@@ -157,7 +157,7 @@
       const volver = { texto: 'Leer otra web', hacer: () => { E.s.mem.webAnterior = E.s.datos.web; delete E.s.datos.web; ir('web'); return false; } };
       if (!ps.length) return { titulo: 'No pudimos leer sus productos.', sub: error || r?.error || 'Su web no los publica de una forma que podamos leer.', cuerpo: nota('No pasa nada: en la pantalla siguiente escribe uno y ya puede probar.'), principal: 'Escribir un producto', otro: volver };
       return {
-        titulo: ps.length === 1 ? 'Ya tenemos su primer producto.' : `Ya tenemos ${miles(ps.length)} productos.`, sub: 'Precios y fotos tal como están en su tienda. Los puede corregir en Mi tienda.',
+        titulo: ps.length === 1 ? 'Ya tenemos su primer producto.' : `Ya tenemos ${miles(ps.length)} productos.`, sub: 'Precios y fotos tal como están en su tienda. Los puede corregir en Mi tienda.' + (r?.recortados > 0 ? ' Su tienda tiene más: por ahora entran 300.' : ''),
         cuerpo: `<div class="arr-muestra">${ps.slice(0, 4).map((p) => `<figure>${p.foto ? `<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '<span></span>'}<figcaption><b>${esc(p.nombre)}</b><i>${esc(plata(p.precio, p.moneda))}</i></figcaption></figure>`).join('')}</div>`,
         principal: 'Se ve bien', otro: volver,
       };
