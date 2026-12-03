@@ -123,7 +123,7 @@ body.arr-abierto .wa-flotante,body.arr-abierto #wa-flotante{display:none!importa
   #arranque h1{font-size:3.1rem}
   #arranque .arr-sub{font-size:1.14rem}
   #arranque footer{max-width:400px;padding-bottom:34px}
-  #arranque .arr-muestra img,#arranque .arr-muestra figure>span{aspect-ratio:16/9}
+  #arranque .arr-muestra img,#arranque .arr-muestra figure>span{aspect-ratio:5/2}
 }
 /* Teclado abierto o pantalla corta: primero se ven la pregunta, el campo y el botón. */
 @media(max-height:650px){#arranque .arr-hoja{padding:12px 0;gap:8px}#arranque h1{font-size:1.65rem}#arranque .arr-sub{font-size:.92rem}#arranque .arr-cuerpo{margin-top:4px}#arranque .arr-logo{width:56px;height:56px}#arranque footer{padding-bottom:8px}#arranque .arr-principal{min-height:50px}}

@@ -607,7 +607,7 @@
       E.s.mem.fotos = [];
       if (v === 'otro') { delete E.s.datos.producto; delete E.s.datos.precio; return; }
       const p = E.s.mem.catalogo[Number(v)];
-      E.s.datos.producto = p.nombre; E.s.datos.precio = String(p.precio);
+      E.s.datos.producto = p.nombre.replace(/^[^\p{L}\p{N}]+/u, ''); E.s.datos.precio = String(p.precio);
       // Si la tienda de origen deja bajar la foto, ya queda puesta. Si no, se pide en el paso siguiente.
       try { const r = await fetch(p.foto, { referrerPolicy: 'no-referrer' }); const b = await r.blob(); if (r.ok && /^image\/(jpeg|png|webp)/.test(b.type)) E.s.mem.fotos = [new File([b], 'producto.' + b.type.split('/')[1], { type: b.type })]; } catch (_) {}
     },
@@ -743,6 +743,8 @@
     const paso = pasos().find((p) => p.id === E.s.paso);
     const cuerpo = E.raiz.querySelector('.arr-hoja'), b = E.raiz.querySelector('.arr-principal'), o = E.raiz.querySelector('.arr-otro'), err = E.raiz.querySelector('.arr-error');
     const t = tiempo();
+    // La barra nunca retrocede, aunque al conectar algo cambie la cuenta de pantallas.
+    t.pct = E.s.pct = Math.max(t.pct, E.s.pct || 0);
     E.raiz.querySelector('.arr-barra i').style.width = t.pct + '%';
     E.raiz.querySelector('.arr-barra').setAttribute('aria-valuenow', t.pct);
     E.raiz.querySelector('.arr-tiempo').textContent = t.texto;
