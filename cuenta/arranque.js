@@ -903,12 +903,13 @@
     { id: 'enlazar', seg: 20, exige: true, si: () => !enlazadas(), ver: () => ({
       titulo: 'Escriba el código de la app.', sub: 'La app le muestra 8 letras y números al tocar «Enlazar con mi cuenta».',
       cuerpo: campo('a-codigo', 'Código', { valor: E.s.mem.confirmo || E.s.mem.codigo || '', max: 9, ej: 'K7QM-4XHP', mayus: 'characters' })
-        + (E.s.mem.confirmo ? nota(`Lo pidió la Mac «${esc(E.s.mem.mac || '')}». Si es la suya, toque Enlazar esta Mac.`) : ''),
+        + (E.s.mem.confirmo ? nota(`Lo pidió la Mac «${esc(E.s.mem.mac || '')}». Si no es la suya, no la enlace.`) : ''),
       principal: E.s.mem.confirmo ? 'Enlazar esta Mac' : 'Revisar código', ocupado: 'Enlazando…', hacer: async () => {
         const c = val('a-codigo'); if (c.replace(/[^A-Za-z0-9]/g, '').length !== 8) falla('Son 8 letras y números, como K7QM-4XHP.');
         // Primero se ve qué Mac pidió el código; si no es la que esperaba, no se enlaza.
         const m = await api('voz/enlace?codigo=' + encodeURIComponent(c));
-        if (E.s.mem.confirmo !== c) { E.s.mem.confirmo = c; E.s.mem.mac = m.mac; pintar(); return false; }
+        if (!m || !m.mac) falla('Ese código no sirve. Pida uno nuevo en la app.');
+        if (E.s.mem.confirmo !== c) { E.s.mem.confirmo = c; E.s.mem.mac = m.mac + (m.pais ? `», desde ${m.pais}, «` : ''); pintar(); return false; }
         E.s.mem.codigo = c; E.s.mem.voz = await voz('enlazar', { codigo: c });
       },
     }) },
