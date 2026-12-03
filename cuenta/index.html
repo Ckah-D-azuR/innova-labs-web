@@ -1042,8 +1042,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     const chip = d.conectado ? `<span class="chip ok">Conectado a ${esc(d.nombre)}</span>` : '<span class="chip aviso">Sin conectar</span>';
     const conCloser = yo.plan && ['inicio', 'crecer'].includes(yo.plan.clave);
     const precio = conCloser
-      ? `<p class="muted">Con su plan de Closer, Sync le cuesta <b>${enCRC ? '₡2.000' : 'US$4'} al mes</b>: es el combo «Closer + CRM». Los primeros 14 días son gratis.</p>`
-      : `<p class="muted">Sync cuesta <b>${enCRC ? '₡3.900' : 'US$9'} al mes</b> y los primeros 14 días son gratis. Con Closer Inicio o Crecer baja a ${enCRC ? '₡2.000' : 'US$4'}.</p>`;
+      ? `<p class="muted">Con su plan de Closer, Sync le cuesta <b>${enCRC ? '₡2.000' : 'US$4'} al mes</b>, que son ${enCRC ? '₡2,7' : 'US$0,005'} por hora: es el combo «Closer + CRM». Los primeros 14 días son gratis.</p>`
+      : `<p class="muted">Sync cuesta <b>${enCRC ? '₡3.900' : 'US$9'} al mes</b>, que son ${enCRC ? '₡5,3' : 'US$0,012'} por hora, y los primeros 14 días son gratis. Con Closer Inicio o Crecer baja a ${enCRC ? '₡2.000' : 'US$4'}.</p>`;
     const porMandar = (d.eventos?.errores || 0) + (d.eventos?.pendientes || 0);
     vista.innerHTML = `${avisoPrueba()}<div class="fila"><h1>Su CRM</h1>${chip}</div>
       <p class="muted">Cada pedido de Closer y de Concierge, y cada cliente que deja teléfono o correo, aparece solo en su CRM: el contacto y el negocio, con el producto, el total y la dirección. <b>Solo llena lo vacío</b>: jamás borra ni cambia lo que usted escribió.</p>

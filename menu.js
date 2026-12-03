@@ -93,6 +93,9 @@
     '<div class="t">Soluciones por rubro</div><div class="r">' + RUBROS.map(function (r) { return '<a href="' + r[2] + '"><span>' + r[0] + '</span>' + r[1] + '</a>'; }).join('') + '</div>' +
     '<div class="bb"><a class="lm-b lm-c" href="' + REG + '">Crear cuenta gratis</a><a class="lm-b lm-e" href="' + ENT + '">Entrar</a></div>';
 
+  // Costo por hora junto a cada precio mensual (Kevin 3-dic).
+  if (!window.LabsHora) { window.LabsHora = 1; var ph = document.createElement('script'); ph.src = '/hora.js?v=1'; ph.async = true; (document.head || document.documentElement).appendChild(ph); }
+
   function poner() {
     var b = document.body;
     if (!b || b.querySelector('header.lm')) return;

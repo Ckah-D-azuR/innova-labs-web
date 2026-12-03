@@ -36,9 +36,9 @@
   var M = function () { return (E && E.tienda && E.tienda.moneda) || 'CRC'; };
 
   var TXT = {
-    margin: { nombre: 'Margin', que: 'Su ganancia real: lo cobrado contra lo caído, con el costo de cada producto. Por día, por producto y por anuncio.', precio: 'US$5 o ₡2.500 al mes' },
-    board: { nombre: 'Board', que: 'Cada mañana le llega un correo con lo que pasó ayer y las 3 decisiones que más plata mueven, según sus números.', precio: 'US$5 o ₡2.500 al mes' },
-    dispatch: { nombre: 'Dispatch', que: 'Cada pedido sale con su guía, nada se repite ni sale cancelado, y los envíos que se caen se rescatan.', precio: 'US$5 o ₡2.500 al mes' },
+    margin: { nombre: 'Margin', que: 'Su ganancia real: lo cobrado contra lo caído, con el costo de cada producto. Por día, por producto y por anuncio.', precio: 'US$5 o ₡2.500 al mes, que son US$0,007 o ₡3,4 por hora' },
+    board: { nombre: 'Board', que: 'Cada mañana le llega un correo con lo que pasó ayer y las 3 decisiones que más plata mueven, según sus números.', precio: 'US$5 o ₡2.500 al mes, que son US$0,007 o ₡3,4 por hora' },
+    dispatch: { nombre: 'Dispatch', que: 'Cada pedido sale con su guía, nada se repite ni sale cancelado, y los envíos que se caen se rescatan.', precio: 'US$5 o ₡2.500 al mes, que son US$0,007 o ₡3,4 por hora' },
   }[P];
 
   // ---------- Conectar la tienda ----------
