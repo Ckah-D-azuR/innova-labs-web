@@ -160,6 +160,14 @@
     const listo = a && (a.pasarela === 'propio' || a.llave_guardada);
     const CHIP = { abierto: ['', 'Pendiente'], pagado: ['ok', 'Pagado'], cancelado: ['', 'Anulado'], vencido: ['aviso', 'Vencido'] };
     const fecha = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('es-CR', { day: 'numeric', month: 'short' });
+    const au = g.paylink_auto; // solo llega cuando el cobro automático está encendido
+    const cobroSolo = (x) => {
+      if (!x.auto) return '';
+      const vivo = x.auto.estado === 'activo' || x.auto.estado === 'consentido';
+      const texto = x.auto.cargo ? '⏳ Hay un cobro automático sin confirmar' : x.auto.estado === 'activo' ? `🔁 Cobro automático activado${x.auto.proxima ? ` · próximo el ${fecha(x.auto.proxima)}` : ' · lo pendiente se paga a mano'}`
+        : x.auto.estado === 'consentido' ? '🔁 Su cliente lo autorizó y falta el primer pago' : x.auto.estado === 'cancelado' ? '🔕 Cobro automático cancelado' : '🔕 Cobro automático terminado';
+      return `<div class="fila" style="gap:8px;flex-wrap:wrap"><span class="fino">${texto}</span>${vivo ? `<button class="btn sec" data-autono="${x.token}">Cancelar cobro automático</button>` : ''}</div>`;
+    };
     const enlace = (x) => {
       const [k, t] = x.estado === 'abierto' && x.pagado_menor ? ['aviso', 'Pagado en parte'] : CHIP[x.estado] || ['', x.estado];
       const pendientes = x.detalle.filter((q) => q.estado !== 'pagada');
@@ -168,6 +176,7 @@
       return `<details style="padding:8px 0;border-bottom:1px solid var(--line)" ${avisado ? 'open' : ''}><summary class="fila" style="cursor:pointer;list-style:none;flex-wrap:nowrap;gap:8px"><span>${esc(x.numero)} · ${esc(x.cliente || 'sin nombre')} · ${plata(x.total, x.moneda)}${x.cuotas > 1 && x.detalle.length ? ` · ${x.pagadas} de ${x.cuotas} cuotas` : ''}</span><span class="chip ${avisado ? 'aviso' : k}" style="flex:none">${avisado ? 'Dice que pagó' : t} ▾</span></summary>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
         ${cuotas.map((q) => `<div class="fila"><span class="fino">${cuotas.length > 1 ? `Cuota ${q.n} · ` : ''}${plata(q.monto_menor, x.moneda)}${q.vence ? ' · ' + fecha(q.vence) : ''}${q.reportada && q.estado !== 'pagada' ? ' · <b>el cliente avisó que pagó</b>' : ''}</span>${q.estado === 'pagada' ? '<span class="chip ok">Pagada</span>' : x.estado === 'abierto' ? `<button class="btn sec" data-cuota="${x.token}" data-n="${q.n}">Marcar pagada</button>` : ''}</div>`).join('')}
+        ${cobroSolo(x)}
         ${x.estado === 'abierto' ? `<div class="fila" style="gap:8px;justify-content:flex-start;flex-wrap:wrap"><button class="btn sec" data-copia="${esc(x.url)}">Copiar enlace</button>${wa(x.whatsapp ? esc(x.whatsapp) : '', 'WhatsApp')}<a class="btn sec" href="${esc(x.url)}" target="_blank" rel="noopener">Ver</a><button class="btn peligro" data-anular="${x.token}">Anular</button></div>` : ''}</div></details>`;
     };
     caja.innerHTML = `<section class="tarjeta"><h2>Paylink</h2>
@@ -182,18 +191,22 @@
           <fieldset style="border:0;padding:0;margin:0"><legend class="fino">Cuotas sin recargo que puede elegir el cliente</legend><div class="fila" style="gap:14px;justify-content:flex-start">
             ${[2, 3, 4, 6].map((n) => `<label class="fino"><input type="checkbox" class="chk pl-cu" value="${n}" ${a && a.cuotas.includes(n) ? 'checked' : ''}> ${n}</label>`).join('')}</div></fieldset>
           <label class="c">Cada<select id="pl-cada">${[7, 15, 30].map((n) => `<option value="${n}" ${(a ? a.cada_dias : 15) === n ? 'selected' : ''}>${n} días</option>`).join('')}</select></label>
+          ${au ? `<div id="pl-auto" style="display:flex;flex-direction:column;gap:8px"><label class="fino"><input type="checkbox" class="chk" id="pl-ac" ${au.ofrecer ? 'checked' : ''}> Ofrecer cobro automático de las cuotas en mis enlaces nuevos</label>
+            <label class="c" id="pl-pk">Llave publicable de ONVO<input id="pl-pub" autocomplete="off" placeholder="onvo_live_publishable_key_…" value="${esc(au.publica || '')}"></label>
+            <p class="fino">Su cliente lo autoriza al pagar la primera cuota, y las demás se cobran solas en su fecha con aviso por correo. Los enlaces ya creados no cambian.</p></div>` : ''}
           <button class="btn sec" type="submit" style="align-self:flex-start">Guardar</button></form></details>
       <p class="error" id="e-pl" role="alert"></p>
       ${l.length ? `<h3 style="margin:8px 0 0">Enlaces</h3><div>${corta(l, enlace, 8)}</div>` : ''}</section>`;
     const pas = document.getElementById('pl-pas');
-    const vis = () => { document.getElementById('pl-k').hidden = pas.value === 'propio'; document.getElementById('pl-p').hidden = pas.value !== 'propio'; document.getElementById('pl-nota').hidden = pas.value !== 'propio'; };
+    const vis = () => { if (au) { document.getElementById('pl-auto').hidden = pas.value === 'propio'; document.getElementById('pl-pk').hidden = pas.value !== 'onvo'; } document.getElementById('pl-k').hidden = pas.value === 'propio'; document.getElementById('pl-p').hidden = pas.value !== 'propio'; document.getElementById('pl-nota').hidden = pas.value !== 'propio'; };
     if (a) pas.value = a.pasarela; vis(); pas.onchange = vis;
     document.getElementById('f-pl').onsubmit = async (e) => {
       e.preventDefault(); document.getElementById('e-pl').textContent = '';
       const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
       const body = { pasarela: pas.value, secreto: document.getElementById('pl-sec').value.trim(), plantilla: document.getElementById('pl-plant').value.trim(),
         cuotas: [1, ...[...caja.querySelectorAll('.pl-cu:checked')].map((x) => Number(x.value))], cada_dias: Number(document.getElementById('pl-cada').value) };
-      try { await api(c, 'paylink', { method: 'PUT', body }); g.paylink = (await api(c, '')).paylink; await paylink(c, caja, g); }
+      if (au) { body.cobro_auto = pas.value !== 'propio' && document.getElementById('pl-ac').checked; body.publica = document.getElementById('pl-pub').value.trim(); }
+      try { await api(c, 'paylink', { method: 'PUT', body }); const n = await api(c, ''); g.paylink = n.paylink; g.paylink_auto = n.paylink_auto; await paylink(c, caja, g); }
       catch (err) { document.getElementById('e-pl').textContent = err.message; b.disabled = false; }
     };
     const f = document.getElementById('f-link');
@@ -217,6 +230,10 @@
     accion(caja, '[data-cuota]', 'e-pl', async (b) => {
       if (!(await c.confirmar('Marcar como pagada', 'Hágalo solo si ya vio la plata en su cuenta.', 'Ya la vi'))) { b.disabled = false; return; }
       await api(c, 'paylink/cuota', { body: { token: b.dataset.cuota, n: Number(b.dataset.n) } }); await paylink(c, caja, g);
+    });
+    accion(caja, '[data-autono]', 'e-pl', async (b) => {
+      const r = await api(c, 'paylink/auto/cancelar', { body: { token: b.dataset.autono } }); await paylink(c, caja, g);
+      document.getElementById('pl-out')?.insertAdjacentHTML('afterbegin', `<p class="fino" role="status">✅ ${esc(r.nota || 'Cancelado.')}</p>`);
     });
     accion(caja, '[data-anular]', 'e-pl', async (b) => {
       if (!(await c.confirmar('Anular el enlace', 'Su cliente ya no podrá pagar con él.', 'Anular'))) { b.disabled = false; return; }

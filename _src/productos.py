@@ -157,7 +157,7 @@ P(id='conciliador', nombre='Conciliador', ico='🧾', grupo='Cobrar', acc=('#0EA
   incluye=['500 comprobantes al mes', 'Lee monto, fecha, referencia y cuenta', 'Marca repetidos y dudosos', 'Nada queda pagado sin que usted confirme', 'Con Paylink marca la cuota pagada al confirmar'],
   rel=['paylink', 'doorstep', 'bridge'])
 
-P(id='paylink', nombre='Paylink', ico='💳', grupo='Cobrar', acc=('#22C1A6', '#8BF0DA'), precio=mensual('paylink', '₡2.500', 'US$5'),
+P(id='paylink', disponible=True, nombre='Paylink', ico='💳', grupo='Cobrar', acc=('#22C1A6', '#8BF0DA'), precio=mensual('paylink', '₡2.500', 'US$5'),
   title='Paylink, by Innova Labs · Cobre con tarjeta, en cuotas sin recargo',
   desc='Un enlace de pago para WhatsApp con 2, 3, 4 o 6 cuotas sin recargo. La plata va directo a su tienda.',
   h1='«Está caro de una sola vez». <em class="g">Cóbrelo en cuotas.</em>',
@@ -173,7 +173,7 @@ P(id='paylink', nombre='Paylink', ico='💳', grupo='Cobrar', acc=('#22C1A6', '#
   fotos=[('paylink-1', 'El cliente elige', 'Un solo pago o cuotas, con las fechas a la vista.'), ('paylink-2', 'Cada cuota, ahí mismo', 'Ve lo pagado, lo que sigue y puede adelantarlo.')],
   prueba=('InnovaZone ofrece pago en cuotas dentro del mismo chat.', 'En nuestra tienda el cliente elige cómo pagar sin salir de WhatsApp.'),
   obj=('¿Y si el cliente no paga la siguiente cuota?', 'Paylink no es un préstamo ni asume el riesgo: son pagos separados que el cliente hace uno por uno. Usted decide cuándo entregar: puede enviar cuando se complete el último pago.'),
-  faq=[('¿Es Tasa Cero del banco?', 'No. Son pagos separados, sin recargo y sin intereses, en el mismo enlace.'), ('¿Cobran comisión sobre mi plata?', 'Nosotros no tocamos el dinero. Va a su pasarela y ahí aplican las tarifas que usted ya tenga.'), ('¿Qué pasarela necesito?', 'Su cuenta de ONVO. Si usa otro enlace de pago, usted marca cada cuota cuando le entra.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas. En los 14 días de prueba no se le cobra nada.')],
+  faq=[('¿Es Tasa Cero del banco?', 'No. Son pagos separados, sin recargo y sin intereses, en el mismo enlace.'), ('¿Cobran comisión sobre mi plata?', 'Nosotros no tocamos el dinero. Va a su pasarela y ahí aplican las tarifas que usted ya tenga.'), ('¿Qué pasarela necesito?', 'Su cuenta de ONVO. Si usa otro enlace de pago, usted marca cada cuota cuando le entra.'), ('¿Las cuotas se pueden cobrar solas?', None, ('paylink_auto', 'Sí, con ONVO o Stripe. Su cliente lo autoriza al pagar la primera cuota, viendo montos y fechas, y las siguientes se cobran en su día con aviso por correo antes y después. Usted o su cliente lo cancelan con un toque. Si algo no está claro, no se cobra. Con su propio enlace de pago, cada cuota se sigue pagando a mano.')), ('¿Puedo cancelar?', 'Cuando quiera, sin multas. En los 14 días de prueba no se le cobra nada.')],
   incluye=['Enlaces de pago con tarjeta para WhatsApp', 'Cuotas de 2, 3, 4 o 6 sin recargo', 'Cada 7, 15 o 30 días', 'Mensaje listo para pegar', 'La plata va directo a su tienda'],
   rel=['conciliador', 'doorstep', 'closer'])
 

@@ -98,6 +98,8 @@ def pregunta(p, a, b, i):
             ' data-si="%s" hidden' % clave(p), e(a), 'Sí. Toque el botón de activar y empiece sus 14 días gratis.')
     if len(i) == 1:  # respuesta que cambia con su propia llave: (llave, respuesta cuando ya funciona)
         llave, despues = i[0]
+        if b is None:  # la pregunta ni aparece hasta que el servidor confirme esa llave
+            return d % (' data-si="%s" hidden' % llave, e(a), e(despues))
         return d % (' data-no="%s"' % llave, e(a), e(b)) + d % (' data-si="%s" hidden' % llave, e(a), e(despues))
     return d % ('', e(a), e(b))
 
@@ -212,7 +214,7 @@ def landing(p):
         o.append('<script src="%s"></script>' % p['js'])
     if p['id'] == 'concierge':
         o.append(CONCIERGE_JS)
-    if p.get('pronto'):
+    if p.get('pronto') or p.get('disponible'):
         o.append('<script src="/disponible.js"></script>')
     o.append('<script src="/wa.js" defer></script>\n%s</body>\n</html>\n' % ('' if p['id'] == 'concierge' else CHAT_DUDAS))
     return '\n'.join(x for x in o if x)
@@ -360,7 +362,7 @@ def historia(p, h):
         o.append(h['scripts'])
     if h.get('vivo'):
         o.append(CONCIERGE_JS)
-    if p.get('pronto'):
+    if p.get('pronto') or p.get('disponible'):
         o.append('<script src="/disponible.js"></script>')
     o.append('<script src="/wa.js" defer></script>\n%s</body>\n</html>\n' % ('' if h.get('vivo') else CHAT_DUDAS))
     return '\n'.join(x for x in o if x)
