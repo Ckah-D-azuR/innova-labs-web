@@ -153,7 +153,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
 body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#crm"]{display:none!important}
 </style>
 <link rel="stylesheet" href="panel.css">
-<link rel="stylesheet" href="entrada.css?v=1">
+<link rel="stylesheet" href="entrada.css?v=2">
 </head>
 <body>
 <script src="/menu.js"></script>
@@ -181,29 +181,33 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 <section id="entrar" hidden>
   <a class="logo" href="/" aria-label="Innova Labs"><svg height="34" width="140" role="img" aria-label="Innova Labs"><use href="#logo"/></svg></a>
   <div class="escena">
-    <canvas id="orbe" aria-hidden="true"></canvas>
-    <div class="titular">
+    <div class="vitrina">
+      <canvas id="orbe" aria-hidden="true"></canvas>
+      <div class="ejemplo" aria-hidden="true"><small>Ejemplo</small><p class="cli">¿Hola? ¿Todavía atienden?</p><p class="ven">¡Hola! Bienvenido a <b id="ej-tienda">su tienda</b>. ¿Qué anda buscando?</p></div>
+    </div>
+    <div class="titular" aria-live="polite">
       <h1 id="t-entrar">Su tienda le espera.</h1>
       <p class="muted" id="t-sub">Entre con su correo y su contraseña.</p>
     </div>
   </div>
   <div class="puerta">
+  <p class="sellos"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Conexión segura</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Empresa registrada en Costa Rica</span></p>
   <form class="tarjeta paso-acceso" id="f-nueva" novalidate hidden>
     <label class="c">Nombre de su tienda<input id="n-nombre" autocomplete="organization" maxlength="120" required></label>
     <label class="c">Correo<input id="n-correo" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
-    <label class="c">Cree una contraseña<span class="con-ojo"><input id="n-clave" type="password" autocomplete="new-password" maxlength="128" required aria-describedby="n-ayuda"><button type="button" class="ojo" data-ver="n-clave" aria-label="Mostrar u ocultar la contraseña">Ver</button></span></label>
+    <label class="c">Cree una contraseña<span class="con-ojo"><input id="n-clave" type="password" autocomplete="new-password" maxlength="128" required aria-describedby="n-ayuda"><button type="button" class="ojo" data-ver="n-clave" aria-label="Ver u ocultar la contraseña">Ver</button></span></label>
     <p class="fino" id="n-ayuda">Al menos 10 caracteres. Una frase corta funciona muy bien.</p>
     <p class="error" id="e-nueva" role="alert"></p>
     <button class="btn ancho" type="submit">Crear cuenta gratis</button>
-    <p class="fino">Sin tarjeta. Al crear la cuenta acepta los <a href="/legal/" target="_blank" rel="noopener">términos</a> y la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</p>
+    <p class="fino">Al crear la cuenta acepta los <a href="/legal/" target="_blank" rel="noopener">términos</a> y la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</p>
   </form>
   <form class="tarjeta paso-acceso" id="f-entrar" novalidate hidden>
     <label class="c">Correo<input id="l-correo" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
-    <label class="c">Contraseña<span class="con-ojo"><input id="l-clave" type="password" autocomplete="current-password" maxlength="128" required><button type="button" class="ojo" data-ver="l-clave" aria-label="Mostrar u ocultar la contraseña">Ver</button></span></label>
+    <label class="c">Contraseña<span class="con-ojo"><input id="l-clave" type="password" autocomplete="current-password" maxlength="128" required><button type="button" class="ojo" data-ver="l-clave" aria-label="Ver u ocultar la contraseña">Ver</button></span></label>
     <div class="fila"><label class="casilla"><input type="checkbox" id="l-recordar" checked><span>Recordar este equipo</span></label><a href="#olvide" class="fino">¿Olvidó su contraseña?</a></div>
     <p class="error" id="e-entrar" role="alert"></p>
     <button class="btn ancho" type="submit">Entrar</button>
-    <p class="fino" style="text-align:center">¿Primera vez? <button type="button" class="como-enlace" id="sin-clave">Crear mi contraseña</button></p>
+    <p class="fino" style="text-align:center">¿Era cliente y no tiene una? <button type="button" class="como-enlace" id="sin-clave">Crear mi contraseña</button></p>
   </form>
   <form class="tarjeta paso-acceso" id="f-destino" novalidate hidden>
     <label class="c">Correo de su cuenta<input id="destino" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
@@ -227,14 +231,14 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     <button class="btn sec ancho" type="button" data-volver>Volver</button>
   </form>
   <form class="tarjeta paso-acceso" id="f-reset" novalidate hidden>
-    <label class="c">Contraseña nueva<span class="con-ojo"><input id="r-nueva-clave" type="password" autocomplete="new-password" maxlength="128" required><button type="button" class="ojo" data-ver="r-nueva-clave" aria-label="Mostrar u ocultar la contraseña">Ver</button></span></label>
+    <label class="c">Contraseña nueva<span class="con-ojo"><input id="r-nueva-clave" type="password" autocomplete="new-password" maxlength="128" required><button type="button" class="ojo" data-ver="r-nueva-clave" aria-label="Ver u ocultar la contraseña">Ver</button></span></label>
     <p class="fino">Al menos 10 caracteres.</p>
     <p class="error" id="e-reset" role="alert"></p>
     <button class="btn ancho" type="submit">Guardar y entrar</button>
     <button class="btn sec ancho" type="button" data-volver>Volver</button>
   </form>
   <form class="tarjeta paso-acceso" id="f-poner" novalidate hidden>
-    <label class="c">Su contraseña<span class="con-ojo"><input id="p-nueva-clave" type="password" autocomplete="new-password" maxlength="128" required><button type="button" class="ojo" data-ver="p-nueva-clave" aria-label="Mostrar u ocultar la contraseña">Ver</button></span></label>
+    <label class="c">Su contraseña<span class="con-ojo"><input id="p-nueva-clave" type="password" autocomplete="new-password" maxlength="128" required><button type="button" class="ojo" data-ver="p-nueva-clave" aria-label="Ver u ocultar la contraseña">Ver</button></span></label>
     <p class="fino">Al menos 10 caracteres. Desde ahora entra con su correo y esta contraseña.</p>
     <p class="error" id="e-poner" role="alert"></p>
     <button class="btn ancho" type="submit">Guardar contraseña</button>
@@ -242,7 +246,6 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   </form>
   <p class="fino" id="pie-entrar" style="text-align:center"></p>
   <footer class="confianza">
-    <p class="sellos"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Conexión segura</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Empresa registrada en Costa Rica</span></p>
     <p>Innova Labs es de InnovaZone S.R.L., cédula jurídica 3-102-942590.<br>La tarjeta la captura ONVO, no pasa por nuestra página.</p>
     <p><a href="/legal/">Términos</a> · <a href="/privacidad/">Privacidad</a> · <a href="https://wa.me/50662578178" data-wa="Soporte Innova Labs: ayuda para entrar a mi cuenta">Soporte por WhatsApp</a></p>
   </footer>
@@ -300,7 +303,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
 <script src="cobros.js"></script>
 <script src="panel.js"></script>
-<script src="entrada.js?v=1" defer></script>
+<script src="entrada.js?v=2" defer></script>
 <script>
 (() => {
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -362,9 +365,9 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   let destinoActual = '', claveNueva = '', recordarActual = true, reto = '', modoCodigo = 'correo';
   const TITULOS = {
     'f-entrar': ['Su tienda le espera.', 'Entre con su correo y su contraseña.'],
-    'f-nueva': ['Su vendedor empieza hoy.', 'Cuenta gratis con Closer: 50 chats al mes, sin tarjeta.'],
+    'f-nueva': ['Su vendedor empieza hoy.', 'Gratis y sin tarjeta: 50 chats al mes.'],
     'f-destino': ['Confirmemos que es usted.', 'Primero confirmemos su correo con un código. Sirve para quienes ya eran clientes o recibieron una invitación.'],
-    'f-codigo': ['Revise su correo.', 'Le mandamos un código para confirmar que es usted.'],
+    'f-codigo': ['Revise su correo.', 'Un paso más y entra.'],
     'f-olvide': ['Vuelva a entrar.', 'Le mandamos un enlace para poner una contraseña nueva.'],
     'f-reset': ['Una contraseña nueva.', 'Por seguridad, se cierran las demás sesiones.'],
     'f-poner': ['Proteja su cuenta.', 'Cree su contraseña para seguir.'],
