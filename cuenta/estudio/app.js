@@ -99,6 +99,52 @@
     };
   }
 
+  // ---------- cobro por saldo: Studio, Launcher y Retouch, cuando el estudio lo tiene encendido ----------
+  var porSaldo = function (p) { return !!(est && est.uso) && p !== 'showcase'; };
+  var vuelve = function () { return porSaldo(actual) ? 'lo cobrado' : 'el crédito'; };
+  var cantidadDe = function (p) { return p === 'studio' ? Math.max(1, ($('s-ad').checked ? 1 : 0) + ($('s-info').checked ? 1 : 0)) : 1; };
+  var QUE = { studio: ['1 imagen', '2 imágenes'], launcher: ['1 producto, con hasta 2 imágenes'], retouch: ['1 foto'] };
+  var pedidoPrecio = 0;
+  function boton(url, texto) { return '<a class="btn" href="' + esc(url) + '" style="align-self:flex-start">' + esc(texto) + '</a>'; }
+  function pintarPrecio() {
+    var p = actual, n = cantidadDe(p), mio = ++pedidoPrecio;
+    $('saldo-lbl').textContent = 'Su saldo';
+    $('saldo-n').textContent = '…';
+    $('saldo-u').textContent = '';
+    $('saldo-pie').textContent = 'Se cobra de su billetera antes de crear. Lo que no se entrega vuelve a su saldo.';
+    $('paqs').innerHTML = '<p class="cargando" role="status">Consultando el precio…</p>';
+    api(API_E, '/api/estudio/cotizar', { body: { producto: p, cantidad: n } }).then(function (q) {
+      if (mio !== pedidoPrecio || actual !== p) return;
+      $('saldo-n').textContent = q.saldo;
+      var h = '<div class="paq" id="precio-caja"><span class="fino">Precio de esta vez, ' + esc(QUE[p][n - 1] || QUE[p][0]) + '</span><b id="precio-n">' + esc(q.precio) + '</b>' +
+        (q.creditos_usados ? '<span class="fino">Usa primero ' + q.creditos_usados + (q.creditos_usados === 1 ? ' crédito' : ' créditos') + ' que ya tiene.</span>' : '') + '</div>';
+      if (!q.alcanza) h += '<div class="paq"><b>Recargue para seguir</b><span class="fino">Su saldo no alcanza para esta vez.</span>' + boton(q.enlace, 'Recargar saldo') + '</div>';
+      else if (!q.dentro_del_tope) h += '<div class="paq"><b>Tope de hoy</b><span class="fino">Llegó a su tope de gasto de hoy. Puede subirlo en su billetera.</span>' + boton(est.uso.billetera, 'Abrir mi billetera') + '</div>';
+      else h += '<div class="paq"><span class="fino">¿Quiere más saldo?</span><a class="btn sec" href="' + esc(est.uso.billetera) + '" style="align-self:flex-start">Recargar saldo</a></div>';
+      $('paqs').innerHTML = h;
+    }).catch(function (e) {
+      if (mio !== pedidoPrecio || actual !== p) return;
+      $('saldo-n').textContent = '—';
+      $('paqs').innerHTML = '<p class="aviso mal" role="status">' + esc(e.message) + '</p>';
+    });
+  }
+
+  // Un trabajo que tarda sigue solo en el servidor: aquí solo se pregunta. Jamás se vuelve a pedir.
+  var ESPERA = LOCAL && q.get('espera') ? Number(q.get('espera')) : 5000;
+  function seguir(caja, r, veces) {
+    if (!r || !r.pendiente) return Promise.resolve(r);
+    veces = veces || 0;
+    var id = r.trabajo;
+    if (veces >= 60) {
+      $(caja).innerHTML = '<p class="aviso" role="status">⏳ ' + esc(r.aviso) + '</p><button class="btn sec">Ver cómo va</button>';
+      return new Promise(function (ok, mal) { $(caja).querySelector('button').onclick = function () { seguir(caja, r, 59).then(ok, mal); }; });
+    }
+    if (!veces) { $(caja).innerHTML = '<p class="cargando" role="status">' + esc(r.aviso) + '</p>'; refrescar().catch(function () {}); }
+    return esperar(ESPERA).then(function () { return api(API_E, '/api/estudio/trabajo?id=' + encodeURIComponent(id)); })
+      .catch(function (e) { if (e.status && e.status !== 409) throw e; return r; })
+      .then(function (x) { return seguir(caja, x, veces + 1); });
+  }
+
   // ---------- saldo y paquetes ----------
   function pintarSaldo() {
     var m = est.tienda.moneda;
@@ -107,6 +153,10 @@
     $('saldo-u').textContent = uni(actual, est.saldos[actual]);
     $('saldo-motor').textContent = est.motor === 'simulado' ? 'Modo de prueba: no se genera con IA real.' : '';
     $('aviso-ia').innerHTML = est.ia_caida ? '<p class="aviso">⏳ El servicio de imágenes está detenido en este momento. No se le cobra nada. Vuelva en unos minutos.</p>' : '';
+    $('r-pie').textContent = 'El fondo de estudio sirve en retratos de cerca, de la cintura para arriba. Si no podemos asegurar la cara, le devolvemos ' + (porSaldo('retouch') ? 'lo cobrado. En cuentas sin recargas' : 'el crédito. En cuentas sin compra') + ', una sola devolución.';
+    if (porSaldo(actual)) return pintarPrecio();
+    pedidoPrecio++;
+    $('saldo-pie').textContent = 'Pago único con tarjeta por ONVO. No es mensualidad. Los créditos no vencen.';
     var p = cat && cat.productos.filter(function (x) { return x.clave === actual; })[0];
     $('paqs').innerHTML = !p ? '' : p.paquetes.map(function (k) {
       var precio = m === 'CRC' ? plata(k.crc, 'CRC') : plata(k.usd, 'USD'), cadaUna = m === 'CRC' ? plata(k.crc_unidad, 'CRC') : plata(k.usd_unidad, 'USD');
@@ -124,14 +174,18 @@
   function alerta(id, texto, tipo) { $(id).innerHTML = texto ? '<p class="aviso ' + (tipo || '') + '" role="status">' + esc(texto) + '</p>' : ''; }
   function sinSaldo(id) { alerta(id, 'No le quedan ' + UNIDAD[actual][1] + '. Compre un paquete arriba y siga.', 'mal'); $('saldo-caja').scrollIntoView({ behavior: 'smooth' }); }
   function trabajando(id, texto) { $(id).innerHTML = '<p class="cargando" role="status">' + esc(texto) + '</p>'; }
-  function fallo(id, e) { if (e.datos && e.datos.error === 'sin_saldo') sinSaldo(id); else alerta(id, e.message, 'mal'); }
+  function fallo(id, e) {
+    if (e.datos && e.datos.error === 'sin_saldo') return sinSaldo(id);
+    alerta(id, e.message, 'mal');
+    if (e.datos && e.datos.enlace) $(id).insertAdjacentHTML('beforeend', boton(e.datos.enlace, e.datos.motivo === 'saldo' ? 'Recargar saldo' : 'Abrir mi billetera'));
+  }
   var primera = true;
   function refrescar() {
     return api(API_E, '/api/estudio/estado').then(function (d) {
       if (!est) { ['s-moneda', 'l-moneda', 'w-moneda'].forEach(function (k) { $(k).value = d.tienda.moneda; }); if (d.shopify && (d.shopify.moneda === 'CRC' || d.shopify.moneda === 'USD')) $('l-moneda').value = d.shopify.moneda; }
       est = d;
       // Con el regalo de 1 crédito, el primer intento tiene que funcionar sin tocar nada.
-      if (primera) { primera = false; if (d.saldos.studio < 2) $('s-info').checked = false; pintarSupuestos(); }
+      if (primera) { primera = false; if (!d.uso && d.saldos.studio < 2) $('s-info').checked = false; pintarSupuestos(); }
       pintarSaldo(); pintarShop(); pintarPaginas(); pintarHistorial();
     });
   }
@@ -182,15 +236,17 @@
     if (!piezas.length) return alerta('s-out', 'Marque el anuncio, la infografía o las dos.', 'mal');
     var m = $('s-moneda').value;
     if (Number.isNaN(leerPrecio($('s-precio').value, m)) || Number.isNaN(leerPrecio($('s-antes').value, m))) return alerta('s-out', 'Revise el precio: no lo entendemos. Escríbalo como ' + (m === 'CRC' ? '12.900' : '19,99') + '.', 'mal');
-    if (est.saldos.studio < 1) return sinSaldo('s-out');
-    if (est.saldos.studio < piezas.length) return alerta('s-out', 'Le queda 1 imagen. Deje marcada solo una de las dos, o compre un paquete arriba.', 'mal');
+    if (!porSaldo('studio') && est.saldos.studio < 1) return sinSaldo('s-out');
+    if (!porSaldo('studio') && est.saldos.studio < piezas.length) return alerta('s-out', 'Le queda 1 imagen. Deje marcada solo una de las dos, o compre un paquete arriba.', 'mal');
     b.disabled = true; trabajando('s-out', 'Creando sus imágenes y revisando que el producto salga idéntico. Tarda cerca de un minuto…');
     api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: m, beneficios: $('s-benef').value, ficha: $('s-ficha').value, confianza: $('s-conf').value, regalia: $('s-regalia').value, cta: $('s-cta').value, piezas: piezas } })
+      .then(function (r) { return seguir('s-out', r); })
       .then(function (r) {
         var ps = Object.keys(r.bases);
         $('s-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') + (r.devueltos ? '<p class="aviso">Una imagen no salió fiel al producto y le devolvimos ese crédito.</p>' : '') +
-          '<div class="res">' + ps.map(function (p) { return '<figure data-hueco="' + p + '"><p class="cargando">Escribiendo el texto encima…</p></figure>'; }).join('') + '</div>' +
+          '<div class="res">' + ps.map(function (p) { return '<figure data-hueco="' + p + '"><p class="cargando">' + (r.terminadas ? 'Cargando…' : 'Escribiendo el texto encima…') + '</p></figure>'; }).join('') + '</div>' +
           (r.anuncio ? copiable('Texto para su anuncio de Facebook e Instagram', [r.anuncio.titulo, r.anuncio.texto].filter(Boolean).join('\n\n')) : '');
+        if (r.terminadas) { ps.forEach(function (p) { $('s-out').querySelector('[data-hueco="' + p + '"]').outerHTML = figura(r.bases[p], PIEZA[p]); }); return refrescar(); }
         return Promise.all(ps.map(function (p) { return armarPieza($('s-out').querySelector('[data-hueco="' + p + '"]'), r.trabajo, p, r.bases[p], r.datos, r.cajas && r.cajas[p], logo); })).then(refrescar);
       }).catch(function (e) { fallo('s-out', e); return refrescar(); }).then(function () { b.disabled = false; });
   };
@@ -255,10 +311,11 @@
     var m = $('l-moneda').value;
     if (['l-costo', 'l-precio', 'l-antes'].some(function (k) { return Number.isNaN(leerPrecio($(k).value, m)); })) return alerta('l-out', 'Revise los montos: hay uno que no entendemos.', 'mal');
     if (!leerPrecio($('l-costo').value, m) && !leerPrecio($('l-precio').value, m)) return alerta('l-out', 'Escriba su costo para sugerirle precio, o el precio de venta.', 'mal');
-    if (est.saldos.launcher < 1) return sinSaldo('l-out');
+    if (!porSaldo('launcher') && est.saldos.launcher < 1) return sinSaldo('l-out');
     var sup = {}; cada('[data-sup]', function (i) { sup[i.dataset.sup] = i.value; });
     b.disabled = true; trabajando('l-out', 'Leyendo el proveedor, revisando fotos, escribiendo la ficha y creando el anuncio. Tarda cerca de un minuto…');
     api(API_E, '/api/estudio/launcher', { body: { url: $('l-url').value.trim() || undefined, enlaces: $('l-mas').value, fotos: fotos.l.map(function (x) { return x.data; }), nombre: $('l-nombre').value, costo: $('l-costo').value, precio: $('l-precio').value, antes: $('l-antes').value, cantidad: $('l-cant').value, confianza: $('l-conf').value, descripcion: $('l-desc').value, moneda: m, supuestos: sup } })
+      .then(function (r) { return seguir('l-out', r); })
       .then(function (r) { editorProducto('l-out', r); return refrescar(); })
       .catch(function (e) { fallo('l-out', e); if (e.datos && e.datos.pedir_fotos) $('l-fotos').parentNode.scrollIntoView({ behavior: 'smooth' }); })
       .then(function () { b.disabled = false; });
@@ -270,7 +327,9 @@
     var num = function (n) { return n ? plata(n, m).replace(/^(₡|US\$)/, '') : ''; };
     $(caja).innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') +
       (r.enShopify ? '<p class="aviso">Esta ficha ya está en su Shopify. Lo que cambie aquí <b>no se actualiza allá</b>: le decimos qué cambiar a mano y le preparamos el archivo.</p>' : '') +
-      '<h3>' + (r.enShopify ? 'Corrija su producto' : 'Revise antes de subir') + '</h3><div class="res"><figure id="e-ad"><p class="cargando">Armando el anuncio…</p></figure></div>' +
+      '<h3>' + (r.enShopify ? 'Corrija su producto' : 'Revise antes de subir') + '</h3><div class="res">' + (r.terminadas
+        ? Object.keys(r.bases).map(function (p) { return figura(r.bases[p], PIEZA[p]); }).join('') + '</div><p class="fino">Estas imágenes ya traen el precio escrito. Si cambia el precio, no las ponemos en la ficha.</p>'
+        : '<figure id="e-ad"><p class="cargando">Armando el anuncio…</p></figure></div>') +
       '<label>Título<input id="e-titulo" value="' + esc(f.titulo) + '" maxlength="90"></label>' +
       '<div class="fila"><label>Precio de venta<input id="e-precio" inputmode="decimal" value="' + esc(num(f.precio)) + '"></label><label>Precio antes, solo si es real<input id="e-antes" inputmode="decimal" value="' + esc(num(f.antes)) + '"></label><label>Su costo<input id="e-costo" inputmode="decimal" value="' + esc(num(f.costo)) + '"></label></div>' +
       (s ? '<p class="fino">💡 Sugerido: ' + plata(s.precio, m) + '. Mínimo para no perder: ' + plata(s.minimo, m) + '. Vender una unidad le cuesta cerca de ' + plata(s.gastos, m) + ' además del producto.</p>' : '') +
@@ -286,7 +345,7 @@
       var p = leerPrecio($('e-precio').value, m), a = leerPrecio($('e-antes').value, m), d = Object.assign({}, r.datos);
       d.nombre = $('e-titulo').value || d.nombre; d.precio = p > 0 ? plata(p, m) : null; var off = p > 0 && a > p ? Math.floor((1 - p / a) * 100 + 1e-9) : 0; d.antes = off > 0 && off <= 65 ? plata(a, m) : null; d.off = d.antes && off >= 5 ? off : 0; return d;
     }
-    function armar() { return Piezas.anuncio(r.bases.anuncio, datosAhora(), r.cajas && r.cajas.anuncio, logo).then(function (c) { lienzoAd = aJpeg(c); $('e-ad').innerHTML = '<img src="' + lienzoAd + '" alt="Anuncio"><a class="btn sec" href="' + lienzoAd + '" download="anuncio.jpg">⬇️ Descargar anuncio</a>'; }).catch(function (e) { alerta('e-ad', e.message, 'mal'); }); }
+    function armar() { if (r.terminadas) return Promise.resolve(); return Piezas.anuncio(r.bases.anuncio, datosAhora(), r.cajas && r.cajas.anuncio, logo).then(function (c) { lienzoAd = aJpeg(c); $('e-ad').innerHTML = '<img src="' + lienzoAd + '" alt="Anuncio"><a class="btn sec" href="' + lienzoAd + '" download="anuncio.jpg">⬇️ Descargar anuncio</a>'; }).catch(function (e) { alerta('e-ad', e.message, 'mal'); }); }
     armar(); ['e-titulo', 'e-precio', 'e-antes'].forEach(function (k) { $(k).addEventListener('change', armar); });
     if (r.video_crudo) revisarVideo('e-video', 'launcher', r.trabajo, r.video_crudo); else $('e-video').innerHTML = '<p class="fino">El proveedor no trae video en ese enlace.</p>';
     $('e-vfile').onchange = function (e) { if (e.target.files[0]) subirVideo('e-video', 'launcher', r.trabajo, e.target.files[0]); };
@@ -322,7 +381,7 @@
     return '';
   }
   function pintarPublicado(caja, p, crearOtra, reintentar) {
-    var s = p.shopify, h = estadoShopify(s);
+    var s = p.shopify, h = (p.aviso ? '<p class="aviso" role="status">' + esc(p.aviso) + '</p>' : '') + estadoShopify(s);
     if (s && s.existe) h += '<button class="btn sec" id="e-otra">Crear otra ficha igual</button>';
     if (s && s.incierto && !s.admin) h += '<button class="btn sec" id="e-re">Ya revisé mis borradores y no está: subirla</button>';
     if (s && s.codigo === 'no_esta') h += '<button class="btn sec" id="e-re">Subirla otra vez</button>';
@@ -411,14 +470,14 @@
   }
   function terminarRetoque(caja, trabajo, original, antes, retoqueUrl, arreglos, personas) {
     trabajando(caja, 'Poniendo su cara original y revisando el parecido…');
-    var noEntregar = function (motivo, propia) { return api(API_E, '/api/estudio/retouch/sin-cara', { body: { trabajo: trabajo, motivo: motivo, propia: !!propia } }).then(function (r) { alerta(caja, '🛡️ No le entregamos la foto porque ' + motivo + '. Le devolvimos el crédito. ' + (r.propia ? 'La falla fue de nuestra revisión, así que no le cuenta como devolución.' : 'Pruebe con una foto donde la cara se vea de frente.') + (r.aviso ? ' ' + r.aviso : ''), 'mal'); }); };
+    var noEntregar = function (motivo, propia) { return api(API_E, '/api/estudio/retouch/sin-cara', { body: { trabajo: trabajo, motivo: motivo, propia: !!propia } }).then(function (r) { alerta(caja, '🛡️ No le entregamos la foto porque ' + motivo + '. Le devolvimos ' + (porSaldo('retouch') ? 'lo cobrado' : 'el crédito') + '. ' + (r.propia ? 'La falla fue de nuestra revisión, así que no le cuenta como devolución.' : 'Pruebe con una foto donde la cara se vea de frente.') + (r.aviso ? ' ' + r.aviso : ''), 'mal'); }); };
     return Piezas.cargarImg(retoqueUrl).then(function (img) { return Caras.componer(original, img, arreglos, personas); }).then(function (x) {
       if (!x.ok) return noEntregar(x.motivo, x.propia);
       var data = aJpeg(x.canvas);
       return conReintento(function () { return api(API_E, '/api/estudio/retouch/final', { body: { trabajo: trabajo, imagen: data, caras: x.caras, parecido: x.parecido } }); }, 2)
         .then(function (r) { comparador(caja, antes, r.url, x.caras ? (x.caras === 1 ? '✅ Protegimos 1 cara: es la original, comparada con su foto.' : '✅ Protegimos ' + x.caras + ' caras: son las originales, comparadas con su foto.') : '✅ Su foto retocada.', 'ok'); })
         .catch(function (e) { if (e.datos && e.datos.codigo === 'no_asegurada') return noEntregar('al revisarla, la cara no quedó igual'); throw e; });
-    }).catch(function (e) { alerta(caja, 'No pudimos terminar la foto: ' + e.message + ' Quedó en su historial: toque Terminar. Si no logramos asegurar la cara, el crédito vuelve.', 'mal'); });
+    }).catch(function (e) { alerta(caja, 'No pudimos terminar la foto: ' + e.message + ' Quedó en su historial: toque Terminar. Si no logramos asegurar la cara, ' + (porSaldo('retouch') ? 'lo cobrado' : 'el crédito') + ' vuelve.', 'mal'); });
   }
   function retocar(sinCaras) {
     var b = $('r-ir'), f = fotos.r[0];
@@ -434,21 +493,23 @@
       if (arr.indexOf('fondo_estudio') >= 0 && !Caras.sirveParaFondo(cs, f.full.height)) { alerta('r-out', 'El fondo de estudio solo sirve en retratos de cerca, de la cintura para arriba. Quite esa opción o suba otra foto. No se le cobró nada.', ''); b.disabled = false; return null; }
       trabajando('r-out', 'Retocando su foto y revisando que nada cambie. Tarda cerca de un minuto…');
       return api(API_E, '/api/estudio/retouch', { body: { foto: f.data, ancho: f.w, alto: f.h, arreglos: arr, nota: $('r-nota').value, caras: cs.length } })
+        .then(function (r) { return seguir('r-out', r); })
         .then(function (r) { return terminarRetoque('r-out', r.trabajo, f.full, f.data, r.retoque, r.arreglos, r.personas); }).then(refrescar).then(function () { b.disabled = false; });
     }, function () { throw new Error('No pudimos cargar el detector de caras. Revise su internet. No se le cobró nada.'); })
       .catch(function (e) { fallo('r-out', e); b.disabled = false; if (e.datos && e.datos.codigo === 'abierto') refrescar(); });
   }
   $('r-ir').onclick = function () {
     if (!fotos.r[0]) return alerta('r-out', 'Suba una foto.', 'mal');
-    if (est.saldos.retouch < 1) return sinSaldo('r-out');
+    if (!porSaldo('retouch') && est.saldos.retouch < 1) return sinSaldo('r-out');
     retocar(false);
   };
 
   // ---------- historial: todo lo hecho, con descarga y sin nada a medias ----------
   function pintarHistorial() {
     var ts = (est.trabajos || []).filter(function (t) { return t.producto === actual && t.salida && (actual !== 'showcase' || t.estado === 'borrador'); }).slice(0, 12);
-    $('historial-caja').hidden = !ts.length;
-    $('historial').innerHTML = ts.map(function (t, i) {
+    var enCurso = (est.pendientes || []).filter(function (t) { return t.producto === actual; });
+    $('historial-caja').hidden = !ts.length && !enCurso.length;
+    $('historial').innerHTML = enCurso.map(function (t) { return '<div class="ficha"><p><b>⏳ Todavía se está creando</b></p><p class="fino">' + esc(new Date(t.creado).toLocaleString('es-CR')) + '. No la pida otra vez.</p><button class="btn sec" data-ver="' + esc(t.id) + '">Ver cómo va</button><div data-estado="' + esc(t.id) + '"></div></div>'; }).join('') + ts.map(function (t, i) {
       var s = t.salida, cuando = '<p class="fino">' + esc(new Date(t.creado).toLocaleString('es-CR')) + '</p>', h = '';
       if (t.producto === 'studio') {
         var fi = s.finales || {}, faltan = Object.keys(s.bases || {}).filter(function (p) { return !fi[p]; });
@@ -457,21 +518,26 @@
           (s.anuncio ? copiable('Texto del anuncio', [s.anuncio.titulo, s.anuncio.texto].filter(Boolean).join('\n\n')) : '');
       } else if (t.producto === 'launcher') {
         var p = s.publicado, sh = p && p.shopify;
-        h = '<p><b>' + esc((s.ficha || {}).titulo || '') + '</b>' + (s.ficha && s.ficha.precio ? ' · ' + plata(s.ficha.precio, s.ficha.moneda) : '') + '</p><div class="res">' + (p ? p.fotos : (s.limpias || [])).slice(0, 4).map(function (u, n) { return figura(u, p && !n ? 'anuncio' : 'foto'); }).join('') + '</div>' +
+        h = '<p><b>' + esc((s.ficha || {}).titulo || '') + '</b>' + (s.ficha && s.ficha.precio ? ' · ' + plata(s.ficha.precio, s.ficha.moneda) : '') + '</p><div class="res">' + (p ? p.fotos : s.terminadas ? Object.keys(s.bases).map(function (k) { return s.bases[k]; }) : (s.limpias || [])).slice(0, 4).map(function (u, n) { return figura(u, s.bases && u === s.bases.infografia ? 'infografía' : s.bases && (u === s.bases.anuncio || (p && !n && !s.terminadas)) ? 'anuncio' : 'foto'); }).join('') + '</div>' +
           estadoShopify(sh) +
           '<div class="fila acciones">' + (p ? '<a class="btn sec" href="' + esc(desc(p.csv)) + '">⬇️ Archivo para Shopify</a>' : '') + (s.video ? '<a class="btn sec" href="' + esc(desc(s.video)) + '">⬇️ Video</a>' : '') + '<button class="btn" data-seguir="' + i + '">' + (sh && sh.admin ? '✏️ Corregir' : p ? '✏️ Corregir y volver a subir' : 'Terminar y subir') + '</button></div>';
       } else if (t.producto === 'retouch') {
-        h = s.final ? '<div class="res">' + figura(s.final, 'foto') + '</div>' : '<p class="fino">Quedó sin terminar. Hasta cerrarla no se puede retocar otra.</p><div class="fila acciones"><button class="btn" data-retocar="' + i + '">Terminar</button><button class="btn sec" data-descartar="' + i + '">Descartar y recuperar el crédito</button></div><div data-zona="' + i + '" id="h-r' + i + '"></div>';
+        h = s.final ? '<div class="res">' + figura(s.final, 'foto') + '</div>' : '<p class="fino">Quedó sin terminar. Hasta cerrarla no se puede retocar otra.</p><div class="fila acciones"><button class="btn" data-retocar="' + i + '">Terminar</button><button class="btn sec" data-descartar="' + i + '">Descartar y recuperar ' + vuelve() + '</button></div><div data-zona="' + i + '" id="h-r' + i + '"></div>';
       } else {
         h = '<p><b>' + esc(s.pagina.nombre) + '</b> · vista previa sin publicar</p><div class="fila acciones"><a class="btn sec" href="' + esc(API_E + '/v/' + t.id) + '" target="_blank" rel="noopener">👀 Verla</a><button class="btn" data-pub="' + esc(t.id) + '">🚀 Publicar</button></div>';
       }
       return '<div class="ficha">' + h + cuando + '</div>';
     }).join('');
     var H = $('historial');
+    cada('[data-ver]', function (b) { b.onclick = function () {
+      b.disabled = true; var z = H.querySelector('[data-estado="' + b.dataset.ver + '"]');
+      api(API_E, '/api/estudio/trabajo?id=' + encodeURIComponent(b.dataset.ver)).then(function (x) { if (x.pendiente) { z.innerHTML = '<p class="fino" role="status">Sigue en proceso. Vuelva a tocar Ver cómo va en un momento.</p>'; b.disabled = false; return null; } return refrescar(); })
+        .catch(function (e) { z.innerHTML = '<p class="aviso mal" role="status">' + esc(e.message) + '</p>'; });
+    }; }, H);
     cada('[data-terminar]', function (b) { b.onclick = function () { b.disabled = true; var t = ts[b.dataset.terminar], s = t.salida, z = H.querySelector('[data-zona="' + b.dataset.terminar + '"]'); var faltan = Object.keys(s.bases).filter(function (p) { return !(s.finales || {})[p]; }); z.innerHTML = faltan.map(function (p) { return '<figure data-hueco="' + p + '"><p class="cargando">Armando…</p></figure>'; }).join(''); Promise.all(faltan.map(function (p) { return armarPieza(z.querySelector('[data-hueco="' + p + '"]'), t.id, p, s.bases[p], s.datos, s.cajas && s.cajas[p], logo); })).then(refrescar); }; }, H);
-    cada('[data-seguir]', function (b) { b.onclick = function () { var t = ts[b.dataset.seguir], s = t.salida; elegir('launcher'); editorProducto('l-out', { trabajo: t.id, ficha: s.ficha, sugerido: s.sugerido, bases: s.bases, cajas: s.cajas, datos: s.datos, fotos: s.limpias || [], video_crudo: s.video ? null : s.video_crudo, enShopify: !!(s.shopify_admin) }); if (s.video) $('e-video').innerHTML = '<video src="' + esc(s.video) + '" controls playsinline muted></video>'; }; }, H);
+    cada('[data-seguir]', function (b) { b.onclick = function () { var t = ts[b.dataset.seguir], s = t.salida; elegir('launcher'); editorProducto('l-out', { trabajo: t.id, terminadas: s.terminadas, ficha: s.ficha, sugerido: s.sugerido, bases: s.bases, cajas: s.cajas, datos: s.datos, fotos: s.limpias || [], video_crudo: s.video ? null : s.video_crudo, enShopify: !!(s.shopify_admin) }); if (s.video) $('e-video').innerHTML = '<video src="' + esc(s.video) + '" controls playsinline muted></video>'; }; }, H);
     cada('[data-retocar]', function (b) { b.onclick = function () { b.disabled = true; var t = ts[b.dataset.retocar], s = t.salida; Piezas.cargarImg(s.original).then(function (o) { var c = escalar(o, 4096); return terminarRetoque('h-r' + b.dataset.retocar, t.id, c, s.original, s.retoque, s.arreglos || [], s.personas); }).then(refrescar).catch(function (e) { alerta('h-r' + b.dataset.retocar, e.message, 'mal'); }); }; }, H);
-    cada('[data-descartar]', function (b) { b.onclick = function () { b.disabled = true; var t = ts[b.dataset.descartar]; api(API_E, '/api/estudio/retouch/sin-cara', { body: { trabajo: t.id, motivo: 'descartada por la tienda' } }).then(function (r) { alerta('r-out', '✅ Descartada. Le devolvimos el crédito.' + (r.aviso ? ' ' + r.aviso : ''), 'ok'); return refrescar(); }).catch(function (e) { b.disabled = false; fallo('r-out', e); }); }; }, H);
+    cada('[data-descartar]', function (b) { b.onclick = function () { b.disabled = true; var t = ts[b.dataset.descartar]; api(API_E, '/api/estudio/retouch/sin-cara', { body: { trabajo: t.id, motivo: 'descartada por la tienda' } }).then(function (r) { alerta('r-out', '✅ Descartada. Le devolvimos ' + vuelve() + '.' + (r.aviso ? ' ' + r.aviso : ''), 'ok'); return refrescar(); }).catch(function (e) { b.disabled = false; fallo('r-out', e); }); }; }, H);
     cada('[data-pub]', function (b) { b.onclick = function () { b.disabled = true; api(API_E, '/api/estudio/showcase/publicar', { body: { trabajo: b.dataset.pub } }).then(refrescar).catch(function (e) { b.disabled = false; fallo('w-out', e); }); }; }, H);
   }
 
@@ -488,6 +554,7 @@
   enlazarSubida('s-fotos', 's', 3); enlazarSubida('l-fotos', 'l', 8); enlazarSubida('w-fotos', 'w', 8, { recortar: true, minimo: 500 }); enlazarSubida('r-foto', 'r', 1);
   pista('s-precio', 's-moneda'); pista('s-antes', 's-moneda'); pista('l-costo', 'l-moneda'); pista('l-precio', 'l-moneda'); pista('l-antes', 'l-moneda'); pista('w-precio', 'w-moneda'); pista('w-antes', 'w-moneda');
   cada('.tab', function (t) { t.onclick = function () { elegir(t.dataset.p); }; });
+  ['s-ad', 's-info'].forEach(function (k) { $(k).addEventListener('change', function () { if (porSaldo('studio') && actual === 'studio') pintarPrecio(); }); });
   var compra = q.get('compra');
   if (compra === 'ok') alerta('aviso-compra', '✅ Pago recibido. Ya puede usar sus créditos.', 'ok');
   if (compra === 'pendiente') alerta('aviso-compra', 'Todavía no vemos el pago. Si ya pagó, en unos minutos se suma solo.');
