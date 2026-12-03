@@ -196,7 +196,7 @@ details summary{cursor:pointer;font-weight:600}
       var sinProd = !d.productos ? (d.plataforma === 'propia'
         ? ' Su web no muestra un catálogo que podamos leer: escriba sus productos y precios en Mi tienda, /cuenta/#tienda, y el chat los usa de una vez.'
         : ' Todavía no pudimos leer sus productos de ' + NOMBRE[d.plataforma] + '. El chat lo vuelve a intentar solo; mientras tanto puede escribirlos en Mi tienda, /cuenta/#tienda.') : '';
-      cargar('Listo. Detectamos ' + (NOMBRE[d.plataforma] === 'su web' ? 'una web propia' : NOMBRE[d.plataforma]) + (d.productos ? ', ' + d.productos + ' productos' : '') + ', moneda ' + d.moneda + ' y su color. Copie su línea y péguela.' + sinProd);
+      cargar('Listo. Detectamos ' + (NOMBRE[d.plataforma] === 'su web' ? 'una web propia' : NOMBRE[d.plataforma]) + (d.productos ? ', ' + d.productos + (d.productos === 1 ? ' producto' : ' productos') : '') + ', moneda ' + d.moneda + ' y su color. Copie su línea y péguela.' + sinProd);
     });
   }
   function cargar(aviso) {

@@ -358,7 +358,7 @@
     });
     accion(caja, '#desc-sos', 'e-ped', async (b) => {
       if (!(await c.confirmar('Descartar todos los de revisar', 'No entran a su Shopify.', 'Descartar'))) { b.disabled = false; return; }
-      const r = await api(c, 'pedidos/confirmar', { body: { accion: 'descartar_sospechosos' } }); await otraVez(`${r.descartados} pedidos descartados.`);
+      const r = await api(c, 'pedidos/confirmar', { body: { accion: 'descartar_sospechosos' } }); await otraVez(r.descartados === 1 ? '1 pedido descartado.' : `${r.descartados} pedidos descartados.`);
     });
   }
 

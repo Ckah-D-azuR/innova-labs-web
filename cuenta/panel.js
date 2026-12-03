@@ -217,7 +217,7 @@
 
   // ================= PRODUCTOS =================
   const ESTADO = { activo: ['ok', 'Activo'], prueba: ['azul', 'En prueba'], incluido: ['ok', 'Incluido'], conexion: ['aviso', 'Necesita conexión'], cobro: ['mal', 'Cobro pendiente'], cancelando: ['aviso', 'Se cancela'], pausa: ['mal', 'En pausa'], pronto: ['', 'Muy pronto'], disponible: ['', 'Sin activar'], cotiza: ['', 'Se cotiza'] };
-  const precioTxt = (p) => p.tipo === 'uso' ? p.precio_uso : p.tipo === 'creditos' ? 'Por uso' : !p.precio ? '' : p.tipo === 'closer' ? `Gratis o desde ${plata(p.precio, p.moneda)} al mes` : `${plata(p.precio, p.moneda)} al mes`;
+  const precioTxt = (p) => p.tipo === 'uso' ? p.precio_uso : p.tipo === 'creditos' ? 'Por paquetes' : !p.precio ? '' : p.tipo === 'closer' ? `Gratis o desde ${plata(p.precio, p.moneda)} al mes` : `${plata(p.precio, p.moneda)} al mes`;
   async function productos(filtro) {
     pintar(esqueleto());
     const d = await api('productos');
@@ -641,7 +641,7 @@
               const res = await api(x.ruta, { body: x.idem ? { ...x.cuerpo, idem: llave } : x.cuerpo });
               if (res.pagar) { burbuja('ellos', 'Para esto ocupamos su tarjeta. Lo llevo a escribirla, la captura ONVO.'); location.hash = '#plan/' + (x.cuerpo.modulo || x.cuerpo.plan); return; }
               b.textContent = 'Hecho'; await C.refrescarYo();
-              burbuja('ellos', x.ruta === 'catalogo' ? (res.error || res.ultimo_error ? 'No pude leer esa web: ' + (res.error || res.ultimo_error) : `Listo. Leí ${res.productos ?? 'sus'} productos. Revíselos en Mi tienda.`) : 'Listo, quedó hecho.');
+              burbuja('ellos', x.ruta === 'catalogo' ? (res.error || res.ultimo_error ? 'No pude leer esa web: ' + (res.error || res.ultimo_error) : `Listo. Leí ${res.productos === 1 ? '1 producto' : `${res.productos ?? 'sus'} productos`}. Revíselos en Mi tienda.`) : 'Listo, quedó hecho.');
             } catch (e) { b.disabled = false; b.textContent = t.boton; burbuja('ellos', e.message); }
           };
         }
