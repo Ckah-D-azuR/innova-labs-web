@@ -100,37 +100,77 @@
 
   const pasoFin = (o) => ({ id: 'fin', seg: 0, final: true, ver: async () => { const v = await o(); return { principal: 'Ir a mi panel', hacer: () => { salir('#inicio'); return false; }, ...v }; } });
 
-  // ---------- vista previa del chat, sin IA ----------
+  // ---------- chat de prueba: contesta el motor real de Closer, con 10 mensajes por cuenta que cuenta el servidor ----------
+  const rico = (t) => esc(t)
+    .replace(/\*([^*\n<>]+)\*/g, '<b>$1</b>')
+    .replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u.replace(/^https?:\/\//, '')}</a>`);
+  const cupo = (n) => (n <= 0 ? 'Ya usó sus mensajes de prueba.' : n === 1 ? 'Le queda 1 mensaje de prueba.' : `Le quedan ${n} mensajes de prueba.`);
   function chatPrueba(sugerencias) {
-    return `<div class="arr-chat"><p class="arr-sello">Vista previa: busca en su catálogo. Todavía no es la inteligencia del chat.</p><div class="arr-globos" id="a-globos" aria-live="polite"><p class="bot">Escriba como si fuera su cliente.</p></div>
+    return `<div class="arr-chat"><p class="arr-cupo" id="a-cupo" aria-live="polite"></p><div class="arr-globos" id="a-globos" aria-live="polite"></div>
       <div class="arr-sugeridas">${sugerencias.map((s) => `<button type="button" data-preguntar="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <div class="arr-enviar"><input id="a-pregunta" placeholder="Pregunte por un producto" maxlength="200" aria-label="Su pregunta" autocomplete="off"><button type="button" id="a-mandar" aria-label="Enviar">↑</button></div></div>`;
+      <div class="arr-enviar"><input id="a-pregunta" placeholder="Escriba como su cliente" maxlength="200" aria-label="Su mensaje" autocomplete="off"><button type="button" id="a-mandar" aria-label="Enviar">↑</button></div></div>`;
   }
-  function montarChat() {
+  function montarChat(producto, estado) {
     const caja = E.raiz.querySelector('#a-globos'), campoP = E.raiz.querySelector('#a-pregunta');
     const globo = (clase, html) => { const p = document.createElement('div'); p.className = clase; p.innerHTML = html; caja.appendChild(p); caja.scrollTop = caja.scrollHeight; return p; };
-    let ocupado = false;
+    const foto = (u) => (/^https:\/\//.test(u || '') ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : '');
+    let ocupado = false, quedan = estado.restantes;
+    const contar = (n) => {
+      quedan = n; E.raiz.querySelector('#a-cupo').textContent = cupo(n);
+      if (n > 0) return;
+      for (const x of E.raiz.querySelectorAll('.arr-chat input,.arr-chat button')) x.disabled = true;
+      campoP.placeholder = 'Prueba terminada';
+    };
+    const burbuja = (b) => {
+      const texto = b.titulo ? `<b>${esc(b.titulo)}</b>\n${esc(b.precio || '')}` : rico(b.texto || '');
+      const botones = (b.botones || []).map((t) => (t === 'Enviar ubicación' ? `<span>📍 ${esc(t)}</span>` : `<button type="button" data-boton="${esc(t)}">${esc(t)}</button>`)).join('');
+      const p = globo('msg', `${foto(b.imagen)}<p>${texto}</p>${botones ? `<div class="arr-botones">${botones}</div>` : ''}`);
+      p.querySelectorAll('[data-boton]').forEach((x) => { x.disabled = quedan <= 0; x.onclick = () => preguntar(x.dataset.boton); });
+      p.querySelectorAll('img').forEach((i) => { i.onerror = () => i.remove(); });
+    };
     const preguntar = async (texto) => {
-      if (!texto || ocupado) return; ocupado = true; campoP.value = '';
-      globo('cli', esc(texto)); const e = globo('bot espera', '<i></i><i></i><i></i>');
+      if (!texto || ocupado || quedan <= 0) return;
+      ocupado = true; campoP.value = ''; caja.querySelector('.guia')?.remove();
+      const mio = globo('cli', esc(texto)); const espera = globo('bot espera', '<i></i><i></i><i></i>');
       try {
-        const r = await api('arranque/probar', { body: { mensaje: texto } });
-        e.className = 'bot'; e.textContent = r.respuesta;
-        for (const p of r.productos || []) globo('ficha', `${p.foto ? `<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : ''}<span><b>${esc(p.nombre)}</b><i>${esc(p.precio)}${p.disponible ? '' : ' · agotado'}</i></span>`);
-      } catch (err) { e.className = 'bot'; e.textContent = err.message; }
+        const r = await api('arranque/probar', { body: { mensaje: texto, producto } });
+        espera.remove();
+        contar(r.restantes);
+        for (const b of r.burbujas || []) burbuja(b);
+        if (r.persona) globo('guia', 'En su chat real, desde aquí la conversación queda en sus manos.');
+        if (r.restantes <= 0) globo('guia', 'Terminó su prueba. Puede seguir con el siguiente paso.');
+        // La respuesta se lee desde arriba: la pregunta queda de primera y lo largo se desliza.
+        caja.scrollTop = Math.max(0, mio.offsetTop - caja.offsetTop - 2);
+      } catch (err) {
+        espera.remove();
+        if (typeof err.datos?.restantes === 'number') contar(err.datos.restantes);
+        // El aviso no va en globo del vendedor: no es su respuesta.
+        globo('aviso', esc(err.message));
+      }
       ocupado = false;
     };
+    for (const m of estado.mensajes || []) { if (m.role === 'cliente') globo('cli', esc(m.texto)); else burbuja({ texto: m.texto }); }
+    caja.scrollTop = caja.scrollHeight;
+    if (!(estado.mensajes || []).length) globo('guia', estado.restantes > 0 ? 'Escríbale como si fuera su cliente.' : 'Terminó su prueba. Puede seguir con el siguiente paso.');
     E.raiz.querySelectorAll('[data-preguntar]').forEach((b) => b.onclick = () => preguntar(b.dataset.preguntar));
     E.raiz.querySelector('#a-mandar').onclick = () => preguntar(campoP.value.trim());
     campoP.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); preguntar(campoP.value.trim()); } });
+    contar(estado.restantes);
   }
-  async function pasoProbar(sub, extra) {
+  async function pasoProbar(producto, sub, extra = '') {
+    const estado = await api('arranque/probar?producto=' + producto).catch(() => null);
+    if (!estado?.disponible) {
+      return {
+        titulo: 'La prueba del chat, en otro momento.', sub: estado ? 'La prueba del chat todavía no está disponible.' : 'No pudimos abrir la prueba del chat.',
+        cuerpo: nota('Puede seguir con el siguiente paso. Lo que ya guardó queda listo.') + extra, principal: 'Seguir',
+      };
+    }
     const f = await api('tienda').catch(() => ({ productos: [] }));
     const uno = (f.productos || []).find((p) => p.nombre);
     return {
       titulo: 'Pruébelo con sus productos.', sub,
-      cuerpo: chatPrueba([...(uno ? [`¿Cuánto cuesta ${uno.nombre.replace(/[^\p{L}\p{N} .-]/gu, ' ').trim().split(/\s+/).slice(0, 3).join(' ')}?`] : ['Hola']), '¿Hacen envíos?', '¿Cómo puedo pagar?']) + (extra || ''),
-      montar: montarChat, principal: 'Seguir',
+      cuerpo: chatPrueba([...(uno ? [`¿Cuánto cuesta ${uno.nombre.replace(/[^\p{L}\p{N} .-]/gu, ' ').trim().split(/\s+/).slice(0, 3).join(' ')}?`] : ['Hola']), '¿Hacen envíos?', '¿Cómo puedo pagar?']) + extra,
+      montar: () => montarChat(producto, estado), principal: 'Seguir',
     };
   }
 
@@ -250,7 +290,7 @@
           otro: { texto: 'Lo agrego después' },
         }),
       },
-      { id: 'probar', seg: 40, ver: () => pasoProbar('Pregúntele precios, envíos y formas de pago.') },
+      { id: 'probar', seg: 40, ver: () => pasoProbar('closer', 'Contesta el mismo vendedor que va a atender a sus clientes.') },
       {
         id: 'whatsapp', seg: 10, si: () => E.s.mem.wa?.estado !== 'activo',
         ver: async () => {
@@ -352,7 +392,7 @@
           };
         },
       },
-      { id: 'probar', seg: 30, ver: async () => { if (E.s.mem.importa) await E.s.mem.importa.catch(() => {}); E.s.mem.importa = null; return pasoProbar('Así busca en lo que usted vende.', `<a class="arr-enlace" href="${esc(cw().url_tienda)}" target="_blank" rel="noopener">Abrir mi web para probar el chat de verdad</a>`); } },
+      { id: 'probar', seg: 30, ver: async () => { if (E.s.mem.importa) await E.s.mem.importa.catch(() => {}); E.s.mem.importa = null; return pasoProbar('concierge', 'Contesta el vendedor con los productos de su tienda.', `<a class="arr-enlace" href="${esc(cw().url_tienda)}" target="_blank" rel="noopener">Abrir mi web y ver mi chat</a>`); } },
       pasoFin(async () => {
         const r = await api('arranque/linea', { body: {} }).catch(() => ({ pegada: E.s.mem.pegada }));
         return {
