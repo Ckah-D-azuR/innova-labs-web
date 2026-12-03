@@ -31,7 +31,16 @@
 
   // ---- El chat de ejemplo toma el nombre de la tienda mientras se escribe ----
   var nombre = $('n-nombre'), enChat = $('ej-tienda');
-  function pintarChat() { if (enChat) enChat.textContent = (nombre && nombre.value.trim().slice(0, 28)) || 'su tienda'; }
+  function pintarChat() {
+    var v = (nombre && nombre.value.trim().slice(0, 28)) || '';
+    if (!enChat) return;
+    enChat.textContent = v || 'su tienda'; $('ej-nombre').textContent = v || 'Su tienda'; $('ej-ini').textContent = v ? Array.from(v)[0].toUpperCase() : '✦';
+  }
+  // La tarjeta del chat se inclina un poco siguiendo el cursor, como un objeto.
+  var tarjetaChat = raiz.querySelector('.ejemplo');
+  if (tarjetaChat && !quieto && matchMedia('(hover:hover)').matches) addEventListener('pointermove', function (e) {
+    if (raiz.hidden) return; tarjetaChat.style.setProperty('--ry', ((e.clientX / innerWidth - .35) * 11).toFixed(2) + 'deg'); tarjetaChat.style.setProperty('--rx', ((.5 - e.clientY / innerHeight) * 8).toFixed(2) + 'deg');
+  }, { passive: true });
 
   // ---- Medidor de la contraseña nueva (el sistema pide 10 caracteres) ----
   var medidores = ['n-clave', 'r-nueva-clave', 'p-nueva-clave'].map(function (id) {
@@ -45,7 +54,7 @@
       var n = x.campo.value.length, falta = 10 - n;
       x.m.querySelector('b').style.width = Math.min(100, n * 10) + '%';
       x.m.classList.toggle('completo', falta <= 0);
-      var s = x.m.querySelector('span'), oido = x.m.querySelector('em'), aviso = falta <= 0 ? 'La contraseña ya tiene el largo necesario.' : ''; s.textContent = falta <= 0 ? '✓ Lista' : n ? 'Faltan ' + falta : ''; if (oido.textContent !== aviso) oido.textContent = aviso;
+      var vacio = x.campo.id === 'r-nueva-clave' ? 'Mínimo 10' : '', s = x.m.querySelector('span'), oido = x.m.querySelector('em'), aviso = falta <= 0 ? 'La contraseña ya tiene el largo necesario.' : ''; s.textContent = falta <= 0 ? '✓ Lista' : n ? 'Faltan ' + falta : vacio; if (oido.textContent !== aviso) oido.textContent = aviso;
     });
   }
 
@@ -68,7 +77,7 @@
   raiz.addEventListener('input', function () { energia = Math.min(1.6, energia + .38); pintarCodigo(); pintarMedidor(); pintarChat(); ponerMeta(); despertar(); });
   raiz.addEventListener('focusin', function () { energia = Math.max(energia, .5); pintarCodigo(); });
   raiz.addEventListener('submit', function () { energia = 2.4; despertar(); }, true);
-  function ponerMeta() { meta = avance(); raiz.classList.toggle('completo', meta > .999); }
+  function ponerMeta() { meta = avance(); raiz.classList.toggle('completo', meta > .999); raiz.style.setProperty('--avance', Math.round(meta * 360) + 'deg'); }
 
   // Cambio de paso y errores: se observan en el DOM, sin tocar la lógica.
   var titular = raiz.querySelector('.titular'), ultimo = '';
@@ -90,7 +99,7 @@
     cambios.forEach(function (c) {
       var el = c.target.nodeType === 1 ? c.target : c.target.parentNode;
       if (el.classList && el.classList.contains('error') && el.textContent.trim()) {
-        alarma = 1; if (quieto) setTimeout(function () { alarma = 0; despertar(); }, 1600); var f = el.closest('.paso-acceso');
+        alarma = 1; raiz.classList.add('fallo'); setTimeout(function () { raiz.classList.remove('fallo'); }, 1600); if (quieto) setTimeout(function () { alarma = 0; despertar(); }, 1600); var f = el.closest('.paso-acceso');
         if (f && !quieto && f.animate) f.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }], { duration: 420, easing: 'ease' });
       }
     });
@@ -142,7 +151,8 @@
   // Ahorra batería: 30 cuadros por segundo mientras el cliente interactúa, 12 en reposo, y nada si no se ve.
   function visible() { return !raiz.hidden && !document.hidden; }
   function cuadro(t) {
-    if (!visible()) { corriendo = false; return; }
+    var f = pasoActual();
+    if (!visible() || (f && f.id === 'f-nueva')) { corriendo = false; return; } // al crear la cuenta la escena es el chat
     var reposo = performance.now() - tocado;
     if (!antes || t - antes >= 32) dibujar(t);
     // Tras 20 segundos sin tocar nada queda quieto; cualquier toque lo despierta.

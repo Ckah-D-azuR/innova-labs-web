@@ -153,7 +153,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
 body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#crm"]{display:none!important}
 </style>
 <link rel="stylesheet" href="panel.css">
-<link rel="stylesheet" href="entrada.css?v=3">
+<link rel="stylesheet" href="entrada.css?v=4">
 </head>
 <body>
 <script src="/menu.js"></script>
@@ -183,7 +183,13 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   <div class="escena">
     <div class="vitrina">
       <canvas id="orbe" aria-hidden="true"></canvas>
-      <div class="ejemplo" aria-hidden="true"><small>Ejemplo</small><p class="cli">¿Hola? ¿Todavía atienden?</p><p class="ven">¡Hola! Bienvenido a <b id="ej-tienda">su tienda</b>. ¿Qué anda buscando?</p></div>
+      <div class="ejemplo" aria-hidden="true">
+        <div class="cab"><span class="ava"><b id="ej-ini">✦</b></span><span class="quien"><b id="ej-nombre">Su tienda</b><i>Chat de ejemplo</i></span></div>
+        <p class="cli">¿Hola? ¿Todavía atienden?</p>
+        <p class="ven">¡Hola! Bienvenido a <b id="ej-tienda">su tienda</b>. ¿Qué anda buscando?</p>
+        <p class="cli dos">Quiero hacer un pedido.</p>
+        <p class="ven dos">¡Con gusto! ¿A nombre de quién lo anoto?</p>
+      </div>
     </div>
     <div class="titular" aria-live="polite">
       <h1 id="t-entrar">Su tienda le espera.</h1>
@@ -303,7 +309,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
 <script src="cobros.js"></script>
 <script src="panel.js"></script>
-<script src="entrada.js?v=3" defer></script>
+<script src="entrada.js?v=4" defer></script>
 <script>
 (() => {
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -367,7 +373,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     'f-entrar': ['Su tienda le espera.', 'Entre con su correo y su contraseña.'],
     'f-nueva': ['Su vendedor empieza hoy.', 'Gratis y sin tarjeta: 50 chats al mes.'],
     'f-destino': ['Confirmemos que es usted.', 'Primero confirmemos su correo con un código. Sirve para quienes ya eran clientes o recibieron una invitación.'],
-    'f-codigo': ['Revise su correo.', 'Un paso más y entra.'],
+    'f-codigo': ['Revise su correo.', ''],
     'f-olvide': ['Vuelva a entrar.', 'Le mandamos un enlace para poner una contraseña nueva.'],
     'f-reset': ['Una contraseña nueva.', 'Por seguridad, se cierran las demás sesiones.'],
     'f-poner': ['Proteja su cuenta.', 'Cree su contraseña para seguir.'],
