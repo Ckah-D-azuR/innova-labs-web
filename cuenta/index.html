@@ -143,6 +143,7 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(100% 
 dialog::backdrop{background:rgba(7,16,25,.55)}
 input.chk{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:#2196D0}
 label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
+body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#crm"]{display:none!important}
 </style>
 <link rel="stylesheet" href="panel.css">
 </head>
@@ -1025,7 +1026,12 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
     { clave: 'bitrix24', nombre: 'Bitrix24' }, { clave: 'salesforce', nombre: 'Salesforce' },
   ];
   const ESTADO_ENVIO = { hecho: '✅ en su CRM', pendiente: '⏳ en cola', omitido: 'sin enviar: no dejó teléfono ni correo, o no había CRM', error: '⚠️ no entró' };
+  // «Su CRM» (Sync) está publicado pero escondido hasta probarlo con cuentas reales: se ve cuando el cobro ya lo vende, o con ?probar=crm.
+  const crmAbierto = (new URLSearchParams(location.search).get('probar') === 'crm' ? Promise.resolve(true)
+    : fetch(API.replace('/api/cuenta/', '/api/conexiones')).then((r) => r.json()).then((d) => d.venta_sync === true).catch(() => false))
+    .then((si) => { if (si) document.body.classList.add('crm-abierto'); return si; });
   async function verCrm(sub) {
+    if (!(await crmAbierto)) { location.hash = '#inicio'; return; }
     const d = await api('crm');
     const enCRC = yo.moneda === 'CRC';
     const estadoMsg = { ok: ['ok', '✅ Listo: su CRM quedó conectado.'], 'error-cancelado': ['aviso', 'No se conectó: el permiso se canceló.'], 'error-vencido': ['aviso', 'El enlace venció. Pruebe otra vez.'], 'error-conectar': ['aviso', 'Su CRM no respondió. Pruebe otra vez en un minuto.'], 'error-datos': ['aviso', 'Algo no llegó bien. Pruebe otra vez.'], 'error-cuenta': ['aviso', 'Esta cuenta no puede conectar un CRM.'] }[sub];
