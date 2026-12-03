@@ -258,7 +258,7 @@
     if (est.saldos.launcher < 1) return sinSaldo('l-out');
     var sup = {}; cada('[data-sup]', function (i) { sup[i.dataset.sup] = i.value; });
     b.disabled = true; trabajando('l-out', 'Leyendo el proveedor, revisando fotos, escribiendo la ficha y creando el anuncio. Tarda cerca de un minuto…');
-    api(API_E, '/api/estudio/launcher', { body: { url: $('l-url').value.trim() || undefined, enlaces: $('l-mas').value, fotos: fotos.l.map(function (x) { return x.data; }), nombre: $('l-nombre').value, costo: $('l-costo').value, precio: $('l-precio').value, antes: $('l-antes').value, cantidad: $('l-cant').value, confianza: $('l-conf').value, moneda: m, supuestos: sup } })
+    api(API_E, '/api/estudio/launcher', { body: { url: $('l-url').value.trim() || undefined, enlaces: $('l-mas').value, fotos: fotos.l.map(function (x) { return x.data; }), nombre: $('l-nombre').value, costo: $('l-costo').value, precio: $('l-precio').value, antes: $('l-antes').value, cantidad: $('l-cant').value, confianza: $('l-conf').value, descripcion: $('l-desc').value, moneda: m, supuestos: sup } })
       .then(function (r) { editorProducto('l-out', r); return refrescar(); })
       .catch(function (e) { fallo('l-out', e); if (e.datos && e.datos.pedir_fotos) $('l-fotos').parentNode.scrollIntoView({ behavior: 'smooth' }); })
       .then(function () { b.disabled = false; });

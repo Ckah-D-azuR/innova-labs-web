@@ -109,6 +109,7 @@ details summary{cursor:pointer;font-weight:600}
       <div class="fila"><label>Precio de venta<input id="s-precio" inputmode="decimal" placeholder="Opcional"></label><label>Precio antes<input id="s-antes" inputmode="decimal" placeholder="Opcional, tachado"></label><label>Moneda<select id="s-moneda"><option value="CRC">₡ colones</option><option value="USD">US$ dólares</option></select></label></div>
       <label>Beneficios, uno por línea<textarea id="s-benef" placeholder="Batería de 30 horas&#10;Resistente al agua&#10;Carga rápida"></textarea></label>
       <label>Línea de confianza, opcional<input id="s-conf" placeholder="Pago contra entrega; Envíos a todo el país"></label>
+      <p class="fino">📝 La imagen y el anuncio solo dice lo que usted escriba o lo que se lea en sus fotos. Escriba «Pago contra entrega» solo si usted lo ofrece.</p>
       <details><summary>Ficha técnica, regalo, botón y logo</summary>
         <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
           <label>Ficha técnica para la infografía, «Dato: valor» por línea<textarea id="s-ficha" placeholder="Batería: 30 horas&#10;Bluetooth: 5.3&#10;Peso: 250 g"></textarea></label>
@@ -132,6 +133,8 @@ details summary{cursor:pointer;font-weight:600}
       <div class="mini" id="l-mini"></div>
       <div class="fila"><label>Nombre, si no hay enlace<input id="l-nombre" placeholder="Opcional con enlace"></label><label>Su costo por unidad<input id="l-costo" inputmode="decimal" placeholder="Producto puesto donde usted"></label><label>Moneda<select id="l-moneda"><option value="CRC">₡ colones</option><option value="USD">US$ dólares</option></select></label></div>
       <div class="fila"><label>Precio de venta<input id="l-precio" inputmode="decimal" placeholder="Vacío: se lo sugerimos"></label><label>Precio antes, solo si es real<input id="l-antes" inputmode="decimal" placeholder="Opcional"></label><label>Cantidad en inventario<input id="l-cant" inputmode="numeric" placeholder="Opcional"></label></div>
+      <label>Lo que usted sabe del producto, una cosa por línea<textarea id="l-desc" placeholder="Batería de 30 horas&#10;Incluye cable USB"></textarea></label>
+      <p class="fino">📝 La ficha solo dice lo que usted escriba o lo que se lea en sus fotos. Escriba «Pago contra entrega» solo si usted lo ofrece.</p>
       <label>Línea de confianza para el anuncio<input id="l-conf" placeholder="Pago contra entrega; Envíos a todo el país"></label>
       <details><summary>Gastos por venta con los que sugerimos el precio</summary><p class="fino">Cámbielos por los suyos. El precio sugerido cubre estos gastos y su ganancia mínima.</p><div class="fila" id="l-sup" style="margin-top:10px"></div></details>
       <button class="btn" id="l-ir" style="align-self:flex-start">Preparar producto</button>
@@ -146,6 +149,7 @@ details summary{cursor:pointer;font-weight:600}
       <div class="mini" id="w-mini"></div>
       <div class="fila"><label>Nombre del producto<input id="w-nombre" placeholder="Lámpara LED de escritorio"></label><label>Precio<input id="w-precio" inputmode="decimal" placeholder="Opcional"></label><label>Antes<input id="w-antes" inputmode="decimal" placeholder="Opcional, solo real"></label><label>Moneda<select id="w-moneda"><option value="CRC">₡</option><option value="USD">US$</option></select></label></div>
       <label>Cuéntenos del producto<textarea id="w-desc" placeholder="Qué es, para quién, medidas…"></textarea></label>
+      <p class="fino">📝 La página solo dice lo que usted escriba o lo que se lea en sus fotos. Escriba «Pago contra entrega» solo si usted lo ofrece.</p>
       <div class="fila"><label>WhatsApp para comprar<input id="w-wa" inputmode="tel" placeholder="8888 7777"></label><label>O enlace de compra<input id="w-link" inputmode="url" placeholder="https://"></label></div>
       <details><summary>Qué trae, ficha técnica, video y píxel de Meta</summary>
         <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
@@ -193,7 +197,7 @@ details summary{cursor:pointer;font-weight:600}
 
 <script src="piezas.js?v=3"></script>
 <script src="caras.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script src="/wa.js" defer></script>
 </body>
 </html>
