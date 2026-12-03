@@ -189,7 +189,7 @@ details summary{cursor:pointer;font-weight:600}
     api('voz/enlace?codigo=' + encodeURIComponent($('codigo').value)).then(function (d) {
       if (d.error) { msg($('enlaceMac'), d.error, 'mal'); $('btnEnlazar').disabled = true; return; }
       $('btnEnlazar').disabled = false;
-      msg($('enlaceMac'), 'Lo pidió la Mac «' + d.mac + '» hace ' + (d.hace_min < 1 ? 'menos de un minuto' : d.hace_min === 1 ? '1 minuto' : d.hace_min + ' minutos') + '. Si no es suya, no la enlace.', '');
+      msg($('enlaceMac'), 'Lo pidió la Mac «' + d.mac + '»' + (d.pais ? ', desde ' + d.pais + ',' : '') + ' hace ' + (d.hace_min < 1 ? 'menos de un minuto' : d.hace_min === 1 ? '1 minuto' : d.hace_min + ' minutos') + '. Si no es suya, no la enlace.', '');
     });
   }
   $('codigo').addEventListener('input', revisar);
