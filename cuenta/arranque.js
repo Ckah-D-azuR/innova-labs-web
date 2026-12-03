@@ -284,7 +284,7 @@
           cuerpo: campo('a-envio', 'Costo del envío', { valor: E.s.datos.envio, modo: 'decimal', ej: E.s.datos.moneda === 'USD' ? '5' : '2.500' }),
           principal: 'Guardar', hacer: async () => {
             const p = numero(val('a-envio')); if (!(p >= 0)) falla('Escriba el costo. Si no cobra, ponga 0.');
-            await guardarTienda((b) => { b.envios = { ...b.envios, zonas: [{ nombre: 'Envío', precio: p, dias: '' }] }; });
+            await guardarTienda((b) => { b.envios = { ...b.envios, zonas: [{ nombre: 'Todo el país', precio: p, dias: '' }] }; });
             E.s.datos.envio = String(p);
           },
           otro: { texto: 'Lo agrego después' },
