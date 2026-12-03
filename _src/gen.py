@@ -108,6 +108,8 @@ def escena(p):
     img, ajuste, alt = p['hero']
     if ajuste == 'chat':
         cuerpo = telefono_chat(p['hero_chat'])
+    elif ajuste == 'html':
+        cuerpo = p['hero_html']
     elif ajuste == 'contain':
         cuerpo = '<div style="border-radius:24px;overflow:hidden;border:8px solid #1A2D3C;background:#fff;box-shadow:0 50px 90px -36px #000,0 0 90px -30px var(--acc)"><img src="/img/pm/%s.jpg" alt="%s" fetchpriority="high"></div>' % (img, e(alt))
     else:
@@ -129,6 +131,8 @@ def landing(p):
     pr = p['precio']
     acc = p['acc']
     estilo = '<link rel="stylesheet" href="/premium/demos.css?v=%s">\n<link rel="stylesheet" href="/premium/compara.css?v=%s">\n<style>:root{--acc:%s;--acc2:%s}</style>\n' % (V, V, acc[0], acc[1])
+    if p.get('css'):
+        estilo += '<link rel="stylesheet" href="%s">\n' % p['css']
     o = [cabeza(p['title'], p['desc'], RUTA[p['id']], estilo)]
     o.append('<body%s>\n<script src="/menu.js"></script>\n<main>' % (' data-producto="%s"' % p['id'] if p.get('pronto') else ''))
     # hero
@@ -200,6 +204,8 @@ def landing(p):
     o.append(PIE)
     o.append('<div class="fija">%s</div>' % boton(p, texto=None if p['precio'].get('wa') else 'Activar %s' % p['nombre']))
     o.append('<script src="/premium/base.js?v=%s"></script>\n<script src="/premium/demos.js?v=%s"></script>' % (V, V))
+    if p.get('js'):
+        o.append('<script src="%s"></script>' % p['js'])
     if p['id'] == 'concierge':
         o.append(CONCIERGE_JS)
     if p.get('pronto'):

@@ -1,0 +1,36 @@
+/* Brief y Reply: escena de Mac y demostración de dictado con fn. */
+.mac{border-radius:16px;background:#0E1B26;border:1px solid #20364A;box-shadow:0 50px 90px -36px #000,0 0 90px -30px var(--acc);overflow:hidden;width:min(520px,82vw);position:relative}
+.mac .barra{display:flex;align-items:center;gap:7px;padding:11px 14px;background:#132433;border-bottom:1px solid #1D3346;font:500 .78rem var(--sans,Inter,system-ui);color:#8BA3B8}
+.mac .barra i{width:11px;height:11px;border-radius:50%;background:#FF5F57;display:inline-block}.mac .barra i+i{background:#FEBC2E}.mac .barra i+i+i{background:#28C840}
+.mac .barra span{margin-left:10px}
+.mac .cuerpo{min-height:250px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:9px}
+.mac .cuerpo.wa{background:#0B141A}
+.mac .cuerpo.ia{background:#111A22}
+.mac .cuerpo.mail{background:#F6F8FA;color:#14212C}
+.mac .b{max-width:86%;padding:9px 12px;border-radius:13px;font-size:.86rem;line-height:1.38;background:#202C33;align-self:flex-start}
+.mac .b.yo{background:#005C4B;align-self:flex-end}
+.mac .entrada{margin-top:6px;border:1px solid #2A4358;border-radius:14px;padding:12px 14px;font-size:.88rem;line-height:1.45;color:#E6F0F7;min-height:48px;background:#0C151D}
+.mac .cuerpo.mail .entrada{background:#fff;border-color:#D5DFE7;color:#14212C}
+.mac .entrada:empty::before{content:attr(data-ph);color:#5F7A90}
+.mac .entrada.lleno{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.mac .asunto{font:600 .82rem var(--sans,Inter,system-ui);color:#40566A;border-bottom:1px solid #E2E8EE;padding-bottom:8px}
+.pastilla{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) scale(.85);opacity:0;display:flex;align-items:center;gap:9px;padding:9px 15px;border-radius:99px;background:rgba(20,22,26,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:.5px solid rgba(255,255,255,.16);transition:opacity .2s,transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;z-index:2}
+.pastilla.on{opacity:1;transform:translateX(-50%) scale(1)}
+.pastilla svg{width:15px;height:15px;fill:#fff;flex:none}
+.pastilla .ondas{display:flex;align-items:center;gap:3.4px;height:22px}
+.pastilla .ondas i{width:2.5px;height:3px;border-radius:2px;background:#fff;opacity:.6;transition:height .08s}
+.pastilla.piensa .ondas i{background:#9FD9FF;animation:piensa 1s ease-in-out infinite}
+@keyframes piensa{0%,100%{height:3px;opacity:.3}50%{height:8px;opacity:1}}
+.voz-demo .tecla{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;width:96px;height:96px;border-radius:20px;background:linear-gradient(#22303C,#17222C);border:1px solid #2E4456;box-shadow:0 6px 0 #0A1219,0 14px 30px -10px #000;color:#E6F0F7;font:700 1.6rem var(--display,inherit);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .08s,box-shadow .08s}
+.voz-demo .tecla small{font:500 .68rem var(--sans,Inter,system-ui);color:#8BA3B8;margin-top:4px}
+.voz-demo .tecla:active,.voz-demo .tecla.abajo{transform:translateY(5px);box-shadow:0 1px 0 #0A1219,0 6px 16px -8px #000}
+.voz-demo .tecla:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.voz-demo .control{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.voz-demo .crudo{font-size:.84rem;color:#8BA3B8;min-height:3.2em;max-width:340px;font-style:italic}
+.voz-demo .crudo b{font-style:normal;color:#C5D4E0;font-weight:600}
+.voz-demo .escena-voz{display:flex;justify-content:center}
+.voz-demo .escena-voz .mac{width:100%}
+.voz-demo .dgrid{align-items:center}
+@media (max-width:760px){.voz-demo .tecla{width:84px;height:84px}}
+@media (prefers-reduced-motion:reduce){.pastilla,.pastilla .ondas i{transition:none;animation:none}}
+.hero .mac{width:min(430px,72vw)}.hero .mac .cuerpo{min-height:260px}

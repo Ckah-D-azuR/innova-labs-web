@@ -328,7 +328,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   let yo = null;
   // A dónde lleva «Abrir» cada producto suelto y a dónde se va apenas se activa. Los de cobro viven en #cobros; Supply, en /mayoreo.
   const ABRIR = { concierge: '/cuenta/concierge/', margin: '/cuenta/margin/', board: '/cuenta/board/', dispatch: '/cuenta/dispatch/',
-    conciliador: '#cobros', paylink: '#cobros', doorstep: '#cobros', bridge: '#cobros', mayoreo: '/mayoreo/', sync: '#crm', conexion: '#kommo' };
+    conciliador: '#cobros', paylink: '#cobros', doorstep: '#cobros', bridge: '#cobros', mayoreo: '/mayoreo/', sync: '#crm', conexion: '#kommo', brief: '/cuenta/voz/', reply: '/cuenta/voz/' };
   const abrirProducto = (k) => { const u = ABRIR[k] || '#plan'; if (u[0] === '#') location.hash = u; else location.href = u; };
   let activando = false; // un solo «activar» a la vez: dos toques no abren dos cargos
 

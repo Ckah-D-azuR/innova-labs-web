@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brief y Reply · Mi cuenta</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F5F8FA; --card:#FFFFFF; --soft:#EEF4F8; --fg:#0F2233; --muted:#5F7482; --line:#E1E9EF;
+  --navy:#1B4F72; --blue:#2196D0; --sky:#0EA5E9; --ok:#1F9D55; --bad:#B42318; --okbg:#E7F6EE; --warnbg:#FEF3C7; --warn:#92400E;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#071019; --card:#0D1B27; --soft:#132636; --fg:#E6EEF3; --muted:#91A6B4; --line:#1E3242;
+  --navy:#7BBBE3; --blue:#45B0E6; --sky:#38BDF8; --ok:#3DCB7A; --bad:#F97066; --okbg:#0E2E1E; --warnbg:#3A2A06; --warn:#FCD34D; color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5;min-height:100vh}
+h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.15}
+h1{font-size:1.5rem}h2{font-size:1.12rem}
+p{margin:0}a{color:var(--blue)}button,input,select,textarea{font:inherit}
+.cabeza{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.marca{font-family:var(--display);font-weight:700;color:var(--navy);text-decoration:none}
+.marca span{background:var(--sky);color:#fff;border-radius:999px;padding:0 .45em;margin-left:.2em}
+main{max-width:860px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:16px}
+.tarjeta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.fino{font-size:.86rem;color:var(--muted)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:11px 12px;font-weight:400;width:100%}
+textarea{min-height:90px;resize:vertical}
+input[type=color]{padding:3px;height:44px;width:70px}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.fila>*{flex:1;min-width:160px}
+.btn{border:0;border-radius:999px;background:var(--sky);color:#fff;font-weight:700;padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:8px}
+.btn.sec{background:var(--soft);color:var(--fg)}.btn:disabled{opacity:.6;cursor:wait}
+.code{background:#0B1520;color:#CFE3F0;border-radius:12px;padding:14px;font:500 .86rem/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dato{background:var(--soft);border-radius:12px;padding:14px}.dato b{display:block;font-family:var(--display);font-size:1.5rem;color:var(--fg)}
+.aviso{border-radius:12px;padding:12px 14px;background:var(--warnbg);color:var(--warn)}.aviso.ok{background:var(--okbg);color:var(--ok)}.aviso.mal{background:#FDECEC;color:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:.85rem}
+.zona{display:flex;gap:8px}.zona input:first-child{flex:2}.zona input:nth-child(2){flex:1}.zona button{flex:none}
+.pedido{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pedido .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pedido select{width:auto;padding:6px 10px}
+details summary{cursor:pointer;font-weight:600}
+@media (max-width:560px){.datos{grid-template-columns:1fr 1fr}.datos .dato:last-child{grid-column:span 2}}
+.mac-dl{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mac-dl img{width:64px;height:64px;border-radius:14px}
+.codigo{font:700 1.5rem ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;text-align:center;max-width:260px}
+.disp{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.prods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.prod b{font-family:var(--display);font-size:1.1rem}
+.prod .on{color:var(--ok);font-weight:600;font-size:.88rem}
+.barra-uso{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.barra-uso i{display:block;height:100%;background:var(--sky);border-radius:99px}
+.paso-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sky);color:#fff;font-weight:700;font-size:.85rem;margin-right:8px;vertical-align:2px}
+@media (max-width:560px){.prods{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="cabeza">
+  <a class="marca" href="/cuenta/">Innova<span>Labs</span> · Brief y Reply</a>
+  <a class="fino" href="/cuenta/">← Mi cuenta</a>
+</header>
+<main>
+  <div id="cargando" class="tarjeta"><p class="fino">Cargando…</p></div>
+
+  <section id="sinSesion" class="tarjeta" hidden>
+    <h1>Entre a su cuenta</h1>
+    <p class="fino" id="sinSesionTxt">Brief y Reply se manejan desde su cuenta de Innova Labs.</p>
+    <a class="btn" id="entrar" href="/cuenta/">Entrar</a>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="tarjeta" id="enlace" hidden style="margin-bottom:16px;border-color:var(--sky)">
+      <h1>Enlazar esta Mac</h1>
+      <p>La app le mostró un código. Revise que sea el mismo y toque Enlazar.</p>
+      <div class="fila" style="align-items:center"><input id="codigo" class="codigo" maxlength="9" autocomplete="off" spellcheck="false" aria-label="Código de la app"><div><button class="btn" id="btnEnlazar" type="button">Enlazar</button></div></div>
+      <div id="enlaceMsg" hidden></div>
+    </div>
+
+    <div class="tarjeta" style="margin-bottom:16px">
+      <h1>Dictado con IA</h1>
+      <p class="fino">Mantenga apretada la tecla fn, hable y suéltela. El texto aparece donde usted está escribiendo.</p>
+      <div class="prods" id="prods"></div>
+      <div id="apagado" class="aviso" hidden></div>
+    </div>
+
+    <div class="tarjeta" style="margin-bottom:16px">
+      <h2><span class="paso-n">1</span>Descargue la app para Mac</h2>
+      <div class="mac-dl">
+        <img src="/img/voz-app.png" alt="Ícono de Innova Labs Voice">
+        <div style="flex:1;min-width:200px"><b>Innova Labs Voice</b><p class="fino" id="dlInfo"></p></div>
+        <a class="btn" id="btnBajar" href="#">Descargar</a>
+      </div>
+      <p class="fino">Abra el archivo, arrastre la app a Aplicaciones y ábrala. Ella misma le pide el código y los dos permisos: micrófono y accesibilidad.</p>
+    </div>
+
+    <div class="tarjeta" style="margin-bottom:16px">
+      <h2><span class="paso-n">2</span>Sus Macs</h2>
+      <div id="disps"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2><span class="paso-n">3</span>La voz de su tienda</h2>
+      <p class="fino">Reply les escribe así a sus clientes. Los productos y precios salen de «Mi tienda» en su cuenta.</p>
+      <div class="fila">
+        <label>Nombre de la tienda<input id="aNombre" maxlength="80"></label>
+        <label>Firma al final<input id="aFirma" maxlength="80" placeholder="Ana, de Tienda Sol"></label>
+      </div>
+      <div class="fila">
+        <label>Trato<select id="aTrato"><option value="usted">De usted</option><option value="tu">De tú</option></select></label>
+        <label>Emojis<select id="aEmojis"><option value="pocos">Pocos, con medida</option><option value="no">Sin emojis</option></select></label>
+        <label>La tecla fn<select id="aModo"><option value="auto">Automático según la app</option><option value="brief">Siempre Brief</option><option value="reply">Siempre Reply</option></select></label>
+      </div>
+      <label>Lo que siempre se respeta<textarea id="aNotas" maxlength="1200" placeholder="Por ejemplo: nunca prometer hora de entrega; la garantía es de 1 mes."></textarea></label>
+      <label>Marcas y nombres que se deben escribir bien<input id="aVocab" maxlength="800" placeholder="Por ejemplo: SINPE, Moovin, T99, Xiaomi"></label>
+      <div><button class="btn" id="btnGuardar" type="button">Guardar</button></div>
+      <div id="ajMsg" hidden></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var q = new URLSearchParams(location.search);
+  var API = (LOCAL ? (q.get('api') || 'http://localhost:8787') : 'https://innova-labs-cobro.innovazone-cr.workers.dev') + '/api/cuenta/';
+  var $ = function (id) { return document.getElementById(id); };
+  var sesion = null; try { sesion = localStorage.getItem('closer_sesion'); } catch (e) {}
+  var NOM = { brief: ['Brief', 'Instrucción clara para su IA', '₡2.500 · US$5 al mes'], reply: ['Reply', 'Mensaje listo para su cliente', '₡3.900 · US$9 al mes'] };
+
+  function api(ruta, cuerpo, metodo) {
+    return fetch(API + ruta, { method: metodo || (cuerpo ? 'POST' : 'GET'), headers: Object.assign({ Authorization: 'Bearer ' + sesion }, cuerpo ? { 'Content-Type': 'application/json' } : {}), body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._s = r.status; return j; }); })
+      .catch(function () { return { _s: 0, error: 'Sin conexión. Revise su internet e intente de nuevo.' }; });
+  }
+  function ver(id) { ['cargando', 'sinSesion', 'panel'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function msg(el, txt, tipo) { el.hidden = !txt; el.className = 'aviso' + (tipo ? ' ' + tipo : ''); el.textContent = txt || ''; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function miles(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function fecha(s) { if (!s) return 'todavía no'; var d = new Date(s); return d.toLocaleDateString('es-CR', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('es-CR', { hour: 'numeric', minute: '2-digit' }); }
+
+  function pintar(d) {
+    var tiene = d.productos || [], cupo = (d.uso && d.uso.cupo) || 3000;
+    $('prods').innerHTML = ['brief', 'reply'].map(function (k) {
+      var n = NOM[k], usado = (d.uso && d.uso[k]) || 0;
+      return '<div class="prod"><b>' + n[0] + '</b><span class="fino">' + n[1] + '</span>' + (tiene.indexOf(k) >= 0
+        ? '<span class="on">✓ Activo</span><div class="barra-uso" aria-hidden="true"><i style="width:' + Math.min(100, usado / cupo * 100).toFixed(1) + '%"></i></div><span class="fino">' + miles(usado) + ' de ' + miles(cupo) + ' este mes</span>'
+        : '<span class="fino">' + n[2] + '</span><a class="btn sec" href="/cuenta/?activar=' + k + '#nueva">Probar 14 días gratis</a>') + '</div>';
+    }).join('');
+    msg($('apagado'), d.motor_encendido ? '' : d.ensayo ? 'Modo de ensayo: los dictados salen de ejemplo y no gastan nada.' : 'El dictado todavía no está encendido. Le avisamos por correo cuando lo esté.', '');
+    $('dlInfo').textContent = 'Versión ' + d.descarga.version + ' · ' + d.descarga.requiere + ' · Apple Silicon e Intel';
+    $('btnBajar').href = LOCAL ? '/descargas/InnovaLabsVoice.zip' : d.descarga.url;
+    var ds = d.dispositivos || [];
+    $('disps').innerHTML = ds.length ? ds.map(function (x) {
+      return '<div class="disp"><div><b>' + esc(x.nombre) + '</b><br><span class="fino">Enlazada ' + fecha(x.creado) + ' · último uso ' + fecha(x.ultimo_uso) + '</span></div><button class="btn sec" type="button" data-quitar="' + x.id + '">Quitar</button></div>';
+    }).join('') + '<p class="fino">Hasta ' + d.max_dispositivos + ' Macs por cuenta. Si quita una, deja de dictar al instante.</p>'
+      : '<p class="fino">Todavía no hay ninguna. Abra la app y toque Enlazar con mi cuenta.</p>';
+    [].forEach.call(document.querySelectorAll('[data-quitar]'), function (b) {
+      b.onclick = function () { b.disabled = true; api('voz/quitar', { id: Number(b.dataset.quitar) }).then(pintar); };
+    });
+    var a = d.ajustes || {};
+    $('aNombre').value = a.nombre_tienda || ''; $('aFirma').value = a.firma || ''; $('aTrato').value = a.trato || 'usted';
+    $('aEmojis').value = a.emojis || 'pocos'; $('aModo').value = a.modo || 'auto'; $('aNotas').value = a.notas || ''; $('aVocab').value = a.vocabulario || '';
+  }
+
+  function enlazar() {
+    var b = $('btnEnlazar'); b.disabled = true;
+    api('voz/enlazar', { codigo: $('codigo').value }).then(function (d) {
+      b.disabled = false;
+      if (d.falta_producto) { msg($('enlaceMsg'), d.error, ''); return; }
+      if (d.error) { msg($('enlaceMsg'), d.error, 'mal'); return; }
+      msg($('enlaceMsg'), '✓ Listo: ' + (d.enlazada || 'su Mac') + ' quedó enlazada. Vuelva a la app: ya le pide los permisos.', 'ok');
+      history.replaceState(null, '', location.pathname + (LOCAL && q.get('api') ? '?api=' + encodeURIComponent(q.get('api')) : ''));
+      pintar(d);
+    });
+  }
+
+  $('btnEnlazar').onclick = enlazar;
+  $('codigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') enlazar(); });
+  $('btnGuardar').onclick = function () {
+    var b = this; b.disabled = true;
+    api('voz/ajustes', { nombre_tienda: $('aNombre').value, firma: $('aFirma').value, trato: $('aTrato').value, emojis: $('aEmojis').value, modo: $('aModo').value, notas: $('aNotas').value, vocabulario: $('aVocab').value }, 'PUT')
+      .then(function (d) { b.disabled = false; if (d.error) msg($('ajMsg'), d.error, 'mal'); else { msg($('ajMsg'), '✓ Guardado. La app lo usa desde el próximo dictado.', 'ok'); pintar(d); } });
+  };
+
+  var codigo = (q.get('codigo') || '').toUpperCase();
+  if (!sesion) {
+    ver('sinSesion');
+    if (codigo) $('sinSesionTxt').textContent = 'Entre a su cuenta para enlazar su Mac con el código ' + codigo + '.';
+    $('entrar').href = '/cuenta/?volver=' + encodeURIComponent(location.pathname + location.search) + '#entrar';
+    return;
+  }
+  api('voz').then(function (d) {
+    if (d._s === 401) { try { localStorage.removeItem('closer_sesion'); } catch (e) {} location.reload(); return; }
+    if (d.error && !d.descarga) { ver('cargando'); $('cargando').innerHTML = '<p class="aviso mal">' + esc(d.error) + '</p>'; return; }
+    ver('panel'); pintar(d);
+    if (codigo) { $('enlace').hidden = false; $('codigo').value = codigo; $('btnEnlazar').focus(); }
+  });
+})();
+</script>
+</body>
+</html>
