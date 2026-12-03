@@ -73,7 +73,7 @@ input:focus{border-color:var(--blue);outline:none}
 <text x="0" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="42" font-weight="700" fill="#1B4F72" letter-spacing="-1.2">Innova</text>
 <rect x="152" y="14" width="118" height="52" rx="26" fill="#0EA5E9"/>
 <text x="211" y="52" font-family="Space Grotesk, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">Labs</text></svg></a>
-<a class="volver" href="/#precios" data-t="verPlanes">Ver planes</a>
+<a class="volver" href="/productos/#precios" data-t="verPlanes">Ver planes</a>
 </div></nav>
 
 <main><div class="in">
@@ -98,7 +98,7 @@ input:focus{border-color:var(--blue);outline:none}
       <p class="nota-cuenta" id="ya-cuenta" hidden></p>
       <button class="btn" id="seguir" type="submit" data-t="seguir">Seguir a la tarjeta</button>
       <p class="fino" data-t="acepta" style="text-align:center;margin-top:-4px">Al continuar acepta los <a href="/legal/" target="_blank" rel="noopener">Términos</a>.</p>
-      <p class="fino" data-t="gratis">¿Prefiere empezar sin tarjeta? Vea el <a href="/#precios">plan Gratis</a>.</p>
+      <p class="fino" data-t="gratis">¿Prefiere empezar sin tarjeta? <a href="/cuenta/#nueva">Cree su cuenta gratis</a>.</p>
       <p class="fino" data-t="yaTiene">¿Ya tiene cuenta? <a href="/cuenta/">Entre aquí</a> y sume lo que quiera desde «Plan y cobro».</p>
       <p class="fino" style="text-align:center"><a href="/privacidad/" data-t="privacidad">Privacidad</a> · <a href="/legal/" data-t="terminos">Términos</a></p>
       <p class="sello-empresa" style="display:flex;align-items:center;justify-content:center;gap:7px;margin:14px auto 0;font-size:.84rem;line-height:1.35;opacity:.85;padding-bottom:84px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#32d17a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>Empresa registrada en Costa Rica y Estados Unidos</span></p>
@@ -142,7 +142,7 @@ input:focus{border-color:var(--blue);outline:none}
   const enCR = zona === 'America/Costa_Rica';
   const EN = qs0.get('lang') === 'en' || (qs0.get('lang') !== 'es' && !enCR && /^en/i.test(navigator.language || ''));
   const T = EN ? {
-    verPlanes: 'See plans', gratis: 'Prefer to start without a card? See the <a href="/#precios">Free plan</a>.', modoPrueba: 'Test mode: nothing real is charged.', sub: '14 days free. Nothing is charged today. No contract: cancel anytime.',
+    verPlanes: 'See plans', gratis: 'Prefer to start without a card? <a href="/cuenta/#nueva">Create a free account</a>.', modoPrueba: 'Test mode: nothing real is charged.', sub: '14 days free. Nothing is charged today. No contract: cancel anytime.',
     pagarEn: 'Pay in', mes: ' /mo', inicioTxt: '500 chats a month · founder price for life', crecerTxt: '1,000 chats a month · Kommo or Shopify',
     correo: 'Email', seguir: 'Continue to card',
     acepta: 'By continuing you accept the <a href="/legal/" target="_blank" rel="noopener">Terms</a> (in Spanish).', terminos: 'Terms', privacidad: 'Privacy',
@@ -222,13 +222,15 @@ input:focus{border-color:var(--blue);outline:none}
     $('titulo').textContent = `${T.activar} ${n}`;
     document.title = (EN ? 'Subscribe to ' : 'Suscribirse a ') + n + ' · Closer';
     const pr = PROPIOS[modulo];
+    // El plan Gratis es de Closer: en la página de otro producto no se ofrece.
+    if (pr) form.querySelector('[data-t="gratis"]').hidden = true;
     const sp = $('m-txt');
     if (pr) {
       $('titulo').textContent = `${T.activar} ${pr.titulo}`;
       document.title = (EN ? 'Subscribe to ' : 'Suscribirse a ') + pr.titulo;
       sp.textContent = pr.texto; const a = document.createElement('a'); a.href = pr.enlace[0]; a.textContent = pr.enlace[1]; sp.appendChild(a);
     } else {
-      sp.textContent = T.suelta; const a = document.createElement('a'); a.href = '/#precios'; a.textContent = T.verCompleto; sp.appendChild(a);
+      sp.textContent = T.suelta; const a = document.createElement('a'); a.href = '/closer/#precios'; a.textContent = T.verCompleto; sp.appendChild(a);
     }
   }
   // Doorstep y Bridge: «Muy pronto», sin formulario, hasta que el cobro diga que Shopify ya funciona (y el cobro igual lo frena).
