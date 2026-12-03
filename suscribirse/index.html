@@ -153,9 +153,7 @@ input:focus{border-color:var(--blue);outline:none}
     noPaso: 'The card did not go through. Try another one.', lento: 'The payment processor is not answering. Check your internet and try again.',
     hoy: (p, f) => `Today: ${p.replace(/[0-9.,]+/, '0')}. First charge of ${p} on ${f}.`, corre: (c, p, f) => `Your 14-day trial ${c} has started. The first charge of ${p} is on ${f}.`,
     del: (n) => `of the ${n} plan`, de: (n) => `of ${n}`, plan: (n) => `${n} plan`, alMes: 'a month',
-    sigueCloser: 'Next: connect your WhatsApp in your account. It takes about 5 minutes and Closer turns on by itself.',
-    sigueConcierge: 'Next: paste your website address in your account. Concierge reads it and gives you one line to paste.',
-    sigueModulo: 'Next: connect your WhatsApp in your account so it starts working.',
+    sigueGuia: 'Next: we take you to your account and guide you step by step, one question per screen.',
     sigueTienda: 'Next: connect your Shopify or WooCommerce store in your account. You connect your store there, step by step.',
     yaCuenta: (u) => `That email already has an account. <a href="${u}">Sign in to your account</a> and add it there, so everything stays in one place.`,
     suelta: 'Single Closer feature · ', verCompleto: 'see full Closer', fecha: 'in 14 days',
@@ -164,9 +162,7 @@ input:focus{border-color:var(--blue);outline:none}
     noPaso: 'La tarjeta no pasó. Pruebe otra.', lento: 'El procesador de pagos no responde. Revise su internet e intente de nuevo.',
     hoy: (p, f) => `Hoy: ${p.replace(/[0-9.,]+/, '0')}. Primer cobro de ${p} el ${f}.`, corre: (c, p, f) => `Su prueba de 14 días ${c} ya corre. El primer cobro de ${p} es el ${f}.`,
     del: (n) => `del plan ${n}`, de: (n) => `de ${n}`, plan: (n) => `Plan ${n}`, alMes: 'al mes',
-    sigueCloser: 'Lo llevamos a su cuenta para conectar su WhatsApp: son unos 5 minutos y Closer se enciende solo.',
-    sigueConcierge: 'Lo llevamos a su cuenta: pegue la dirección de su web y Concierge le da una línea para pegar.',
-    sigueModulo: 'Lo llevamos a su cuenta para conectar su WhatsApp y que empiece a trabajar.',
+    sigueGuia: 'Lo llevamos a su cuenta y le guiamos paso a paso, una pregunta por pantalla.',
     sigueTienda: 'Lo llevamos a su cuenta para conectar su Shopify o WooCommerce. Ahí conecta su tienda paso a paso.',
     yaCuenta: (u) => `Ese correo ya tiene cuenta. <a href="${u}">Entre a su cuenta</a> y súmelo ahí, así todo queda en un solo lugar.`,
     suelta: 'Función suelta de Closer · ', verCompleto: 'ver Closer completo', fecha: 'dentro de 14 días',
@@ -314,8 +310,10 @@ input:focus{border-color:var(--blue);outline:none}
         } catch (_) { /* el webhook y Kevin lo ven igual */ }
         $('l-texto').textContent = T.corre(cual, precio, fecha(estado.trialEnd || r.trialEnd));
         // Alta → su cuenta con la sesión ya abierta, en el paso que sigue: WhatsApp para Closer, su web para Concierge. Nadie le escribe a mano.
-        const destino = ['conciliador', 'paylink', 'doorstep', 'bridge'].includes(modulo) ? '/cuenta/#cobros' : modulo === 'mayoreo' ? '/mayoreo/' : PROPIOS[modulo] ? `/cuenta/${modulo}/` : '/cuenta/#whatsapp';
-        $('l-sigue').textContent = modulo === 'concierge' ? T.sigueConcierge : PROPIOS[modulo] ? T.sigueTienda : modulo ? T.sigueModulo : T.sigueCloser;
+        // Los productos con paso a paso entran directo a él; Closer y sus funciones sueltas, al de Closer.
+        const guiado = !modulo || !PROPIOS[modulo] ? 'closer' : ['concierge', 'conciliador', 'paylink', 'mayoreo', 'margin'].includes(modulo) ? modulo : null;
+        const destino = guiado ? `/cuenta/#arranque/${guiado}` : ['doorstep', 'bridge'].includes(modulo) ? '/cuenta/#cobros' : `/cuenta/${modulo}/`;
+        $('l-sigue').textContent = guiado ? T.sigueGuia : T.sigueTienda;
         $('l-cuenta').href = destino;
         if (estado.sesion) {
           try { localStorage.setItem('closer_sesion', estado.sesion); } catch (_) {}

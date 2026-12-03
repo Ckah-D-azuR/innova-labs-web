@@ -157,6 +157,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 </style>
 <link rel="stylesheet" href="panel.css">
 <link rel="stylesheet" href="entrada.css?v=9">
+<link rel="stylesheet" href="arranque.css?v=1">
 </head>
 <body>
 <script src="/menu.js"></script>
@@ -311,6 +312,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
 <script src="cobros.js"></script>
 <script src="panel.js"></script>
+<script src="arranque.js?v=1"></script>
 <script src="entrada.js?v=9" defer></script>
 <script>
 (() => {
@@ -493,6 +495,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   document.querySelectorAll('[data-ver]').forEach((b) => b.onclick = () => { const i = $(b.dataset.ver), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Ver'; });
 
   async function salir(local) {
+    window.CuentaArranque?.cerrar();
     if (!local && sesion) api('salir', { body: {} }).catch(() => {});
     sesion = null; yo = null; guardar('closer_sesion', null);
     if (!local) history.replaceState(null, '', location.pathname + location.search + '#entrar');
@@ -503,7 +506,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   // ================= MARCO =================
   async function arrancar() {
     // Un enlace de «contraseña nueva» se atiende aunque haya otra sesión abierta en este aparato.
-    if (!sesion || location.hash.startsWith('#clave/')) return mostrarEntrar();
+    if (!sesion || location.hash.startsWith('#clave/')) { window.CuentaArranque?.cerrar(); return mostrarEntrar(); }
     try { yo = await api('yo'); } catch (_) { return; }
     // Las cuentas de antes crean su contraseña la próxima vez que entran (Kevin 2-dic).
     if (yo.seguridad && !yo.seguridad.tiene_clave) {
@@ -513,7 +516,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       return;
     }
     $('entrar').hidden = true; $('app').hidden = false; document.body.classList.remove('en-entrada');
-    nombreSiFalta(yo).then((puso) => { if (puso) refrescarYo().catch(() => {}); });
+    // El asistente pide el nombre en su propia pantalla: ahí no se abre el diálogo encima.
+    if (!location.hash.startsWith('#arranque/')) nombreSiFalta(yo).then((puso) => { if (puso) refrescarYo().catch(() => {}); });
     // Landings de Conciliador, Paylink, Doorstep y Bridge: /cuenta/?activar=<clave> lleva directo a activarlo.
     const act = new URLSearchParams(location.search).get('activar');
     if (act && /^[a-z]{3,20}$/.test(act)) { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]activar=[a-z]+/, '').replace(/^&/, '?') + '#plan/' + act); }
@@ -531,7 +535,16 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   const ctxPanel = () => ({ vista, esc, api, confirmar, yo: () => yo, refrescarYo, sdkOnvo, salir: () => salir(false),
     entrarCon: (s) => { sesion = s; guardar('closer_sesion', s); yo = null; history.replaceState(null, '', location.pathname + location.search + '#inicio'); arrancar(); } });
   const delPanel = (sec) => (sub) => window.CuentaPanel ? window.CuentaPanel.ver(ctxPanel(), sec, sub) : Promise.reject(new Error('No cargó el panel. Recargue.'));
-  const SECS = { inicio: delPanel('inicio'), productos: delPanel('productos'), billetera: delPanel('billetera'), facturas: delPanel('facturas'), conexiones: delPanel('conexiones'), ajustes: delPanel('ajustes'), equipo: delPanel('equipo'), ayuda: delPanel('ayuda'),
+  const ctxArranque = () => ({ api, yo: () => yo, refrescarYo, sesion: () => sesion });
+  // El asistente va a pantalla completa encima del panel. Si la persona entró directo, detrás queda su inicio.
+  async function verArranque(sub) {
+    if (!window.CuentaArranque) throw new Error('No cargó el asistente. Recargue.');
+    if (vista.querySelector('.cargando')) vista.innerHTML = '';
+    await window.CuentaArranque.abrir(ctxArranque(), sub);
+  }
+  // Apenas queda activo un producto se abre su paso a paso.
+  const trasActivar = (k) => { if (window.CuentaArranque?.tiene(k)) location.hash = '#arranque/' + k; else abrirProducto(k); };
+  const SECS = { arranque: verArranque, inicio: delPanel('inicio'), productos: delPanel('productos'), billetera: delPanel('billetera'), facturas: delPanel('facturas'), conexiones: delPanel('conexiones'), ajustes: delPanel('ajustes'), equipo: delPanel('equipo'), ayuda: delPanel('ayuda'),
     chats: verChats, chat: verChat, pedidos: verPedidos, tienda: verTienda, funciones: verFunciones, plan: verPlan, whatsapp: verWhatsapp, cobros: verCobros, crm: verCrm, kommo: verKommo, shopify: (r) => verCobros('shopify-' + r) };
   const DE_ASISTENTE = ['inicio', 'chats', 'chat', 'pedidos', 'tienda', 'productos', 'ayuda'];
   const esAsistente = () => yo?.usuario?.rol === 'asistente';
@@ -539,6 +552,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     let [sec, ...resto] = (location.hash.slice(1) || 'inicio').split('/');
     if (!SECS[sec] || (esAsistente() && !DE_ASISTENTE.includes(sec))) { sec = 'inicio'; resto = []; }
     const fn = SECS[sec];
+    if (sec !== 'arranque') window.CuentaArranque?.cerrar();
     const marca = sec === 'chat' || sec === 'pedidos' ? 'chats' : sec === 'shopify' ? 'cobros' : sec === 'kommo' ? 'crm' : sec;
     document.querySelectorAll('[data-sec]').forEach((a) => a.dataset.sec === marca ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (!document.querySelector('.abajo [aria-current]')) $('abrir-mas').setAttribute('aria-current', 'page');
@@ -796,7 +810,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
           const r = await api('pago/confirmar', { body: { subscriptionId: pagar.subscriptionId } });
           await refrescarYo();
           if (await seguirCombo()) return;
-          if (r && ABRIR[r.destino]) { abrirProducto(r.destino); return; }
+          if (r && ['inicio', 'crecer'].includes(r.destino)) { location.hash = '#arranque/closer'; return; }
+          if (r && ABRIR[r.destino]) { trasActivar(r.destino); return; }
           location.hash = '#plan'; verPlan();
         }
         catch (err) { $('e-pago').textContent = err.message; g.disabled = false; g.textContent = 'Activar'; }
@@ -936,13 +951,14 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
         if (r.pagar) { b.disabled = false; return pagarConOnvo(r.pagar, `Plan ${p.nombre}: ${enCRC ? crc(p.crc) : usd(p.usd)} al mes`); }
         await refrescarYo();
         if (await seguirCombo()) return;
+        if (!d.closer) { location.hash = '#arranque/closer'; return; }
         verPlan();
       } catch (err) { $('e-plan').textContent = err.message; b.disabled = false; }
     });
     const pg = $('plan-gratis');
     if (pg) pg.onclick = async () => {
       pg.disabled = true;
-      try { await api('gratis', { body: {} }); await refrescarYo(); location.hash = '#tienda'; } catch (err) { $('e-plan').textContent = err.message; pg.disabled = false; }
+      location.hash = '#arranque/closer';
     };
     // Productos sueltos (todos): siempre se pregunta antes, se manda un solo pedido y de ahí a la tarjeta o al producto.
     const activarProducto = async (k, boton) => {
@@ -959,7 +975,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
         if (!(await confirmar(`Activar ${x.nombre}`, d.sin_tarjeta ? `14 días gratis. Después, ${precio} al mes. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `14 días gratis. Después, ${precio} al mes con su tarjeta guardada. Lo puede quitar cuando quiera.`, 'Activar'))) return;
         const r = await api('modulo', { body: { modulo: k } });
         if (r.pagar) return await pagarConOnvo(r.pagar, `${x.nombre}: ${precio} al mes`);
-        await refrescarYo(); abrirProducto(k);
+        await refrescarYo(); trasActivar(k);
       } catch (e) { err.textContent = e.message; err.scrollIntoView({ block: 'center' }); }
       finally { activando = false; if (boton) boton.disabled = false; }
     };

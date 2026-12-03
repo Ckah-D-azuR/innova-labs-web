@@ -146,8 +146,9 @@
   async function inicio() {
     const periodo = leer('labs_periodo') || '30d';
     pintar(esqueleto());
-    const d = await api('panel?p=' + (periodo.startsWith('rango:') ? `rango&desde=${periodo.split(':')[1]}&hasta=${periodo.split(':')[2]}` : periodo));
+    const [d, medias] = await Promise.all([api('panel?p=' + (periodo.startsWith('rango:') ? `rango&desde=${periodo.split(':')[1]}&hasta=${periodo.split(':')[2]}` : periodo)), esDueno() && window.CuentaArranque ? window.CuentaArranque.aMedias(C) : []]);
     if (!sigue('inicio')) return;
+    const retomar = medias.slice(0, 1).map((x) => `<section class="tarjeta arr-retomar"><div><h2>Siga donde iba</h2><p class="muted">Le quedó a medias la configuración de ${esc(x.nombre)}.</p></div><a class="btn" href="#arranque/${x.clave}">Continuar</a></section>`).join('');
     const yo = C.yo(), m = d.moneda;
     let metrica = leer('labs_metrica') || (d.closer ? 'monto' : 'cobrado');
     if (!METRICAS.some((x) => x[0] === metrica)) metrica = 'monto';
@@ -165,12 +166,13 @@
       pintar(`${prueba(yo.modo !== 'live')}
         <div class="titulo"><div><h1>Hola, ${esc(yo.nombre)}</h1><p class="muted">Su cuenta ya está lista. ¿Por dónde quiere empezar?</p></div></div>
         ${alertas(d.alertas)}
-        <section class="tarjeta saldo-hero"><h2>Venda por WhatsApp con Closer</h2><p class="muted">50 chats al mes gratis, sin tarjeta. Activa, pega la web de su tienda y conecta su número.</p>
+        ${retomar}
+        <section class="tarjeta saldo-hero"><h2>Venda por WhatsApp con Closer</h2><p class="muted">50 chats al mes gratis, sin tarjeta. Le guiamos paso a paso, una pregunta por pantalla.</p>
           ${esDueno() ? '<button class="btn wa" id="empezar" style="align-self:flex-start">Activar Closer Gratis</button>' : ''}<p class="error" id="e-empezar" role="alert"></p></section>
         <div class="dos"><section class="tarjeta"><h2>Un chat en su web</h2><p class="muted">Concierge contesta y toma pedidos en su página.</p><a class="btn sec" href="${esDueno() ? '#plan/concierge' : '#productos'}" style="align-self:flex-start">Activar Concierge</a></section>
         <section class="tarjeta"><h2>Todo lo demás</h2><p class="muted">Cobros, imágenes, ganancia, envíos y mayoreo.</p><a class="btn sec" href="#productos" style="align-self:flex-start">Ver productos</a></section></div>`);
       const b = $('empezar');
-      if (b) b.onclick = () => correr(b, 'e-empezar', async () => { await api('gratis', { body: {} }); await C.refrescarYo(); location.hash = '#tienda'; });
+      if (b) b.onclick = () => { location.hash = '#arranque/closer'; };
       return;
     }
     pintar(`${prueba(yo.modo !== 'live')}
@@ -178,6 +180,7 @@
         <div class="segmento" role="group" aria-label="Período">${PERIODOS.map((p) => `<button data-p="${p[0]}" aria-pressed="${p[0] === d.periodo.clave}">${p[1]}</button>`).join('')}<button id="p-rango" aria-pressed="${d.periodo.clave === 'rango'}">Fechas</button></div></div>
       <form class="tarjeta" id="f-rango" hidden><div class="formulario dos-col"><label class="c">Desde<input type="date" id="r-desde" value="${d.periodo.dias[0]}" max="${d.periodo.dias.at(-1)}"></label><label class="c">Hasta<input type="date" id="r-hasta" value="${d.periodo.dias.at(-1)}"></label></div><p class="fino">Hasta 180 días.</p><p class="error" id="e-rango" role="alert"></p><button class="btn chico" type="submit" style="align-self:flex-start">Ver</button></form>
       ${alertas(d.alertas)}
+      ${retomar}
       ${falta ? `<section class="tarjeta"><div class="fila"><h2>Deje su cuenta lista</h2><span class="chip">${pasos.length - falta} de ${pasos.length}</span></div><div class="pasos-i">${pasos.map((p) => `<a href="${p[2]}" class="${p[1] ? 'hecho' : ''}"><span class="check" aria-hidden="true">${p[1] ? '✓' : ''}</span><span>${esc(p[0])}</span></a>`).join('')}</div></section>` : ''}
       <div class="metricas" role="group" aria-label="Elija qué graficar">${METRICAS.map(([k, n, dinero]) => `<button class="metrica" data-m="${k}" aria-pressed="${k === metrica}"><span>${n}</span><b>${dinero ? esc(corta(d.kpis[k].valor, m)) : miles(d.kpis[k].valor)}</b>${delta(d.kpis[k])}</button>`).join('')}</div>
       <section class="tarjeta">
@@ -220,15 +223,20 @@
   const precioTxt = (p) => p.tipo === 'uso' ? p.precio_uso : p.tipo === 'creditos' ? 'Por paquetes' : !p.precio ? '' : p.tipo === 'closer' ? `Gratis o desde ${plata(p.precio, p.moneda)} al mes` : `${plata(p.precio, p.moneda)} al mes`;
   async function productos(filtro) {
     pintar(esqueleto());
-    const d = await api('productos');
+    const guia = window.CuentaArranque;
+    const [d, listos] = await Promise.all([api('productos'), esDueno() && guia ? guia.terminados(C) : new Set()]);
     if (!sigue('productos')) return;
     const mios = d.productos.filter((p) => p.tiene);
     const ver = filtro === 'mios' ? mios : d.productos;
     const grupos = [...new Set(ver.map((p) => p.grupo))];
-    const botones = (p) => {
+    const hayGuia = (p) => esDueno() && guia?.tiene(p.clave);
+    // Con producto activo y el paso a paso sin terminar, es lo primero que se ofrece.
+    const botones = (p) => (hayGuia(p) && p.tiene && !listos.has(p.clave) && !['pronto', 'cobro', 'cancelando', 'pausa'].includes(p.estado) ? `<a class="btn chico" href="#arranque/${p.clave}">Configurar paso a paso</a>` : '') + botonesDe(p);
+    const botonesDe = (p) => {
       if (p.estado === 'pronto') return p.tiene && !p.incluido && esDueno() ? `<button class="btn peligro chico" data-quitar="${p.clave}">Cancelar</button>` : '';
       if (p.estado === 'cotiza') return `<a class="btn sec chico" href="${p.configurar}">Cotizar</a>`;
       if (p.tipo === 'uso') return !esDueno() ? '' : p.tiene ? `<a class="btn chico" href="${p.configurar}">Abrir</a><a class="btn sec chico" href="#billetera">Recargar</a>` : '<a class="btn chico" href="#billetera">Recargar para usar</a>';
+      if (p.tipo === 'creditos' && !p.tiene && hayGuia(p)) return `<a class="btn chico" href="#arranque/${p.clave}">Empezar</a><a class="btn sec chico" href="#billetera/creditos/${p.clave}">Comprar créditos</a>`;
       if (p.tipo === 'creditos') return !esDueno() ? '' : `${p.tiene ? `<a class="btn chico" href="${p.configurar}">Abrir</a>` : ''}${esDueno() ? `<a class="btn ${p.tiene ? 'sec' : ''} chico" href="#billetera/creditos/${p.clave}">Comprar créditos</a>` : ''}`;
       if (!p.tiene) return !esDueno() ? '' : p.clave === 'closer' ? '<button class="btn wa chico" data-gratis>Activar gratis</button><a class="btn sec chico" href="#plan">Ver planes</a>' : `<a class="btn chico" href="#plan/${p.clave}">Activar</a>`;
       if (!esDueno()) return '';
@@ -249,7 +257,7 @@
         ${precioTxt(p) && p.estado !== 'pronto' ? `<p style="font-weight:650">${esc(precioTxt(p))}</p>` : ''}<div class="botones">${botones(p)}</div></article>`).join('')}</div>`).join('')}`);
     C.vista.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { location.hash = b.dataset.f ? '#productos/mios' : '#productos'; });
     const g = C.vista.querySelector('[data-gratis]');
-    if (g) g.onclick = () => correr(g, 'e-prod', async () => { await api('gratis', { body: {} }); await C.refrescarYo(); toast('Closer Gratis quedó activo'); await productos(filtro); });
+    if (g) g.onclick = () => { location.hash = '#arranque/closer'; };
     const cambiar = (b, clave, deshacer) => async () => {
       const p = d.productos.find((x) => x.clave === clave);
       const titulo = deshacer ? `Conservar ${p.nombre}` : `Cancelar ${p.nombre}`;

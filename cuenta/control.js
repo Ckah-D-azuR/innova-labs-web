@@ -484,6 +484,8 @@
           : '<h1>' + TXT.nombre + ', muy pronto</h1><p>' + TXT.que + '</p><p class="fino">Todavía está en preparación: por ahora no se vende.</p>');
         return;
       }
+      // Quien salió del asistente a aprobar la conexión en su tienda vuelve a él.
+      if (P === 'margin' && j.tienda && j.tienda.conectada) { var de = null; try { de = localStorage.getItem('labs_arranque_regreso'); localStorage.removeItem('labs_arranque_regreso'); } catch (e) {} if (de === 'margin') { location.replace('/cuenta/#arranque/margin'); return; } }
       if (/conectada=1/.test(location.search)) history.replaceState(null, '', location.pathname);
       if (!disp() && PREPARACION[P]) tarjeta('<div class="aviso">' + PREPARACION[P] + '</div>');
       conectarTienda();
