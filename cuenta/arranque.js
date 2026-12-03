@@ -889,5 +889,51 @@
       .sort((a, b) => b[1].actualizado.localeCompare(a[1].actualizado)).map(([k]) => ({ clave: k, nombre: P[k].nombre }));
   }
 
+  // ---------- Brief y Reply: dictado con la tecla fn (3-dic, DRAFT) ----------
+  // Bajar la app, enlazar esta Mac con el código que ella muestra y, para Reply, la voz de la tienda. El resto lo hace la app.
+  const voz = (ruta, body, method) => api('voz' + (ruta ? '/' + ruta : ''), body ? { body, method } : {});
+  const enlazadas = () => (E.s.mem.voz?.dispositivos || []).length;
+  const pasosVoz = (k, nombre, que) => [
+    pasoActivar(k, nombre, que),
+    { id: 'bajar', seg: 40, si: () => !enlazadas(), ver: () => ({
+      titulo: 'Descargue la app para Mac.', sub: 'Innova Labs Voice. Una sola app para Brief y Reply.',
+      cuerpo: `<a class="arr-enlace" href="${esc(LOCAL ? '/descargas/InnovaLabsVoice.zip' : E.s.mem.voz?.descarga?.url || '/descargas/InnovaLabsVoice.zip')}" download>⬇︎ Descargar Innova Labs Voice</a>${nota('Abra el archivo, arrastre la app a Aplicaciones y ábrala. Pide macOS 13 o más nuevo.')}`,
+      principal: 'Ya la abrí',
+    }) },
+    { id: 'enlazar', seg: 20, exige: true, si: () => !enlazadas(), ver: () => ({
+      titulo: 'Escriba el código de la app.', sub: 'La app le muestra 8 letras y números al tocar «Enlazar con mi cuenta».',
+      cuerpo: campo('a-codigo', 'Código', { valor: E.s.mem.codigo || '', max: 9, ej: 'K7QM-4XHP', mayus: 'characters' }),
+      principal: 'Enlazar', ocupado: 'Enlazando…', hacer: async () => {
+        const c = val('a-codigo'); if (c.replace(/[^A-Za-z0-9]/g, '').length !== 8) falla('Son 8 letras y números, como K7QM-4XHP.');
+        E.s.mem.codigo = c; E.s.mem.voz = await voz('enlazar', { codigo: c });
+      },
+    }) },
+    ...(k === 'reply' ? [
+      { id: 'trato', seg: 6, ver: () => ({
+        titulo: '¿Cómo les habla a sus clientes?', sub: 'Reply escribe siempre así.',
+        cuerpo: elegir('trato', [['usted', 'De usted', 'Formal y cálido'], ['tu', 'De tú', 'Cercano']], [E.s.datos.trato || E.s.mem.voz?.ajustes?.trato || 'usted']),
+        principal: 'Continuar', hacer: async () => { const v = marcados('trato')[0] || 'usted'; E.s.datos.trato = v; E.s.mem.voz = await voz('ajustes', { trato: v }, 'PUT'); },
+      }) },
+      { id: 'firma', seg: 10, ver: () => ({
+        titulo: '¿Firma sus mensajes?', sub: 'Va al final de cada mensaje. Si no firma, sáltelo.',
+        cuerpo: campo('a-firma', 'Firma', { valor: E.s.datos.firma ?? E.s.mem.voz?.ajustes?.firma ?? '', max: 80, ej: `Ana, de ${nombreTienda() || 'su tienda'}`, mayus: 'words' }),
+        principal: 'Guardar', hacer: async () => { const v = val('a-firma'); E.s.datos.firma = v; E.s.mem.voz = await voz('ajustes', { firma: v, nombre_tienda: nombreTienda() }, 'PUT'); },
+        otro: { texto: 'Saltar' },
+      }) },
+    ] : []),
+    pasoFin(async () => {
+      const d = E.s.mem.voz = await voz('').catch(() => E.s.mem.voz);
+      return {
+        titulo: `${nombre} quedó listo.`, sub: 'Mantenga apretada la tecla fn, hable y suéltela. El texto aparece donde usted está escribiendo.',
+        cuerpo: lista([[true, `${nombre} activo`], [enlazadas() > 0, enlazadas() === 1 ? '1 Mac enlazada' : `${enlazadas()} Macs enlazadas`, enlazadas() ? '' : 'Abra la app y toque Enlazar con mi cuenta.'],
+          ...(k === 'reply' ? [[true, d?.ajustes?.trato === 'tu' ? 'Les escribe de tú' : 'Les escribe de usted', d?.ajustes?.firma ? `Firma: ${d.ajustes.firma}` : '']] : [])]),
+        principal: 'Abrir Brief y Reply', hacer: () => { location.href = '/cuenta/voz/' + (LOCAL ? location.search : ''); return false; },
+      };
+    }),
+  ];
+  const cargarVoz = async (s) => { if (s.mio?.tiene) s.mem.voz = await voz('').catch(() => null); };
+  P.brief = { nombre: 'Brief', cargar: cargarVoz, pasos: pasosVoz('brief', 'Brief', 'Hable como habla y su IA recibe una instrucción clara. App para Mac.') };
+  P.reply = { nombre: 'Reply', cargar: cargarVoz, pasos: pasosVoz('reply', 'Reply', 'Dicte la idea y su cliente recibe un mensaje de usted, corto y con su voz. App para Mac.') };
+
   window.CuentaArranque = { abrir, cerrar, aMedias, tiene: (k) => Boolean(P[k]), terminados: async (ctx) => { const r = await ctx.api('arranque').catch(() => null); return new Set(Object.entries(r?.progresos || {}).filter(([, v]) => v.terminado_en).map(([k]) => k)); } };
 })();
