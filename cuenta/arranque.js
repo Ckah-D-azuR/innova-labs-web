@@ -69,7 +69,7 @@
 
   /** Pregunta la web y adivina nombre, logo, moneda, país y WhatsApp. `luego(det)` corre al continuar. */
   const pasoWeb = (o = {}) => ({
-    id: 'web', seg: o.seg || 15, si: o.si,
+    id: 'web', seg: o.seg || 15, si: o.si, exige: o.exige,
     ver: () => ({
       titulo: '¿Cuál es la web de su tienda?', sub: o.sub || 'De ahí sacamos el nombre, el logo y la moneda para que usted no los escriba.',
       cuerpo: campo('a-web', 'Dirección de su web', { valor: sinHttps(E.s.datos.web || E.s.mem.webAnterior), modo: 'url', auto: 'url', ej: 'mitienda.com' }),
@@ -170,7 +170,7 @@
     await api('tienda', { method: 'PUT', body: b });
   }
   const pasoProducto = {
-    id: 'producto', seg: 30, si: () => E.s.mem.productos === 0,
+    id: 'producto', seg: 30, quizas: true, si: () => E.s.mem.productos === 0,
     ver: () => ({
       titulo: '¿Qué es lo que más vende?', sub: 'Con un producto ya puede probar. Los demás los agrega después en Mi tienda.',
       cuerpo: campo('a-prod', 'Producto', { valor: E.s.datos.producto, mayus: 'sentences', max: 120, ej: 'Ramo de 12 rosas' }) + campo('a-precio', (E.s.datos.moneda === 'USD' ? 'Precio en dólares' : 'Precio en colones'), { valor: E.s.datos.precio, modo: 'decimal', ej: E.s.datos.moneda === 'USD' ? '25' : '12.900' }),
@@ -295,17 +295,17 @@
     },
     pasos: [
       pasoActivar('concierge', 'Concierge', 'Un chat en su web que contesta, cotiza y toma pedidos. 1.000 chats al mes.'),
-      pasoWeb({ sinWeb: false, sub: 'Concierge vive en su web. De ahí lee el nombre, el color y los productos.', si: () => !cw(),
+      pasoWeb({ sinWeb: false, exige: true, sub: 'Concierge vive en su web. De ahí lee el nombre, el color y los productos.', si: () => !cw(),
         luego: async (d) => {
           const r = await otro('concierge', 'alta', { url: d.url });
           E.s.mem.tienda = r.tienda; E.s.mem.leidos = r.deteccion?.productos || 0;
           if (C.yo().sin_nombre) E.s.mem.trasNombre = () => importarAtras(d.url); else importarAtras(d.url);
         } }),
       pasoNombre,
-      { ...pasoCatalogo, si: () => Boolean(cw()) && !E.s.mem.productos },
-      { ...pasoProducto, si: () => Boolean(cw()) && E.s.mem.productos === 0 },
+      { ...pasoCatalogo, si: () => !E.s.mem.productos },
+      pasoProducto,
       {
-        id: 'color', seg: 8, si: () => Boolean(cw()),
+        id: 'color', seg: 8, 
         ver: () => {
           const actual = (E.s.datos.color || cw().color || '#2196D0').toUpperCase();
           const colores = [...new Set([cw().color.toUpperCase(), '#2196D0', '#1B4F72', '#111111', '#E11D48', '#16A34A', '#7C3AED'])];
@@ -319,7 +319,7 @@
         },
       },
       {
-        id: 'contacto', seg: 12, si: () => Boolean(cw()),
+        id: 'contacto', seg: 12, 
         ver: () => ({
           titulo: '¿A qué WhatsApp mandamos a su cliente?', sub: 'El chat lo da cuando no puede seguir la conversación.',
           cuerpo: campo('a-contacto', 'WhatsApp de la tienda', { valor: E.s.datos.contacto || cw().whatsapp || C.yo().whatsapp || E.s.mem.det?.whatsapp || '', tipo: 'tel', modo: 'tel', auto: 'tel', ej: '+506 8888 7777' }),
@@ -328,7 +328,7 @@
         }),
       },
       {
-        id: 'correo', seg: 6, si: () => Boolean(cw()),
+        id: 'correo', seg: 6, 
         ver: () => ({
           titulo: '¿A qué correo le avisamos cada pedido?', sub: 'Llega apenas el chat toma uno.',
           cuerpo: campo('a-correo', 'Correo para pedidos', { valor: E.s.datos.correo || cw().correo_aviso || C.yo().correo, tipo: 'email', modo: 'email', auto: 'email' }),
@@ -336,7 +336,7 @@
         }),
       },
       {
-        id: 'linea', seg: 120, si: () => Boolean(cw()),
+        id: 'linea', seg: 120, 
         ver: () => {
           const pasos = PEGAR[cw().plataforma] || PEGAR.propia;
           return {
@@ -352,7 +352,7 @@
           };
         },
       },
-      { id: 'probar', seg: 30, si: () => Boolean(cw()), ver: async () => { if (E.s.mem.importa) await E.s.mem.importa.catch(() => {}); E.s.mem.importa = null; return pasoProbar('Así busca en lo que usted vende.', `<a class="arr-enlace" href="${esc(cw().url_tienda)}" target="_blank" rel="noopener">Abrir mi web para probar el chat de verdad</a>`); } },
+      { id: 'probar', seg: 30, ver: async () => { if (E.s.mem.importa) await E.s.mem.importa.catch(() => {}); E.s.mem.importa = null; return pasoProbar('Así busca en lo que usted vende.', `<a class="arr-enlace" href="${esc(cw().url_tienda)}" target="_blank" rel="noopener">Abrir mi web para probar el chat de verdad</a>`); } },
       pasoFin(async () => {
         const r = await api('arranque/linea', { body: {} }).catch(() => ({ pegada: E.s.mem.pegada }));
         return {
@@ -730,9 +730,11 @@
   /** «Le falta» sale de sumar lo que toman las pantallas que quedan. Es un estimado, no un cronómetro. */
   function tiempo() {
     const l = pasos(); const i = Math.max(0, l.findIndex((p) => p.id === E.s.paso));
-    const quedan = l.slice(i).filter(aplica);
+    // Las pantallas que solo salen si algo falla no se cuentan hasta estar en ellas.
+    const cuenta = (p, j) => aplica(p) && (!p.quizas || j === 0);
+    const quedan = l.slice(i).filter(cuenta);
     const s = quedan.reduce((t, p) => t + (p.seg || 0), 0);
-    const antes = l.slice(0, i).filter(aplica).length;
+    const antes = l.slice(0, i).filter((p) => aplica(p) && !p.quizas).length;
     return { texto: !s ? 'Listo' : s <= 45 ? 'Le falta menos de 1 minuto' : s <= 90 ? 'Le falta cerca de 1 minuto' : `Le faltan unos ${Math.round(s / 60)} minutos`, pct: l[i].final ? 100 : Math.round(((antes + 0.35) / (antes + quedan.length)) * 100) };
   }
 
