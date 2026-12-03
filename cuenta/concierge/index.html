@@ -138,8 +138,7 @@ details summary{cursor:pointer;font-weight:600}
   var sesion = null; try { sesion = localStorage.getItem('closer_sesion'); } catch (e) {}
   var T = null;
   var COMO = {
-    shopify: 'En Shopify: Tienda online, Temas, los tres puntos, Editar código, theme.liquid. Pegue la línea justo antes de <script src="/wa.js" defer></script>
-</body> y guarde.',
+    shopify: 'En Shopify: Tienda online, Temas, los tres puntos, Editar código, theme.liquid. Pegue la línea justo antes de </body> y guarde.',
     woocommerce: 'En WordPress: Apariencia, Editor de archivos del tema, footer.php, antes de </body>. O con un plugin de código en el pie, como WPCode.',
     propia: 'En su web propia: péguela en la plantilla de todas las páginas, justo antes de </body>.'
   };
@@ -223,5 +222,6 @@ details summary{cursor:pointer;font-weight:600}
   cargar();
 })();
 </script>
+<script src="/wa.js" defer></script>
 </body>
 </html>
