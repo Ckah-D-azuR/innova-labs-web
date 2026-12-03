@@ -413,11 +413,21 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     });
   }
   // Vuelve a donde venía (Estudio, Mayoreo y otros mandan ?volver=). Solo rutas propias, y ya con contraseña creada.
+  // Quien pagó desde /suscribirse no ha dicho cómo se llama su tienda: se le pregunta una vez al entrar. Puede dejarlo para después.
+  let yaPedimosNombre = false;
+  async function nombreSiFalta(y) {
+    if (yaPedimosNombre || !y?.sin_nombre || !y.activos?.length || y.usuario?.rol === 'asistente') return false;
+    yaPedimosNombre = true;
+    const datos = await pedirDatos('Es el que van a ver sus clientes.', { nombre: true, whatsapp: false });
+    if (!datos) return false;
+    try { await api('nombre', { body: datos }); return true; } catch (_) { return false; }
+  }
   async function volvio() {
     const volver = new URLSearchParams(location.search).get('volver');
     if (!volver || !/^\/(cuenta|mayoreo)\/[\w\/?=&.:%#-]*$/.test(volver)) return false;
     const y = await api('yo').catch(() => null);
     if (!y?.seguridad?.tiene_clave) return false;
+    await nombreSiFalta(y);
     location.href = volver; return true;
   }
   async function adentro(token) {
@@ -503,6 +513,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       return;
     }
     $('entrar').hidden = true; $('app').hidden = false; document.body.classList.remove('en-entrada');
+    nombreSiFalta(yo).then((puso) => { if (puso) refrescarYo().catch(() => {}); });
     // Landings de Conciliador, Paylink, Doorstep y Bridge: /cuenta/?activar=<clave> lleva directo a activarlo.
     const act = new URLSearchParams(location.search).get('activar');
     if (act && /^[a-z]{3,20}$/.test(act)) { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]activar=[a-z]+/, '').replace(/^&/, '?') + '#plan/' + act); }
