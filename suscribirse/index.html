@@ -99,8 +99,10 @@ input:focus{border-color:var(--blue);outline:none}
       <p class="error" id="error1" role="alert"></p>
       <p class="nota-cuenta" id="ya-cuenta" hidden></p>
       <button class="btn" id="seguir" type="submit" data-t="seguir">Seguir a la tarjeta</button>
+      <p class="fino" data-t="acepta" style="text-align:center;margin-top:-4px">Al continuar acepta los <a href="/legal/" target="_blank" rel="noopener">Términos</a>.</p>
       <p class="fino" data-t="gratis">¿Prefiere empezar sin tarjeta? Vea el <a href="/#precios">plan Gratis</a>.</p>
       <p class="fino" data-t="yaTiene">¿Ya tiene cuenta? <a href="/cuenta/">Entre aquí</a> y sume lo que quiera desde «Plan y cobro».</p>
+      <p class="fino" style="text-align:center"><a href="/privacidad/" data-t="privacidad">Privacidad</a> · <a href="/legal/" data-t="terminos">Términos</a></p>
     </form>
   </section>
   <!-- Paso 2: tarjeta con el SDK de ONVO -->
@@ -144,6 +146,7 @@ input:focus{border-color:var(--blue);outline:none}
     verPlanes: 'See plans', gratis: 'Prefer to start without a card? See the <a href="/#precios">Free plan</a>.', modoPrueba: 'Test mode: nothing real is charged.', sub: '14 days free. Nothing is charged today. No contract: cancel anytime.',
     pagarEn: 'Pay in', mes: ' /mo', inicioTxt: '500 chats a month · founder price for life', crecerTxt: '1,000 chats a month · Kommo or Shopify',
     nombre: 'Store name', correo: 'Email', whatsapp: 'Store WhatsApp, with country code', seguir: 'Continue to card',
+    acepta: 'By continuing you accept the <a href="/legal/" target="_blank" rel="noopener">Terms</a> (in Spanish).', terminos: 'Terms', privacidad: 'Privacy',
     yaTiene: 'Already have an account? <a href="/cuenta/">Sign in here</a> and add what you need from «Plan y cobro».',
     suTarjeta: 'Your card', pci: 'Your card is stored by ONVO Pay, a PCI-certified processor. Innova Labs never sees the number.',
     guardar: 'Save card and start the trial', hoyNada: 'Nothing is charged today. You can cancel before the first charge.', listo: 'All set!', irCuenta: 'Go to my account',
