@@ -29,13 +29,6 @@
     ['focus', 'click'].forEach(function (n) { codigo.addEventListener(n, function () { if (codigo.selectionStart === codigo.selectionEnd) alFinal(); }); });
   }
 
-  // ---- El chat de ejemplo toma el nombre de la tienda mientras se escribe ----
-  var nombre = $('n-nombre'), enChat = $('ej-tienda');
-  function pintarChat() {
-    var v = (nombre && nombre.value.trim().slice(0, 28)) || '';
-    if (!enChat) return;
-    enChat.textContent = v || 'su tienda'; $('ej-nombre').textContent = v || 'Su tienda'; $('ej-ini').textContent = v ? Array.from(v)[0].toUpperCase() : '✦';
-  }
   // La tarjeta del chat se inclina un poco siguiendo el cursor, como un objeto.
   var tarjetaChat = raiz.querySelector('.ejemplo');
   if (tarjetaChat && !quieto && matchMedia('(hover:hover)').matches) addEventListener('pointermove', function (e) {
@@ -78,7 +71,7 @@
   }
 
   var energia = 0, alarma = 0, meta = 0, lleno = 0;
-  raiz.addEventListener('input', function () { energia = Math.min(1.6, energia + .38); pintarCodigo(); pintarMedidor(); pintarChat(); ponerMeta(); despertar(); });
+  raiz.addEventListener('input', function () { energia = Math.min(1.6, energia + .38); pintarCodigo(); pintarMedidor(); ponerMeta(); despertar(); });
   raiz.addEventListener('focusin', function () { energia = Math.max(energia, .5); pintarCodigo(); });
   raiz.addEventListener('submit', function () { energia = 2.4; despertar(); }, true);
   function ponerMeta() { meta = avance(); raiz.classList.toggle('completo', meta > .999); raiz.style.setProperty('--avance', Math.round(meta * 360) + 'deg'); }
@@ -96,8 +89,8 @@
       // En celular no se abre el teclado solo: el foco va al titular para que el lector de pantalla anuncie el paso.
       if (innerWidth < 700) { var h1 = $('t-entrar'); h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     }
-    energia = 1.4; alarma = 0; pintarCodigo(); pintarMedidor(); pintarChat(); ponerMeta();
-    setTimeout(function () { pintarCodigo(); pintarMedidor(); pintarChat(); ponerMeta(); despertar(); }, 450); // el navegador puede autocompletar después
+    energia = 1.4; alarma = 0; pintarCodigo(); pintarMedidor(); ponerMeta();
+    setTimeout(function () { pintarCodigo(); pintarMedidor(); ponerMeta(); despertar(); }, 450); // el navegador puede autocompletar después
   }
   var obs = new MutationObserver(function (cambios) {
     cambios.forEach(function (c) {

@@ -153,7 +153,7 @@ label:has(>input.chk){display:inline-flex;gap:8px;align-items:center}
 body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#crm"]{display:none!important}
 </style>
 <link rel="stylesheet" href="panel.css">
-<link rel="stylesheet" href="entrada.css?v=7">
+<link rel="stylesheet" href="entrada.css?v=9">
 </head>
 <body>
 <script src="/menu.js"></script>
@@ -184,9 +184,9 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     <div class="vitrina">
       <canvas id="orbe" aria-hidden="true"></canvas>
       <div class="ejemplo" aria-hidden="true">
-        <div class="cab"><span class="ava"><b id="ej-ini">✦</b></span><span class="quien"><b id="ej-nombre">Su tienda</b><i>Chat de ejemplo con Closer</i></span></div>
+        <div class="cab"><span class="ava"><b>B</b></span><span class="quien"><b>Boutique Luna</b><i>Chat de ejemplo con Closer</i></span></div>
         <p class="cli">¿Hola? ¿Todavía atienden?</p>
-        <p class="ven">¡Hola! Bienvenido a <b id="ej-tienda">su tienda</b>. ¿Qué anda buscando?</p>
+        <p class="ven">¡Hola! Bienvenido a <b>Boutique Luna</b>. ¿Qué anda buscando?</p>
         <p class="cli mas">Quiero hacer un pedido.</p>
         <p class="ven mas">¡Con gusto! ¿A nombre de quién lo anoto?</p>
       </div>
@@ -197,7 +197,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     </div>
   </div>
   <div class="puerta">
-  <p class="sellos"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Conexión segura</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Empresa registrada en Costa Rica</span></p>
+  <p class="sellos"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Conexión segura</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Empresa registrada en Costa Rica y Estados Unidos</span></p>
   <form class="tarjeta paso-acceso" id="f-nueva" novalidate hidden>
     <label class="c">Correo<input id="n-correo" type="email" autocomplete="username" inputmode="email" required placeholder="tienda@correo.com"></label>
     <label class="c">Cree una contraseña<span class="con-ojo"><input id="n-clave" type="password" autocomplete="new-password" maxlength="128" required aria-describedby="n-ayuda"><button type="button" class="ojo" data-ver="n-clave" aria-label="Ver u ocultar la contraseña">Ver</button></span></label>
@@ -308,7 +308,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 
 <script src="cobros.js"></script>
 <script src="panel.js"></script>
-<script src="entrada.js?v=6" defer></script>
+<script src="entrada.js?v=9" defer></script>
 <script>
 (() => {
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

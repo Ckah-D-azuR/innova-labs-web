@@ -46,7 +46,7 @@ def cabeza(title, desc, url, extra=''):
 ''' % (e(title), e(desc), e(title), e(desc), url, FAVICON, V, extra)
 
 
-PIE = '''<footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Costa Rica</span>
+PIE = '''<footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Empresa registrada en Costa Rica y Estados Unidos</span>
 <span><a href="/productos/">Productos</a> · <a href="/closer/">Closer</a> · <a href="/privacidad/">Privacidad</a> · <a href="/legal/">Términos</a></span></div></footer>'''
 
 

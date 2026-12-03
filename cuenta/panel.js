@@ -84,7 +84,7 @@
     const num = r.numero || 'Sin número todavía';
     const pagado = r.estado === 'pagado';
     return pdf([
-      { x: 'Innova Labs', n: 1, t: 22, alto: 22 }, { x: 'InnovaZone S.R.L., cédula jurídica 3-102-942590', gris: 1, t: 10, alto: 15 }, { x: 'labs.innovazone.shop', gris: 1, t: 10, alto: 30 },
+      { x: 'Innova Labs', n: 1, t: 22, alto: 22 }, { x: 'InnovaZone S.R.L., cédula jurídica 3-102-942590', gris: 1, t: 10, alto: 15 }, { x: 'Empresa registrada en Costa Rica y Estados Unidos', gris: 1, t: 10, alto: 15 }, { x: 'labs.innovazone.shop', gris: 1, t: 10, alto: 30 },
       { x: pagado ? 'Recibo de pago' : 'Cobro pendiente', n: 1, t: 15, alto: 26 }, { raya: 1 },
       { x: 'Número', d: num }, { x: 'Fecha', d: fecha(r.fecha, { month: 'long' }) }, { x: 'Estado', d: pagado ? 'Pagado' : 'Pendiente de pago' }, { x: 'Forma de pago', d: 'Tarjeta, por ONVO Pay' }, { raya: 1 },
       { x: 'Cliente', d: d.cliente.nombre }, ...(d.cliente.identificacion ? [{ x: 'Identificación', d: d.cliente.identificacion }] : []),

@@ -91,7 +91,7 @@ header.lm .entra-arriba{display:none}
 /* Confianza. */
 #entrar .confianza{border-top:0;padding-top:6px;gap:10px;color:#98989f;font-size:.8rem}
 #entrar .sellos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0 0 -4px}
-#entrar .sellos span{display:inline-flex;align-items:center;gap:5px;color:#c7c7cc;font-size:.75rem;white-space:nowrap}
+#entrar .sellos span{display:inline-flex;align-items:center;gap:5px;color:#c7c7cc;font-size:.75rem;line-height:1.35}
 #entrar .sellos svg{width:13px;height:13px;color:#32d17a;flex:none}
 #entrar .confianza p{margin:0}
 #entrar .confianza a{color:#c7c7cc}
