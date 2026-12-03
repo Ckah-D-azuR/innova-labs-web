@@ -9,24 +9,29 @@ body.en-entrada header.lm .lm-cta .lm-e{display:none}
 /* Chat de ejemplo sobre el orbe: la tienda se ve atendiendo mientras escribe su nombre. Solo al crear la cuenta. */
 #entrar .ejemplo{display:none;position:absolute;inset:0;flex-direction:column;justify-content:center;gap:8px;max-width:360px;margin:0 auto;text-align:left}
 #entrar[data-paso="f-nueva"] .ejemplo{display:flex}
-#entrar[data-paso="f-nueva"] #orbe{opacity:.55}
+#entrar[data-paso="f-nueva"] #orbe{opacity:.28}
+#entrar h1:focus{outline:none}
 #entrar .ejemplo small{position:absolute;top:2px;right:0;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:#a1a1a8;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:2px 9px}
-#entrar .ejemplo p{margin:0;max-width:84%;padding:10px 14px;border-radius:19px;font-size:.92rem;line-height:1.35;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 40px -22px #000}
-#entrar .ejemplo .cli{align-self:flex-start;background:rgba(58,58,66,.82);color:#f5f5f7;border-bottom-left-radius:6px;animation:globo .6s .25s cubic-bezier(.2,.9,.3,1.3) both}
-#entrar .ejemplo .ven{align-self:flex-end;background:linear-gradient(135deg,#0a84d6,#0a6cc4);color:#fff;border-bottom-right-radius:6px;animation:globo .6s 1.1s cubic-bezier(.2,.9,.3,1.3) both}
+#entrar .ejemplo p{margin:0;max-width:84%;padding:10px 14px;border-radius:19px;font-size:.92rem;line-height:1.35;box-shadow:0 18px 40px -22px #000}
+#entrar .ejemplo .cli{align-self:flex-start;background:#303036;color:#f5f5f7;border-bottom-left-radius:6px;animation:globo .35s .1s cubic-bezier(.2,.9,.3,1.3) both}
+#entrar .ejemplo .ven{align-self:flex-end;background:linear-gradient(135deg,#0a84d6,#0a6cc4);color:#fff;border-bottom-right-radius:6px;animation:globo .35s .75s cubic-bezier(.2,.9,.3,1.3) both}
+/* «Escribiendo» antes de la respuesta. */
+#entrar .ejemplo::after{content:"•••";position:absolute;right:6px;top:50%;margin-top:6px;padding:4px 16px;border-radius:19px;background:#0a6cc4;color:#fff;letter-spacing:.18em;opacity:0;animation:escribe .6s .2s both}
+@keyframes escribe{0%,85%{opacity:1}100%{opacity:0}}
 #entrar .ejemplo b{font-weight:700}
 @keyframes globo{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
 #entrar .titular{position:relative;max-width:560px}
 #entrar h1{font-size:clamp(2.5rem,11.4vw,3.4rem);line-height:1.04;letter-spacing:-.045em;font-weight:700;margin:0;text-wrap:balance;background:linear-gradient(180deg,#fff 35%,#8fd0ff 130%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
 #entrar #t-sub{margin:10px auto 0;font-size:1.02rem;line-height:1.45;max-width:34ch;text-wrap:balance}
 #entrar .puerta{width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+#entrar .tarjeta:focus-within::before{animation-iteration-count:infinite}
 #entrar .tarjeta{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:0;border-radius:28px;padding:20px 18px;gap:14px;box-shadow:0 30px 80px -40px rgba(var(--luz),.55);isolation:isolate}
 /* Borde de luz que da la vuelta al panel. */
 @property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
-#entrar .tarjeta::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--giro),rgba(255,255,255,.09) 0 62%,rgba(var(--luz),.95) 78%,rgba(255,255,255,.09) 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:giro 7s linear infinite;pointer-events:none;z-index:-1}
+#entrar .tarjeta::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--giro),rgba(255,255,255,.09) 0 62%,rgba(var(--luz),.95) 78%,rgba(255,255,255,.09) 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:giro 7s linear 3;pointer-events:none;z-index:-1}
 @keyframes giro{to{--giro:360deg}}
 #entrar label.c{gap:7px;font-size:.8rem;font-weight:500;color:#a1a1a8;letter-spacing:.01em}
-#entrar input:not([type=checkbox]){min-height:54px;border-radius:15px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);color:#f5f5f7;font-size:1.06rem;padding:14px 16px;transition:border-color .2s,box-shadow .2s,background .2s}
+#entrar input:not([type=checkbox]){min-height:54px;border-radius:15px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.42);color:#f5f5f7;font-size:1.06rem;padding:14px 16px;transition:border-color .2s,box-shadow .2s,background .2s}
 #entrar input:not([type=checkbox]):focus{border-color:rgb(var(--luz));box-shadow:0 0 0 4px rgba(var(--luz),.2);background:#000}
 #entrar input::placeholder{color:#8e8e96}
 #entrar input:-webkit-autofill{-webkit-text-fill-color:#f5f5f7;transition:background-color 99999s}
@@ -58,16 +63,18 @@ body.en-entrada header.lm .lm-cta .lm-e{display:none}
 #entrar #codigo-txt{margin:0;text-align:center;color:#d1d1d6;font-size:.95rem}
 /* Contraseña: barra que se llena hasta los 10 caracteres que pide el sistema. */
 #entrar .medidor{display:flex;align-items:center;gap:10px;margin-top:-4px}
-#entrar .medidor i{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.24);overflow:hidden}
+#entrar .medidor i{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.4);overflow:hidden}
 #entrar .medidor i b{display:block;height:100%;width:0;border-radius:9px;background:rgb(var(--luz));transition:width .25s ease,background .25s}
 #entrar .medidor span{font-size:.78rem;color:#a1a1a8;min-width:11ch;text-align:right;font-variant-numeric:tabular-nums}
+#entrar .medidor em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#entrar .medidor{position:relative}
 #entrar .medidor.completo b{background:#32d17a}
 #entrar .medidor.completo span{color:#32d17a}
 /* Código al correo: seis casillas encima del mismo campo, para que el pegado y el autocompletado sigan igual. */
 #entrar .casillas{position:relative;display:block}
 #entrar .casillas input.codigo{position:absolute;inset:0;height:100%;opacity:0;letter-spacing:0;caret-color:transparent;z-index:2}
 #entrar .celdas{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;pointer-events:none}
-#entrar .celdas b{display:grid;place-items:center;height:62px;border-radius:15px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);font-size:1.7rem;font-weight:600;color:#f5f5f7;transition:border-color .2s,box-shadow .2s,transform .2s}
+#entrar .celdas b{display:grid;place-items:center;height:62px;border-radius:15px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.42);font-size:1.7rem;font-weight:600;color:#f5f5f7;transition:border-color .2s,box-shadow .2s,transform .2s}
 #entrar .celdas b.llena{border-color:rgba(var(--luz),.7);transform:translateY(-2px)}
 #entrar .casillas input:focus~.celdas b.activa{border-color:rgb(var(--luz));box-shadow:0 0 0 4px rgba(var(--luz),.22)}
 /* Confianza. */
@@ -78,11 +85,11 @@ body.en-entrada header.lm .lm-cta .lm-e{display:none}
 #entrar .confianza p{margin:0}
 #entrar .confianza a{color:#c7c7cc}
 /* Entrada suave de cada paso. */
-#entrar .paso-acceso:not([hidden]){animation:sube .6s cubic-bezier(.2,.8,.2,1) both,giro 0s}
-#entrar .titular.cambia{animation:enfoca .65s cubic-bezier(.2,.8,.2,1) both}
-@keyframes sube{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes enfoca{from{opacity:0;transform:translateY(10px);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
-@media(max-width:899px){#entrar .escena{margin-top:-4px}#entrar:not([hidden]){gap:14px}#entrar #orbe{height:138px}#entrar[data-paso="f-nueva"] #orbe{height:150px}#entrar h1{font-size:clamp(2.35rem,11vw,3rem)}#entrar #t-sub{margin-top:8px;font-size:.98rem}#entrar .escena{gap:4px}body.en-entrada .lm~#entrar>.logo{display:none}}
+#entrar .paso-acceso:not([hidden]){animation:sube .28s cubic-bezier(.2,.8,.2,1) both}
+#entrar .titular.cambia{animation:enfoca .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sube{from{opacity:.35;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes enfoca{from{opacity:.35;transform:translateY(8px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@media(max-width:899px){#entrar .escena{margin-top:-4px}#entrar:not([hidden]){gap:14px}#entrar #orbe{height:122px}#entrar[data-paso="f-nueva"] #orbe{height:150px}#entrar h1{font-size:clamp(2.35rem,11vw,3rem)}#entrar #t-sub{margin-top:8px;font-size:.98rem}#entrar .escena{gap:4px}body.en-entrada .lm~#entrar>.logo{display:none}}
 @media(min-width:900px){
   #entrar:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,420px);column-gap:72px;align-items:center;min-height:calc(100vh - 80px);padding:24px 40px 40px}
   #entrar>.logo{grid-column:1/-1}

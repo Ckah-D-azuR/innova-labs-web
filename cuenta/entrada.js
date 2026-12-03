@@ -26,7 +26,7 @@
   if (codigo) {
     codigo.addEventListener('paste', function (e) { var t = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6); if (!t) return; e.preventDefault(); codigo.value = t; codigo.dispatchEvent(new Event('input', { bubbles: true })); });
     codigo.addEventListener('input', function () { var v = codigo.value.replace(/\D/g, '').slice(0, 6); if (v !== codigo.value) codigo.value = v; alFinal(); });
-    ['focus', 'click', 'keyup'].forEach(function (n) { codigo.addEventListener(n, alFinal); });
+    ['focus', 'click'].forEach(function (n) { codigo.addEventListener(n, function () { if (codigo.selectionStart === codigo.selectionEnd) alFinal(); }); });
   }
 
   // ---- El chat de ejemplo toma el nombre de la tienda mientras se escribe ----
@@ -36,7 +36,7 @@
   // ---- Medidor de la contraseña nueva (el sistema pide 10 caracteres) ----
   var medidores = ['n-clave', 'r-nueva-clave', 'p-nueva-clave'].map(function (id) {
     var campo = $(id); if (!campo) return null;
-    var m = document.createElement('div'); m.className = 'medidor'; m.innerHTML = '<i><b></b></i><span aria-live="polite"></span>';
+    var m = document.createElement('div'); m.className = 'medidor'; m.innerHTML = '<i aria-hidden="true"><b></b></i><span></span><em role="status"></em>';
     var etiqueta = campo.closest('label'); etiqueta.parentNode.insertBefore(m, etiqueta.nextSibling);
     return { campo: campo, m: m };
   }).filter(Boolean);
@@ -45,7 +45,7 @@
       var n = x.campo.value.length, falta = 10 - n;
       x.m.querySelector('b').style.width = Math.min(100, n * 10) + '%';
       x.m.classList.toggle('completo', falta <= 0);
-      var t = falta <= 0 ? '✓ Lista' : n ? 'Faltan ' + falta : 'Mínimo 10', s = x.m.querySelector('span'); if (s.textContent !== t) s.textContent = t;
+      var s = x.m.querySelector('span'), oido = x.m.querySelector('em'), aviso = falta <= 0 ? 'La contraseña ya tiene el largo necesario.' : ''; s.textContent = falta <= 0 ? '✓ Lista' : n ? 'Faltan ' + falta : ''; if (oido.textContent !== aviso) oido.textContent = aviso;
     });
   }
 
@@ -75,9 +75,14 @@
   function revisarPaso() {
     var f = pasoActual(), id = f ? f.id : '';
     if (id === ultimo) return; var primero = !ultimo; ultimo = id;
+    var listo = $('ok-olvide'); if (id !== 'f-olvide' && listo && listo.textContent) listo.textContent = ''; // al volver se puede pedir otro enlace
     raiz.setAttribute('data-paso', id);
     titular.classList.remove('cambia'); void titular.offsetWidth; titular.classList.add('cambia');
-    if (!primero && !raiz.hidden) scrollTo(0, 0);
+    if (!primero && !raiz.hidden) {
+      scrollTo(0, 0);
+      // En celular no se abre el teclado solo: el foco va al titular para que el lector de pantalla anuncie el paso.
+      if (innerWidth < 700) { var h1 = $('t-entrar'); h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+    }
     energia = 1.4; alarma = 0; pintarCodigo(); pintarMedidor(); pintarChat(); ponerMeta();
     setTimeout(function () { pintarCodigo(); pintarMedidor(); pintarChat(); ponerMeta(); despertar(); }, 450); // el navegador puede autocompletar después
   }
@@ -89,8 +94,14 @@
         if (f && !quieto && f.animate) f.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }], { duration: 420, easing: 'ease' });
       }
     });
-    revisarPaso(); despertar();
+    revisarPaso(); confirmar(); despertar();
   });
+  // Enlace enviado: titular propio.
+  function confirmar() {
+    var f = pasoActual(), ok = $('ok-olvide'), t = $('t-entrar'), s = $('t-sub');
+    if (!f || f.id !== 'f-olvide' || !ok || !ok.textContent.trim() || t.textContent === 'Revise su correo.') return;
+    t.textContent = 'Revise su correo.'; s.textContent = '';
+  }
   obs.observe(raiz, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
 
   // ---- El orbe: una esfera de puntos en 3D dibujada a mano en el lienzo (sin librerías) ----
@@ -132,9 +143,10 @@
   function visible() { return !raiz.hidden && !document.hidden; }
   function cuadro(t) {
     if (!visible()) { corriendo = false; return; }
-    var cada = performance.now() - tocado < 6000 ? 32 : 82;
-    if (!antes || t - antes >= cada) dibujar(t);
-    if (quieto) { corriendo = false; antes = 0; return; }
+    var reposo = performance.now() - tocado;
+    if (!antes || t - antes >= 32) dibujar(t);
+    // Tras 20 segundos sin tocar nada queda quieto; cualquier toque lo despierta.
+    if (quieto || reposo > 20000) { corriendo = false; antes = 0; return; }
     requestAnimationFrame(cuadro);
   }
   function arrancar() { if (corriendo || !visible()) return; corriendo = true; antes = 0; requestAnimationFrame(cuadro); }
