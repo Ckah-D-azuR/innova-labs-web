@@ -75,6 +75,7 @@
   function monedaDePagina() {
     var m = String(q.get('moneda') || '').toUpperCase();
     if (m === 'CRC' || m === 'USD') return m;
+    if (!monedaGuardada) { var p = document.querySelector('#precios .plans .plan.star .price'); if (p) return /₡/.test(p.textContent) ? 'CRC' : 'USD'; }
     var zona = ''; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
     return monedaGuardada || (zona === 'America/Costa_Rica' && !EN ? 'CRC' : 'USD');
   }
@@ -121,6 +122,8 @@
       mon.appendChild(b); caja.appendChild(mon);
       pintar(); rotulo();
       var grilla = sec.querySelector('.plans'); if (grilla) grilla.parentNode.insertBefore(caja, grilla.nextSibling); else sec.appendChild(caja);
+      var precio = sec.querySelector('.plans .plan.star .price');
+      if (precio && window.MutationObserver) new MutationObserver(function () { monedaGuardada = null; pintar(); rotulo(); }).observe(precio, { childList: true, subtree: true, characterData: true });
     });
   }
 
