@@ -316,3 +316,5 @@ HIST['sync']['para'] = [
 # Una escena nueva = una función más en V y su cfg aquí. Productos de pago único o sin chat pueden usar
 # «contador» y el gráfico de la prueba, que no necesitan JavaScript propio.
 # ──────────────────────────────────────────────────────────────────────────────────────────────
+
+import historias_lote_b  # noqa: E402,F401  lote B de landings con historia
