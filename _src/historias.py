@@ -318,3 +318,4 @@ HIST['sync']['para'] = [
 # ──────────────────────────────────────────────────────────────────────────────────────────────
 
 import historias_lote_b  # noqa: E402,F401  lote B de landings con historia
+import historias_lote_a  # noqa: E402,F401  Lote A: concierge, conciliador, paylink, doorstep, bridge, supply y kommo
