@@ -122,7 +122,7 @@ input:focus{border-color:var(--blue);outline:none}
       <details><summary data-t="q1">¿Cuándo me cobran?</summary><p data-t="a1">Cuando termina la prueba de 14 días. Antes de esa fecha puede cancelar desde su cuenta y no paga nada.</p></details>
       <details id="q-meses" hidden><summary data-t="q2">Si pago varios meses, ¿cómo se cobra?</summary><p data-t="a2">En un solo cobro al terminar la prueba, y se renueva por el mismo tiempo. Si cancela, sigue funcionando hasta el final de lo que ya pagó y no se renueva.</p></details>
       <details><summary data-t="q3">¿Necesito instalar algo o saber de programación?</summary><p data-t="a3">No instala programas. Después de la tarjeta, su cuenta le va diciendo qué conectar, paso a paso.</p></details>
-      <details><summary data-t="q4">¿Puedo cambiar de plan después?</summary><p data-t="a4">Sí, desde «Plan y cobro» en su cuenta. Nunca se cobra doble.</p></details>
+      <details><summary data-t="q4">¿Puedo cambiar de plan después?</summary><p data-t="a4">Sí, desde «Plan y cobro» en su cuenta, y nunca se cobra doble. Si pagó varios meses, el cambio de plan se habilita un mes antes de que venzan.</p></details>
     </div>
   </section>
   <!-- Paso 2: tarjeta con el SDK de ONVO -->
@@ -169,7 +169,7 @@ input:focus{border-color:var(--blue);outline:none}
     q1: 'When am I charged?', a1: 'When the 14-day trial ends. Cancel from your account before that and you pay nothing.',
     q2: 'If I pay several months, how is it charged?', a2: 'In one charge when the trial ends, renewing for the same period. If you cancel, it keeps working until the end of what you paid and does not renew.',
     q3: 'Do I need to install anything or code?', a3: 'No software to install. After the card, your account tells you what to connect, step by step.',
-    q4: 'Can I change plans later?', a4: 'Yes, from your account. You are never charged twice.',
+    q4: 'Can I change plans later?', a4: 'Yes, from your account, and you are never charged twice. If you paid several months, changing plans opens one month before they end.',
     pagarEn: 'Pay in', mes: ' /mo', inicioTxt: '500 chats a month · founder price for life', crecerTxt: '1,000 chats a month · Kommo or Shopify',
     correo: 'Email', seguir: 'Continue to card',
     acepta: 'By continuing you accept the <a href="/legal/" target="_blank" rel="noopener">Terms</a> (in Spanish).', terminos: 'Terms', privacidad: 'Privacy',
@@ -295,7 +295,7 @@ input:focus{border-color:var(--blue);outline:none}
     const max = Ventas.opcion(cat, clave(), moneda(), 12);
     if (o.meses > 1) {
       const b = document.createElement('b'); b.textContent = Ventas.ahorro(cat, clave(), moneda(), o.meses); p.appendChild(b); p.appendChild(document.createElement('br'));
-      p.appendChild(document.createTextNode(EN ? `One charge of ${Ventas.plata(o.total, moneda())} ${Ventas.cada(o.meses)}, ${Ventas.plata(o.por_mes, moneda())} a month. Today you pay nothing.` : `Un solo cobro de ${Ventas.plata(o.total, moneda())} ${Ventas.cada(o.meses)}, le sale en ${Ventas.plata(o.por_mes, moneda())} al mes. Hoy paga cero.`));
+      p.appendChild(document.createTextNode(EN ? `One charge of ${Ventas.plata(o.total, moneda())} ${Ventas.cada(o.meses)}, ${Ventas.plata(o.por_mes, moneda())} a month. Today you pay nothing. Changing plans opens one month before the period ends.` : `Un solo cobro de ${Ventas.plata(o.total, moneda())} ${Ventas.cada(o.meses)}, le sale en ${Ventas.plata(o.por_mes, moneda())} al mes. Hoy paga cero. El cambio de plan se habilita un mes antes de que venza.`));
     } else if (max) p.textContent = EN ? `Pay 12 months and save ${max.pct} %: ${Ventas.plata(max.ahorro, moneda())} a year.` : `Con 12 meses ahorra ${max.pct} %: ${Ventas.plata(max.ahorro, moneda())} menos al año.`;
     caja.appendChild(p);
   }

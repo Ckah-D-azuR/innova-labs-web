@@ -118,7 +118,7 @@
       b.style.cssText = 'all:unset;cursor:pointer;text-decoration:underline';
       function rotulo() { b.textContent = monedaDePagina() === 'CRC' ? (EN ? 'See in US dollars' : 'Ver en dólares') : (EN ? 'See in colones' : 'Ver en colones'); }
       b.onclick = function () { monedaGuardada = monedaDePagina() === 'CRC' ? 'USD' : 'CRC'; q.delete('moneda'); pintar(); rotulo(); };
-      mon.textContent = (EN ? 'Nothing is charged today. Card required. Cancel before day 14 and pay nothing. ' : 'Hoy no se cobra nada. Pide tarjeta. Si cancela antes del día 14, no paga. ');
+      mon.textContent = (EN ? 'Nothing is charged today. Card required. Cancel before day 14 and pay nothing. ' : 'Hoy no se cobra nada. Pide tarjeta. Si cancela antes de que termine la prueba, no paga. Con varios meses pagados, el cambio de plan se habilita un mes antes de que venzan. ');
       mon.appendChild(b); caja.appendChild(mon);
       pintar(); rotulo();
       var grilla = sec.querySelector('.plans'); if (grilla) grilla.parentNode.insertBefore(caja, grilla.nextSibling); else sec.appendChild(caja);

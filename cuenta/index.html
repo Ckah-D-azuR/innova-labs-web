@@ -935,8 +935,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
         <h2>${d.closer ? 'Cambiar de plan' : 'Closer completo'}</h2>
         <div class="vm" id="sel-planes"></div>
         <div class="opciones">${PL.map((p) => `<div class="op ${d.plan.clave === p.clave ? 'actual' : ''}"><b>${p.nombre}</b><span class="precio" data-precio-plan="${p.clave}">${precioPlan(p)}</span><span class="fino">${p.txt}</span><span class="fino" data-ahorro-plan="${p.clave}" style="color:#15803D;font-weight:600">${opc(p.clave, eleg) ? V.ahorro(cat, p.clave, MON, eleg) : ''}</span>
-          ${d.plan.clave === p.clave ? '<span class="chip ok" style="align-self:flex-start">Su plan</span>' : `<button class="btn ${p.clave === 'inicio' && !incl ? '' : 'sec'}" data-plan="${p.clave}">Pasar a ${p.nombre}</button>`}</div>`).join('')}</div>
-        <p class="fino">${d.sin_tarjeta ? 'Trae 14 días gratis si es su primer plan de pago. La tarjeta se pide al elegir.' : 'El cambio rige ya. El precio nuevo se cobra cuando termina lo que ya pagó o su prueba: nunca se cobra doble.'}</p>
+          ${d.plan.clave === p.clave ? '<span class="chip ok" style="align-self:flex-start">Su plan</span>' : d.plan_bloqueado_hasta ? `<span class="fino">Se habilita un mes antes del ${esc(fecha(d.plan_bloqueado_hasta))}.</span><a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/50662578178?text=${encodeURIComponent('Soporte Innova Labs: quiero cambiar a ' + p.nombre + ' antes de que venza lo pagado')}">Lo ocupo antes</a>` : `<button class="btn ${p.clave === 'inicio' && !incl ? '' : 'sec'}" data-plan="${p.clave}">Pasar a ${p.nombre}</button>`}</div>`).join('')}</div>
+        <p class="fino">${d.sin_tarjeta ? 'Trae 14 días gratis si es su primer plan de pago. La tarjeta se pide al elegir.' : 'El cambio rige ya y nunca se cobra doble. El precio nuevo se cobra cuando termina su prueba o lo que ya pagó. Si sube de plan con días pagados, esos días se convierten y el cobro nuevo llega antes.'}</p>
         <p class="error" id="e-plan" role="alert"></p>
       </section>
 
@@ -969,7 +969,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     vista.querySelectorAll('[data-plan]').forEach((b) => b.onclick = async () => {
       const p = PL.find((x) => x.clave === b.dataset.plan);
       const m = mesesPara(p.clave), mensual = enCRC ? p.crc : p.usd;
-      if (!(await confirmar(`Pasar a ${p.nombre}`, (d.sin_tarjeta ? `${miles(p.chats)} chats al mes por ${cuanto(p.clave, m, mensual)}. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `Desde hoy tiene ${miles(p.chats)} chats al mes. El primer cobro de ${cuanto(p.clave, m, mensual)} es cuando termine lo que ya pagó o su prueba.${d.pagado_hasta || d.estado === 'active' ? ' Los días que le queden pagados se convierten en días del plan nuevo.' : ''}`) + conAhorro(p.clave, m), 'Seguir'))) return;
+      if (!(await confirmar(`Pasar a ${p.nombre}`, (d.sin_tarjeta ? `${miles(p.chats)} chats al mes por ${cuanto(p.clave, m, mensual)}. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `Desde hoy tiene ${miles(p.chats)} chats al mes. El primer cobro de ${cuanto(p.clave, m, mensual)} es cuando termine lo que ya pagó o su prueba.${!solo && (d.pagado_hasta || d.estado === 'active') ? ' Los días que le queden pagados se convierten en días del plan nuevo.' : ''}`) + conAhorro(p.clave, m), 'Seguir'))) return;
       b.disabled = true; $('e-plan').textContent = '';
       try {
         const r = await api('cambiar', { body: { plan: p.clave, meses: m } });
@@ -996,8 +996,8 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       try {
         if (!x) return;
         if (x.pronto) { err.textContent = `${x.nombre}: muy pronto. Todavía no está a la venta y no se le cobra nada.`; err.scrollIntoView({ block: 'center' }); return; }
-        const m = x.combo ? 1 : mesesPara(k), precio = cuanto(k, m, enCRC ? x.crc : x.usd);
-        if (!(await confirmar(`Activar ${x.nombre}`, (d.sin_tarjeta ? `14 días gratis. Después, ${precio}. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `14 días gratis. Después, ${precio} con su tarjeta guardada. Lo puede quitar cuando quiera.`) + conAhorro(k, m), 'Activar'))) return;
+        const m = x.combo ? 1 : mesesPara(k), precio = cuanto(k, m, enCRC ? x.crc : x.usd), probado = (d.ya_probo || []).includes(k);
+        if (!(await confirmar(`Activar ${x.nombre}`, (probado ? `Ya usó la prueba gratis: se cobra mañana ${precio}.` : d.sin_tarjeta ? `14 días gratis. Después, ${precio}. Le pedimos la tarjeta en el paso siguiente; hoy no se cobra nada.` : `14 días gratis. Después, ${precio} con su tarjeta guardada. Lo puede quitar cuando quiera.`) + conAhorro(k, m), 'Activar'))) return;
         const r = await api('modulo', { body: { modulo: k, meses: m } });
         if (r.pagar) return await pagarConOnvo(r.pagar, `${x.nombre}: ${precio}`);
         await refrescarYo(); trasActivar(k);
@@ -1010,7 +1010,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
       if (activando) return;
       const yaBridge = m.clave === 'conexion' && d.modulos_extra.some((e) => e.modulo === 'bridge' && !e.cancela_al_final);
       const n = mesesPara(m.clave), precio = cuanto(m.clave, n, enCRC ? m.crc : m.usd);
-      if (!(await confirmar(`Agregar ${m.nombre}`, (yaBridge ? 'Ojo: Conexión ya trae Bridge. Después de agregarla, quite Bridge para no pagarlo dos veces. ' : '') + (d.sin_tarjeta ? `14 días gratis. Después, ${precio}. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${precio} con su tarjeta guardada. Puede quitarla cuando quiera.`) + conAhorro(m.clave, n), 'Agregar'))) return;
+      if (!(await confirmar(`Agregar ${m.nombre}`, (yaBridge ? 'Ojo: Conexión ya trae Bridge. Después de agregarla, quite Bridge para no pagarlo dos veces. ' : '') + ((d.ya_probo || []).includes(m.clave) ? `Ya usó la prueba gratis: se cobra mañana ${precio}.` : d.sin_tarjeta ? `14 días gratis. Después, ${precio}. Le pedimos la tarjeta en el paso siguiente.` : `14 días gratis. Después, ${precio} con su tarjeta guardada. Puede quitarla cuando quiera.`) + conAhorro(m.clave, n), 'Agregar'))) return;
       b.disabled = true; $('e-mod').textContent = '';
       try {
         const r = await api('modulo', { body: { modulo: m.clave, meses: n } });
