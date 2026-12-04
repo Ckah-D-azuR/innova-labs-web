@@ -447,7 +447,7 @@ P(id='kommo', nombre='Kommo', marca='con Innova Labs', ico='💼', grupo='CRM y 
   incluye=['Licencia al precio oficial', 'Acompañamiento de Innova Labs', 'Mínimo 6 meses'],
   rel=['sync', 'closer', 'concierge'])
 
-# ───────────────────────── Brief y Reply: dictado con la tecla fn (3-dic, DRAFT; nombres y precios propuestos) ─────────────────────────
+# ───────────────────────── Brief y Reply: dictado con la tecla fn (3-dic, DRAFT; nombres y precios aprobados por Kevin el 3-dic) ─────────────────────────
 VOZ_ICONOS = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="v-mic" viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4zm6-4a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.06A8 8 0 0 1 4 11a1 1 0 1 1 2 0 6 6 0 0 0 12 0z"/></symbol>
 <symbol id="v-chispa" viewBox="0 0 24 24"><path d="M10 2l1.8 5.2L17 9l-5.2 1.8L10 16l-1.8-5.2L3 9l5.2-1.8zM18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></symbol>
