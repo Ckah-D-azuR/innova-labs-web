@@ -896,17 +896,17 @@
   const pasosVoz = (k, nombre, que) => [
     pasoActivar(k, nombre, que),
     { id: 'bajar', seg: 40, si: () => !enlazadas(), ver: () => ({
-      titulo: 'Descargue la app para Mac.', sub: 'Innova Labs Voice. Una sola app para Brief y Reply.',
-      cuerpo: `<a class="arr-enlace" href="${esc(LOCAL ? '/descargas/InnovaLabsVoice.zip' : E.s.mem.voz?.descarga?.url || '/descargas/InnovaLabsVoice.zip')}" download>⬇︎ Descargar Innova Labs Voice</a>${nota('Abra el archivo, arrastre la app a Aplicaciones y ábrala. La primera vez sale un aviso de Apple: se permite una sola vez.') + `<a class="arr-enlace" href="/descargas/mac/#permitir" target="_blank" rel="noopener">Ver qué tocar en el aviso, con imágenes</a>` + nota('Pide macOS 13 o más nuevo.')}`,
+      titulo: 'Descargue la app para Mac o Windows.', sub: 'Innova Labs Voice. Una sola app para Brief y Reply.',
+      cuerpo: `<a class="arr-enlace" href="${esc(LOCAL ? '/descargas/InnovaLabsVoice.zip' : E.s.mem.voz?.descarga?.url || '/descargas/InnovaLabsVoice.zip')}" download>⬇︎ Descargar para Mac</a><a class="arr-enlace" href="https://labs.innovazone.shop/descargas/InnovaLabsVoice-Windows.zip" download>⬇︎ Descargar para Windows</a>${nota('Mac: abra el archivo, arrastre la app a Aplicaciones y ábrala. La primera vez sale un aviso de Apple: se permite una sola vez. Pide macOS 13 o más nuevo.') + `<a class="arr-enlace" href="/descargas/mac/#permitir" target="_blank" rel="noopener">Mac: ver qué tocar en el aviso, con imágenes</a>` + nota('Windows 10 u 11: extraiga el archivo y abra la app. Si sale «Windows protegió su PC», toque Más información y Ejecutar de todas formas.') + `<a class="arr-enlace" href="/descargas/windows/#permitir" target="_blank" rel="noopener">Windows: ver qué tocar en el aviso, con imágenes</a>`}`,
       principal: 'Ya la abrí',
     }) },
     { id: 'enlazar', seg: 20, exige: true, si: () => !enlazadas(), ver: () => ({
-      titulo: 'Escriba el código de la app.', sub: 'La app le muestra 8 letras y números al tocar «Enlazar con mi cuenta».',
+      titulo: 'Escriba el código de la app.', sub: 'La app le muestra 8 letras y números al tocar «Enlazar con mi cuenta». Igual en Mac y en Windows.',
       cuerpo: campo('a-codigo', 'Código', { valor: E.s.mem.confirmo || E.s.mem.codigo || '', max: 9, ej: 'K7QM-4XHP', mayus: 'characters' })
-        + (E.s.mem.confirmo ? nota(`Lo pidió la Mac «${esc(E.s.mem.mac || '')}»${E.s.mem.pais ? `, desde ${esc(E.s.mem.pais)}` : ''}. Si no es la suya, no la enlace.`) : ''),
-      principal: E.s.mem.confirmo ? 'Enlazar esta Mac' : 'Revisar código', ocupado: 'Enlazando…', hacer: async () => {
+        + (E.s.mem.confirmo ? nota(`Lo pidió el equipo «${esc(E.s.mem.mac || '')}»${E.s.mem.pais ? `, desde ${esc(E.s.mem.pais)}` : ''}. Si no es el suyo, no lo enlace.`) : ''),
+      principal: E.s.mem.confirmo ? 'Enlazar este equipo' : 'Revisar código', ocupado: 'Enlazando…', hacer: async () => {
         const c = val('a-codigo'); if (c.replace(/[^A-Za-z0-9]/g, '').length !== 8) falla('Son 8 letras y números, como K7QM-4XHP.');
-        // Primero se ve qué Mac pidió el código; si no es la que esperaba, no se enlaza.
+        // Primero se ve qué equipo pidió el código; si no es el que esperaba, no se enlaza.
         const m = await api('voz/enlace?codigo=' + encodeURIComponent(c));
         if (!m || !m.mac) falla('Ese código no sirve. Pida uno nuevo en la app.');
         if (E.s.mem.confirmo !== c) { E.s.mem.confirmo = c; E.s.mem.mac = m.mac; E.s.mem.pais = m.pais || ''; pintar(); return false; }
@@ -929,16 +929,16 @@
     pasoFin(async () => {
       const d = E.s.mem.voz = await voz('').catch(() => E.s.mem.voz);
       return {
-        titulo: `${nombre} quedó listo.`, sub: 'Mantenga apretada la tecla fn, hable y suéltela. El texto aparece donde usted está escribiendo.',
-        cuerpo: lista([[true, `${nombre} activo`], [enlazadas() > 0, enlazadas() === 1 ? '1 Mac enlazada' : `${enlazadas()} Macs enlazadas`, enlazadas() ? '' : 'Abra la app y toque Enlazar con mi cuenta.'],
+        titulo: `${nombre} quedó listo.`, sub: 'Mantenga apretada la tecla fn en Mac, o Ctrl derecho en Windows, hable y suéltela. El texto aparece donde usted está escribiendo.',
+        cuerpo: lista([[true, `${nombre} activo`], [enlazadas() > 0, enlazadas() === 1 ? '1 equipo enlazado' : `${enlazadas()} equipos enlazados`, enlazadas() ? '' : 'Abra la app y toque Enlazar con mi cuenta.'],
           ...(k === 'reply' ? [[true, d?.ajustes?.trato === 'tu' ? 'Les escribe de tú' : 'Les escribe de usted', d?.ajustes?.firma ? `Firma: ${d.ajustes.firma}` : '']] : [])]),
         principal: 'Abrir Brief y Reply', hacer: () => { location.href = '/cuenta/voz/' + (LOCAL ? location.search : ''); return false; },
       };
     }),
   ];
   const cargarVoz = async (s) => { if (s.mio?.tiene) s.mem.voz = await voz('').catch(() => null); };
-  P.brief = { nombre: 'Brief', cargar: cargarVoz, pasos: pasosVoz('brief', 'Brief', 'Hable como habla y su IA recibe una instrucción clara. App para Mac.') };
-  P.reply = { nombre: 'Reply', cargar: cargarVoz, pasos: pasosVoz('reply', 'Reply', 'Dicte la idea y su cliente recibe un mensaje de usted, corto y con su voz. App para Mac.') };
+  P.brief = { nombre: 'Brief', cargar: cargarVoz, pasos: pasosVoz('brief', 'Brief', 'Hable como habla y su IA recibe una instrucción clara. App para Mac y Windows.') };
+  P.reply = { nombre: 'Reply', cargar: cargarVoz, pasos: pasosVoz('reply', 'Reply', 'Dicte la idea y su cliente recibe un mensaje de usted, corto y con su voz. App para Mac y Windows.') };
 
   window.CuentaArranque = { abrir, cerrar, aMedias, tiene: (k) => Boolean(P[k]), terminados: async (ctx) => { const r = await ctx.api('arranque').catch(() => null); return new Set(Object.entries(r?.progresos || {}).filter(([, v]) => v.terminado_en).map(([k]) => k)); } };
 })();
