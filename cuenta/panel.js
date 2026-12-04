@@ -244,7 +244,7 @@
       if (p.estado === 'pausa') return `<a class="btn chico" href="#billetera/chats">Sumar chats</a>`;
       if (p.estado === 'cancelando') return `${conf}<button class="btn sec chico" data-conservar="${p.clave}">Conservar</button>`;
       if (p.clave === 'closer') return `${conf}<a class="btn sec chico" href="#plan">Plan</a>`;
-      return `${conf}${p.incluido ? '' : `<button class="btn peligro chico" data-quitar="${p.clave}">Cancelar</button>`}`;
+      return `${conf}${p.incluido || p.regalo ? '' : `<button class="btn peligro chico" data-quitar="${p.clave}">Cancelar</button>`}`;
     };
     pintar(`${prueba(C.yo().modo !== 'live')}
       <div class="titulo"><div><h1>Productos</h1><p class="muted">${mios.length ? `Tiene ${mios.length} ${mios.length === 1 ? 'activo' : 'activos'}.` : 'Active lo que ocupe. Se cancela cuando quiera.'}</p></div>

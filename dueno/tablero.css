@@ -200,3 +200,6 @@ a.oscuro{display:inline-flex;align-items:center;text-decoration:none;white-space
 .botonera{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .secundario{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid #c9c9c9;background:#fff;color:var(--texto);font-weight:600;font-size:.85rem;cursor:pointer}
 .secundario.peligro{color:var(--mal)}
+.regalo details.sueltas{border:1px solid var(--linea);border-radius:10px;padding:0 12px}
+.regalo .sueltas summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:550;font-size:.88rem;padding:0;list-style:revert}
+.regalo .sueltas p{margin:0 0 8px}.regalo .sueltas .fichas{padding-bottom:12px}

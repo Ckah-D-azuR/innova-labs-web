@@ -128,17 +128,20 @@
   function llaveNueva() { var a = new Uint8Array(12); crypto.getRandomValues(a); return 'rg-' + [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function fechaDe(f) { return new Date(f).toLocaleDateString('es-CR', { timeZone: 'America/Costa_Rica', day: 'numeric', month: 'short', year: 'numeric' }); }
   function nombresDe(l) { return l.map(function (p) { return p.nombre; }).join(', '); }
-  var ESTADO_REGALO = { activo: ['Activo', 'bien'], vencido: ['Venció', ''], quitado: ['Quitado', ''] };
+  var ESTADO_REGALO = { reemplazado: ['Pagó encima', 'bien'], activo: ['Activo', 'bien'], vencido: ['Venció', ''], quitado: ['Quitado', ''] };
   function formularioRegalo() {
     var escogidos = regalos.productos.filter(function (p) { return form.productos[p.clave]; });
     return '<div class="tarjeta"><div class="dentro"><form id="fRegalo" class="regalo">' +
       '<label for="rCorreo">Correo de la persona</label><input id="rCorreo" type="email" data-f="correo" value="' + esc(form.correo) + '" placeholder="nombre@correo.com" autocomplete="off" required>' +
-      '<span class="rotulo">Qué le regala</span><div class="fichas">' + regalos.productos.map(function (p) { return '<button type="button" class="ficha" data-prod="' + esc(p.clave) + '" aria-pressed="' + Boolean(form.productos[p.clave]) + '"' + (p.pronto ? ' disabled' : '') + '>' + esc(p.nombre) + (p.pronto ? ' <small>muy pronto</small>' : '') + '</button>'; }).join('') + '</div>' +
+      '<span class="rotulo">Qué le regala</span>' + fichas(regalos.productos.filter(function (p) { return FUNCIONES.indexOf(p.clave) < 0; })) +
+      '<details class="sueltas"' + (abiertos.sueltas ? ' open' : '') + ' data-p="sueltas"><summary>Funciones sueltas de Closer</summary><p class="gris chico">Solo para quien ya tiene Closer. Closer Inicio ya las trae.</p>' + fichas(regalos.productos.filter(function (p) { return FUNCIONES.indexOf(p.clave) >= 0; })) + '</details>' +
       '<span class="rotulo">Por cuánto tiempo</span>' + botonesDias() +
       '<p class="gris chico">' + (escogidos.length ? 'Le regala ' + esc(nombresDe(escogidos)) + (form.dias === '0' ? ', para siempre.' : ', por ' + form.dias + ' días.') : 'Escoja al menos un producto.') + ' No pone tarjeta y no se le cobra nada.</p>' +
       (resultado ? '<div class="franja ' + (resultado.bien ? 'bien' : '') + '" role="status">' + esc(resultado.texto) + '</div>' : '') +
       '<button class="boton"' + (form.enviando ? ' disabled' : '') + '>' + (form.enviando ? 'Regalando…' : form.confirmar ? 'Sí, regalar otro' : 'Regalar') + '</button></form></div></div>';
   }
+  var FUNCIONES = ['vendedor', 'seguimiento', 'recompra', 'atencion', 'cobro', 'conexion', 'reporte', 'ubicacion', 'panel'];
+  function fichas(l) { return '<div class="fichas">' + l.map(function (p) { return '<button type="button" class="ficha" data-prod="' + esc(p.clave) + '" aria-pressed="' + Boolean(form.productos[p.clave]) + '"' + (p.pronto ? ' disabled' : '') + '>' + esc(p.nombre) + (p.pronto ? ' <small>muy pronto</small>' : '') + '</button>'; }).join('') + '</div>'; }
   function botonesDias() { return '<div class="periodos">' + [['30', '30 días'], ['90', '90 días'], ['0', 'Para siempre']].map(function (x) { return '<button type="button" data-dias="' + x[0] + '" aria-pressed="' + (form.dias === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
   function filaRegalo(r) {
     var e = ESTADO_REGALO[r.estado], k = 'r:' + r.id, vivo = r.estado === 'activo';
@@ -291,11 +294,11 @@
       form.enviando = false;
       if (d.ok) {
         var om = (d.omitidos || []).map(function (o) { return o.nombre + ', ' + o.razon; }).join('; ');
-        resultado = { bien: true, texto: 'Listo. ' + form.correo + ' ya lo tiene.' + (d.correo_enviado === false ? ' El correo no salió; se reintenta solo.' : ' Le llegó el correo.') + (om ? ' No se regaló: ' + om + '.' : '') };
+        resultado = { bien: true, texto: 'Listo. ' + form.correo + ' ya lo tiene.' + (d.correo_enviado === false ? ' El correo no salió; se reintenta solo.' : ' Se le envió el correo.') + (om ? ' No se regaló: ' + om + '.' : '') };
         form = { correo: '', productos: {}, dias: '30', llave: '', confirmar: false, enviando: false };
         return cargarRegalos().then(repintar);
       }
-      form.confirmar = Boolean(d.necesita_confirmar); resultado = { texto: d.error || 'No se pudo regalar.' }; repintar();
+      form.confirmar = Boolean(d.necesita_confirmar); if (d.nueva_llave) form.llave = ''; resultado = { texto: d.error || 'No se pudo regalar.' }; repintar();
     });
   });
   function cambio_() { form.llave = ''; form.confirmar = false; resultado = null; repintar(); }
