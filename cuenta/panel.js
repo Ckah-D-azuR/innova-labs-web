@@ -235,6 +235,9 @@
     const botonesDe = (p) => {
       if (p.estado === 'pronto') return p.tiene && !p.incluido && esDueno() ? `<button class="btn peligro chico" data-quitar="${p.clave}">Cancelar</button>` : '';
       if (p.estado === 'cotiza') return `<a class="btn sec chico" href="${p.configurar}">Cotizar</a>`;
+      // Prueba gratis sin tarjeta (4-dic): Studio 2 imágenes, Showcase 1 página, Doorstep 60 pedidos.
+      if (p.prueba && esDueno() && p.prueba.estado === 'disponible') return `<a class="btn chico" href="${p.clave === 'doorstep' ? '#cobros' : p.configurar}">Empezar gratis, sin tarjeta</a>`;
+      if (p.prueba && esDueno() && p.prueba.estado === 'agotada' && !p.tiene) return `<a class="btn chico" href="${p.clave === 'doorstep' ? '#plan/doorstep' : '#billetera'}">Activar mi plan</a>`;
       if (p.tipo === 'uso') return !esDueno() ? '' : p.tiene ? `<a class="btn chico" href="${p.configurar}">Abrir</a><a class="btn sec chico" href="#billetera">Recargar</a>` : '<a class="btn chico" href="#billetera">Recargar para usar</a>';
       if (p.tipo === 'creditos' && !p.tiene && hayGuia(p)) return `<a class="btn chico" href="#arranque/${p.clave}">Empezar</a><a class="btn sec chico" href="#billetera/creditos/${p.clave}">Comprar créditos</a>`;
       if (p.tipo === 'creditos') return !esDueno() ? '' : `${p.tiene ? `<a class="btn chico" href="${p.configurar}">Abrir</a>` : ''}${esDueno() ? `<a class="btn ${p.tiene ? 'sec' : ''} chico" href="#billetera/creditos/${p.clave}">Comprar créditos</a>` : ''}`;

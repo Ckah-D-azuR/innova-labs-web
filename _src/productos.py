@@ -128,6 +128,22 @@ def unico(k, crc, usd, per):
                 sellos=['Pago único, sin mensualidad', 'Los créditos no vencen', 'Si falla, el crédito vuelve'])
 
 
+# Prueba gratis sin tarjeta (Kevin 4-dic, «Sí, dar gratis»). Los mismos números de los Workers: Studio 2 imágenes, Showcase 1 página, Doorstep 60 pedidos.
+# `despues` dice lo que pasa al llegar al tope. Sin paréntesis: es texto visible para el cliente.
+GRATIS = dict(
+    studio=dict(que='2 imágenes gratis, sin tarjeta', despues='Al terminar las 2, sigue desde su saldo a ₡99 por imagen, o en paquete de 10 por ₡990. Sin mensualidad.',
+                cta='Empezar gratis, sin tarjeta', href='/cuenta/estudio/?p=studio'),
+    showcase=dict(que='Su primera página gratis, sin tarjeta', despues='Al terminar, siga con 3 páginas por ₡500 o 10 por ₡1.500. Pago único, sin mensualidad.',
+                  cta='Empezar gratis, sin tarjeta', href='/cuenta/estudio/?p=showcase'),
+    doorstep=dict(que='Hasta 60 pedidos gratis, sin tarjeta', despues='Al llegar a 60 le avisamos, y los pedidos que ya estaban en camino se terminan normal. Para seguir, ₡2.500 al mes con 14 días de prueba. Cancela cuando quiera.',
+                  cta='Empezar gratis, sin tarjeta', href='/cuenta/#cobros'),
+)
+
+
+def con_gratis(k, precio):
+    return dict(precio, gratis=GRATIS[k])
+
+
 PRODUCTOS = []
 
 
@@ -177,7 +193,7 @@ P(id='paylink', nombre='Paylink', ico='💳', grupo='Cobrar', acc=('#22C1A6', '#
   incluye=['Enlaces de pago con tarjeta para WhatsApp', 'Cuotas de 2, 3, 4 o 6 sin recargo', 'Cada 7, 15 o 30 días', 'Mensaje listo para pegar', 'La plata va directo a su tienda'],
   rel=['conciliador', 'doorstep', 'closer'])
 
-P(id='doorstep', nombre='Doorstep', ico='🚪', grupo='Cobrar', acc=('#F5A524', '#FFD58A'), precio=mensual('doorstep', '₡2.500', 'US$5'), pronto='pagos',
+P(id='doorstep', nombre='Doorstep', ico='🚪', grupo='Cobrar', acc=('#F5A524', '#FFD58A'), precio=con_gratis('doorstep', mensual('doorstep', '₡2.500', 'US$5')), pronto='pagos',
   title='Doorstep, by Innova Labs · Comprar y pagar al recibir en Shopify',
   desc='Un botón en su página de producto: el cliente compra sin tarjeta y paga al recibir.',
   h1='Que le compren <em class="g">sin sacar la tarjeta.</em>',
@@ -193,7 +209,7 @@ P(id='doorstep', nombre='Doorstep', ico='🚪', grupo='Cobrar', acc=('#F5A524', 
   fotos=[('doorstep-1', 'El botón', 'Al lado de Agregar al carrito.'), ('doorstep-2', 'El formulario', 'Todo en un solo paso.'), ('doorstep-3', 'Listo', 'Con botón para confirmar por WhatsApp.')],
   prueba=('En InnovaZone el pago contra entrega es la forma principal.', 'Sabemos lo que cuesta un pedido que nadie confirma. Por eso Doorstep confirma antes.'),
   obj=('¿No me van a llenar de pedidos falsos?', 'Con la confirmación encendida, ningún pedido entra a Shopify ni baja inventario sin que usted lo apruebe. Usted descarta el que no le calce.'),
-  faq=[('¿Ya se puede comprar?', 'Estamos terminando la conexión con Shopify. Mientras no esté, no se vende ni se cobra.'), ('¿Funciona solo en Shopify?', 'Sí.'), ('¿Necesito saber de código?', 'No. Se activa desde el editor de temas.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
+  faq=[('¿Ya se puede comprar?', 'Estamos terminando la conexión con Shopify. Mientras no esté, no se vende ni se cobra.'), ('¿Hay prueba gratis?', 'Sí. Hasta 60 pedidos sin tarjeta. Al llegar a 60 le avisamos y los pedidos que ya estaban en camino se terminan normal. Para seguir, ₡2.500 al mes con 14 días de prueba, y cancela cuando quiera.'), ('¿Funciona solo en Shopify?', 'Sí.'), ('¿Necesito saber de código?', 'No. Se activa desde el editor de temas.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
   incluye=['Botón Comprar y pagar al recibir', 'Un solo paso con cantón y distrito', 'Confirmación antes de entrar a Shopify', 'Orden pendiente de pago con etiqueta Contra entrega', 'Precio tomado de Shopify'],
   rel=['bridge', 'conciliador', 'dispatch'])
 
@@ -217,7 +233,7 @@ P(id='bridge', nombre='Bridge', ico='🛒', grupo='Cobrar', acc=('#8B7CF6', '#C9
   incluye=['Ventas de Closer y Concierge como órdenes', 'Producto real e inventario', 'Una sola orden por pedido', 'Aviso por correo si algo falla', 'Con Conciliador queda pagada al confirmar'],
   rel=['closer', 'concierge', 'conciliador'])
 
-P(id='studio', nombre='Studio', ico='🎨', grupo='Contenido', acc=('#F472B6', '#FBCFE8'), precio=unico('studio', '₡990', 'US$2', '10 imágenes'),
+P(id='studio', nombre='Studio', ico='🎨', grupo='Contenido', acc=('#F472B6', '#FBCFE8'), precio=con_gratis('studio', unico('studio', '₡990', 'US$2', '10 imágenes')),
   title='Studio, by Innova Labs · Anuncios e infografías desde su foto real',
   desc='De la foto real de su producto a un anuncio y una infografía listos para publicar. Desde ₡990, pago único.',
   h1='La foto de su mesa, <em class="g">convertida en anuncio.</em>',
@@ -233,7 +249,7 @@ P(id='studio', nombre='Studio', ico='🎨', grupo='Contenido', acc=('#F472B6', '
   fotos=[('studio-antes', 'La foto de entrada', 'Tomada sobre una mesa.'), ('studio-anuncio', 'El anuncio', 'Fondo oscuro, precio y beneficios.', True), ('studio-info', 'La infografía', 'Vertical, para WhatsApp.')],
   prueba=('En InnovaZone ningún anuncio sale sin foto real del producto.', 'Studio trabaja con esa misma regla.'),
   obj=('¿La IA no me va a cambiar el producto?', 'Studio parte de su foto y ese es el producto que se publica. Revise cada imagen antes de usarla; si una no sale, el crédito vuelve.'),
-  faq=[('¿Necesito saber de diseño?', 'No. Sube la foto, escribe lo básico y descarga.'), ('¿Es una mensualidad?', 'No. Compra un paquete una vez y los créditos no vencen.'), ('¿Puedo pagar en colones?', 'Sí, con tarjeta por ONVO, en colones o en dólares.'), ('¿Y mis imágenes?', 'Descárguelas apenas salgan y guárdelas con las fotos de su producto.')],
+  faq=[('¿Puedo probarlo sin tarjeta?', 'Sí. Al entrar con su correo le damos 2 imágenes gratis, sin tarjeta. Si se acaban, sigue desde su saldo a ₡99 la imagen o en paquete, sin mensualidad.'), ('¿Necesito saber de diseño?', 'No. Sube la foto, escribe lo básico y descarga.'), ('¿Es una mensualidad?', 'No. Compra un paquete una vez y los créditos no vencen.'), ('¿Puedo pagar en colones?', 'Sí, con tarjeta por ONVO, en colones o en dólares.'), ('¿Y mis imágenes?', 'Descárguelas apenas salgan y guárdelas con las fotos de su producto.')],
   paquetes=[('10 imágenes', '₡990', 'US$2'), ('50 imágenes', '₡3.500', 'US$7')],
   incluye=['Anuncio de fondo oscuro 1:1', 'Infografía de fondo claro 9:16', 'Con el nombre de su tienda', 'Créditos que no vencen'],
   rel=['launcher', 'showcase', 'retouch'])
@@ -259,7 +275,7 @@ P(id='launcher', nombre='Launcher', ico='🚀', grupo='Contenido', acc=('#FB7C45
   incluye=['Título y descripción en español', 'Precio sugerido', 'Fotos limpias', 'Anuncio de primera foto', 'Siempre en borrador'],
   rel=['studio', 'showcase', 'supply'])
 
-P(id='showcase', nombre='Showcase', ico='🛍️', grupo='Contenido', acc=('#38BDF8', '#BAE6FD'), precio=unico('showcase', '₡500', 'US$1', '3 páginas'),
+P(id='showcase', nombre='Showcase', ico='🛍️', grupo='Contenido', acc=('#38BDF8', '#BAE6FD'), precio=con_gratis('showcase', unico('showcase', '₡500', 'US$1', '3 páginas')),
   title='Showcase, by Innova Labs · Una página de venta con sus fotos reales',
   desc='Una página para un producto, con sus fotos y botón a su WhatsApp. Desde ₡500, pago único.',
   h1='Un producto, una página, <em class="g">un botón a su WhatsApp.</em>',
@@ -275,7 +291,7 @@ P(id='showcase', nombre='Showcase', ico='🛍️', grupo='Contenido', acc=('#38B
   fotos=[('showcase-cel', 'Una página real', 'De una tienda de prueba.')],
   prueba=('InnovaZone vende producto por producto, con su foto y su botón de chat.', 'Showcase le da esa misma entrada a su tienda.'),
   obj=('¿Para qué una página si ya tengo redes?', 'La red la distrae con todo lo demás. La página habla de un solo producto y tiene un solo botón.'),
-  faq=[('¿Necesito dominio?', 'No. Queda publicada con su propio enlace.'), ('¿Cuánto dura publicada?', 'Mientras exista su cuenta.'), ('¿Usan fotos de internet?', 'No. Solo las suyas.'), ('¿Es una mensualidad?', 'No. Paga un paquete una vez.')],
+  faq=[('¿Puedo probarlo sin tarjeta?', 'Sí. Su primera página es gratis, sin tarjeta. Para más, 3 páginas por ₡500, pago único.'), ('¿Necesito dominio?', 'No. Queda publicada con su propio enlace.'), ('¿Cuánto dura publicada?', 'Mientras exista su cuenta.'), ('¿Usan fotos de internet?', 'No. Solo las suyas.'), ('¿Es una mensualidad?', 'No. Paga un paquete una vez.')],
   paquetes=[('3 páginas', '₡500', 'US$1'), ('10 páginas', '₡1.500', 'US$3')],
   incluye=['Página con sus fotos reales', 'Botón a su WhatsApp', 'Visitas y clics', 'Su propio enlace'],
   rel=['studio', 'launcher', 'closer'])
