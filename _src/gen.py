@@ -13,7 +13,7 @@ from portada import portada  # noqa: E402
 from competencia import seccion as compara  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-VH = '1'  # versión de historia.css y historia.js
+VH = '2'  # versión de historia.css y historia.js
 V = '15'  # sube al cambiar css o js, para que el navegador no use el viejo
 POR_ID = {p['id']: p for p in PRODUCTOS}
 RUTA = {p['id']: '/%s/' % p['id'] for p in PRODUCTOS}
