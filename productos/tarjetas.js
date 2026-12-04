@@ -18,7 +18,7 @@
     var tag = p.estrella ? '<span class="lp-tag s">⭐ El más pedido</span>' : p.pronto ? '<span class="lp-tag">Muy pronto</span>' : '';
     return '<article class="lp-card' + (p.estrella ? ' estrella' : '') + '" id="p-' + esc(p.id) + '">' + tag +
       '<div class="lp-top"><div class="lp-ico" aria-hidden="true">' + p.ico + '</div><div class="lp-n">' + esc(p.nombre) + '<small>' + esc(p.marca || 'by Innova Labs') + '</small></div></div>' +
-      '<p class="lp-que">' + esc(p.que) + '</p>' + planes +
+      '<p class="lp-que">' + esc(p.que) + '</p>' + (p.gratis ? '<p class="lp-gratis" style="margin:0 0 10px;font-weight:700;color:var(--acc,#0EA5E9)">' + esc(p.gratis) + '</p>' : '') + planes +
       '<div class="lp-precio">' + precio + '</div><div class="lp-bt">' + bts.join('') + '</div></article>';
   }
   function pintar(raiz) {

@@ -40,6 +40,13 @@
 
   const corta = (lista, pinta, n) => lista.slice(0, n).map(pinta).join('') + (lista.length > n ? `<details><summary class="fino" style="cursor:pointer;padding:10px 0">Ver ${lista.length - n} más</summary>${lista.slice(n).map(pinta).join('')}</details>` : '');
 
+  // Avance de la prueba gratis de Doorstep. Al 80 % y al llegar a 60 ofrece activar el plan; lo que ya está en camino se termina normal.
+  const tarjetaPrueba = (p, esc) => {
+    const lleno = p.agotada, cerca = !lleno && p.usados >= Math.ceil(p.tope * 0.8);
+    const texto = lleno ? p.aviso : cerca ? `Le quedan ${p.quedan} pedidos gratis. Para que el botón no se detenga, active su plan antes de llegar a ${p.tope}. Son 14 días de prueba y cancela cuando quiera.` : `Ya recibió ${p.usados} de ${p.tope} pedidos gratis, sin tarjeta.`;
+    return `<section class="tarjeta"><div class="fila"><h2>Doorstep gratis</h2><span class="chip ${lleno ? 'aviso' : 'ok'}">${p.usados} de ${p.tope} pedidos</span></div><p class="muted">${esc(texto)}</p>${lleno || cerca ? '<a class="btn" href="#plan/doorstep" style="align-self:flex-start">Activar mi plan</a>' : ''}</section>`;
+  };
+
   async function ver(c, sub) {
     const { vista, esc } = c;
     let aviso = sub === 'shopify-error' ? '<p class="aviso-prueba">No se pudo conectar Shopify. Pruebe de nuevo; si sigue, revise que escribió bien su tienda.</p>' : '';
@@ -60,9 +67,10 @@
       ${tiene.has('conciliador') ? '<div id="c-conc"></div>' : ''}
       ${tiene.has('paylink') ? '<div id="c-pay"></div>' : ''}
       ${conShopify ? '<div id="c-shop"></div>' : ''}
+      ${tiene.has('doorstep') && g.prueba_doorstep && g.prueba_doorstep.empezada && !g.prueba_doorstep.pagado ? tarjetaPrueba(g.prueba_doorstep, esc) : ''}
       ${tiene.size ? '<div id="c-ped"></div>' : ''}
       ${falta.length ? `<section class="tarjeta"><h2>${tiene.size ? 'Sumar otro' : '¿Qué quiere activar?'}</h2><div class="activar">${falta.map((k) => `<div class="op"><b>${PRODS[k].nombre}</b>
-        <span class="precio">${enCRC ? '₡2.500' : 'US$5'}<small> /mes</small></span><span class="fino">${PRODS[k].txt}${pronto(k) ? '' : ' 14 días gratis.'}</span>${pronto(k) ? '<span class="chip aviso" style="align-self:flex-start;margin-top:auto">Muy pronto</span>' : `<a class="btn sec" href="#plan/${k}">Probar 14 días</a>`}</div>`).join('')}</div></section>` : ''}
+        <span class="precio">${enCRC ? '₡2.500' : 'US$5'}<small> /mes</small></span><span class="fino">${PRODS[k].txt}${pronto(k) ? '' : ' 14 días gratis.'}</span>${pronto(k) ? '<span class="chip aviso" style="align-self:flex-start;margin-top:auto">Muy pronto</span>' : k === 'doorstep' ? `<button class="btn" id="ds-empezar" type="button" style="align-self:flex-start">Empezar gratis, sin tarjeta</button><span class="fino">Hasta 60 pedidos gratis. Después, 14 días de prueba y ₡2.500 al mes.</span><a class="fino" href="#plan/${k}">O active el plan ya</a>` : `<a class="btn sec" href="#plan/${k}">Probar 14 días</a>`}</div>`).join('')}</div></section><p class="error" id="e-gratis" role="alert"></p>` : ''}
       ${tiene.size ? `<section class="tarjeta"><h2>Avisos</h2>
         <label class="fino" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="chk" id="av-correo" ${g.avisos.avisos_correo ? 'checked' : ''}> Avíseme por correo de cada pago, comprobante raro o pedido nuevo</label>
         <label class="c">Avíseme si un pedido lleva sin pago<select id="av-dias">${[[0, 'No avisar'], [1, '1 día'], [2, '2 días'], [3, '3 días'], [7, '7 días']].map(([v, t]) => `<option value="${v}" ${g.avisos.dias_sin_pago === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -74,6 +82,13 @@
         <label class="c">Dirección de su sistema para recibir cada aviso<input id="aviso-url" inputmode="url" placeholder="https://su-sistema.com/aviso" value="${esc(g.aviso_url || '')}"></label>
         <button class="btn sec" id="aviso-ok" style="align-self:flex-start">Guardar dirección</button><p class="error" id="e-llave" role="alert"></p></details></section>` : ''}`;
 
+    // Prueba gratis de Doorstep (4-dic): sin tarjeta, hasta 60 pedidos.
+    const empezar = document.getElementById('ds-empezar');
+    if (empezar) empezar.onclick = async () => {
+      empezar.disabled = true;
+      try { await api(c, 'doorstep/gratis', { body: {} }); await ver(c); }
+      catch (e) { empezar.disabled = false; document.getElementById('e-gratis').textContent = e.message; }
+    };
     const pay = () => paylink(c, document.getElementById('c-pay'), g);
     if (tiene.has('conciliador')) await conciliador(c, document.getElementById('c-conc'), tiene.has('paylink') ? pay : null);
     if (tiene.has('paylink')) await pay();

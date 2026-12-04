@@ -118,7 +118,9 @@
       $('saldo-n').textContent = q.saldo;
       var h = '<div class="paq" id="precio-caja"><span class="fino">Precio de esta vez, ' + esc(QUE[p][n - 1] || QUE[p][0]) + '</span><b id="precio-n">' + esc(q.precio) + '</b>' +
         (q.creditos_usados ? '<span class="fino">Usa primero ' + q.creditos_usados + (q.creditos_usados === 1 ? ' crédito' : ' créditos') + ' que ya tiene.</span>' : '') + '</div>';
-      if (!q.alcanza) h += '<div class="paq"><b>Recargue para seguir</b><span class="fino">Su saldo no alcanza para esta vez.</span>' + boton(q.enlace, 'Recargar saldo') + '</div>';
+      var pr = est.prueba && est.prueba[p];
+      if (!q.alcanza && pr && pr.cantidad != null && pr.quedan === 0) h += '<div class="paq"><b>Terminó su prueba gratis</b><span class="fino">' + esc(avisoTope(p, pr.cantidad)) + '</span>' + boton(q.enlace, 'Activar mi plan') + '</div>';
+      else if (!q.alcanza) h += '<div class="paq"><b>Recargue para seguir</b><span class="fino">Su saldo no alcanza para esta vez.</span>' + boton(q.enlace, 'Recargar saldo') + '</div>';
       else if (!q.dentro_del_tope) h += '<div class="paq"><b>Tope de hoy</b><span class="fino">Llegó a su tope de gasto de hoy. Puede subirlo en su billetera.</span>' + boton(est.uso.billetera, 'Abrir mi billetera') + '</div>';
       else h += '<div class="paq"><span class="fino">¿Quiere más saldo?</span><a class="btn sec" href="' + esc(est.uso.billetera) + '" style="align-self:flex-start">Recargar saldo</a></div>';
       $('paqs').innerHTML = h;
@@ -151,6 +153,7 @@
     $('saldo-lbl').textContent = 'Saldo de ' + NOMBRES[actual];
     $('saldo-n').textContent = est.saldos[actual];
     $('saldo-u').textContent = uni(actual, est.saldos[actual]);
+    pintarPrueba();
     $('saldo-motor').textContent = est.motor === 'simulado' ? 'Modo de prueba: no se genera con IA real.' : '';
     $('aviso-ia').innerHTML = est.ia_caida ? '<p class="aviso">⏳ El servicio de imágenes está detenido en este momento. No se le cobra nada. Vuelva en unos minutos.</p>' : '';
     $('r-pie').textContent = 'El fondo de estudio sirve en retratos de cerca, de la cintura para arriba. Si no podemos asegurar la cara, le devolvemos ' + (porSaldo('retouch') ? 'lo cobrado. En cuentas sin recargas' : 'el crédito. En cuentas sin compra') + ', una sola devolución.';
@@ -171,10 +174,31 @@
       };
     });
   }
+  // ---------- prueba gratis sin tarjeta (4-dic): Studio 2 imágenes, Showcase 1 página ----------
+  var UNI_PRUEBA = { studio: ['imagen', 'imágenes'], showcase: ['página', 'páginas'], retouch: ['foto', 'fotos'], launcher: ['producto', 'productos'] };
+  function avisoTope(p, cant) {
+    var u = UNI_PRUEBA[p] || ['', ''], suyo = cant === 1 ? 'su ' + u[0] + ' gratis' : 'sus ' + cant + ' ' + u[1] + ' gratis';
+    return 'Ya usó ' + suyo + ' de ' + (NOMBRES[p] || p) + '. Para seguir, ' + (porSaldo(p) ? 'recargue su saldo' : 'compre un paquete') + ' o active su plan.';
+  }
+  function pintarPrueba() {
+    var c = $('prueba-gratis'), x = est && est.prueba && est.prueba[actual];
+    if (!c) return;
+    if (!x) { c.innerHTML = ''; return; }
+    var u = UNI_PRUEBA[actual] || ['', ''];
+    if (x.cantidad == null) {
+      c.innerHTML = x.motivo === 'sin_verificar' ? '<p class="aviso">Entre con el código que le llega a su correo para recibir su prueba gratis, sin tarjeta.</p>'
+        : x.motivo === 'cupo_dia' ? '<p class="aviso">Las pruebas gratis de hoy se agotaron. Vuelven mañana, o recargue su saldo y siga ya.</p>'
+        : x.motivo === 'correo_repetido' ? '<p class="aviso">Ese correo ya usó su prueba gratis. Para seguir, recargue su saldo o active su plan.</p>' : '';
+      return;
+    }
+    if (x.quedan > 0) { c.innerHTML = '<p class="aviso ok">Prueba gratis, sin tarjeta: le ' + (x.quedan === 1 ? 'queda ' : 'quedan ') + x.quedan + ' de ' + x.cantidad + ' ' + (x.cantidad === 1 ? u[0] : u[1]) + '.</p>'; return; }
+    c.innerHTML = '<p class="aviso">' + esc(avisoTope(actual, x.cantidad)) + '</p>' + boton(est.uso ? est.uso.billetera : '#saldo-caja', 'Activar mi plan');
+  }
   function alerta(id, texto, tipo) { $(id).innerHTML = texto ? '<p class="aviso ' + (tipo || '') + '" role="status">' + esc(texto) + '</p>' : ''; }
   function sinSaldo(id) { alerta(id, 'No le quedan ' + UNIDAD[actual][1] + '. Compre un paquete arriba y siga.', 'mal'); $('saldo-caja').scrollIntoView({ behavior: 'smooth' }); }
   function trabajando(id, texto) { $(id).innerHTML = '<p class="cargando" role="status">' + esc(texto) + '</p>'; }
   function fallo(id, e) {
+    if (e.datos && e.datos.prueba_agotada) { alerta(id, e.datos.aviso || e.message, 'mal'); $(id).insertAdjacentHTML('beforeend', boton(e.datos.enlace_plan || '#saldo-caja', e.datos.boton || 'Activar mi plan')); return; }
     if (e.datos && e.datos.error === 'sin_saldo') return sinSaldo(id);
     alerta(id, e.message, 'mal');
     if (e.datos && e.datos.enlace) $(id).insertAdjacentHTML('beforeend', boton(e.datos.enlace, e.datos.motivo === 'saldo' ? 'Recargar saldo' : 'Abrir mi billetera'));

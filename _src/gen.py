@@ -67,9 +67,10 @@ def clave(p):
 def boton(p, clase='btn btn-p', texto=None):
     """Botón principal. Los productos en preparación nacen como «avíseme» y disponible.js los abre cuando el servidor lo confirma."""
     pr = p['precio']
+    g = pr.get('gratis')  # prueba gratis sin tarjeta: el botón dice «Empezar gratis, sin tarjeta» y va al producto
     if pr.get('wa'):
         return '<a class="btn btn-wa" href="%s" data-wa="%s" target="_blank" rel="noopener">%s</a>' % (wa_url(pr['wa']), e(pr['wa']), e(texto or pr['cta']))
-    a = '<a class="%s" href="%s">%s</a>' % (clase, e(pr['href']), e(texto or pr['cta']))
+    a = '<a class="%s" href="%s">%s</a>' % (clase, e(g['href'] if g else pr['href']), e(texto or (g['cta'] if g else pr['cta'])))
     if not p.get('pronto'):
         return a
     aviso = 'Quiero que me avisen cuando esté %s de Innova Labs' % p['nombre']
@@ -199,6 +200,10 @@ def landing(p):
         precio = paq
     else:
         precio = '<div class="p">%s</div><div class="u">%s%s</div>' % (e(pr['crc']), (e(pr['usd']) + ' · ') if pr['usd'] else '', e(pr['per']))
+        if pr.get('gratis'):
+            g = pr['gratis']
+            precio = ('<div class="p">Gratis</div><div class="u">%s</div><p class="nota" style="margin:12px 0 0">%s</p>'
+                      '<div class="eyebrow" style="margin-top:26px">Precio normal</div>' % (e(g['que']), e(g['despues']))) + precio
     o.append('<section class="sec alt" id="precio"><div class="wrap"><div class="plan rv"><div class="eyebrow">%s</div>%s<ul>%s</ul>%s%s</div></div></section>' % (
         'Pago único, sin mensualidad' if p.get('paquetes') else 'Un precio, sin letra chica', precio, ''.join('<li>%s</li>' % e(x) for x in p['incluye']), boton(p),
         doble(p, 'p', 'Todavía no se vende. Estas son las condiciones con las que va a salir.', ' · '.join(map(e, pr['sellos'])), ' class="nota" style="margin-top:14px"')
@@ -258,7 +263,8 @@ def historia(p, h):
         '<h1 class="h-dolor">%s</h1>\n<p class="h-sub">%s</p>\n'
         '<div class="h-cta">%s<a class="btn btn-g" href="#v-problema">Véalo ↓</a><div class="h-pre">%s%s<small>%s</small></div></div>\n'
         '</div><div class="h-baje" aria-hidden="true">Baje</div></div></section>' % (
-            p['ico'], e(p['nombre']), e(p.get('marca', 'by Innova Labs')), palabras, e(h['sub']), h.get('antes_boton', '') + boton(p), e(pr['crc']), usd, e(pr['per'])))
+            p['ico'], e(p['nombre']), e(p.get('marca', 'by Innova Labs')), palabras, e(h['sub']), h.get('antes_boton', '') + boton(p),
+            'Gratis' if pr.get('gratis') else e(pr['crc']), '' if pr.get('gratis') else usd, e(pr['gratis']['que']) if pr.get('gratis') else e(pr['per'])))
 
     # 2. la escena del problema
     pb = h['problema']
@@ -331,6 +337,10 @@ def historia(p, h):
         precio = '<p class="nota" style="margin-top:14px">Precio por mes. Cancela cuando quiera.</p>' + paq
     else:
         precio = '<div class="p">%s</div><div class="u">%s%s</div>' % (e(pr['crc']), (e(pr['usd']) + ' · ') if pr['usd'] else '', e(pr['per']))
+        if pr.get('gratis'):
+            g = pr['gratis']
+            precio = ('<div class="p">Gratis</div><div class="u">%s</div><p class="nota" style="margin:12px 0 0">%s</p>'
+                      '<div class="eyebrow" style="margin-top:26px">Precio normal</div>' % (e(g['que']), e(g['despues']))) + precio
     incluye = h.get('incluye') or p['incluye']
     notas = ''
     if h.get('garantia'):
@@ -356,7 +366,9 @@ def historia(p, h):
     o.append('</main>')
     o.append(PIE)
     # barra fija de comprar, siempre a mano en celular
-    o.append('<div class="h-bar"><div class="px">%s<small>%s</small></div>%s</div>' % (e(pr['crc']), e(pr['per']), boton(p, texto=None if pr.get('wa') else 'Activar %s' % p['nombre'])))
+    o.append('<div class="h-bar"><div class="px">%s<small>%s</small></div>%s</div>' % (
+        'Gratis' if pr.get('gratis') else e(pr['crc']), e(pr['gratis']['que']) if pr.get('gratis') else e(pr['per']),
+        boton(p, texto=None if (pr.get('wa') or pr.get('gratis')) else 'Activar %s' % p['nombre'])))
     o.append('<script src="/premium/historia.js?v=%s" defer></script>' % VH)
     if h.get('scripts'):
         o.append(h['scripts'])
