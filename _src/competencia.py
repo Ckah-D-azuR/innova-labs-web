@@ -18,11 +18,10 @@ COMPETENCIA = {
         'otros': [
             ('Wispr Flow', 'US$15 al mes', 'Plan Pro, o US$12 pagando el año', 'https://wisprflow.ai/pricing'),
             ('Superwhisper', 'US$8,49 al mes', 'Plan Pro, los modos de IA van en Pro', 'https://superwhisper.com/docs/billing/plans'),
-            ('Monologue', 'US$15 al mes', 'Plan Pro, solo Mac y iPhone', 'https://www.monologue.to/pricing'),
         ],
     },
     'reply': {
-        'titulo': 'Hable la idea y salga el mensaje, sin pagar por usuario.',
+        'titulo': 'Usted dicta la idea y sale el mensaje, sin pagar por usuario.',
         'nuestra': ('US$9 al mes', 'Por tienda, con la voz de su tienda y los precios de su catálogo, de usted'),
         'otros': [
             ('Kommo AI', 'US$25 por usuario al mes', 'Plan Base, sugiere respuestas pero no se dicta', 'https://www.kommo.com/blog/kommo-ai-pricing/'),
