@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Genera la portada y las landings de producto. Correr: python3 _src/gen.py
-La landing de Closer (/closer/) NO se genera: es la que Kevin aprobó y se edita a mano."""
-import html, os, re, sys, urllib.parse
+"""Genera las landings de producto. Correr: python3 _src/gen.py [id ...]   (sin ids: todas las de productos y Closer)
+Las que tienen entrada en historias.HIST salen con el molde «historia con scroll» (premium/historia.css y .js); las demás con landing().
+Closer ahora sale del molde; su versión anterior, aprobada a mano, queda en /closer/anterior/.
+La portada y /kommo/ ya se editaron a mano después del generador: no se tocan, salvo que se pida con --portada o con su id."""
+import html, json, os, re, sys, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 from productos import PRODUCTOS  # noqa: E402
+from historias import HIST  # noqa: E402
 from portada import portada  # noqa: E402
 from competencia import seccion as compara  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+VH = '1'  # versión de historia.css y historia.js
 V = '15'  # sube al cambiar css o js, para que el navegador no use el viejo
 POR_ID = {p['id']: p for p in PRODUCTOS}
 RUTA = {p['id']: '/%s/' % p['id'] for p in PRODUCTOS}
@@ -214,6 +218,144 @@ def landing(p):
     return '\n'.join(x for x in o if x)
 
 
+def miles(n):
+    return '{:,}'.format(n).replace(',', '.')
+
+
+def fmtwa(s):
+    return re.sub(r'\*([^*]+)\*', r'<b>\1</b>', e(s))
+
+
+def historia(p, h):
+    """Landing «historia con scroll»: dolor, escena del problema, el producto en vivo, 3 beneficios, prueba, precio, preguntas y cierre.
+    p = producto (productos.py o historias.CLOSER); h = entrada de historias.HIST. Todo lo que h no trae sale de p."""
+    pr = p['precio']
+    acc = p['acc']
+    pid = p['id']
+    estilo = ('<link rel="stylesheet" href="/premium/compara.css?v=%s">\n<link rel="stylesheet" href="/premium/historia.css?v=%s">\n'
+              '<style>:root{--acc:%s;--acc2:%s}</style>\n') % (V, VH, acc[0], acc[1])
+    o = [cabeza(p['title'], p['desc'], RUTA[pid], estilo)]
+    o.append('<body class="h"%s>\n<script src="/menu.js"></script>\n<main>' % (' data-producto="%s"' % pid if p.get('pronto') else ''))
+
+    def viz(v, i):
+        cfg = e(json.dumps(v['cfg'], ensure_ascii=False))
+        ej = '<span class="tag warn h-ej">Escena de ejemplo</span>' if v.get('ej') else ''
+        return '<div class="h-esc%s" id="%s">%s<div class="%s" data-viz="%s" data-cfg="%s"><p class="hv-sin">%s</p></div></div>' % (
+            ' mal' if v.get('mal') else '', 'demo' if i == 'sol' else 'v-' + i, ej, v.get('cls', 'hv dos'), v['viz'], cfg, e(v.get('sin', v['s'])))
+
+    def cabecera(v, centro=False):
+        return '<div class="h-rev%s"><div class="h-kick">%s</div><h2 class="h-t">%s</h2><p class="h-s">%s</p></div>' % (
+            ' h-c' if centro else '', e(v['kick']), e(v['t']), e(v['s']))
+
+    # 1. el dolor, en una frase grande que se enciende con el scroll
+    palabras = ' '.join('<span class="w">%s</span>' % e(w) for w in h['dolor'].split())
+    usd = ' · %s' % e(pr['usd']) if pr.get('usd') else ''
+    o.append(
+        '<section class="h-hero"><div class="h-hero-in"><div class="aur"></div><div class="h-wrap">\n'
+        '<div class="h-marca"><i aria-hidden="true">%s</i>%s, %s</div>\n'
+        '<h1 class="h-dolor">%s</h1>\n<p class="h-sub">%s</p>\n'
+        '<div class="h-cta">%s<a class="btn btn-g" href="#v-problema">Véalo ↓</a><div class="h-pre">%s%s<small>%s</small></div></div>\n'
+        '</div><div class="h-baje" aria-hidden="true">Baje</div></div></section>' % (
+            p['ico'], e(p['nombre']), e(p.get('marca', 'by Innova Labs')), palabras, e(h['sub']), boton(p), e(pr['crc']), usd, e(pr['per'])))
+
+    # 2. la escena del problema
+    pb = h['problema']
+    o.append('<section class="h-sec"><div class="h-wrap">%s%s</div></section>' % (cabecera(pb), viz(pb, 'problema')))
+
+    # 3. el producto resolviéndolo, en vivo
+    so = h['solucion']
+    o.append('<section class="h-sec alt"><div class="h-wrap">%s%s</div></section>' % (cabecera(so), viz(so, 'sol')))
+    for k, ex in enumerate(h.get('extra', [])):
+        o.append('<section class="h-sec"><div class="h-wrap">%s%s</div></section>' % (cabecera(ex), viz(ex, 'x%d' % k)))
+
+    # 4. tres beneficios en bloques grandes
+    benes = h.get('benes') or p['benes']
+    bl = ''.join('<article class="h-ben h-rev %s"><div class="h-bi" aria-hidden="true">%s</div><div><h3>%s</h3><p>%s</p></div></article>' % (
+        'p1' if i == 0 else ('par' if i % 2 == 1 else ''), ic, e(a), e(b)) for i, (ic, a, b) in enumerate(benes))
+    o.append('<section class="h-sec"><div class="h-wrap"><div class="h-rev"><div class="h-kick">Lo que gana</div><h2 class="h-t">%s le quita este problema de encima.</h2></div>%s</div></section>' % (e(p['nombre']), bl))
+
+    # 4b. ¿Para quién es? Una tarjeta por oficio; cada una muestra su necesidad, la solución y una mini visualización
+    if h.get('para'):
+        bt, pn = [], []
+        for i, c in enumerate(h['para']):
+            bt.append('<button type="button" class="pq-b" role="tab" id="pq-%s-%d" aria-controls="pp-%s-%d" aria-selected="%s"><i aria-hidden="true">%s</i>%s</button>' % (
+                pid, i, pid, i, 'true' if i == 0 else 'false', c['ico'], e(c['k'])))
+            ir = '<a class="pq-ir" href="%s">Ver la página para %s →</a>' % (e(c['href']), e(c['k'].lower())) if c.get('href') else ''
+            pn.append(
+                '<div class="pq-panel" role="tabpanel" id="pp-%s-%d" aria-labelledby="pq-%s-%d"><div><span class="rot">Su necesidad</span><h3>%s</h3>'
+                '<span class="rot" style="display:block;margin-top:22px">Cómo la resuelve %s</span><p style="margin-top:6px">%s</p>%s</div>'
+                '<div class="pq-mini"><span class="tag warn" style="justify-self:start">Ejemplo</span><div class="pq-de"><span class="rot">%s</span>%s</div>'
+                '<div class="pq-a"><span class="rot">%s</span><span class="pq-tx" data-t="%s">%s</span></div></div></div>' % (
+                    pid, i, pid, i, e(c['necesidad']), e(p['nombre']), e(c['sol']), ir, e(c['de'][0]), e(c['de'][1]), e(c['a'][0]), e(c['a'][1]), e(c['a'][1])))
+        rub = ' · '.join('<a href="/para/%s/">%s</a>' % (s, n) for s, n in (('ropa', 'Ropa y moda'), ('comida', 'Comida'), ('belleza', 'Belleza'), ('servicios', 'Servicios'), ('tecnologia', 'Tecnología')))
+        o.append('<section class="h-sec alt"><div class="h-wrap"><div class="h-rev"><div class="h-kick">¿Para quién es?</div><h2 class="h-t">Toque su oficio y vea su caso.</h2></div>'
+                 '<div class="pq h-rev"><div class="pq-t" role="tablist">%s</div>%s</div><p class="pq-rub">Más casos por rubro: %s</p></div></section>' % (''.join(bt), ''.join(pn), rub))
+
+    # 5. la prueba: InnovaZone, la tienda del dueño
+    pu = h['prueba']
+    extra = ''
+    if pu.get('cifras'):
+        extra += '<div class="cifras">%s</div>' % ''.join(
+            '<div class="cifra h-rev" style="--d:%.1fs"><b data-n="%s"%s>%s%s</b><span>%s</span><small>%s</small></div>' % (
+                i * .1, n, (' data-suf="%s"' % e(suf)) if suf else '', miles(n), e(suf), e(et), e(fu)) for i, (n, suf, et, fu) in enumerate(pu['cifras']))
+    if pu.get('grafico'):
+        g = pu['grafico']
+        mx = max(v for _, v in g['barras'])
+        extra += '<div class="h-gr h-g h-rev"><h3>%s</h3><div class="barras">%s</div><p class="fuente">%s</p></div>' % (e(g['titulo']), ''.join(
+            '<div class="bar%s"><b data-n="%d">%s</b><i style="--h:%.1f;--d:%.2fs"></i><span>%s</span></div>' % (
+                ' top' if i == len(g['barras']) - 1 else '', v, miles(v), v * 100.0 / mx, i * .12, e(et)) for i, (et, v) in enumerate(g['barras'])), e(g['fuente']))
+    for rotulo, msgs in pu.get('burbujas', []):
+        extra += ('<div class="h-rev" style="margin-top:30px"><div class="wa"><div class="wa-p"><div class="wa-h"><div class="av">IZ</div><div><b>InnovaZone</b><small>%s</small></div></div>'
+                  '<div class="wa-c" style="justify-content:flex-start;overflow:auto">%s</div></div></div></div>') % (
+            e(rotulo), ''.join('<div class="bb %s">%s</div>' % (q, fmtwa(x)) for q, x in msgs))
+    o.append('<section class="h-sec h-prueba"><div class="h-wrap">%s%s<p class="fuente">%s</p><div class="h-c"><span class="h-sello">Empresa registrada en Costa Rica y Estados Unidos</span></div></div></section>' % (
+        cabecera(pu, True), extra, e(pu['fuente'])))
+
+    # comparado con la competencia, con fuente de cada precio
+    o.append(compara(pid, p['nombre'], e))
+
+    # 6. precio claro con botón de activar
+    if h.get('planes'):
+        medio = len(h['planes']) // 2
+        paq = '<div class="paquetes">%s</div>' % ''.join(
+            '<div class="paquete"%s><span>%s</span><b>%s</b><span class="u">%s</span></div>' % (
+                ' style="border-color:var(--acc);background:rgba(14,165,233,.12)"' if i == medio else '', e(a), e(b), e(c)) for i, (a, b, c) in enumerate(h['planes']))
+        precio = '<p class="nota" style="margin-top:14px">Precio por mes. Cancela cuando quiera.</p>' + paq
+    else:
+        precio = '<div class="p">%s</div><div class="u">%s%s</div>' % (e(pr['crc']), (e(pr['usd']) + ' · ') if pr['usd'] else '', e(pr['per']))
+    incluye = h.get('incluye') or p['incluye']
+    notas = ''
+    if h.get('garantia'):
+        notas += '<p class="h-desc">%s</p>' % e(h['garantia'])
+    if h.get('descargas'):
+        notas += '<p class="h-desc">Ya tiene cuenta: %s</p>' % ' · '.join('<a href="%s">%s</a>' % (e(href), e(tx)) for tx, href in h['descargas'])
+    pie_precio = (doble(p, 'p', 'Todavía no se vende. Estas son las condiciones con las que va a salir.', ' · '.join(map(e, pr['sellos'])), ' class="nota" style="margin-top:14px"')
+                  if p.get('pronto') else '<p class="nota" style="margin-top:14px">%s</p>' % ' · '.join(map(e, pr['sellos'])))
+    o.append('<section class="h-sec alt" id="precio"><div class="h-wrap"><div class="plan h-rev"><div class="eyebrow">Un precio, sin letra chica</div>%s<ul>%s</ul>%s%s%s</div></div></section>' % (
+        precio, ''.join('<li>%s</li>' % e(x) for x in incluye), boton(p), pie_precio, notas))
+
+    # 7. preguntas cortas
+    faq = h.get('faq') or p['faq']
+    o.append('<section class="h-sec"><div class="h-wrap"><div class="h-rev h-c"><div class="h-kick">Preguntas</div><h2 class="h-t">Lo que casi todos preguntan.</h2></div><div class="faq">%s</div></div></section>' % ''.join(
+        pregunta(p, f[0], f[1], f[2:]) for f in faq))
+
+    # 8. botón final
+    o.append('<section class="h-final"><div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(60%% 80%% at 50%% 100%%,color-mix(in srgb,var(--acc) 28%%,transparent),transparent)"></div>'
+             '<div class="h-wrap h-c" style="position:relative;gap:24px"><h2 class="h-t h-rev">%s</h2><div class="ctas h-rev">%s</div></div></section>' % (
+                 e(h.get('cierre', 'Empiece hoy.')), boton(p)))
+    o.append('<section class="h-sec" style="padding-top:0"><div class="h-wrap"><div class="h-kick">Combina con</div><div class="rel">%s</div></div></section>' %
+             ''.join('<a href="%s"><i aria-hidden="true">%s</i><span><b>%s</b><small>%s</small></span></a>' % (RUTA[r], CORTO[r][0], CORTO[r][1], CORTO[r][2]) for r in p['rel']))
+    o.append('</main>')
+    o.append(PIE)
+    # barra fija de comprar, siempre a mano en celular
+    o.append('<div class="h-bar"><div class="px">%s<small>%s</small></div>%s</div>' % (e(pr['crc']), e(pr['per']), boton(p, texto=None if pr.get('wa') else 'Activar %s' % p['nombre'])))
+    o.append('<script src="/premium/historia.js?v=%s" defer></script>' % VH)
+    if p.get('pronto'):
+        o.append('<script src="/disponible.js"></script>')
+    o.append('<script src="/wa.js" defer></script>\n%s</body>\n</html>\n' % CHAT_DUDAS)
+    return '\n'.join(x for x in o if x)
+
+
 # Chat de dudas de Concierge en todas las páginas generadas menos la de Concierge, que trae el suyo.
 CHAT_DUDAS = """<script>
 (function () {
@@ -261,10 +403,17 @@ def sin_parentesis(ruta, texto):
 
 
 if __name__ == '__main__':
-    for p in PRODUCTOS:
-        h = landing(p)
+    args = sys.argv[1:]
+    ids = [a for a in args if not a.startswith('--')]
+    for p in PRODUCTOS + [HIST['closer']['p']]:
+        if ids and p['id'] not in ids:
+            continue
+        if not ids and p['id'] == 'kommo':
+            continue  # editada a mano después del generador
+        h = historia(p, HIST[p['id']]) if p['id'] in HIST else landing(p)
         sin_parentesis(p['id'], h)
         escribir('%s/index.html' % p['id'], h)
-    h = portada(cabeza, PIE, V).replace('</body>', CHAT_DUDAS + '</body>')
-    sin_parentesis('portada', h)
-    escribir('index.html', h)
+    if '--portada' in args:
+        h = portada(cabeza, PIE, V).replace('</body>', CHAT_DUDAS + '</body>')
+        sin_parentesis('portada', h)
+        escribir('index.html', h)

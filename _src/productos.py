@@ -471,10 +471,10 @@ HERO_BRIEF = VOZ_ICONOS + '''<div class="mac"><div class="barra"><i></i><i></i><
 <div class="b" style="align-self:flex-end;background:#2A3A48">Escribe una descripción corta para Instagram del reloj T99.<br>- Resalta la batería de 7 días y que es resistente al agua.<br>- Agrega 3 hashtags.</div>
 <div class="entrada" data-ph="Pregunte lo que quiera…"></div></div>''' + pastilla('v-chispa', True) + '</div>'
 
-P(id='brief', nombre='Brief', ico='🎙️', grupo='Dictado con IA', acc=('#A78BFA', '#DDD6FE'), precio=dict(mensual('brief', '₡2.500', 'US$5'), per='al mes · app para Mac'),
+P(id='brief', nombre='Brief', ico='🎙️', grupo='Dictado con IA', acc=('#A78BFA', '#DDD6FE'), precio=dict(mensual('brief', '₡2.500', 'US$5'), per='al mes · Mac y Windows'),
   css='/premium/voz.css?v=2', js='/premium/voz.js?v=2',
   title='Brief, by Innova Labs · Hable como habla y su IA entiende a la primera',
-  desc='Mantenga la tecla fn, hable, y ChatGPT, Claude o Cursor reciben una instrucción clara. App para Mac. US$5 o ₡2.500 al mes.',
+  desc='Mantenga la tecla fn, hable, y ChatGPT, Claude o Cursor reciben una instrucción clara. App para Mac y Windows. US$5 o ₡2.500 al mes.',
   h1='Hable como habla. <em class="g">Su IA entiende a la primera.</em>',
   lead='Mantenga apretada la tecla fn y diga lo que necesita. Brief quita las muletillas, ordena la idea y la escribe donde usted está escribiendo: ChatGPT, Claude, Cursor o cualquier app.',
   hero=(None, 'html', ''), hero_html=HERO_BRIEF,
@@ -483,20 +483,20 @@ P(id='brief', nombre='Brief', ico='🎙️', grupo='Dictado con IA', acc=('#A78B
   dolores=[('⌨️', 'Escribir largo', 'Una buena instrucción son varios párrafos que nadie tiene tiempo de teclear.'), ('🌀', 'Dictado enredado', 'El dictado normal copia cada eh y cada vuelta.'), ('🔁', 'Ir y volver', 'La IA no entendió y hay que explicarle otra vez.')],
   plata=('Cada vez que la IA no entiende, usted paga con su tiempo.', 'Brief le entrega la idea ordenada a la primera.'),
   demo=('Pruébelo aquí', 'Elija una app y mantenga apretada la tecla fn.', D_VOZ([('chatgpt', 'ChatGPT'), ('cursor', 'Cursor'), ('claude', 'Claude')])),
-  pasos=[('Descargue la app', 'Desde su cuenta, para Mac.'), ('Enlácela', 'Con un código de 8 letras, sin contraseñas nuevas.'), ('Mantenga fn y hable', 'Al soltar, el texto aparece donde está escribiendo.')],
+  pasos=[('Descargue la app', 'Desde su cuenta, para Mac o Windows.'), ('Enlácela', 'Con un código de 8 letras, sin contraseñas nuevas.'), ('Mantenga fn y hable', 'Al soltar, el texto aparece donde está escribiendo.')],
   benes=[('🧹', 'Sin muletillas', 'Quita los eh, o sea y las repeticiones, y respeta cada dato que usted dijo.'), ('🧭', 'Idea ordenada', 'Primero lo que quiere, después los detalles, en lista si son varias cosas.'), ('⌨️', 'En cualquier app', 'ChatGPT, Claude, Cursor, Notas o el navegador. Con fn y shift pega lo dictado tal cual.')],
   fotos=[],
   prueba=('Nació en InnovaZone, para hablarle a la IA sin escribir.', 'Brief es la versión para todos de la herramienta que usa el dueño de InnovaZone.'),
   obj=('¿Y si entiende mal lo que dije?', 'Brief no inventa: conserva cada dato que usted dijo y, si algo no se entendió, se lo marca para que lo revise.'),
-  faq=[('¿Funciona en Windows o en el celular?', 'Por ahora solo en Mac, con macOS 13 o más nuevo.'), ('¿Por qué la Mac muestra un aviso la primera vez?', 'Apple lo muestra con las apps que se bajan desde la web. Se permite una sola vez en Ajustes, Privacidad y seguridad, Abrir igualmente. El paso a paso está en labs.innovazone.shop/descargas/mac.'), ('¿Se guarda mi voz?', 'No. El audio se usa para transcribir y se borra. Si no aprieta fn, no escucha nada.'),
+  faq=[('¿Funciona en Windows o en el celular?', 'En Mac, con macOS 13 o más nuevo, y en Windows. Por ahora no hay versión para celular. La app de Windows se baja en labs.innovazone.shop/descargas/windows.'), ('¿Por qué la Mac muestra un aviso la primera vez?', 'Apple lo muestra con las apps que se bajan desde la web. Se permite una sola vez en Ajustes, Privacidad y seguridad, Abrir igualmente. El paso a paso está en labs.innovazone.shop/descargas/mac.'), ('¿Se guarda mi voz?', 'No. El audio se usa para transcribir y se borra. Si no aprieta fn, no escucha nada.'),
        ('¿En qué idioma?', 'En español. Las marcas y los nombres en inglés los escribe bien, y usted puede agregar los suyos.'), ('¿Cuántos dictados incluye?', '3.000 al mes.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
-  incluye=['App para Mac, Apple Silicon e Intel', '3.000 dictados al mes', 'Hasta 5 Macs por cuenta', 'Sus marcas y nombres bien escritos', 'Modo tal cual con fn y shift'],
+  incluye=['App para Mac, Apple Silicon e Intel, y para Windows', '3.000 dictados al mes', 'Hasta 5 computadoras por cuenta', 'Sus marcas y nombres bien escritos', 'Modo tal cual con fn y shift'],
   rel=['reply', 'closer', 'concierge'])
 
-P(id='reply', nombre='Reply', ico='💬', grupo='Dictado con IA', acc=('#34D399', '#A7F3D0'), precio=dict(mensual('reply', '₡3.900', 'US$9'), per='al mes · app para Mac'),
+P(id='reply', nombre='Reply', ico='💬', grupo='Dictado con IA', acc=('#34D399', '#A7F3D0'), precio=dict(mensual('reply', '₡3.900', 'US$9'), per='al mes · Mac y Windows'),
   css='/premium/voz.css?v=2', js='/premium/voz.js?v=2',
   title='Reply, by Innova Labs · Dicte la idea y su cliente recibe el mensaje perfecto',
-  desc='Mantenga la tecla fn, diga qué responder, y sale un mensaje de usted, corto y con la voz de su tienda, en WhatsApp, Kommo o Gmail. App para Mac. US$9 o ₡3.900 al mes.',
+  desc='Mantenga la tecla fn, diga qué responder, y sale un mensaje de usted, corto y con la voz de su tienda, en WhatsApp, Kommo o Gmail. App para Mac y Windows. US$9 o ₡3.900 al mes.',
   h1='Usted dice la idea. <em class="g">Su cliente recibe el mensaje perfecto.</em>',
   lead='En WhatsApp, Kommo o Gmail, mantenga apretada la tecla fn y diga qué quiere responder. Reply lo escribe de usted, corto, con los precios de su catálogo y la voz de su tienda.',
   hero=(None, 'chat', ''), hero_chat=[('', 'Hola, ¿tienen el reloj T99 en negro?'), ('yo', 'Buenas tardes 😊 Sí tenemos el reloj T99 en color negro, a ₡18.900. Si me confirma hoy, le llega mañana.')],
@@ -505,14 +505,14 @@ P(id='reply', nombre='Reply', ico='💬', grupo='Dictado con IA', acc=('#34D399'
   dolores=[('⏳', 'Chats que esperan', 'Mientras usted escribe, el cliente se enfría.'), ('😬', 'No suena a su tienda', 'Cada persona del equipo escribe distinto.'), ('🧮', 'Precios de memoria', 'Un precio viejo es una discusión o una venta perdida.')],
   plata=('Un cliente que espera es un cliente que le compra a otro.', 'Reply le deja el mensaje listo en segundos, con su precio correcto.'),
   demo=('Pruébelo aquí', 'Elija dónde contesta y mantenga apretada la tecla fn.', D_VOZ([('whatsapp', 'WhatsApp'), ('kommo', 'Kommo'), ('gmail', 'Gmail')])),
-  pasos=[('Descargue y enlace', 'Desde su cuenta, para Mac, con un código.'), ('Ponga su voz', 'Firma, usted o tú, emojis y lo que siempre se respeta.'), ('Mantenga fn y hable', 'En WhatsApp, Kommo o Gmail el mensaje aparece listo.')],
+  pasos=[('Descargue y enlace', 'Desde su cuenta, para Mac o Windows, con un código.'), ('Ponga su voz', 'Firma, usted o tú, emojis y lo que siempre se respeta.'), ('Mantenga fn y hable', 'En WhatsApp, Kommo o Gmail el mensaje aparece listo.')],
   benes=[('🤝', 'Siempre de usted', 'Formal y cálido, corto, sin paréntesis ni corchetes, con emojis medidos.'), ('🏷️', 'Con su catálogo', 'Si nombra un producto, usa el precio de Mi tienda. Si no lo tiene, no lo inventa.'), ('🔒', 'Lo interno no sale', 'Costos o comentarios sobre el cliente se quedan fuera del mensaje.')],
   fotos=[],
   prueba=('Las reglas salen de cómo contesta InnovaZone.', 'De usted, cortos y sin paréntesis: así les escribe InnovaZone a sus clientes todos los días.'),
   obj=('¿Y si pone un precio que no es?', 'Solo usa los precios de su catálogo o los que usted dicta. Además, Reply nunca envía solo: usted ve el mensaje antes de mandarlo.'),
   faq=[('¿Envía los mensajes solo?', 'No. Lo deja escrito en el chat y usted decide si lo envía.'), ('¿Sirve con WhatsApp Web y la app de WhatsApp?', 'Sí, con las dos, y con Kommo, Gmail, Outlook o cualquier chat en su Mac.'),
-       ('¿Se guarda mi voz?', 'No. El audio se usa para transcribir y se borra.'), ('¿Funciona en Windows o en el celular?', 'Por ahora solo en Mac, con macOS 13 o más nuevo.'), ('¿Por qué la Mac muestra un aviso la primera vez?', 'Apple lo muestra con las apps que se bajan desde la web. Se permite una sola vez en Ajustes, Privacidad y seguridad, Abrir igualmente. El paso a paso está en labs.innovazone.shop/descargas/mac.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
-  incluye=['App para Mac, Apple Silicon e Intel', '3.000 mensajes al mes', 'La voz de su tienda: firma, trato y emojis', 'Precios de su catálogo de Mi tienda', 'Hasta 5 Macs por cuenta'],
+       ('¿Se guarda mi voz?', 'No. El audio se usa para transcribir y se borra.'), ('¿Funciona en Windows o en el celular?', 'En Mac, con macOS 13 o más nuevo, y en Windows. Por ahora no hay versión para celular. La app de Windows se baja en labs.innovazone.shop/descargas/windows.'), ('¿Por qué la Mac muestra un aviso la primera vez?', 'Apple lo muestra con las apps que se bajan desde la web. Se permite una sola vez en Ajustes, Privacidad y seguridad, Abrir igualmente. El paso a paso está en labs.innovazone.shop/descargas/mac.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
+  incluye=['App para Mac, Apple Silicon e Intel, y para Windows', '3.000 mensajes al mes', 'La voz de su tienda: firma, trato y emojis', 'Precios de su catálogo de Mi tienda', 'Hasta 5 computadoras por cuenta'],
   rel=['brief', 'closer', 'kommo'])
 
 CLOSER_REL = dict(id='closer', nombre='Closer', ico='🤖', corto='Vende por WhatsApp', url='/closer/')

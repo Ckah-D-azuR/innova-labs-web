@@ -12,6 +12,16 @@ Fuentes completas: notas competencia-*-3dic.md de la carpeta compartida de Innov
 FECHA = '3 de diciembre de 2026'
 
 COMPETENCIA = {
+    'closer': {
+        'titulo': 'Closer completo, por US$29 al mes.',
+        'nuestra': ('US$29 al mes', 'Plan Inicio: Closer completo con 500 chats. Y un plan gratis de 50 chats, sin tarjeta'),
+        'otros': [
+            ('Wati', 'US$45 al mes', 'Plan Growth con pago anual', 'https://www.wati.io/pricing/'),
+            ('Respond.io', 'US$79 al mes', 'Plan Starter con pago anual', 'https://respond.io/pricing'),
+            ('Leadsales', 'US$97 al mes', 'Plan Básico con pago mensual', 'https://leadsales.io/precios/'),
+            ('Cliengo', 'US$119 al mes', 'Plan Premium con pago mensual', 'https://www.cliengo.com/pricing'),
+        ],
+    },
     'brief': {
         'titulo': 'El mismo dictado con IA, por la mitad o menos.',
         'nuestra': ('US$5 al mes', '3.000 dictados, ordena la idea para ChatGPT, Claude o Cursor, en colones o dólares'),

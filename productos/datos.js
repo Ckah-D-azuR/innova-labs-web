@@ -9,7 +9,7 @@ window.LABS_GRUPOS = [
   { id: 'control', ico: '📊', titulo: 'Control', sub: 'Ganancia real, decisiones cada mañana y envíos que salen solos.' },
   { id: 'mayoreo', ico: '📦', titulo: 'Mayoreo', sub: 'Los productos reales de InnovaZone, por mayor o por dropshipping.' },
   { id: 'kommo', ico: '🔗', titulo: 'CRM y Kommo', sub: 'Sus chats y pedidos, solos en su CRM.' },
-  { id: 'voz', ico: '🎙️', titulo: 'Dictado con IA', sub: 'Mantenga la tecla fn, hable, y el texto sale listo donde usted escribe. App para Mac.' },
+  { id: 'voz', ico: '🎙️', titulo: 'Dictado con IA', sub: 'Mantenga la tecla fn, hable, y el texto sale listo donde usted escribe. App para Mac y Windows.' },
 ];
 
 window.LABS_PRODUCTOS = [
@@ -47,9 +47,9 @@ window.LABS_PRODUCTOS = [
     crc: '₡3.900', usd: 'US$9', per: 'al mes', pronto: true, requiere: 'sync', activar: '/cuenta/?activar=sync#nueva', ver: '/sync/', wa: 'Quiero Sync, el conector de CRM de Innova Labs' },
   { id: 'kommo', g: 'kommo', ico: '💼', nombre: 'Kommo', marca: 'con Innova Labs', que: 'El CRM para vender por WhatsApp, al precio oficial, con Innova Labs como partner. La conexión con Closer sale muy pronto.',
     crc: '', usd: 'US$25', per: 'por usuario al mes · precio oficial, mínimo 6 meses', desdeUsd: true, requiere: 'kommo', activar: '/kommo/comprar/#comprar', ver: '/kommo/', wa: 'Quiero cotizar Kommo con Innova Labs', activarTxt: 'Cotizar por WhatsApp' },
-  { id: 'brief', g: 'voz', ico: '🎙️', nombre: 'Brief', que: 'Hable como habla y ChatGPT, Claude o Cursor reciben una instrucción clara y ordenada. App para Mac.',
+  { id: 'brief', g: 'voz', ico: '🎙️', nombre: 'Brief', que: 'Hable como habla y ChatGPT, Claude o Cursor reciben una instrucción clara y ordenada. App para Mac y Windows.',
     crc: '₡2.500', usd: 'US$5', per: 'al mes · 3.000 dictados', ver: '/brief/', activar: '/cuenta/?activar=brief#nueva' },
-  { id: 'reply', g: 'voz', ico: '💬', nombre: 'Reply', que: 'Dicte la idea y su cliente recibe un mensaje de usted, corto y con los precios de su catálogo, en WhatsApp, Kommo o Gmail. App para Mac.',
+  { id: 'reply', g: 'voz', ico: '💬', nombre: 'Reply', que: 'Dicte la idea y su cliente recibe un mensaje de usted, corto y con los precios de su catálogo, en WhatsApp, Kommo o Gmail. App para Mac y Windows.',
     crc: '₡3.900', usd: 'US$9', per: 'al mes · 3.000 mensajes', ver: '/reply/', activar: '/cuenta/?activar=reply#nueva' },
 ];
 
