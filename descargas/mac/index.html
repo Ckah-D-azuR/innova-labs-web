@@ -24,7 +24,7 @@
 .paso-i .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#04150D;font:700 1rem var(--display);margin-bottom:14px}
 .paso-i h2{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:12px}
 .paso-i p{color:var(--soft);max-width:46ch}
-.paso-i p+p{margin-top:10px}
+.paso-i p+p,.paso-i [data-p]+p,.paso-i [data-p] p:first-child{margin-top:10px}.ajustes .linea-aj span:first-child{color:#1D1D1F}
 .paso-i b{color:var(--ink)}
 .ilus{position:relative;border-radius:22px;background:radial-gradient(120% 90% at 30% 0%,#1E3A52,#0B1722 70%);border:1px solid var(--line);padding:clamp(22px,4vw,40px);min-height:250px;display:grid;place-items:center;overflow:hidden}
 .ilus .rot{position:absolute;top:12px;left:16px;font:600 .68rem var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
@@ -46,8 +46,8 @@
 .ajustes .der h4{margin:0 0 10px;font-size:.92rem}
 .ajustes .caja{background:#fff;border-radius:9px;padding:11px 12px;box-shadow:0 0 0 .5px rgba(0,0,0,.12)}
 .ajustes .caja small{display:block;color:#6E6E73;margin-bottom:6px}
-.ajustes .fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.ajustes .bt{white-space:nowrap;border-radius:6px;padding:4px 10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 1px 1px rgba(0,0,0,.08);outline:3px solid var(--acc);outline-offset:3px}
+.ajustes .linea-aj{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ajustes .bt{white-space:nowrap;color:#1D1D1F;border-radius:6px;padding:4px 10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 1px 1px rgba(0,0,0,.08);outline:3px solid var(--acc);outline-offset:3px}
 .menu-mac{width:min(300px,100%);display:flex;gap:18px;align-items:flex-start;font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif}
 .menu-mac .icono{text-align:center;font-size:.72rem;color:var(--ink)}
 .menu-mac .icono img{width:64px;height:64px;border-radius:14px;margin:0 auto 6px}
@@ -122,7 +122,7 @@
           <div class="tb"><i></i><i></i><i></i>Privacidad y seguridad</div>
           <div class="cu"><div class="lat"><span>General</span><span>Apariencia</span><span>Notificaciones</span><span class="on">Privacidad y seguridad</span><span>Touch ID y contraseña</span></div>
             <div class="der"><h4>Seguridad</h4><div class="caja"><small>Permitir apps descargadas de: App Store y desarrolladores identificados</small>
-              <div class="fila"><span>Se bloqueó el uso de «Innova Labs Voice» para proteger la Mac.</span><span class="bt">Abrir igualmente</span></div></div></div></div>
+              <div class="linea-aj"><span>Se bloqueó el uso de «Innova Labs Voice» para proteger la Mac.</span><span class="bt">Abrir igualmente</span></div></div></div></div>
         </div>
         <div data-p="viejo" class="menu-mac" hidden role="img" aria-label="Clic derecho sobre la app y la opción Abrir">
           <div class="icono"><img src="/img/voz-app.png" alt="">Innova Labs Voice</div>
