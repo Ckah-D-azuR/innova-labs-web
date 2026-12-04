@@ -518,7 +518,18 @@
       }
       if (arr.indexOf('fondo_estudio') >= 0 && !Caras.sirveParaFondo(cs, f.full.height)) { alerta('r-out', 'El fondo de estudio solo sirve en retratos de cerca, de la cintura para arriba. Quite esa opción o suba otra foto. No se le cobró nada.', ''); b.disabled = false; return null; }
       trabajando('r-out', 'Retocando su foto y revisando que nada cambie. Tarda cerca de un minuto…');
-      return api(API_E, '/api/estudio/retouch', { body: { foto: f.data, ancho: f.w, alto: f.h, arreglos: arr, nota: $('r-nota').value, caras: cs.length } })
+      var pedir = function (cuantas) { return api(API_E, '/api/estudio/retouch', { body: { foto: f.data, ancho: f.w, alto: f.h, arreglos: arr, nota: $('r-nota').value, caras: cuantas } }); };
+      return pedir(cs.length)
+        // El servidor vio más caras que el detector: antes de rendirse se mira la foto de cerca, por pedazos chicos. No se cobró nada.
+        .catch(function (e) {
+          if (!(e.datos && e.datos.codigo === 'caras' && e.datos.vistas > cs.length)) throw e;
+          trabajando('r-out', 'Buscando con más detalle las caras lejanas…');
+          return new Promise(function (ok) { setTimeout(ok, 60); }).then(function () { return Caras.mirar(f.full, true); }).then(function (mas) {
+            if (mas.length < e.datos.vistas) throw e;
+            trabajando('r-out', 'Retocando su foto y revisando que nada cambie. Tarda cerca de un minuto…');
+            return pedir(mas.length);
+          });
+        })
         .then(function (r) { return seguir('r-out', r); })
         .then(function (r) { return terminarRetoque('r-out', r.trabajo, f.full, f.data, r.retoque, r.arreglos, r.personas); }).then(refrescar).then(function () { b.disabled = false; });
     }, function () { throw new Error('No pudimos cargar el detector de caras. Revise su internet. No se le cobró nada.'); })

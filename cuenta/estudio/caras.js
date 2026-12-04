@@ -23,7 +23,9 @@
   function iou(a, b) { var x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)), i = x * y; return i / (a.w * a.h + b.w * b.h - i || 1); }
 
   // Detecta en la foto entera y en pedazos solapados: así salen también las caras pequeñas o lejanas.
-  function detectar(m, cv) {
+  // `hondo`: segunda pasada con pedazos mucho más chicos, para fotos de lejos. Se usa solo cuando se sabe que faltan caras, porque
+  // son hasta cien miradas más y entre tantas puede colarse algo que no es cara; por eso ahí se exige más seguridad.
+  function detectar(m, cv, hondo) {
     var W = cv.width, H = cv.height, hallazgos = [];
     function en(x, y, w, h, min) {
       var k = Math.min(1, 960 / Math.max(w, h)), t = lienzo(w * k, h * k); t.getContext('2d').drawImage(cv, x, y, w, h, 0, 0, t.width, t.height);
@@ -49,6 +51,11 @@
     [2, 3].concat(Math.max(W, H) >= 1200 ? [4] : [], Math.max(W, H) > 2000 ? [5] : []).forEach(function (n) {
       var w = W / (n * 0.75 + 0.25), h = H / (n * 0.75 + 0.25);
       for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) en(i * w * 0.75, j * h * 0.75, w, h, 0.65);
+    });
+    if (hondo) [6, 8].concat(Math.max(W, H) > 2800 ? [11] : []).forEach(function (n) {
+      var w = W / (n * 0.75 + 0.25), h = H / (n * 0.75 + 0.25);
+      if (Math.min(w, h) < 96) return; // un pedazo así de chico ya no tiene detalle que mirar
+      for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) en(i * w * 0.75, j * h * 0.75, w, h, 0.72);
     });
     hallazgos.sort(function (a, b) { return b.s - a.s; });
     var quedan = [];
@@ -204,8 +211,8 @@
    * original. Si el detector no vuelve a ver una, solo pasa si en ese mismo lugar la foto es prácticamente la original.
    * Devuelve el peor parecido, o 0 si alguna cara no está.
    */
-  function medirCaras(m, original, final, pares) {
-    var e = emparejar(pares.map(function (p) { return p.o; }), detectar(m, final), false), minimo = 1;
+  function medirCaras(m, original, final, pares, hondo) {
+    var e = emparejar(pares.map(function (p) { return p.o; }), detectar(m, final, hondo), false), minimo = 1;
     e.pares.forEach(function (par) { var antes = pares.filter(function (p) { return p.o === par.o; })[0]; minimo = Math.min(minimo, medirPar(original, final, par.o, par.r, antes && antes.T)); });
     e.sin.forEach(function (o) { var n = medirPar(original, final, o, o, null); minimo = Math.min(minimo, n >= CASI_IGUAL ? n : 0); });
     return minimo;
@@ -292,7 +299,7 @@
   }
 
   /** Caras de la foto original, antes de gastar un crédito. */
-  function mirar(original) { return cargar().then(function (m) { return detectar(m, original); }); }
+  function mirar(original, hondo) { return cargar().then(function (m) { return detectar(m, original, hondo); }); }
 
   /** Arma la foto final a la resolución del original. { ok, canvas, caras, parecido } o { ok:false, motivo }. */
   function componer(original, retoqueImg, arreglos, personas) {
@@ -301,7 +308,10 @@
       var W = original.width, H = original.height, cv = lienzo(W, H), g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
       var k = Math.max(W / retoqueImg.naturalWidth, H / retoqueImg.naturalHeight), rw = retoqueImg.naturalWidth * k, rh = retoqueImg.naturalHeight * k;
       g.drawImage(retoqueImg, (W - rw) / 2, (H - rh) / 2, rw, rh);
-      var o = detectar(m, original), r = detectar(m, cv), minimo = 1, protegidas = [];
+      var o = detectar(m, original), hondo = o.length < personas, minimo = 1, protegidas = [];
+      // Si la foto se aceptó mirando con más detalle, aquí se mira igual: si no, las caras lejanas se perderían ya cobrada la foto.
+      if (hondo) o = detectar(m, original, true);
+      var r = detectar(m, cv, hondo);
       if (arreglos.indexOf('fondo_estudio') >= 0 && !sirveParaFondo(o, H)) return { ok: false, motivo: 'el fondo de estudio solo sirve en retratos de cerca' };
       if (o.length) {
         var e = emparejar(o, r, arreglos.indexOf('quitar_personas') >= 0);
@@ -310,7 +320,7 @@
         if (e.inventadas) return { ok: false, motivo: 'el retoque agregó una cara que no estaba' };
         for (var i = 0; i < e.pares.length; i++) { var p = pegar(m, original, cv, e.pares[i]); if (!p.ok) return { ok: false, propia: !!p.propia, motivo: p.motivo }; }
         protegidas = e.pares;
-        minimo = medirCaras(m, original, cv, protegidas);
+        minimo = medirCaras(m, original, cv, protegidas, hondo);
         if (minimo < PARECIDO_MINIMO) return { ok: false, propia: true, motivo: 'al revisarla, la cara no quedó igual', parecido: minimo };
       }
       if (protegidas.length < personas) return { ok: false, propia: true, motivo: 'no pudimos proteger todas las caras' };
