@@ -1,6 +1,6 @@
 /* Panel del cliente (Kevin 2-dic): estilo Apple, fondo oscuro, limpio y letras grandes. Va después del estilo de index.html. */
 :root, :root:not([data-theme="light"]), :root[data-theme="dark"], :root[data-theme="light"] {
-  --bg:#000000; --card:#121214; --soft:#1c1c1f; --fg:#f5f5f7; --muted:#a1a1a8; --line:#2a2a2f;
+  --bg:#07131F; --card:#0E2236; --soft:#16304A; --fg:#F2F7FB; --muted:#9DB4C8; --line:#1F3D5C;
   --navy:#f5f5f7; --blue:#2ea3f2; --sky:#0ea5e9; --wa:#32d17a; --bad:#ff6b61; --warn:#ffd25e; --warnbg:#2b2208; --okbg:#0c2a19;
   --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
@@ -18,23 +18,23 @@ h3{font-size:1.02rem;font-weight:600}
 .btn.peligro{background:transparent;border-color:#4a2220;color:var(--bad)}
 .btn.chico{min-height:36px;padding:7px 14px;font-size:.87rem}
 .m.closer,:root:not([data-theme="light"]) .m.closer{background:#0d3a57;color:#f5f5f7}
-input,textarea,select{background:#0c0c0e;border-color:var(--line);border-radius:12px;font-size:16px}
+input,textarea,select{background:#0A1B2C;border-color:var(--line);border-radius:12px;font-size:16px}
 dialog{background:var(--soft);border:1px solid var(--line);border-radius:22px;max-width:460px}
 dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
-.cabeza{background:rgba(0,0,0,.78);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
-.abajo{background:rgba(12,12,14,.86);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);grid-template-columns:repeat(5,1fr)}
+.cabeza{background:rgba(7,19,31,.78);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
+.abajo{background:rgba(9,24,39,.88);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);grid-template-columns:repeat(5,1fr)}
 .abajo a,.abajo button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 10px;font-size:.7rem;color:var(--muted);text-decoration:none;font-weight:500;background:none;border:0;cursor:pointer;font-family:inherit}
 .abajo svg{width:23px;height:23px}
 .abajo [aria-current="page"]{color:var(--blue)}
 .cabeza .acciones{display:flex;gap:8px;align-items:center}
 @media(min-width:900px){
-  .lado{background:#0b0b0d;width:248px;overflow-y:auto;gap:2px;padding:20px 12px}
-  .lado a{font-size:.93rem;padding:9px 12px;color:#c7c7cc}
+  .lado{background:linear-gradient(180deg,#0B2236 0%,#081828 100%);border-right:1px solid #16304A;width:248px;overflow-y:auto;gap:2px;padding:20px 12px}
+  .lado a{font-size:.93rem;padding:9px 12px;color:#C9D8E6}
   .lado a svg{width:19px;height:19px}
-  .lado a[aria-current="page"]{background:var(--soft);color:var(--fg)}
+  .lado a[aria-current="page"]{background:linear-gradient(90deg,rgba(33,150,208,.28),rgba(14,165,233,.08));color:#fff;box-shadow:inset 3px 0 0 #0EA5E9}
   main{max-width:1080px;padding:36px 40px 64px;gap:20px}
 }
-.lado .grupo{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:#6e6e76;padding:16px 12px 6px;margin:0}
+.lado .grupo{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:#5F86A8;padding:16px 12px 6px;margin:0}
 #mas{width:100%;max-width:520px;margin:auto auto 0;border-radius:24px 24px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));max-height:82vh}
 #mas .rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 #mas .rejilla a,#mas .rejilla button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 6px;color:var(--fg);text-decoration:none;font:600 .8rem var(--body);cursor:pointer;text-align:center}
@@ -44,7 +44,7 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
 .titulo p{margin-top:4px}
 .segmento{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .segmento button{background:none;border:0;color:var(--muted);font:600 .84rem var(--body);padding:8px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;min-height:36px}
-.segmento button[aria-pressed="true"]{background:#3a3a40;color:var(--fg)}
+.segmento button[aria-pressed="true"]{background:#2196D0;color:var(--fg)}
 
 .alerta{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .alerta .ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:1rem}
@@ -161,3 +161,13 @@ input[type=date]{color-scheme:dark}
   .solo-ancho{display:none}
   .cabeza .tienda{max-width:44vw}
 }
+
+/* Kevin 4-dic «aquí muy negro todo»: azul noche de la marca en vez de negro puro, con luz y color. */
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(33,150,208,.22),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(14,165,233,.12),transparent 60%),var(--bg);background-attachment:fixed}
+.lado a svg{color:#5FB8E8}
+.lado a[aria-current="page"] svg{color:#7FD3FF}
+.tarjeta,.metrica,.alerta,.op,.lista{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--card);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.6)}
+.tarjeta:hover,.op:hover,.metrica:hover{border-color:#2B5A85}
+.btn{background:linear-gradient(135deg,#2196D0,#0EA5E9);box-shadow:0 8px 22px -10px rgba(14,165,233,.7)}
+.btn.sec{background:#1B3A5A;color:var(--fg)}
+.btn.wa{background:linear-gradient(135deg,#1f9d55,#25D366);box-shadow:0 8px 22px -10px rgba(37,211,102,.6)}
