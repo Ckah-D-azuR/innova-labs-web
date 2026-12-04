@@ -897,7 +897,7 @@
     pasoActivar(k, nombre, que),
     { id: 'bajar', seg: 40, si: () => !enlazadas(), ver: () => ({
       titulo: 'Descargue la app para Mac.', sub: 'Innova Labs Voice. Una sola app para Brief y Reply.',
-      cuerpo: `<a class="arr-enlace" href="${esc(LOCAL ? '/descargas/InnovaLabsVoice.zip' : E.s.mem.voz?.descarga?.url || '/descargas/InnovaLabsVoice.zip')}" download>⬇︎ Descargar Innova Labs Voice</a>${nota('Abra el archivo, arrastre la app a Aplicaciones y ábrala. Pide macOS 13 o más nuevo.')}`,
+      cuerpo: `<a class="arr-enlace" href="${esc(LOCAL ? '/descargas/InnovaLabsVoice.zip' : E.s.mem.voz?.descarga?.url || '/descargas/InnovaLabsVoice.zip')}" download>⬇︎ Descargar Innova Labs Voice</a>${nota('Abra el archivo, arrastre la app a Aplicaciones y ábrala. Si la Mac dice que no puede comprobar el desarrollador: Ajustes del Sistema, Privacidad y seguridad, Abrir igualmente. Pide macOS 13 o más nuevo.')}`,
       principal: 'Ya la abrí',
     }) },
     { id: 'enlazar', seg: 20, exige: true, si: () => !enlazadas(), ver: () => ({
