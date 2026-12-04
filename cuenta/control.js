@@ -41,6 +41,31 @@
     dispatch: { nombre: 'Dispatch', que: 'Cada pedido sale con su guía, nada se repite ni sale cancelado, y los envíos que se caen se rescatan.', precio: 'US$5 o ₡2.500 al mes, que son US$0,007 o ₡3,4 por hora' },
   }[P];
 
+  // ---------- Guía para conectar Shopify mientras no haya botón ----------
+  var PERMISOS = 'read_orders, read_products, read_inventory, read_merchant_managed_fulfillment_orders, write_merchant_managed_fulfillment_orders';
+  function copiable(texto, que) { return '<span class="copiable"><code>' + esc(texto) + '</code><button type="button" class="mini" data-copiar="' + esc(texto) + '">Copiar ' + que + '</button></span>'; }
+  // Cada paso lleva un dibujo hecho aquí, no una foto de Shopify: señala qué tocar. Los nombres van en inglés, como suelen salir.
+  function dibujo(titulo, filas) {
+    return '<figure class="dibujo" aria-hidden="true"><figcaption>' + titulo + '</figcaption>' + filas.map(function (f) { return '<span class="' + f[0] + '">' + f[1] + '</span>'; }).join('') + '</figure>';
+  }
+  function guiaShopify() {
+    var pasos = [
+      ['Abra el panel de apps de Shopify', 'Entre con el mismo usuario con el que administra su tienda.<br><a class="btn sec" href="https://dev.shopify.com/dashboard" target="_blank" rel="noopener">Abrir dev.shopify.com</a>', dibujo('dev.shopify.com', [['menu', 'Apps'], ['boton', 'Create app']])],
+      ['Cree la app', 'Toque <b>Create app</b> y póngale este nombre.<br>' + copiable('Innova Labs', 'el nombre'), dibujo('Create app', [['campo', 'App name · Innova Labs'], ['boton', 'Create']])],
+      ['Pegue los permisos', 'En la versión de la app, en <b>Access scopes</b>, pegue los cinco de una vez.<br>' + copiable(PERMISOS, 'los permisos'), dibujo('Version · Access', [['etiqueta', 'Scopes'], ['campo', 'read_orders, read_products, …'], ['boton', 'Release']])],
+      ['Publique e instale', 'Toque <b>Release</b> para publicar la versión. Después <b>Install app</b>, escoja su tienda y acepte.', dibujo('Su app', [['menu', 'Installs'], ['boton', 'Install app']])],
+      ['Copie los dos datos', 'En <b>Settings</b> copie el <b>Client ID</b> y el <b>Client secret</b>, y péguelos aquí abajo.', dibujo('Settings', [['campo', 'Client ID · 4f2a…'], ['campo', 'Client secret · ••••••••']])],
+    ];
+    return '<details class="guia" open><summary>Cómo sacar los dos datos, una sola vez</summary><ol class="pasos">' + pasos.map(function (p) { return '<li><div><b>' + p[0] + '</b><p>' + p[1] + '</p></div>' + p[2] + '</li>'; }).join('') +
+      '</ol><p class="fino">Los dibujos son una referencia: en su Shopify puede verse un poco distinto. Si se traba, escríbanos por Soporte y lo hacemos con usted.</p></details>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-copiar]') : null; if (!b) return;
+    var antes = b.textContent, listo = function () { b.textContent = 'Copiado ✓'; setTimeout(function () { b.textContent = antes; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copiar).then(listo, function () { prompt('Copie este texto', b.dataset.copiar); });
+    else prompt('Copie este texto', b.dataset.copiar);
+  });
+
   // ---------- Conectar la tienda ----------
   function conectarTienda() {
     var t = E.tienda;
@@ -64,7 +89,7 @@
       '<div class="tabs" id="plats"><button type="button" data-p="shopify" class="on">Shopify</button><button type="button" data-p="woocommerce">WooCommerce</button></div>' +
       '<div id="fShopify" class="col"><label>Su tienda de Shopify<input id="sDom" placeholder="mitienda.myshopify.com" autocapitalize="off"></label>' +
       (E.shopify_oauth ? '<div><button class="btn" id="bShop" type="button">Conectar Shopify</button></div>' :
-        '<details class="guia" open><summary>Cómo sacar los dos datos, una sola vez</summary><ol><li>Entre a <b>dev.shopify.com</b> con el mismo usuario de su tienda y cree una app.</li><li>En la versión de la app pida estos permisos: <code>read_orders, read_products, read_inventory, read_merchant_managed_fulfillment_orders, write_merchant_managed_fulfillment_orders</code>.</li><li>Publique la versión e <b>instale la app en su tienda</b>.</li><li>En <b>Settings</b> de la app copie el <b>Client ID</b> y el <b>Client secret</b> y péguelos aquí.</li></ol></details>' +
+        guiaShopify() +
         '<label>Client ID<input id="sCid" autocomplete="off"></label><label>Client secret<input id="sSec" type="password" autocomplete="off"></label>' +
         '<details><summary>Ya tengo un token de una app anterior</summary><label style="margin-top:8px">Token de acceso<input id="sToken" placeholder="shpat_…" autocomplete="off"></label></details>' +
         '<div><button class="btn" id="bShop" type="button">Conectar Shopify</button></div>') + '</div>' +
@@ -76,7 +101,7 @@
     function ir(cuerpo, boton) {
       post('conectar', Object.assign({ volver: P }, cuerpo), null, function (j) {
         if (j.ir) { location.href = j.ir; return; }
-        if (j.ok) { aviso(msg, 'Conectada: ' + j.nombre + '. Leyendo sus pedidos de los últimos 90 días…', 'ok'); api('sync', {}).then(cargar); return; }
+        if (j.ok) { aviso(msg, 'Conectada: ' + j.nombre + '. ' + (j.aviso ? j.aviso + ' ' : '') + 'Leyendo sus pedidos de los últimos 90 días…', j.aviso ? '' : 'ok'); api('sync', {}).then(function () { setTimeout(cargar, j.aviso ? 8000 : 0); }); return; }
         aviso(msg, j.error || 'No se pudo conectar.', 'mal');
       }, boton);
     }
@@ -289,7 +314,17 @@
         x.querySelector('#bWa').onclick = function () { var o = {}; [].forEach.call(x.querySelectorAll('[data-wa-p]'), function (s) { o['wa_' + s.dataset.waP] = s.value; }); api('ajustes', { dispatch: o }).then(function (r) { aviso(x.querySelector('#wMsg'), r.ok ? 'Guardado.' : r.error, r.ok ? 'ok' : 'mal'); }); };
       });
     }
-    var cargas = tarjeta('<div class="titulo"><h2>Cargas a Istmo</h2><button class="btn sec" id="bSubir" type="button">' + (auto ? 'Subir carga ahora' : 'Armar carga ahora') + '</button></div><p class="fino">' + (auto ? 'Cada hora, de 7 a 17, los pedidos nuevos suben solos al portal de Istmo en una sola carga.' : 'Los pedidos nuevos se juntan en una carga con el formato de Istmo. <b>Usted la baja, la sube a su portal y toca «Ya la subí».</b> La subida automática se activa cuando la probemos con la primera tienda.') + ' Antes de cada carga volvemos a revisar los cancelados.</p><div class="lista" id="lcg"></div><div id="cgMsg" hidden></div>');
+    var cargas = tarjeta('<div class="titulo"><h2>Cargas a Istmo</h2><button class="btn sec" id="bSubir" type="button">' + (auto ? 'Subir carga ahora' : 'Armar carga ahora') + '</button></div><p class="fino">' + (auto ? 'Cada hora, de 7 a 17, los pedidos nuevos suben solos al portal de Istmo en una sola carga.' : 'Los pedidos nuevos se juntan en una carga con el formato de Istmo. <b>Usted la baja, la sube a su portal y toca «Ya la subí».</b>' + (disp('istmo_revisar') ? ' Si la sube sin cambiarle el nombre, también la reconocemos solos al ver que Istmo ya la tiene.' : '') + ' La subida automática se activa cuando la probemos con la primera tienda.') + ' Antes de cada carga volvemos a revisar los cancelados.</p><div class="lista" id="lcg"></div><div id="cgMsg" hidden></div>' +
+      (disp('istmo_revisar') ? '<div class="botones"><button class="btn sec" id="bPortal" type="button">Probar mi cuenta de Istmo sin subir nada</button></div><div class="lista" id="lpt"></div>' : ''));
+    var bp = cargas.querySelector('#bPortal');
+    if (bp) bp.onclick = function () {
+      var L = cargas.querySelector('#lpt'); bp.disabled = true; L.innerHTML = '<p class="fino">Entrando a su portal de Istmo…</p>';
+      api('dispatch/istmo', { revisar: true }).then(function (j) {
+        bp.disabled = false;
+        if (j.error) { L.innerHTML = '<div class="aviso mal">' + esc(j.error) + '</div>'; return; }
+        L.innerHTML = (j.pasos || []).map(function (x) { return '<div class="item"><span class="n">' + (x.ok ? '✅ ' : '❌ ') + esc(x.paso) + '</span>' + (x.detalle ? '<span class="d">' + esc(x.detalle) + '</span>' : '') + '</div>'; }).join('') + '<p class="fino">' + (j.ok ? 'Su cuenta responde como esperamos. No se subió ningún archivo.' : 'No se subió ningún archivo. Mientras tanto siga bajando la carga y subiéndola usted.') + '</p>';
+      });
+    };
     var est = tarjeta('<details><summary>Actualizar varios estados de una vez</summary><div class="col" style="margin-top:10px"><label>Pegue lo que dice la consulta de su courier, una guía por línea<textarea id="eTx" placeholder="50351000001 Entregado&#10;50351000002 No contestó"></textarea></label><div class="botones"><button class="btn sec" id="eVer" type="button">Revisar</button><button class="btn" id="eAp" type="button" hidden>Aplicar</button></div><div id="eRes"></div></div></details>');
     function estados(aplicar) {
       api('dispatch/estados', { texto: est.querySelector('#eTx').value, aplicar: aplicar }).then(function (j) {

@@ -66,3 +66,14 @@ code{overflow-wrap:anywhere}
 .item .n,.item .d{overflow-wrap:anywhere;min-width:0}.item{grid-template-columns:minmax(0,1fr) auto}
 iframe.rep{height:600px}
 .mas{width:auto}.mas summary{font-size:.84rem;padding:7px 4px}.mas .acciones{margin-top:6px}
+.guia ol.pasos{list-style:none;padding:0;gap:12px;counter-reset:paso}
+ol.pasos li{counter-increment:paso;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--fg)}
+ol.pasos li>div>b::before{content:counter(paso);display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:999px;background:var(--sky);color:#fff;margin-right:.55em;font-size:.85em}
+ol.pasos li p{margin-top:6px;color:var(--muted)}ol.pasos li p .btn{margin-top:8px}
+.copiable{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.copiable code{background:var(--soft);border-radius:8px;padding:6px 9px;font-size:.8rem;color:var(--fg);min-width:0}
+.dibujo{margin:0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:10px;display:flex;flex-direction:column;gap:7px;font-size:.76rem;overflow:hidden}
+.dibujo figcaption{font-weight:700;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px}
+.dibujo span{border-radius:7px;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dibujo .campo{background:var(--card);border:1px solid var(--line)}.dibujo .menu,.dibujo .etiqueta{color:var(--muted);padding-block:1px}
+.dibujo .boton{align-self:flex-start;background:var(--sky);color:#fff;font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--sky) 30%,transparent);margin:2px 3px}
+@media (max-width:640px){ol.pasos li{grid-template-columns:minmax(0,1fr)}}
