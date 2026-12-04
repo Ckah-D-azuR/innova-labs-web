@@ -12,6 +12,24 @@ Fuentes completas: notas competencia-*-3dic.md de la carpeta compartida de Innov
 FECHA = '3 de diciembre de 2026'
 
 COMPETENCIA = {
+    'brief': {
+        'titulo': 'El mismo dictado con IA, por la mitad o menos.',
+        'nuestra': ('US$5 al mes', '3.000 dictados, ordena la idea para ChatGPT, Claude o Cursor, en colones o dólares'),
+        'otros': [
+            ('Wispr Flow', 'US$15 al mes', 'Plan Pro, o US$12 pagando el año', 'https://wisprflow.ai/pricing'),
+            ('Superwhisper', 'US$8,49 al mes', 'Plan Pro, los modos de IA van en Pro', 'https://superwhisper.com/docs/billing/plans'),
+            ('Monologue', 'US$15 al mes', 'Plan Pro, solo Mac y iPhone', 'https://www.monologue.to/pricing'),
+        ],
+    },
+    'reply': {
+        'titulo': 'Hable la idea y salga el mensaje, sin pagar por usuario.',
+        'nuestra': ('US$9 al mes', 'Por tienda, con la voz de su tienda y los precios de su catálogo, de usted'),
+        'otros': [
+            ('Kommo AI', 'US$25 por usuario al mes', 'Plan Base, sugiere respuestas pero no se dicta', 'https://www.kommo.com/blog/kommo-ai-pricing/'),
+            ('Grammarly Pro', 'US$12 al mes', 'Pago anual, ajusta el tono de lo que usted escribe, sin dictado', 'https://www.grammarly.com/pro'),
+            ('Wispr Flow', 'US$15 al mes', 'Dicta, pero no conoce su catálogo ni su forma de tratar al cliente', 'https://wisprflow.ai/pricing'),
+        ],
+    },
     'concierge': {
         'titulo': 'La misma IA, desde US$9 y no desde US$33.',
         'nuestra': ('US$9 al mes', '1.000 chats al mes, IA incluida, cotiza con envío y toma el pedido'),
