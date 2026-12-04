@@ -58,6 +58,7 @@
       '<div class="encima"><h2>Pedido M' + p.id + '</h2><b>' + crc(p.total) + '</b></div>' +
       '<p class="sub">' + esc(p.tienda) + ' · ' + (p.tipo === 'dropship' ? 'a su cliente' : 'por mayor') + (p.canton ? ' · ' + esc(p.canton) : '') + '</p>' +
       '<ul class="lineasSupply">' + p.lineas.map(function (l) { return '<li>' + num(l.cantidad) + ' × ' + esc(l.titulo) + (l.encargo ? ' <em class="ojo">por encargo</em>' : ' <em>en bodega</em>') + '</li>'; }).join('') + '</ul>' +
+      (p.revisar && p.revisar.length ? '<p class="sub alerta">Pregunte al proveedor antes: ' + esc(p.revisar.join(', ')) + '.</p>' : p.listo && encargo ? '<p class="sub">✅ El catálogo de hoy lo tiene.</p>' : '') +
       (p.vence_en ? '<p class="sub' + (urgente ? ' alerta' : '') + '">' + (encargo ? 'Confirme que lo consigue: ' : 'Confirme existencia: ') + cuando(p.vence_en) + '. Si no, se cancela solo y la plata vuelve a la tienda.</p>' : '') +
       '<button type="button" class="boton" data-confirmar="' + p.id + '"' + (confirmando[p.id] ? ' disabled' : '') + '>' + (confirmando[p.id] ? 'Confirmando…' : 'Confirmar y despachar') + '</button>' +
       '</div></div>';
@@ -153,6 +154,49 @@
       (vivo ? '<div class="botonera"><button type="button" class="secundario" data-reenviar="' + r.id + '">Reenviar correo</button><button type="button" class="secundario peligro" data-quitar="' + r.id + '">' + (porQuitar === r.id ? 'Tocar otra vez para quitar' : 'Quitar') + '</button></div>' : '') + '</div></details>';
   }
 
+  // Varios de un toque: solo los que el catálogo de hoy asegura. El primer toque pregunta, el segundo confirma.
+  var variosPor = false, variosYendo = false;
+  function listosSupply() { return supply && supply.pedidos ? supply.pedidos.filter(function (p) { return p.listo; }).map(function (p) { return p.id; }) : []; }
+  function botonVarios() {
+    var n = listosSupply().length;
+    if (n < 2) return '';
+    return '<div class="tarjeta pedidoSupply"><div class="dentro"><button type="button" class="boton" data-varios' + (variosYendo ? ' disabled' : '') + '>' + (variosYendo ? 'Confirmando…' : variosPor ? 'Tocar otra vez para confirmar ' + num(n) : 'Confirmar los ' + num(n) + ' que el catálogo tiene') + '</button><p class="sub">Los demás quedan abajo para preguntar uno por uno.</p></div></div>';
+  }
+  function textoCompras(c) {
+    return c.productos.map(function (p) {
+      var en = p.pedidos.map(function (x) { return 'M' + x.id + (p.pedidos.length > 1 ? ' ' + x.cantidad : ''); }).join(', ');
+      return (p.comprar ? 'Comprar ' + p.comprar : 'De bodega ' + p.de_bodega) + ' · ' + p.titulo + (p.comprar && p.de_bodega ? ' · y ' + p.de_bodega + ' de bodega' : '') + ' · para ' + en;
+    }).join('\n');
+  }
+  function tarjetaCompras() {
+    var c = supply && supply.compras;
+    if (!c || !c.productos.length) return '';
+    return '<div class="tarjeta pedidoSupply"><div class="dentro"><div class="encima"><h2>Comprar y alistar</h2><b>' + plural(c.pedidos, 'pedido', 'pedidos') + '</b></div>' +
+      (c.catalogo_vigente ? '' : '<p class="sub alerta">El catálogo está viejo: revise la bodega antes de comprar.</p>') +
+      '<ul class="lineasSupply">' + textoCompras(c).split('\n').map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      '<button type="button" class="secundario" data-copiar-compras>Copiar la lista</button></div></div>';
+  }
+  function confirmarVarios() {
+    var ids = listosSupply();
+    variosYendo = true; variosPor = false; pintar();
+    fetch(API + '/api/supply/confirmar', { method: 'POST', headers: { Authorization: 'Bearer ' + sesion, 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (x) {
+        if (x.s === 401) { sesion = ''; guardar(''); mostrar(false); ir('fEntrar'); avisar('Su sesión terminó. Entre de nuevo.', true); return; }
+        var q = x.d.quedaron || [];
+        if (x.d.confirmados) nota(plural(x.d.confirmados.length, 'pedido confirmado', 'pedidos confirmados') + (q.length ? '. Quedaron ' + q.length + ': ' + q[0].motivo : '. Las tiendas ya fueron avisadas.'), q.length > 0);
+        else nota(x.d.error || 'No se pudo confirmar.', true);
+      })
+      .catch(function () { nota('No se pudo confirmar. Revise su internet y mire cuáles quedaron.', true); })
+      .then(function () { variosYendo = false; return cargarSupply(); });
+  }
+  document.addEventListener('click', function (e) {
+    var v = e.target.closest && e.target.closest('[data-varios]');
+    if (v && !v.disabled) { if (variosPor) confirmarVarios(); else { variosPor = true; pintar(); setTimeout(function () { if (variosPor) { variosPor = false; pintar(); } }, 6000); } return; }
+    var c = e.target.closest && e.target.closest('[data-copiar-compras]');
+    if (c && supply && supply.compras) { var t = textoCompras(supply.compras); if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { nota('Lista copiada.'); }, function () { prompt('Copie la lista', t); }); else prompt('Copie la lista', t); }
+  });
+
   var vistas = {
     regalos: function () {
       if (!regalos) return '<div class="cabeza"><h1>Regalos</h1></div><div class="pila" aria-label="Leyendo regalos"><div class="esqueleto" style="height:260px"></div></div>';
@@ -165,8 +209,8 @@
       if (!supply) return '<div class="pila" aria-label="Leyendo Supply"><div class="esqueleto"></div></div>';
       if (!supply.conectado) return vacio('supply', 'Supply no está conectado', 'Falta enlazar el tablero con el cobro de Supply.');
       if (supply.error) return '<div class="franja">' + esc(supply.error) + '</div>';
-      if (!supply.pedidos.length) return vacio('supply', 'Nada por confirmar', 'Cuando una tienda pague un pedido de Supply, aparece aquí para que confirme y se despache.');
-      return '<div class="pila">' + supply.pedidos.map(tarjetaPedido).join('') + '</div>';
+      if (!supply.pedidos.length) return (tarjetaCompras() ? '<div class="pila">' + tarjetaCompras() + '</div>' : '') + vacio('supply', 'Nada por confirmar', 'Cuando una tienda pague un pedido de Supply, aparece aquí para que confirme y se despache.');
+      return '<div class="pila">' + botonVarios() + supply.pedidos.map(tarjetaPedido).join('') + tarjetaCompras() + '</div>';
     },
     inicio: function () {
       var d = datos, t = d.plata[ver_.periodo];
