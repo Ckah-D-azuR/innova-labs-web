@@ -156,7 +156,7 @@ details summary{cursor:pointer;font-weight:600}
     }).join('');
     msg($('apagado'), d.motor_encendido ? '' : d.ensayo ? 'Modo de ensayo: los dictados salen de ejemplo y no gastan nada.' : 'El dictado todavía no está encendido. Le avisamos por correo cuando lo esté.', '');
     $('dlInfo').textContent = 'Versión ' + d.descarga.version + ' · ' + d.descarga.requiere + ' · Apple Silicon e Intel';
-    $('btnBajar').href = LOCAL ? '/descargas/InnovaLabsVoice.zip' : d.descarga.url;
+    $('btnBajar').href = LOCAL ? '/descargas/InnovaLabsVoice.dmg' : d.descarga.url;
     var ds = d.dispositivos || [];
     $('disps').innerHTML = ds.length ? ds.map(function (x) {
       return '<div class="disp"><div><b>' + esc(x.nombre) + '</b><br><span class="fino">Enlazada ' + fecha(x.creado) + ' · último uso ' + fecha(x.ultimo_uso) + '</span></div><button class="btn sec" type="button" data-quitar="' + x.id + '">Quitar</button></div>';
