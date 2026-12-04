@@ -18,6 +18,8 @@
   function el(tag, cls, html_) { var e = d.createElement(tag); if (cls) e.className = cls; if (html_ != null) e.innerHTML = html_; return e; }
   function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   var CANCEL = { cancel: true };
+  // Una escena que sale de pantalla corta sus esperas con CANCEL: no es un error de la página.
+  addEventListener('unhandledrejection', function (e) { if (e.reason === CANCEL) e.preventDefault(); });
 
   /* ---------- aparición al bajar ---------- */
   var porVer = $$('.rv').concat(sd ? [] : $$('.h-rev'));
@@ -678,7 +680,7 @@
     await H.esperar(900);
     for (var i = 0; i < caso.filas.length; i++) {
       var f = caso.filas[i];
-      fs.appendChild(el('div', 'rv ' + f[2], '<span>' + esc(f[0]) + '</span><b>' + (f[2] === 'ok' ? '✓ ' : f[2] === 'bad' ? '✕ ' : '• ') + esc(f[1]) + '</b>')); await H.esperar(520);
+      fs.appendChild(el('div', 'rev-fila ' + f[2], '<span>' + esc(f[0]) + '</span><b>' + (f[2] === 'ok' ? '✓ ' : f[2] === 'bad' ? '✕ ' : '• ') + esc(f[1]) + '</b>')); await H.esperar(520);
     }
     v.innerHTML = '';
     v.appendChild(el('div', 'vd ' + caso.v[0], '<b>' + esc(caso.v[1]) + '</b><small>' + esc(caso.v[2]) + '</small>'));

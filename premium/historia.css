@@ -356,8 +356,9 @@ html:not(.h-js) .pq-b{display:none}
 .rcs.pilas{gap:6px}
 .rev{border-radius:22px;background:#0B141A;border:1px solid rgba(255,255,255,.1);padding:16px;min-height:260px;display:flex;flex-direction:column;gap:8px}
 .rev .tit{font:600 .78rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:#8696A0;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:10px}
-.rv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:.92rem;animation:h-pop .35s var(--ease) both;border-bottom:1px dashed rgba(255,255,255,.08)}
-.rv span{color:var(--dim)}.rv.ok b{color:var(--ok)}.rv.bad b{color:var(--bad)}.rv.warn b{color:var(--warn)}.rv b{text-align:right}
+/* La fila de la revisión no puede llamarse .rv: esa es la clase de aparición de títulos y preguntas. */
+.rev-fila{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:.92rem;animation:h-pop .35s var(--ease) both;border-bottom:1px dashed rgba(255,255,255,.08)}
+.rev-fila span{color:var(--dim)}.rev-fila.ok b{color:var(--ok)}.rev-fila.bad b{color:var(--bad)}.rev-fila.warn b{color:var(--warn)}.rev-fila b{text-align:right}
 .vd{margin-top:6px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--soft);animation:h-pop .4s var(--ease) both}
 .vd b{display:block;font:700 1.05rem var(--display);color:var(--ink)}.vd small{display:block;margin-top:4px;font-size:.84rem}
 .vd.bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.45)}.vd.bad b{color:var(--bad)}
