@@ -488,7 +488,7 @@ P(id='brief', nombre='Brief', ico='🎙️', grupo='Dictado con IA', acc=('#A78B
   fotos=[],
   prueba=('Nació en InnovaZone, para hablarle a la IA sin escribir.', 'Brief es la versión para todos de la herramienta que usa el dueño de InnovaZone.'),
   obj=('¿Y si entiende mal lo que dije?', 'Brief no inventa: conserva cada dato que usted dijo y, si algo no se entendió, se lo marca para que lo revise.'),
-  faq=[('¿Funciona en Windows o en el celular?', 'Por ahora solo en Mac, con macOS 13 o más nuevo.'), ('¿Se guarda mi voz?', 'No. El audio se usa para transcribir y se borra. Si no aprieta fn, no escucha nada.'),
+  faq=[('¿Funciona en Windows o en el celular?', 'Por ahora solo en Mac, con macOS 13 o más nuevo.'), ('¿Por qué la Mac muestra un aviso la primera vez?', 'Apple lo muestra con las apps que se bajan desde la web. Se permite una sola vez en Ajustes, Privacidad y seguridad, Abrir igualmente. El paso a paso está en labs.innovazone.shop/descargas/mac.'), ('¿Se guarda mi voz?', 'No. El audio se usa para transcribir y se borra. Si no aprieta fn, no escucha nada.'),
        ('¿En qué idioma?', 'En español. Las marcas y los nombres en inglés los escribe bien, y usted puede agregar los suyos.'), ('¿Cuántos dictados incluye?', '3.000 al mes.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
   incluye=['App para Mac, Apple Silicon e Intel', '3.000 dictados al mes', 'Hasta 5 Macs por cuenta', 'Sus marcas y nombres bien escritos', 'Modo tal cual con fn y shift'],
   rel=['reply', 'closer', 'concierge'])
@@ -511,7 +511,7 @@ P(id='reply', nombre='Reply', ico='💬', grupo='Dictado con IA', acc=('#34D399'
   prueba=('Las reglas salen de cómo contesta InnovaZone.', 'De usted, cortos y sin paréntesis: así les escribe InnovaZone a sus clientes todos los días.'),
   obj=('¿Y si pone un precio que no es?', 'Solo usa los precios de su catálogo o los que usted dicta. Además, Reply nunca envía solo: usted ve el mensaje antes de mandarlo.'),
   faq=[('¿Envía los mensajes solo?', 'No. Lo deja escrito en el chat y usted decide si lo envía.'), ('¿Sirve con WhatsApp Web y la app de WhatsApp?', 'Sí, con las dos, y con Kommo, Gmail, Outlook o cualquier chat en su Mac.'),
-       ('¿Se guarda mi voz?', 'No. El audio se usa para transcribir y se borra.'), ('¿Funciona en Windows o en el celular?', 'Por ahora solo en Mac, con macOS 13 o más nuevo.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
+       ('¿Se guarda mi voz?', 'No. El audio se usa para transcribir y se borra.'), ('¿Funciona en Windows o en el celular?', 'Por ahora solo en Mac, con macOS 13 o más nuevo.'), ('¿Por qué la Mac muestra un aviso la primera vez?', 'Apple lo muestra con las apps que se bajan desde la web. Se permite una sola vez en Ajustes, Privacidad y seguridad, Abrir igualmente. El paso a paso está en labs.innovazone.shop/descargas/mac.'), ('¿Puedo cancelar?', 'Cuando quiera, sin multas.')],
   incluye=['App para Mac, Apple Silicon e Intel', '3.000 mensajes al mes', 'La voz de su tienda: firma, trato y emojis', 'Precios de su catálogo de Mi tienda', 'Hasta 5 Macs por cuenta'],
   rel=['brief', 'closer', 'kommo'])
 

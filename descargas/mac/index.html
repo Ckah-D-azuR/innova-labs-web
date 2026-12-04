@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Instalar Innova Labs Voice · Brief y Reply, by Innova Labs</title>
+<meta name="description" content="Cómo instalar la app de Mac de Brief y Reply en un minuto, y qué hacer con el aviso de Apple la primera vez.">
+<meta property="og:url" content="https://labs.innovazone.shop/descargas/mac/">
+<meta name="theme-color" content="#061019">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%2716%27 width=%2756%27 height=%2732%27 rx=%2716%27 fill=%27%230EA5E9%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/premium/base.css?v=15">
+<style>
+:root{--acc:#34D399;--acc2:#A7F3D0}
+.inst{padding:clamp(48px,8vw,96px) 0 clamp(64px,9vw,120px)}
+.inst h1{font-size:clamp(2.2rem,5.6vw,4.2rem)}
+.bajar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:30px}
+.bajar img{width:72px;height:72px;border-radius:16px;box-shadow:0 18px 40px -16px #000}
+.bajar small{display:block;color:var(--dim);margin-top:4px}
+.pasos-i{display:grid;gap:clamp(48px,7vw,84px);margin-top:clamp(56px,8vw,96px)}
+.paso-i{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,64px);align-items:center}
+.paso-i .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#04150D;font:700 1rem var(--display);margin-bottom:14px}
+.paso-i h2{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:12px}
+.paso-i p{color:var(--soft);max-width:46ch}
+.paso-i p+p{margin-top:10px}
+.paso-i b{color:var(--ink)}
+.ilus{position:relative;border-radius:22px;background:radial-gradient(120% 90% at 30% 0%,#1E3A52,#0B1722 70%);border:1px solid var(--line);padding:clamp(22px,4vw,40px);min-height:250px;display:grid;place-items:center;overflow:hidden}
+.ilus .rot{position:absolute;top:12px;left:16px;font:600 .68rem var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+/* Ventanas al estilo de macOS, dibujadas: no son capturas. */
+.alerta{width:min(300px,100%);background:#ECECEC;color:#1D1D1F;border-radius:14px;padding:20px 18px 16px;text-align:center;box-shadow:0 30px 70px -20px #000,0 0 0 .5px rgba(0,0,0,.25);font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif}
+.alerta img{width:54px;height:54px;margin:0 auto 10px;border-radius:12px}
+.alerta b{display:block;font-size:.9rem;line-height:1.3;margin-bottom:8px}
+.alerta p{font-size:.74rem;line-height:1.35;color:#3A3A3C;margin:0 0 14px;max-width:none}
+.alerta .bt{display:block;width:100%;border-radius:7px;padding:6px 0;font-size:.8rem;margin-top:7px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 1px rgba(0,0,0,.08)}
+.alerta .bt.az{background:#0A84FF;color:#fff;box-shadow:none}
+.alerta .bt.ojo{outline:3px solid var(--acc);outline-offset:3px}
+.ajustes{width:min(430px,100%);background:#F5F5F7;color:#1D1D1F;border-radius:12px;overflow:hidden;box-shadow:0 30px 70px -20px #000;font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;font-size:.78rem}
+.ajustes .tb{background:#E8E8EA;padding:9px 12px;display:flex;gap:6px;align-items:center;font-weight:600;color:#555}
+.ajustes .tb i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.ajustes .tb i+i{background:#FEBC2E}.ajustes .tb i+i+i{background:#28C840;margin-right:10px}
+.ajustes .cu{display:grid;grid-template-columns:130px 1fr}
+.ajustes .lat{background:#ECECEE;padding:10px 8px;display:grid;gap:4px;align-content:start;color:#444}
+.ajustes .lat span{padding:5px 8px;border-radius:6px}.ajustes .lat .on{background:#0A84FF;color:#fff}
+.ajustes .der{padding:14px}
+.ajustes .der h4{margin:0 0 10px;font-size:.92rem}
+.ajustes .caja{background:#fff;border-radius:9px;padding:11px 12px;box-shadow:0 0 0 .5px rgba(0,0,0,.12)}
+.ajustes .caja small{display:block;color:#6E6E73;margin-bottom:6px}
+.ajustes .fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ajustes .bt{white-space:nowrap;border-radius:6px;padding:4px 10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 1px 1px rgba(0,0,0,.08);outline:3px solid var(--acc);outline-offset:3px}
+.menu-mac{width:min(300px,100%);display:flex;gap:18px;align-items:flex-start;font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif}
+.menu-mac .icono{text-align:center;font-size:.72rem;color:var(--ink)}
+.menu-mac .icono img{width:64px;height:64px;border-radius:14px;margin:0 auto 6px}
+.menu-mac ul{list-style:none;margin:18px 0 0;padding:5px;background:rgba(236,236,236,.97);color:#1D1D1F;border-radius:9px;box-shadow:0 20px 50px -14px #000;font-size:.78rem;min-width:150px}
+.menu-mac li{padding:4px 10px;border-radius:5px}.menu-mac li.on{background:#0A84FF;color:#fff}.menu-mac li.sep{height:1px;padding:0;margin:4px 6px;background:rgba(0,0,0,.12)}
+.arrastre{display:flex;align-items:center;gap:22px;font-size:.78rem;color:var(--soft);text-align:center}
+.arrastre img{width:64px;height:64px;border-radius:14px;margin:0 auto 6px}
+.arrastre .carp{width:70px;height:56px;border-radius:8px;background:linear-gradient(#7CC4FF,#3D9BE9);margin:0 auto 6px;position:relative}
+.arrastre .carp:before{content:"";position:absolute;top:-7px;left:6px;width:28px;height:10px;border-radius:4px 4px 0 0;background:#7CC4FF}
+.arrastre .fl{font-size:1.6rem;color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.chips button{font:600 .86rem var(--body);color:var(--soft);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer}
+.chips button[aria-pressed=true]{color:var(--ink);border-color:var(--acc);background:rgba(52,211,153,.12)}
+.chips button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tranq{margin-top:clamp(56px,8vw,96px);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,36px);background:var(--night2);display:grid;gap:10px}
+.tranq h3{font-size:1.25rem}.tranq p{color:var(--soft)}
+@media (max-width:820px){.paso-i{grid-template-columns:1fr}.paso-i .ilus{order:2}}
+</style>
+</head>
+<body>
+<script src="/menu.js"></script>
+<main class="inst"><div class="wrap">
+  <div class="eyebrow">Brief y Reply, by Innova Labs · App para Mac</div>
+  <h1 style="margin-top:16px">Instálela en <em class="g">un minuto.</em></h1>
+  <p class="lead" style="margin-top:20px">Cuatro pasos y listo. La primera vez su Mac le muestra un aviso de Apple: aquí le enseñamos qué tocar.</p>
+  <div class="bajar">
+    <img src="/img/voz-app.png" alt="Ícono de Innova Labs Voice">
+    <div><a class="btn btn-p" id="bajar" href="/descargas/InnovaLabsVoice.zip">Descargar para Mac</a><small>Innova Labs Voice 1.0.0 · macOS 13 o más nuevo · Apple Silicon e Intel</small></div>
+  </div>
+
+  <div class="pasos-i">
+    <section class="paso-i">
+      <div><span class="n">1</span><h2>Abra el archivo y arrástrela a Aplicaciones.</h2>
+        <p>El archivo se abre solo y aparece la app. Arrástrela a la carpeta <b>Aplicaciones</b>.</p></div>
+      <div class="ilus"><span class="rot">Así se ve</span>
+        <div class="arrastre"><div><img src="/img/voz-app.png" alt="">Innova Labs Voice</div><span class="fl" aria-hidden="true">→</span><div><div class="carp"></div>Aplicaciones</div></div>
+      </div>
+    </section>
+
+    <section class="paso-i">
+      <div><span class="n">2</span><h2>Ábrala. Le va a salir un aviso de Apple.</h2>
+        <p>Es normal: Apple lo muestra con las apps que se bajan desde la web y no desde la App Store.</p>
+        <p>Toque <b>Aceptar</b> o <b>Listo</b>. <b>No</b> toque Trasladar a la papelera.</p></div>
+      <div class="ilus"><span class="rot">Ilustración del aviso</span>
+        <div class="alerta" role="img" aria-label="Aviso de macOS: no se abrió Innova Labs Voice. Botones Aceptar y Trasladar a la papelera.">
+          <img src="/img/voz-app.png" alt="">
+          <b>No se abrió «Innova Labs Voice»</b>
+          <p>Apple no pudo comprobar que «Innova Labs Voice» esté libre de software malicioso.</p>
+          <span class="bt az ojo">Aceptar</span><span class="bt">Trasladar a la papelera</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="paso-i" id="permitir">
+      <div><span class="n">3</span><h2>Permítala una sola vez.</h2>
+        <p>Elija su versión de macOS. Si no la sabe: menú Apple, Acerca de esta Mac.</p>
+        <div class="chips" role="group" aria-label="Versión de macOS">
+          <button type="button" data-v="nuevo" aria-pressed="true">macOS 15 o más nuevo</button>
+          <button type="button" data-v="viejo" aria-pressed="false">macOS 13 o 14</button>
+        </div>
+        <div data-p="nuevo">
+          <p>Abra <b>Ajustes del Sistema</b>, entre a <b>Privacidad y seguridad</b> y baje hasta <b>Seguridad</b>. Al lado de Innova Labs Voice toque <b>Abrir igualmente</b>.</p>
+          <p>Confirme con su contraseña o con Touch ID y toque <b>Abrir igualmente</b> otra vez.</p>
+        </div>
+        <div data-p="viejo" hidden>
+          <p>En Aplicaciones, haga <b>clic derecho</b> sobre Innova Labs Voice, o Control y clic, y elija <b>Abrir</b>.</p>
+          <p>En el aviso que sale toque <b>Abrir</b>.</p>
+        </div>
+        <p>Es solo la primera vez. Después abre sola, también al prender la Mac.</p></div>
+      <div class="ilus"><span class="rot">Ilustración</span>
+        <div data-p="nuevo" class="ajustes" role="img" aria-label="Ajustes del Sistema, Privacidad y seguridad, botón Abrir igualmente">
+          <div class="tb"><i></i><i></i><i></i>Privacidad y seguridad</div>
+          <div class="cu"><div class="lat"><span>General</span><span>Apariencia</span><span>Notificaciones</span><span class="on">Privacidad y seguridad</span><span>Touch ID y contraseña</span></div>
+            <div class="der"><h4>Seguridad</h4><div class="caja"><small>Permitir apps descargadas de: App Store y desarrolladores identificados</small>
+              <div class="fila"><span>Se bloqueó el uso de «Innova Labs Voice» para proteger la Mac.</span><span class="bt">Abrir igualmente</span></div></div></div></div>
+        </div>
+        <div data-p="viejo" class="menu-mac" hidden role="img" aria-label="Clic derecho sobre la app y la opción Abrir">
+          <div class="icono"><img src="/img/voz-app.png" alt="">Innova Labs Voice</div>
+          <ul><li class="on">Abrir</li><li>Mostrar contenido del paquete</li><li class="sep"></li><li>Trasladar a la papelera</li><li>Obtener información</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="paso-i">
+      <div><span class="n">4</span><h2>Enlácela con su cuenta y listo.</h2>
+        <p>La app le muestra un código. Toque <b>Enlazar con mi cuenta</b>: su navegador abre la cuenta, usted revisa que el código y la Mac sean los suyos y toca <b>Enlazar</b>.</p>
+        <p>Después le pide dos permisos: <b>micrófono</b> y <b>accesibilidad</b>. Desde ahí, mantenga apretada la tecla fn y hable.</p>
+        <p style="margin-top:18px"><a class="btn btn-g" href="/cuenta/voz/">Ir a mi cuenta</a></p></div>
+      <div class="ilus"><span class="rot">Ilustración</span>
+        <div class="alerta" style="width:min(320px,100%)"><img src="/img/voz-app.png" alt=""><b>Confirme en su cuenta</b><p>Abrimos labs.innovazone.shop en su navegador. Entre a su cuenta y toque Enlazar.</p>
+          <span style="display:block;font:700 1.4rem ui-monospace,Menlo,monospace;letter-spacing:.06em;margin:4px 0 10px">K7QM-4XHP</span><span class="bt az">Abrir mi cuenta otra vez</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="tranq">
+    <h3>¿Por qué sale ese aviso?</h3>
+    <p>Apple lo muestra con las apps que se bajan directo de la web del desarrollador. Innova Labs Voice solo escucha mientras usted mantiene apretada la tecla fn, y el audio se usa para escribir y se borra: no se guarda.</p>
+    <p>Innova Labs es una empresa registrada en Costa Rica y Estados Unidos. Si algo no le funciona, escríbanos por <a href="https://wa.me/50662578178?text=Hola%2C%20necesito%20ayuda%20para%20instalar%20Innova%20Labs%20Voice" target="_blank" rel="noopener">WhatsApp</a>.</p>
+  </div>
+</div></main>
+<footer class="pie"><div class="wrap"><span>Innova Labs · una empresa de InnovaZone S.R.L. · Cédula jurídica 3-102-942590 · Empresa registrada en Costa Rica y Estados Unidos</span>
+<span><a href="/brief/">Brief</a> · <a href="/reply/">Reply</a> · <a href="/privacidad/">Privacidad</a> · <a href="/legal/">Términos</a></span></div></footer>
+<script src="/premium/base.js?v=15"></script>
+<script>
+(function () {
+  var b = document.querySelectorAll('.chips button');
+  function ver(v) {
+    b.forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === v ? 'true' : 'false'); });
+    document.querySelectorAll('[data-p]').forEach(function (e) { e.hidden = e.dataset.p !== v; });
+  }
+  b.forEach(function (x) { x.addEventListener('click', function () { ver(x.dataset.v); }); });
+})();
+</script>
+</body>
+</html>
