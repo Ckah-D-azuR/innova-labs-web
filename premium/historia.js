@@ -310,6 +310,241 @@
     var p = $('.pie2', caja); if (p) p.remove();
   };
 
+  /* ---------- Lote A: Concierge, Conciliador, Paylink, Doorstep, Bridge y Kommo ---------- */
+  function chipsCasos(caja, casos, idx, clave) {
+    var chips = el('div', 'chips2'); chips.style.gridColumn = '1/-1';
+    casos.forEach(function (x, i) {
+      var b = el('button', '', esc(x.k)); b.type = 'button'; b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+      b.addEventListener('click', function () { caja[clave] = i; caja._reiniciar(); });
+      chips.appendChild(b);
+    });
+    caja.appendChild(chips);
+  }
+  function siguiente(caja, clave, n) { var i = caja[clave] == null ? 0 : caja[clave] % n; caja[clave] = i + 1; return i; }
+  function navegador(url, cuerpo) {
+    return el('div', 'nav', '<div class="nav-b"><i></i><i></i><i></i><span>' + esc(url) + '</span></div><div class="nav-c">' + cuerpo + '</div>');
+  }
+  function productoWeb(c) {
+    return '<div class="nav-p"><div class="nav-f" aria-hidden="true">' + esc(c.ico || '🎧') + '</div><div><b>' + esc(c.producto) + '</b><span class="nav-pr">' + esc(c.precio) + '</span><div class="nav-bt">Comprar</div></div></div>';
+  }
+
+  /* PROBLEMA · la visita duda y cierra la pestaña */
+  V.web = async function (caja, c, H) {
+    var nav = navegador(c.url, productoWeb(c) + '<div class="duda"></div>');
+    var der = el('div', '', '<div class="h-etq" style="margin:0 0 6px">' + esc(c.etiqueta) + '</div><div class="reloj">0:00</div><div class="sello-lugar"></div>');
+    caja.appendChild(nav); caja.appendChild(der);
+    var rel = $('.reloj', der), duda = $('.duda', nav);
+    await H.esperar(700);
+    duda.textContent = c.duda; duda.classList.add('on');
+    await H.cuenta(rel, c.segundos, 4200, mmss);
+    rel.classList.add('rojo'); nav.classList.add('cerrada');
+    $('.sello-lugar', der).appendChild(el('div', 'sello', esc(c.sello)));
+    await H.esperar(700);
+  };
+
+  /* SOLUCIÓN · Concierge dentro de la web: contesta, cotiza y toma el pedido */
+  V.sitio = async function (caja, c, H) {
+    var nav = navegador(c.url, productoWeb(c) + '<div class="cw"><div class="cw-h"><b>' + esc(c.nombre) + '</b><small>en línea</small></div><div class="cw-c"></div></div>');
+    var der = el('div', 'tk', '<div class="h-etq" style="margin:0 0 10px">' + esc(c.rotulo) + '</div><div class="tk-p"></div><div class="h-chips" style="justify-content:flex-start"></div>');
+    caja.appendChild(nav); caja.appendChild(der);
+    var cc = $('.cw-c', nav), est = $('.cw-h small', nav), tk = $('.tk-p', der);
+    for (var i = 0; i < c.msgs.length; i++) {
+      var m = c.msgs[i];
+      if (m.r === 'in') await H.esperar(600);
+      else { est.textContent = 'escribiendo…'; var ty = tipeando(); cc.appendChild(ty); await H.esperar(Math.min(1500, 700 + m.x.length * 6)); ty.remove(); est.textContent = 'en línea'; }
+      cc.appendChild(burbuja(m)); cc.scrollTop = 9999;
+      await H.esperar(m.r === 'out' ? 700 : 400);
+    }
+    for (var k = 0; k < c.orden.length; k++) {
+      tk.appendChild(el('div', 'f' + (k === c.orden.length - 1 ? ' tot' : ''), '<span>' + esc(c.orden[k][0]) + '</span><b>' + esc(c.orden[k][1]) + '</b>')); await H.esperar(320);
+    }
+    var ch = $('.h-chips', der);
+    for (var j = 0; j < c.chips.length; j++) { ch.appendChild(el('span', 'h-chip', esc(c.chips[j]))); await H.esperar(260); }
+    await H.esperar(1800);
+  };
+
+  /* PROBLEMA · comprobantes que se ven igual de buenos */
+  function recibo(r, mini) {
+    return '<div class="rc' + (mini ? ' mini' : '') + '"><small>' + esc(r.banco || 'SINPE Móvil · comprobante') + '</small><b class="rc-m">' + esc(r.monto) + '</b><div class="l"><span>Referencia</span><i>' + esc(r.ref) + '</i></div><div class="l"><span>Fecha</span><i>' + esc(r.fecha) + '</i></div></div>';
+  }
+  V.recibos = async function (caja, c, H) {
+    var pila = el('div', 'rcs'), der = el('div', '', '<div class="h-num rojo">0</div><div class="h-etq">' + esc(c.etiqueta) + '</div><div class="sello-lugar"></div>');
+    caja.appendChild(pila); caja.appendChild(der);
+    var cuenta = H.cuenta($('.h-num', der), c.fin, 3600); cuenta.catch(function () { });
+    var nodos = [];
+    for (var i = 0; i < c.recibos.length; i++) {
+      var n = el('div', 'rc-w', recibo(c.recibos[i])); pila.appendChild(n); nodos.push(n); await H.esperar(420);
+    }
+    await cuenta; await H.esperar(500);
+    c.repetidos.forEach(function (i) { nodos[i].classList.add('igual'); });
+    $('.sello-lugar', der).appendChild(el('div', 'sello', esc(c.sello)));
+    await H.esperar(900);
+  };
+
+  /* SOLUCIÓN · la IA lee el comprobante, lo revisa y marca lo dudoso */
+  V.revision = async function (caja, c, H) {
+    var idx = siguiente(caja, '_ir', c.casos.length), caso = c.casos[idx];
+    chipsCasos(caja, c.casos, idx, '_ir'); caja._ir = idx + 1;
+    var izq = el('div', 'rcs', '<div class="rc-w escan">' + recibo(caso.r) + '<div class="laser"></div></div>');
+    var der = el('div', 'rev', '<div class="tit">Lo que revisa Conciliador</div><div class="rev-f"></div><div class="rev-v"></div>');
+    caja.appendChild(izq); caja.appendChild(der);
+    var fs = $('.rev-f', der), v = $('.rev-v', der);
+    v.appendChild(el('div', 'vd', 'Revisando…'));
+    await H.esperar(900);
+    for (var i = 0; i < caso.filas.length; i++) {
+      var f = caso.filas[i];
+      fs.appendChild(el('div', 'rv ' + f[2], '<span>' + esc(f[0]) + '</span><b>' + (f[2] === 'ok' ? '✓ ' : f[2] === 'bad' ? '✕ ' : '• ') + esc(f[1]) + '</b>')); await H.esperar(520);
+    }
+    v.innerHTML = '';
+    v.appendChild(el('div', 'vd ' + caso.v[0], '<b>' + esc(caso.v[1]) + '</b><small>' + esc(caso.v[2]) + '</small>'));
+    await H.esperar(2600);
+  };
+
+  /* SOLUCIÓN · enlace de pago: el cliente elige las cuotas y cada una se va pagando */
+  var CRC = function (n) { return '₡' + miles(Math.round(n)); };
+  V.cuotas = async function (caja, c, H) {
+    var idx = siguiente(caja, '_ic', c.casos.length), caso = c.casos[idx], n = caso.n;
+    chipsCasos(caja, c.casos, idx, '_ic'); caja._ic = idx + 1;
+    var base = Math.floor(c.monto / n / 100) * 100, primera = c.monto - base * (n - 1);
+    var tel = telefono(c.nombre, 'en línea', c.ini), cc = $('.wa-c', tel);
+    tel.style.width = 'min(320px,100%)'; $('.wa-p', tel).style.height = '360px';
+    var filas = '';
+    for (var i = 0; i < n; i++) filas += '<div class="cu"><span>Cuota ' + (i + 1) + ' · ' + (i === 0 ? 'hoy' : 'en ' + i * caso.cada + ' días') + '</span><b>' + CRC(i === 0 ? primera : base) + '</b><u></u></div>';
+    var cli = el('div', 'crm cli', '<h4>Lo que ve su cliente</h4><div class="cli-t">' + CRC(c.monto) + '</div><div class="cli-n">' + n + ' cuotas sin recargo</div><div class="cli-f">' + filas + '</div><div class="cli-bar"><i></i></div><div class="cli-btn">💳 Pagar ' + CRC(primera) + '</div><p class="cli-pie">La plata va directo a su pasarela.</p>');
+    caja.appendChild(tel); caja.appendChild(cli);
+    await H.esperar(500);
+    var ty = tipeando(); cc.appendChild(ty); await H.esperar(900); ty.remove();
+    cc.appendChild(burbuja({ r: 'out', x: 'Hola 👋 Aquí está su enlace de pago por ' + CRC(c.monto) + '. Puede pagarlo en ' + n + ' cuotas, una cada ' + caso.cada + ' días, sin recargo.', t: '', btn: '🔒 Pagar · enlace seguro' }));
+    await H.esperar(1200);
+    cli.classList.add('ver'); await H.esperar(900);
+    var us = $$('.cu u', cli), cs = $$('.cu', cli), bar = $('.cli-bar i', cli);
+    for (var k = 0; k < Math.min(2, n); k++) {
+      cs[k].classList.add('pagada'); us[k].textContent = 'Pagada ✓';
+      bar.style.width = ((k + 1) * 100 / n).toFixed(0) + '%'; await H.esperar(1100);
+    }
+    $('.cli-btn', cli).textContent = 'Siguiente cuota: ' + CRC(base);
+    await H.esperar(2200);
+  };
+
+  /* PROBLEMA · formulario eterno: el cliente se va antes de pagar */
+  V.formulario = async function (caja, c, H) {
+    var izq = el('div', 'crm frm', '<h4>' + esc(c.titulo) + '</h4><div class="frm-b"><i></i></div>');
+    c.pasos.forEach(function (p) { izq.appendChild(el('div', 'f', '<span>' + esc(p) + '</span><b></b>')); });
+    var der = el('div', '', '<div class="h-etq" style="margin:0 0 10px">' + esc(c.etiqueta) + '</div><div class="ia mal"><b>' + esc(c.quien) + '</b>' + esc(c.txt) + '</div><div class="sello-lugar"></div>');
+    caja.appendChild(izq); caja.appendChild(der);
+    var fs = $$('.f', izq), bar = $('.frm-b i', izq), ia = $('.ia', der);
+    ia.style.visibility = 'hidden';
+    for (var i = 0; i < fs.length; i++) {
+      await H.esperar(650);
+      if (i === c.traba) { fs[i].classList.add('falta'); $('b', fs[i]).textContent = '…'; ia.style.visibility = 'visible'; ia.classList.add('on'); break; }
+      fs[i].classList.add('ok'); bar.style.width = ((i + 1) * 100 / fs.length).toFixed(0) + '%';
+    }
+    await H.esperar(1100);
+    $('.sello-lugar', der).appendChild(el('div', 'sello', esc(c.sello)));
+    await H.esperar(800);
+  };
+
+  /* SOLUCIÓN · botón en la página del producto: el pedido llega y usted lo confirma */
+  V.boton = async function (caja, c, H) {
+    var izq = el('div', 'crm bt0', '<h4>' + esc(c.pagina) + '</h4><div class="bt0-n">' + esc(c.producto) + '</div><div class="bt0-p">' + esc(c.precio) + '</div><div class="nav-bt big">Comprar y pagar al recibir</div><div class="bt0-f" hidden></div>');
+    var der = el('div', 'ped', '<div class="tit">' + esc(c.lista) + '</div><div class="ped-l"></div><p class="nota" style="margin-top:12px"></p>');
+    caja.appendChild(izq); caja.appendChild(der);
+    var btn = $('.nav-bt', izq), f = $('.bt0-f', izq), lista = $('.ped-l', der);
+    lista.appendChild(el('div', 'po', '<div><b>' + esc(c.previo[0]) + '</b><small>' + esc(c.previo[1]) + '</small></div><span class="pill ok">En Shopify</span>'));
+    await H.esperar(900);
+    btn.classList.add('toca'); await H.esperar(500); btn.classList.remove('toca');
+    f.hidden = false;
+    for (var i = 0; i < c.campos.length; i++) {
+      var r = el('div', 'f', '<span>' + esc(c.campos[i][0]) + '</span><b></b>'); f.appendChild(r);
+      await H.escribir($('b', r), c.campos[i][1], 40); await H.esperar(200);
+    }
+    btn.textContent = '✓ Pedido enviado'; btn.classList.add('listo'); await H.esperar(700);
+    var po = el('div', 'po nuevo', '<div><b>' + esc(c.nuevo[0]) + '</b><small>' + esc(c.nuevo[1]) + '</small></div><span class="pill warn">Por confirmar</span>');
+    lista.insertBefore(po, lista.firstChild);
+    $('.nota', der).textContent = 'El pedido espera su visto bueno.';
+    await H.esperar(1400);
+    var ok = el('div', 'ped-ok', 'Confirmar'); po.appendChild(ok); ok.classList.add('toca'); await H.esperar(700);
+    ok.remove(); $('.pill', po).className = 'pill ok'; $('.pill', po).textContent = 'En Shopify · Contra entrega';
+    $('.nota', der).textContent = 'Entró a Shopify como pendiente de pago, con la etiqueta Contra entrega.';
+    await H.esperar(2200);
+  };
+
+  /* SOLUCIÓN · una venta del chat se vuelve orden en Shopify y baja el inventario */
+  V.orden = async function (caja, c, H) {
+    var tel = telefono(c.nombre, c.estado, c.ini), cc = $('.wa-c', tel);
+    tel.style.width = 'min(320px,100%)'; $('.wa-p', tel).style.height = '380px';
+    var der = el('div', 'ped', '<div class="tit">' + esc(c.titulo) + '</div><div class="ped-l"></div><div class="stock"><span>' + esc(c.stock.rot) + '</span><b>' + c.stock.de + '</b></div><div class="h-chips" style="justify-content:flex-start"></div>');
+    caja.appendChild(tel); caja.appendChild(der);
+    for (var i = 0; i < c.msgs.length; i++) {
+      var m = c.msgs[i];
+      if (m.r === 'out') { var ty = tipeando(); cc.appendChild(ty); await H.esperar(850); ty.remove(); } else await H.esperar(550);
+      cc.appendChild(burbuja(m)); await H.esperar(450);
+    }
+    await H.esperar(500);
+    $('.ped-l', der).appendChild(el('div', 'po nuevo', '<div><b>' + esc(c.orden[0]) + '</b><small>' + esc(c.orden[1]) + '</small></div><span class="pill ok">Creada</span>'));
+    await H.esperar(700);
+    await H.cuenta($('.stock b', der), c.stock.a, 700, function (v) { return String(Math.round(c.stock.de + (c.stock.a - c.stock.de) * (v / Math.max(1, c.stock.a)))); }).catch(function () { });
+    $('.stock b', der).textContent = String(c.stock.a);
+    var ch = $('.h-chips', der);
+    for (var j = 0; j < c.chips.length; j++) { ch.appendChild(el('span', 'h-chip', esc(c.chips[j]))); await H.esperar(260); }
+    await H.esperar(2000);
+  };
+
+  /* PROBLEMA · los chats quedan en celulares sueltos */
+  V.celulares = async function (caja, c, H) {
+    caja.classList.remove('dos'); caja.classList.add('cel3');
+    var tels = c.gente.map(function (g) {
+      var t = el('div', 'cel' + (g.fuera ? ' fuera' : ''), '<div class="cel-h"><b>' + esc(g.n) + '</b><small>' + esc(g.red) + '</small></div><div class="cel-c"></div><div class="cel-p">' + (g.fuera ? esc(g.fuera) : '&nbsp;') + '</div>');
+      caja.appendChild(t); return t;
+    });
+    var pie = el('div', 'cel-pie', ''); caja.appendChild(pie);
+    for (var r = 0; r < c.ronda; r++) {
+      for (var i = 0; i < tels.length; i++) {
+        var g = c.gente[i], msg = g.msgs[r]; if (!msg) continue;
+        var cuerpo = $('.cel-c', tels[i]);
+        cuerpo.appendChild(el('div', 'bb in', esc(msg))); if (cuerpo.children.length > 3) cuerpo.removeChild(cuerpo.firstChild);
+        await H.esperar(380);
+      }
+    }
+    await H.esperar(500);
+    pie.appendChild(el('div', 'sello', esc(c.sello)));
+    await H.esperar(1200);
+  };
+
+  /* SOLUCIÓN · embudo: cada chat cae en una etapa y tiene dueño */
+  V.embudo = async function (caja, c, H) {
+    caja.classList.remove('dos'); caja.classList.add('emb');
+    var tab = el('div', 'kan', '');
+    c.etapas.forEach(function (e) { tab.appendChild(el('div', 'col', '<h4>' + esc(e) + '</h4><div class="col-c"></div>')); });
+    caja.appendChild(tab);
+    var cols = $$('.col-c', tab), cards = [];
+    function tarjeta(t) { return el('div', 'tj', '<i>' + esc(t[1]) + '</i><b>' + esc(t[0]) + '</b><small>' + esc(t[2]) + '</small>'); }
+    for (var i = 0; i < c.tarjetas.length; i++) {
+      var t = c.tarjetas[i], n = tarjeta(t); cols[0].appendChild(n); cards.push(n); await H.esperar(520);
+    }
+    await H.esperar(600);
+    for (var paso = 1; paso < c.etapas.length; paso++) {
+      for (var k = 0; k < cards.length; k++) {
+        if (c.tarjetas[k][3] >= paso) { cols[paso].appendChild(cards[k]); cards[k].classList.remove('mov'); void cards[k].offsetWidth; cards[k].classList.add('mov'); await H.esperar(420); }
+      }
+      await H.esperar(300);
+    }
+    if (c.cierre) cards.forEach(function (n, k) { if (c.tarjetas[k][3] >= c.etapas.length - 1) n.classList.add('gan'); });
+    caja.appendChild(el('div', 'h-chips', c.chips.map(function (x) { return '<span class="h-chip">' + esc(x) + '</span>'; }).join('')));
+    await H.esperar(2200);
+  };
+
+  /* EXTRA · calculadora de licencias de Kommo, a precio oficial */
+  V.licencia = async function (caja, c, H) {
+    var idx = siguiente(caja, '_il', c.casos.length), caso = c.casos[idx];
+    chipsCasos(caja, c.casos, idx, '_il'); caja._il = idx + 1;
+    var izq = el('div', 'lic', '<div class="lic-r"><span>Plan</span><b>' + esc(caso.nom) + '</b></div><div class="lic-r"><span>Usuarios</span><b>' + caso.u + '</b></div><div class="lic-r"><span>Meses</span><b>' + caso.m + '</b></div><p class="nota" style="margin-top:12px">' + esc(c.nota) + '</p>');
+    var der = el('div', 'pc ganar', '<div class="rot">Estimado total</div><div class="h-num m verde">US$0</div><small>US$' + caso.p + ' × ' + caso.u + (caso.u === 1 ? ' usuario' : ' usuarios') + ' × ' + caso.m + ' meses</small>');
+    caja.appendChild(izq); caja.appendChild(der);
+    await H.cuenta($('.h-num', der), caso.p * caso.u * caso.m, 1400, function (v) { return 'US$' + miles(Math.round(v)); });
+    await H.esperar(2800);
+  };
+
   /* ---------- ¿Para quién es?: toque su oficio y vea su caso ---------- */
   $$('.pq').forEach(function (caja) {
     var bs = $$('.pq-b', caja), ps = $$('.pq-panel', caja), tm = null;

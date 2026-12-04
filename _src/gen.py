@@ -13,7 +13,7 @@ from portada import portada  # noqa: E402
 from competencia import seccion as compara  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-VH = '1'  # versión de historia.css y historia.js
+VH = '2'  # versión de historia.css y historia.js
 V = '15'  # sube al cambiar css o js, para que el navegador no use el viejo
 POR_ID = {p['id']: p for p in PRODUCTOS}
 RUTA = {p['id']: '/%s/' % p['id'] for p in PRODUCTOS}
@@ -234,7 +234,7 @@ def historia(p, h):
     pid = p['id']
     estilo = ('<link rel="stylesheet" href="/premium/compara.css?v=%s">\n<link rel="stylesheet" href="/premium/historia.css?v=%s">\n'
               '<style>:root{--acc:%s;--acc2:%s}</style>\n') % (V, VH, acc[0], acc[1])
-    o = [cabeza(p['title'], p['desc'], RUTA[pid], estilo)]
+    o = [cabeza(p['title'], p['desc'], RUTA[pid], estilo + h.get('head', ''))]
     o.append('<body class="h"%s>\n<script src="/menu.js"></script>\n<main>' % (' data-producto="%s"' % pid if p.get('pronto') else ''))
 
     def viz(v, i):
@@ -256,7 +256,7 @@ def historia(p, h):
         '<h1 class="h-dolor">%s</h1>\n<p class="h-sub">%s</p>\n'
         '<div class="h-cta">%s<a class="btn btn-g" href="#v-problema">Véalo ↓</a><div class="h-pre">%s%s<small>%s</small></div></div>\n'
         '</div><div class="h-baje" aria-hidden="true">Baje</div></div></section>' % (
-            p['ico'], e(p['nombre']), e(p.get('marca', 'by Innova Labs')), palabras, e(h['sub']), boton(p), e(pr['crc']), usd, e(pr['per'])))
+            p['ico'], e(p['nombre']), e(p.get('marca', 'by Innova Labs')), palabras, e(h['sub']), h.get('antes_boton', '') + boton(p), e(pr['crc']), usd, e(pr['per'])))
 
     # 2. la escena del problema
     pb = h['problema']
@@ -267,6 +267,12 @@ def historia(p, h):
     o.append('<section class="h-sec alt"><div class="h-wrap">%s%s</div></section>' % (cabecera(so), viz(so, 'sol')))
     for k, ex in enumerate(h.get('extra', [])):
         o.append('<section class="h-sec"><div class="h-wrap">%s%s</div></section>' % (cabecera(ex), viz(ex, 'x%d' % k)))
+
+    # 3b. Opcional: el chat de verdad, en vivo (Concierge). h['vivo'] = dict(kick, t, s, preguntas=[...])
+    if h.get('vivo'):
+        vv = h['vivo']
+        o.append('<section class="h-sec"><div class="h-wrap">%s<div class="h-vivo h-rev"><span class="tag" style="margin-bottom:14px">En vivo, no es un video</span><div id="demoChat"></div>'
+                 '<div class="chips2 preg">%s</div></div></div></section>' % (cabecera(vv), ''.join('<button type="button" data-q="%s">%s</button>' % (e(q), e(q)) for q in vv['preguntas'])))
 
     # 4. tres beneficios en bloques grandes
     benes = h.get('benes') or p['benes']
@@ -342,7 +348,7 @@ def historia(p, h):
     # 8. botón final
     o.append('<section class="h-final"><div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(60%% 80%% at 50%% 100%%,color-mix(in srgb,var(--acc) 28%%,transparent),transparent)"></div>'
              '<div class="h-wrap h-c" style="position:relative;gap:24px"><h2 class="h-t h-rev">%s</h2><div class="ctas h-rev">%s</div></div></section>' % (
-                 e(h.get('cierre', 'Empiece hoy.')), boton(p)))
+                 e(h.get('cierre', 'Empiece hoy.')), h.get('antes_boton', '') + boton(p)))
     o.append('<section class="h-sec" style="padding-top:0"><div class="h-wrap"><div class="h-kick">Combina con</div><div class="rel">%s</div></div></section>' %
              ''.join('<a href="%s"><i aria-hidden="true">%s</i><span><b>%s</b><small>%s</small></span></a>' % (RUTA[r], CORTO[r][0], CORTO[r][1], CORTO[r][2]) for r in p['rel']))
     o.append('</main>')
@@ -350,9 +356,13 @@ def historia(p, h):
     # barra fija de comprar, siempre a mano en celular
     o.append('<div class="h-bar"><div class="px">%s<small>%s</small></div>%s</div>' % (e(pr['crc']), e(pr['per']), boton(p, texto=None if pr.get('wa') else 'Activar %s' % p['nombre'])))
     o.append('<script src="/premium/historia.js?v=%s" defer></script>' % VH)
+    if h.get('scripts'):
+        o.append(h['scripts'])
+    if h.get('vivo'):
+        o.append(CONCIERGE_JS)
     if p.get('pronto'):
         o.append('<script src="/disponible.js"></script>')
-    o.append('<script src="/wa.js" defer></script>\n%s</body>\n</html>\n' % CHAT_DUDAS)
+    o.append('<script src="/wa.js" defer></script>\n%s</body>\n</html>\n' % ('' if h.get('vivo') else CHAT_DUDAS))
     return '\n'.join(x for x in o if x)
 
 
