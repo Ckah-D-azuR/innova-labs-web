@@ -294,7 +294,7 @@
       form.enviando = false;
       if (d.ok) {
         var om = (d.omitidos || []).map(function (o) { return o.nombre + ', ' + o.razon; }).join('; ');
-        resultado = { bien: true, texto: 'Listo. ' + form.correo + ' ya lo tiene.' + (d.correo_enviado === false ? ' El correo no salió; se reintenta solo.' : ' Se le envió el correo.') + (om ? ' No se regaló: ' + om + '.' : '') };
+        resultado = { bien: true, texto: 'Listo. ' + form.correo + ' ya lo tiene.' + (d.correo_enviado === false ? ' El correo no salió; se reintenta solo.' : ' Se le envió el correo.') + (om ? ' No se regaló: ' + om + '.' : '') + ((d.avisos || []).length ? ' Ojo: ' + d.avisos.join('; ') + '.' : '') };
         form = { correo: '', productos: {}, dias: '30', llave: '', confirmar: false, enviando: false };
         return cargarRegalos().then(repintar);
       }
