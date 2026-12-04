@@ -35,10 +35,11 @@
     embudo: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
     salud: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
     grafica: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>',
+    regalos: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 7 3 9.5 3S12 7 12 7zm0 0c4 0 5-4 2.5-4S12 7 12 7z"/>',
     supply: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/><path d="M8 13.5l2 2 4-4"/>'
   };
   function icono(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONOS[n] + '</svg>'; }
-  var SECCIONES = [['inicio', 'Inicio'], ['supply', 'Supply'], ['plata', 'Plata'], ['tiendas', 'Tiendas'], ['productos', 'Productos'], ['embudo', 'Embudo'], ['salud', 'Salud']];
+  var SECCIONES = [['inicio', 'Inicio'], ['regalos', 'Regalos'], ['supply', 'Supply'], ['plata', 'Plata'], ['tiendas', 'Tiendas'], ['productos', 'Productos'], ['embudo', 'Embudo'], ['salud', 'Salud']];
   // #supply-M123 (el botón del aviso de Telegram) abre Supply con ese pedido marcado.
   function seccion() { var s = location.hash.slice(1).replace(/^supply-M\d+$/, 'supply'); return SECCIONES.some(function (x) { return x[0] === s; }) ? s : 'inicio'; }
   function pedidoMarcado() { var m = /^#supply-M(\d+)$/.exec(location.hash); return m ? Number(m[1]) : 0; }
@@ -122,7 +123,41 @@
     return l.length ? l.join('') : fila({ punto: 'bien', signo: '✓', titulo: 'Todo al día', sub: 'No hay nada que atender.' });
   }
 
+  /* Regalos (4-dic): productos activos sin tarjeta. Lo escrito en el formulario se guarda aquí: un refresco no lo borra. */
+  var regalos = null, form = { correo: '', productos: {}, dias: '30', llave: '', confirmar: false, enviando: false }, porQuitar = 0, resultado = null;
+  function llaveNueva() { var a = new Uint8Array(12); crypto.getRandomValues(a); return 'rg-' + [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function fechaDe(f) { return new Date(f).toLocaleDateString('es-CR', { timeZone: 'America/Costa_Rica', day: 'numeric', month: 'short', year: 'numeric' }); }
+  function nombresDe(l) { return l.map(function (p) { return p.nombre; }).join(', '); }
+  var ESTADO_REGALO = { activo: ['Activo', 'bien'], vencido: ['Venció', ''], quitado: ['Quitado', ''] };
+  function formularioRegalo() {
+    var escogidos = regalos.productos.filter(function (p) { return form.productos[p.clave]; });
+    return '<div class="tarjeta"><div class="dentro"><form id="fRegalo" class="regalo">' +
+      '<label for="rCorreo">Correo de la persona</label><input id="rCorreo" type="email" data-f="correo" value="' + esc(form.correo) + '" placeholder="nombre@correo.com" autocomplete="off" required>' +
+      '<span class="rotulo">Qué le regala</span><div class="fichas">' + regalos.productos.map(function (p) { return '<button type="button" class="ficha" data-prod="' + esc(p.clave) + '" aria-pressed="' + Boolean(form.productos[p.clave]) + '"' + (p.pronto ? ' disabled' : '') + '>' + esc(p.nombre) + (p.pronto ? ' <small>muy pronto</small>' : '') + '</button>'; }).join('') + '</div>' +
+      '<span class="rotulo">Por cuánto tiempo</span>' + botonesDias() +
+      '<p class="gris chico">' + (escogidos.length ? 'Le regala ' + esc(nombresDe(escogidos)) + (form.dias === '0' ? ', para siempre.' : ', por ' + form.dias + ' días.') : 'Escoja al menos un producto.') + ' No pone tarjeta y no se le cobra nada.</p>' +
+      (resultado ? '<div class="franja ' + (resultado.bien ? 'bien' : '') + '" role="status">' + esc(resultado.texto) + '</div>' : '') +
+      '<button class="boton"' + (form.enviando ? ' disabled' : '') + '>' + (form.enviando ? 'Regalando…' : form.confirmar ? 'Sí, regalar otro' : 'Regalar') + '</button></form></div></div>';
+  }
+  function botonesDias() { return '<div class="periodos">' + [['30', '30 días'], ['90', '90 días'], ['0', 'Para siempre']].map(function (x) { return '<button type="button" data-dias="' + x[0] + '" aria-pressed="' + (form.dias === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
+  function filaRegalo(r) {
+    var e = ESTADO_REGALO[r.estado], k = 'r:' + r.id, vivo = r.estado === 'activo';
+    var hasta = r.hasta ? fechaDe(r.hasta) : 'para siempre';
+    var uso = r.uso.length ? r.uso.map(function (u) { return (u.n == null ? 'sin datos de ' : num(u.n) + ' ') + u.que; }).join(' · ') : 'sin datos de uso';
+    return '<details data-p="' + k + '"' + (abiertos[k] ? ' open' : '') + '><summary><span class="texto"><b>' + esc(r.correo) + '</b><small>' + esc(nombresDe(r.productos)) + ' · ' + (vivo ? (r.hasta ? 'hasta ' + hasta : hasta) : 'terminó ' + fechaDe(r.terminado)) + '</small></span><span class="sello ' + e[1] + '">' + e[0] + '</span><span class="flecha">›</span></summary><div class="detalle sola">' +
+      par('Productos', esc(nombresDe(r.productos))) + par('Desde', fechaDe(r.desde)) + par('Hasta', hasta) + par('Uso desde el regalo', esc(uso)) + (r.tienda ? par('Tienda', esc(r.tienda)) : '') +
+      par('Entró a su cuenta', r.entro ? 'sí' : 'todavía no') + par('Correo del regalo', r.correo_enviado ? 'enviado' : 'sin salir todavía') +
+      (vivo ? '<div class="botonera"><button type="button" class="secundario" data-reenviar="' + r.id + '">Reenviar correo</button><button type="button" class="secundario peligro" data-quitar="' + r.id + '">' + (porQuitar === r.id ? 'Tocar otra vez para quitar' : 'Quitar') + '</button></div>' : '') + '</div></details>';
+  }
+
   var vistas = {
+    regalos: function () {
+      if (!regalos) return '<div class="cabeza"><h1>Regalos</h1></div><div class="pila" aria-label="Leyendo regalos"><div class="esqueleto" style="height:260px"></div></div>';
+      if (!regalos.conectado) return vacio('regalos', 'Regalos no está conectado', 'Falta enlazar el tablero con el cobro.');
+      if (regalos.error) return '<div class="franja">' + esc(regalos.error) + '</div>';
+      return '<div class="cabeza"><h1>Regalos</h1><span class="gris chico">' + num(regalos.activos) + ' activos de ' + num(regalos.tope) + ' · no cuentan como venta</span></div><div class="dos parejas">' + formularioRegalo() +
+        '<div class="tarjeta"><div class="dentro" style="padding-bottom:6px"><h2>Quién tiene regalo</h2></div><div class="lista">' + (regalos.regalos.length ? regalos.regalos.map(filaRegalo).join('') : vacio('regalos', 'Todavía no ha regalado nada', 'Cuando regale un producto, aquí ve quién lo tiene, hasta cuándo y cuánto lo usa.')) + '</div></div></div>';
+    },
     supply: function () {
       if (!supply) return '<div class="pila" aria-label="Leyendo Supply"><div class="esqueleto"></div></div>';
       if (!supply.conectado) return vacio('supply', 'Supply no está conectado', 'Falta enlazar el tablero con el cobro de Supply.');
@@ -169,7 +204,7 @@
       var T = datos.tiendas, pp = T.prueba_a_pago;
       return '<div class="cabeza"><h1>Tiendas</h1><span class="gris chico">' + [T.de_prueba_suyas ? plural(T.de_prueba_suyas, 'prueba suya fuera', 'pruebas suyas fuera') : '', T.sin_verificar ? num(T.sin_verificar) + ' sin verificar' : ''].filter(Boolean).join(' · ') + '</span></div><div class="pila">' +
         '<div class="tarjeta"><div class="metricas">' + [['En total', num(T.total), 'cuentas reales'], ['Pagando', num(T.pagando), 'hoy'], ['En prueba', num(T.prueba), 'con tarjeta'], ['De prueba a pagar', pp.pct == null ? '—' : pp.pct + ' %', pp.pct == null ? 'sin datos todavía' : pp.convirtieron + ' de ' + pp.vencidas]].map(metrica).join('') + '</div></div>' +
-        '<div class="tarjeta">' + botones('tiendas', [['todas', 'Todas ' + num(T.total)], ['pagando', 'Pagando ' + num(T.pagando)], ['prueba', 'En prueba ' + num(T.prueba)], ['gratis', 'Gratis ' + num(T.gratis)], ['sin_tarjeta', 'Sin tarjeta ' + num(T.sin_tarjeta)], ['falla', 'Cobro fallando ' + num(T.falla)], ['cancelada', 'Canceladas ' + num(T.canceladas)]], 'filtros') +
+        '<div class="tarjeta">' + botones('tiendas', [['todas', 'Todas ' + num(T.total)], ['pagando', 'Pagando ' + num(T.pagando)], ['prueba', 'En prueba ' + num(T.prueba)], ['gratis', 'Gratis ' + num(T.gratis)], ['sin_tarjeta', 'Sin tarjeta ' + num(T.sin_tarjeta)], ['falla', 'Cobro fallando ' + num(T.falla)], ['regalo', 'Regalo ' + num(T.regalo)], ['cancelada', 'Canceladas ' + num(T.canceladas)]], 'filtros') +
         (T.total ? '<div class="buscar"><input type="search" data-q="qt" value="' + esc(ver_.qt) + '" placeholder="Buscar tienda" aria-label="Buscar tienda"></div>' : '') + '<div class="lista" id="resultados">' + listaTiendas() + '</div></div>' +
         '<div class="dos parejas">' + tarjetaLinea('Altas por día', linea(T.altas, METRICAS.altas)) +
         tarjeta('De dónde vienen', rieles(T.origenes.map(function (x) { return { n: ORIGEN[x.origen], v: x.n, t: num(x.n) }; })) + '<p class="gris chico" style="margin-top:12px">WhatsApp y Kommo solo se reconocen si el enlace lleva la marca de origen.</p>') + '</div></div>';
@@ -197,7 +232,7 @@
   };
 
   var ORIGEN = { sin_marca: 'Sin marca de origen', anuncio: 'Anuncio', web: 'Web, sin anuncio', whatsapp: 'WhatsApp 6257', kommo: 'Kommo' };
-  var ESTADO = { pagando: ['Pagando', 'bien'], prueba: ['En prueba', 'info'], gratis: ['Gratis', ''], sin_tarjeta: ['Sin tarjeta', 'ojo'], falla: ['Cobro fallando', 'mal'], cancelada: ['Cancelada', ''] };
+  var ESTADO = { regalo: ['Regalo', 'info'], pagando: ['Pagando', 'bien'], prueba: ['En prueba', 'info'], gratis: ['Gratis', ''], sin_tarjeta: ['Sin tarjeta', 'ojo'], falla: ['Cobro fallando', 'mal'], cancelada: ['Cancelada', ''] };
   function nombreProducto(id) { var p = datos.productos.filter(function (x) { return x.id === id; })[0]; return p ? p.nombre : id; }
   function sello(x) { return x.pronto ? '<span class="sello ojo">Muy pronto</span>' : x.id === 'kommo' ? '<span class="sello info">Se cotiza</span>' : '<span class="sello bien">En venta</span>'; }
   function calza(texto, q) { var n = function (s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }; return n(texto).indexOf(n(q.trim())) >= 0; }
@@ -228,6 +263,57 @@
     }).join('');
   }
 
+  function cargarRegalos() {
+    return fetch(API + '/api/regalos', { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) {
+      if (r.status === 401) return;
+      return r.json().then(function (d) { regalos = d; });
+    }).catch(function () { regalos = { conectado: true, error: 'No se pudo leer los regalos. Toque Actualizar.', regalos: [], productos: [] }; }).then(function () {
+      if (seccion() === 'regalos' && datos && !escribiendo()) repintar();
+    });
+  }
+  function escribiendo() { var a = document.activeElement; return Boolean(a && a.getAttribute && (a.getAttribute('data-q') || a.getAttribute('data-f'))); }
+  function repintar() { var y = scrollY; pintar(); scrollTo(0, y); }
+  function mandarRegalo(ruta, cuerpo) {
+    return fetch(API + ruta, { method: 'POST', headers: { Authorization: 'Bearer ' + sesion, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+      .then(function (r) { return r.json().catch(function () { return { error: 'El servidor falló. Intente de nuevo.' }; }).then(function (d) {
+        if (r.status === 401) { sesion = ''; guardar(''); mostrar(false); ir('fEntrar'); avisar('Su sesión terminó. Entre de nuevo.', true); }
+        return d; }); }, function () { return { error: 'No hay conexión. Intente de nuevo.' }; });
+  }
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'fRegalo') return;
+    e.preventDefault();
+    if (form.enviando) return;
+    var lista = Object.keys(form.productos).filter(function (k) { return form.productos[k]; });
+    if (!lista.length) { resultado = { texto: 'Escoja al menos un producto.' }; return repintar(); }
+    // La misma llave mientras no cambie el pedido: un reintento no regala dos veces.
+    form.llave = form.llave || llaveNueva(); form.enviando = true; resultado = null; repintar();
+    mandarRegalo('/api/regalos', { correo: form.correo, productos: lista, dias: Number(form.dias), confirmar: form.confirmar, idem: form.llave }).then(function (d) {
+      form.enviando = false;
+      if (d.ok) {
+        var om = (d.omitidos || []).map(function (o) { return o.nombre + ', ' + o.razon; }).join('; ');
+        resultado = { bien: true, texto: 'Listo. ' + form.correo + ' ya lo tiene.' + (d.correo_enviado === false ? ' El correo no salió; se reintenta solo.' : ' Le llegó el correo.') + (om ? ' No se regaló: ' + om + '.' : '') };
+        form = { correo: '', productos: {}, dias: '30', llave: '', confirmar: false, enviando: false };
+        return cargarRegalos().then(repintar);
+      }
+      form.confirmar = Boolean(d.necesita_confirmar); resultado = { texto: d.error || 'No se pudo regalar.' }; repintar();
+    });
+  });
+  function cambio_() { form.llave = ''; form.confirmar = false; resultado = null; repintar(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-prod],[data-dias],[data-quitar],[data-reenviar]');
+    if (!t || t.disabled) return;
+    if (t.hasAttribute('data-prod')) { var k = t.getAttribute('data-prod'); form.productos[k] = !form.productos[k]; return cambio_(); }
+    if (t.hasAttribute('data-dias')) { form.dias = t.getAttribute('data-dias'); return cambio_(); }
+    if (t.hasAttribute('data-reenviar')) {
+      t.disabled = true; t.textContent = 'Enviando…';
+      return mandarRegalo('/api/regalos/reenviar', { id: Number(t.getAttribute('data-reenviar')) }).then(function (d) { t.textContent = d.ok ? 'Correo enviado' : 'No salió'; });
+    }
+    var id = Number(t.getAttribute('data-quitar'));
+    if (porQuitar !== id) { porQuitar = id; return repintar(); }
+    porQuitar = 0; t.disabled = true; t.textContent = 'Quitando…';
+    mandarRegalo('/api/regalos/quitar', { id: id }).then(function (d) { resultado = d.ok ? { bien: true, texto: 'Regalo quitado. La cuenta quedó como antes.' } : { texto: d.error || 'No se pudo quitar.' }; return cargarRegalos().then(repintar); });
+  });
+
   function menu() {
     var malas = datos ? datos.salud.alertas.filter(function (a) { return a.nivel === 'mal'; }).length : 0;
     var ojos = datos ? datos.salud.alertas.length - malas : 0;
@@ -235,7 +321,7 @@
     $('menu').innerHTML = SECCIONES.map(function (s) {
       var n = s[0] === 'salud' ? (malas || ojos) : s[0] === 'supply' ? porConfirmar : 0;
       var clase = s[0] === 'supply' ? 'ojo' : (malas ? '' : 'ojo');
-      return '<a href="#' + s[0] + '"' + (s[0] === seccion() ? ' aria-current="page"' : '') + '>' + icono(s[0]) + '<span>' + s[1] + '</span>' + (n ? '<em class="' + clase + '">' + n + '</em>' : '') + '</a>';
+      return '<a href="#' + s[0] + '"' + (s[0] === 'regalos' ? ' class="soloGrande"' : '') + (s[0] === seccion() ? ' aria-current="page"' : '') + '>' + icono(s[0]) + '<span>' + s[1] + '</span>' + (n ? '<em class="' + clase + '">' + n + '</em>' : '') + '</a>';
     }).join('');
   }
 
@@ -260,7 +346,7 @@
 
   function mostrar(dentro) {
     $('entrada').hidden = dentro; $('app').hidden = !dentro;
-    if (!dentro) { clearInterval(reloj); reloj = null; datos = null; $('tablero').innerHTML = ''; }
+    if (!dentro) { regalos = null; resultado = null; clearInterval(reloj); reloj = null; datos = null; $('tablero').innerHTML = ''; }
   }
   function cargarSupply() {
     return fetch(API + '/api/supply', { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) {
@@ -296,6 +382,7 @@
   function cargar() {
     $('refrescar').textContent = 'Leyendo…';
     cargarSupply();
+    cargarRegalos();
     if (!datos) { fallo = false; pintar(); }
     return fetch(API + '/api/tablero', { headers: { Authorization: 'Bearer ' + sesion } }).then(function (r) {
       if (r.status === 401) { sesion = ''; guardar(''); mostrar(false); ir('fEntrar'); avisar('Su sesión terminó. Entre de nuevo.', true); return; }
@@ -303,7 +390,7 @@
       return r.json().then(function (d) {
         datos = d; fallo = false;
         // Si está escribiendo en el buscador, no se le mueve la pantalla.
-        if (document.activeElement && document.activeElement.getAttribute('data-q')) return;
+        if (escribiendo()) return;
         var y = scrollY; pintar(); scrollTo(0, y);
       });
     }).catch(function () { fallo = true; pintar(); }).then(function () { $('refrescar').textContent = 'Actualizar'; });
@@ -406,6 +493,8 @@
     if (nuevo) { nuevo.parentNode.scrollLeft = antes; nuevo.focus({ preventScroll: true }); }
   });
   document.addEventListener('input', function (e) {
+    var f = e.target.getAttribute && e.target.getAttribute('data-f');
+    if (f) { form[f] = e.target.value; form.llave = ''; form.confirmar = false; return; }
     var q = e.target.getAttribute && e.target.getAttribute('data-q');
     if (!q) return;
     ver_[q] = e.target.value; $('resultados').innerHTML = q === 'qt' ? listaTiendas() : listaProductos();
