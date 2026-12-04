@@ -188,6 +188,291 @@
     await H.esperar(500);
   };
 
+  /* ================= Lote B: escenas propias (prefijo b_) ================= */
+  function bCrc(v) { var r = Math.round(v); return (r < 0 ? '−' : '') + '₡' + miles(Math.abs(r)); }
+  function bAnim(H, de, a, ms, fn) {
+    if (H.q) { fn(a); return Promise.resolve(); }
+    return new Promise(function (ok, no) {
+      var t0 = null;
+      (function paso(t) {
+        if (!H.vivo()) return no(CANCEL);
+        if (!t0) t0 = t;
+        var k = Math.min(1, (t - t0) / ms);
+        fn(de + (a - de) * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(paso); else ok();
+      })(performance.now());
+    });
+  }
+
+  /* Retouch · foto cruda que se arregla paso a paso, o foto que se pierde */
+  V.b_foto = async function (caja, c, H) {
+    var mal = c.modo === 'mal';
+    var marco = el('div', 'bf-m', '<div class="bf-ph"><img alt="" src="' + esc(c.img) + '"><i class="bf-vi"></i><span class="bf-et">Antes</span></div>');
+    var der = el('div', 'bf-d', '<div class="h-etq" style="margin:0 0 12px">' + esc(c.rotulo) + '</div><ul class="bf-l"></ul><div class="sello-lugar"></div>');
+    caja.appendChild(marco); caja.appendChild(der);
+    var ph = $('.bf-ph', marco), img = $('img', ph), lista = $('.bf-l', der);
+    img.style.filter = c.crudo;
+    await H.esperar(500);
+    for (var i = 0; i < c.items.length; i++) {
+      var it = c.items[i];
+      var li = el('li', mal ? 'mal' : '', '<i>' + (mal ? '✕' : '○') + '</i>' + esc(it.t));
+      lista.appendChild(li);
+      await H.esperar(mal ? 650 : 500);
+      if (!mal) {
+        li.classList.add('ok'); $('i', li).textContent = '✓';
+        if (it.f) img.style.filter = it.f;
+        if (it.cara) ph.appendChild(el('span', 'bf-cara', 'Su cara original'));
+        await H.esperar(1000);
+      }
+    }
+    if (mal) { $('.sello-lugar', der).appendChild(el('div', 'sello', esc(c.sello))); }
+    else { $('.bf-et', ph).textContent = 'Después'; $('.bf-et', ph).classList.add('ok'); $('.sello-lugar', der).appendChild(el('div', 'h-chip', esc(c.fin))); }
+    await H.esperar(1800);
+  };
+
+  /* Studio · la caja pagada que nadie anunció */
+  V.b_caja = async function (caja, c, H) {
+    var izq = el('div', 'bca-g', '');
+    for (var k = 0; k < c.cajas; k++) izq.appendChild(el('span', '', '📦'));
+    var der = el('div', '', '<div class="h-etq" style="margin:0 0 6px">' + esc(c.rotulo) + '</div><div class="h-num rojo">0</div><div class="h-etq">' + esc(c.etiqueta) + '</div><div class="sello-lugar"></div>');
+    caja.appendChild(izq); caja.appendChild(der);
+    var cs = $$('span', izq), num = $('.h-num', der);
+    var p = H.cuenta(num, c.fin, 3600);
+    for (var i = 0; i < cs.length; i++) { cs[i].classList.add('on'); await H.esperar(420); }
+    await p; $('.sello-lugar', der).appendChild(el('div', 'sello', esc(c.sello)));
+    await H.esperar(1200);
+  };
+
+  /* Studio · de la foto apagada a anuncio e infografía */
+  V.b_anuncio = async function (caja, c, H) {
+    var foto = el('div', 'ba-f', '<div class="ba-ph"><img alt="" src="' + esc(c.img) + '" style="filter:' + c.crudo + '"></div><small>' + esc(c.rot1) + '</small>');
+    var fl = el('div', 'flecha', '<span>→</span>');
+    var par = el('div', 'ba-par', '<div class="ba-c"><div class="ba-ad"><div class="ba-im"><img alt="" src="' + esc(c.img) + '"></div><b class="ba-t"></b><span class="ba-p"></span></div><small>' + esc(c.rot2) + '</small></div>' +
+      '<div class="ba-c"><div class="ba-in"><div class="ba-im2"><img alt="" src="' + esc(c.img) + '"></div><b class="ba-t2"></b><ul></ul><span class="ba-p2"></span></div><small>' + esc(c.rot3) + '</small></div>');
+    caja.appendChild(foto); caja.appendChild(fl); caja.appendChild(par);
+    var ad = $('.ba-ad', par), inf = $('.ba-in', par);
+    await H.esperar(700);
+    ad.classList.add('on'); await H.esperar(700);
+    await H.escribir($('.ba-t', ad), c.titulo, 30); await H.esperar(250);
+    $('.ba-p', ad).textContent = c.precio; $('.ba-p', ad).classList.add('on'); await H.esperar(500);
+    inf.classList.add('on'); await H.escribir($('.ba-t2', inf), c.titulo, 30);
+    for (var i = 0; i < c.puntos.length; i++) { $('ul', inf).appendChild(el('li', '', '✓ ' + esc(c.puntos[i]))); await H.esperar(420); }
+    $('.ba-p2', inf).textContent = c.precio; $('.ba-p2', inf).classList.add('on');
+    await H.esperar(2200);
+  };
+
+  /* Launcher · la página del proveedor, o la ficha que se arma sola */
+  V.b_ficha = async function (caja, c, H) {
+    var mal = c.modo === 'mal';
+    var nav = el('div', 'bw', '<div class="bw-b"><i></i><i></i><i></i><span class="bw-u"></span></div><div class="bw-c"><div class="bw-z">' + esc(c.zh) + '</div><div class="bw-e">' + esc(c.en) + '</div><div class="bw-pr">' + esc(c.pre) + '</div>' +
+      '<div class="bw-fs"><span><img alt="" src="' + esc(c.img) + '"><u>' + esc(c.marca) + '</u></span><span><img alt="" src="' + esc(c.img) + '" style="filter:grayscale(1) opacity(.6)"></span><span><img alt="" src="' + esc(c.img) + '" style="filter:sepia(.6)"></span></div></div>');
+    caja.appendChild(nav);
+    var url = $('.bw-u', nav);
+    if (mal) {
+      var der = el('div', '', '<ul class="bf-l"></ul><div class="sello-lugar"></div>');
+      caja.appendChild(der); url.textContent = c.url;
+      for (var i = 0; i < c.flags.length; i++) { $('.bf-l', der).appendChild(el('li', 'mal', '<i>✕</i>' + esc(c.flags[i]))); await H.esperar(700); }
+      $('.sello-lugar', der).appendChild(el('div', 'sello', esc(c.sello)));
+      await H.esperar(1500); return;
+    }
+    var ficha = el('div', 'bfi', '<h4>' + esc(c.titulo) + '</h4>');
+    c.campos.forEach(function (f) { ficha.appendChild(el('div', 'f', '<span>' + esc(f[0]) + '</span><b></b>')); });
+    var fotos = el('div', 'bfi-fs', ''); c.fotos.forEach(function (s) { fotos.appendChild(el('img', '', '')); fotos.lastChild.src = s; fotos.lastChild.alt = ''; });
+    ficha.appendChild(fotos);
+    caja.appendChild(ficha);
+    await H.escribir(url, c.url, 30); await H.esperar(500);
+    var fs = $$('.f', ficha);
+    for (var j = 0; j < fs.length; j++) { await H.escribir($('b', fs[j]), c.campos[j][1], 26); fs[j].classList.add('ok'); await H.esperar(260); }
+    fotos.classList.add('on'); await H.esperar(600);
+    ficha.appendChild(el('div', 'dup', esc(c.fin)));
+    await H.esperar(2200);
+  };
+
+  /* Showcase · el perfil que distrae, o la página que se arma */
+  V.b_pagina = async function (caja, c, H) {
+    if (c.modo === 'mal') {
+      var g = el('div', 'bpg-perfil', ''); c.tiles.forEach(function (t) { g.appendChild(el('span', '', t)); });
+      var d = el('div', 'bpg-lado', '<div class="h-num rojo">0</div><div class="h-etq">' + esc(c.etiqueta) + '</div><div class="sello-lugar"></div>');
+      caja.appendChild(g); caja.appendChild(d);
+      var num = $('.h-num', d), n = 0;
+      async function visita(k) {
+        await H.esperar(k * 700);
+        var p = el('i', 'bpg-v', ''); p.style.left = '50%'; p.style.top = '-6%'; g.appendChild(p);
+        await H.esperar(60);
+        for (var s = 0; s < 3; s++) {
+          var t = Math.floor(Math.random() * 9); p.style.left = ((t % 3) + .5) / 3 * 100 + '%'; p.style.top = (Math.floor(t / 3) + .5) / 3 * 100 + '%'; await H.esperar(750);
+        }
+        p.classList.add('fue'); n++; num.textContent = n;
+      }
+      var vs = []; for (var k = 0; k < c.visitas; k++) vs.push(visita(k));
+      await Promise.all(vs);
+      $('.sello-lugar', d).appendChild(el('div', 'sello', esc(c.sello)));
+      await H.esperar(1500); return;
+    }
+    var f = el('div', 'bpg-form', ''); c.campos.forEach(function (x) { f.appendChild(el('div', 'f', '<span>' + esc(x[0]) + '</span><b></b>')); });
+    var tel = el('div', 'bpg-tel', '<div class="bpg-p"><div class="bpg-ft"><img alt="" src="' + esc(c.img) + '"></div><h3></h3><div class="px"></div><p></p><div class="bpg-b">' + esc(c.boton) + '</div></div>');
+    caja.appendChild(f); caja.appendChild(tel);
+    var fs = $$('.f b', f), dest = [$('h3', tel), $('.px', tel), $('p', tel)];
+    await H.esperar(500);
+    for (var i = 0; i < c.campos.length; i++) { await Promise.all([H.escribir(fs[i], c.campos[i][1], 30), H.escribir(dest[i], c.campos[i][1], 30)]); await H.esperar(300); }
+    $('.bpg-b', tel).classList.add('on'); await H.esperar(900);
+    var ch = el('div', 'h-chips', ''); ch.style.gridColumn = '1/-1'; caja.appendChild(ch);
+    for (var q = 0; q < c.chips.length; q++) { ch.appendChild(el('span', 'h-chip', esc(c.chips[q]))); await H.esperar(260); }
+    await H.esperar(1800);
+  };
+
+  /* Margin · de lo vendido a lo que de verdad queda */
+  V.b_margen = async function (caja, c, H) {
+    var izq = el('div', '', '<div class="h-etq" style="margin:0 0 8px">' + esc(c.rot) + '</div><div class="h-num bm-n">' + bCrc(c.ini) + '</div><div class="h-etq bm-e"></div>');
+    var der = el('ul', 'bm-l', '');
+    caja.appendChild(izq); caja.appendChild(der);
+    var num = $('.bm-n', izq), cur = c.ini, mx = c.ini;
+    await H.esperar(900);
+    for (var i = 0; i < c.pasos.length; i++) {
+      var p = c.pasos[i], li = el('li', p.mal ? 'mal' : '', '<span>' + esc(p.t) + '</span><b>−' + bCrc(p.m) + '</b><i style="--w:' + (p.m * 100 / mx).toFixed(1) + '%"></i>');
+      der.appendChild(li);
+      var de = cur; cur -= p.m;
+      await bAnim(H, de, cur, 750, function (v) { num.textContent = bCrc(v); num.classList.toggle('rojo', v < 0); });
+      await H.esperar(250);
+    }
+    num.classList.toggle('rojo', cur < 0); num.classList.toggle('verde', cur >= 0);
+    $('.h-etq', izq).textContent = c.fin; $('.bm-e', izq).textContent = '';
+    if (c.sello) der.parentNode.appendChild(el('div', 'sello', esc(c.sello)));
+    await H.esperar(2000);
+  };
+
+  /* Margin · qué anuncio deja plata y cuál la quema */
+  V.b_ranking = async function (caja, c, H) {
+    var mx = Math.max.apply(null, c.filas.map(function (f) { return Math.abs(f[1]); }));
+    var lista = el('div', 'bk-l', '<div class="bk-eje"></div>');
+    var der = el('div', '', '<div class="h-etq" style="margin:0 0 8px">' + esc(c.rot) + '</div><div class="h-num bk-n">' + bCrc(0) + '</div><div class="h-chips bk-c"></div>');
+    caja.appendChild(lista); caja.appendChild(der);
+    var filas = c.filas.map(function (f) {
+      var r = el('div', 'bk-f ' + (f[1] < 0 ? 'neg' : 'pos'), '<span>' + esc(f[0]) + '</span><div><i style="--w:' + (Math.abs(f[1]) * 100 / mx / 2).toFixed(1) + '%"></i></div><b>' + (f[1] < 0 ? '−' : '+') + bCrc(Math.abs(f[1])) + '</b>');
+      lista.appendChild(r); return r;
+    });
+    var total = 0, num = $('.bk-n', der);
+    await H.esperar(600);
+    for (var i = 0; i < filas.length; i++) {
+      filas[i].classList.add('on'); var de = total; total += c.filas[i][1];
+      await bAnim(H, de, total, 650, function (v) { num.textContent = bCrc(v); num.classList.toggle('rojo', v < 0); num.classList.toggle('verde', v >= 0); });
+      await H.esperar(300);
+    }
+    var ch = $('.bk-c', der);
+    for (var k = 0; k < c.chips.length; k++) { ch.appendChild(el('span', 'h-chip', esc(c.chips[k]))); await H.esperar(260); }
+    await H.esperar(2000);
+  };
+
+  /* Board · cinco paneles abiertos y ninguna respuesta */
+  V.b_paneles = async function (caja, c, H) {
+    var g = el('div', 'bpa-g', '');
+    c.paneles.forEach(function (p) {
+      g.appendChild(el('div', 'bpa', '<small>' + esc(p[0]) + '</small><b>' + esc(p[1]) + '</b><i><u style="height:' + p[2] + '%"></u><u style="height:' + p[3] + '%"></u><u style="height:' + p[4] + '%"></u><u style="height:' + p[5] + '%"></u></i>'));
+    });
+    var d = el('div', 'bpa-d', '<div class="h-etq" style="margin:0 0 6px">' + esc(c.rotulo) + '</div><div class="reloj">' + c.h0 + '</div><div class="bpa-q">' + esc(c.pregunta) + '</div><div class="sello-lugar"></div>');
+    caja.appendChild(g); caja.appendChild(d);
+    var ps = $$('.bpa', g), rel = $('.reloj', d);
+    for (var i = 0; i < ps.length; i++) { ps[i].classList.add('on'); await H.esperar(450); }
+    $('.bpa-q', d).classList.add('on');
+    await bAnim(H, 0, 1, 3200, function (v) { var m = Math.round(c.m0 + (60 - c.m0) * v); rel.textContent = (m >= 60 ? '9:00' : '8:' + ('0' + m).slice(-2)) + ' a. m.'; rel.classList.toggle('rojo', v > .7); });
+    $('.sello-lugar', d).appendChild(el('div', 'sello', esc(c.sello)));
+    await H.esperar(1500);
+  };
+
+  /* Board · el correo de la mañana que se llena */
+  V.b_correo = async function (caja, c, H) {
+    var mx = Math.max.apply(null, c.decisiones.map(function (d) { return d[1]; }));
+    var m = el('div', 'bco', '<div class="bco-h"><small>' + esc(c.de) + '</small><b>' + esc(c.asunto) + '</b></div><div class="bco-c"><div class="bco-g"><span>' + esc(c.neta[0]) + '</span><b class="bco-n">' + bCrc(0) + '</b></div><div class="bco-s"></div></div>');
+    var lado = el('div', 'bco-lado', '<div class="h-etq" style="margin:0 0 8px">' + esc(c.rotulo) + '</div><div class="bco-dec"></div>');
+    caja.appendChild(m); caja.appendChild(lado);
+    await H.esperar(700);
+    await bAnim(H, 0, c.neta[1], 1200, function (v) { $('.bco-n', m).textContent = bCrc(v); });
+    $('.bco-n', m).classList.add('verde');
+    var s = $('.bco-s', m);
+    for (var k = 0; k < c.lineas.length; k++) { s.appendChild(el('div', 'bco-l', esc(c.lineas[k]))); await H.esperar(400); }
+    var dec = $('.bco-dec', lado), cajas = [];
+    for (var i = 0; i < c.decisiones.length; i++) {
+      var d = c.decisiones[i];
+      var r = el('div', 'bco-d', '<span class="bco-k">' + (i + 1) + '</span><div><b>' + esc(d[0]) + '</b><div class="bco-b"><i style="--w:' + (d[1] * 100 / mx).toFixed(0) + '%"></i></div></div><em>' + esc(d[2]) + '</em>');
+      dec.appendChild(r); cajas.push(r);
+      await H.esperar(500); r.classList.add('on'); await H.esperar(500);
+    }
+    for (var j = 0; j < cajas.length; j++) { cajas[j].classList.add('hecha'); await H.esperar(600); }
+    await H.esperar(1800);
+  };
+
+  /* Dispatch · la ruta que se dibuja, falla o llega */
+  V.b_ruta = async function (caja, c, H) {
+    var NS = 'http://www.w3.org/2000/svg', mal = c.modo === 'mal';
+    var mapa = el('div', 'bru-m', '<svg viewBox="0 0 520 300" role="img" aria-label="' + esc(c.alt) + '"><g class="bru-calles"><path d="M0 70 H520 M0 150 H520 M0 230 H520 M110 0 V300 M250 0 V300 M390 0 V300"/></g>' +
+      '<g class="bru-n"><circle cx="60" cy="230" r="11"/><text x="60" y="262">' + esc(c.origen) + '</text></g>' +
+      '<g class="bru-n cli"><circle cx="450" cy="70" r="11"/><text x="450" y="46">' + esc(c.destino) + '</text></g>' +
+      (mal ? '<g class="bru-n mal"><circle cx="400" cy="232" r="11"/><text x="400" y="262">' + esc(c.falso) + '</text></g>' : '') +
+      '<text class="bru-t" x="0" y="0">🚚</text></svg>');
+    var lado = el('div', 'bru-lado', '');
+    caja.appendChild(mapa); caja.appendChild(lado);
+    var svg = $('svg', mapa), camion = $('.bru-t', svg);
+    camion.setAttribute('transform', 'translate(48,238)');
+    function ruta(d, cls, ms) {
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', 'bru-p ' + cls); svg.insertBefore(p, camion);
+      var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      return bAnim(H, 0, 1, ms, function (k) { p.style.strokeDashoffset = L * (1 - k); var pt = p.getPointAtLength(L * k); camion.setAttribute('transform', 'translate(' + (pt.x - 12) + ',' + (pt.y + 8) + ')'); });
+    }
+    function marca(x, y, t, cls) { var g = document.createElementNS(NS, 'text'); g.setAttribute('x', x); g.setAttribute('y', y); g.setAttribute('class', 'bru-x ' + cls); g.textContent = t; svg.appendChild(g); return g; }
+    await H.esperar(600);
+    if (mal) {
+      await ruta('M60 230 H250 V150 H400 V232', 'rojo', 2200);
+      marca(400, 206, '✕', 'rojo'); await H.esperar(500);
+      lado.appendChild(el('div', 'bru-f', '<b>Dirección mala</b><span>' + esc(c.f1) + '</span>')); await H.esperar(600);
+      await ruta('M400 232 V150 H250 V230 H60', 'rojo ret', 2000);
+      var ch = el('div', 'h-chips', ''); ch.style.justifyContent = 'flex-start'; lado.appendChild(ch);
+      for (var i = 0; i < c.chips.length; i++) { ch.appendChild(el('span', 'h-chip mal', esc(c.chips[i]))); await H.esperar(320); }
+      lado.appendChild(el('div', 'sello', esc(c.sello)));
+      await H.esperar(1800); return;
+    }
+    await ruta('M60 230 H250 V150 H450 V70', 'ver', 2200);
+    var cruz = marca(450, 108, '✕', 'rojo'); await H.esperar(500);
+    var card = el('div', 'bru-card', '<small>' + esc(c.cl0) + '</small><b>' + esc(c.cl1) + '</b><div class="bru-bs"></div>');
+    lado.appendChild(card);
+    c.botones.forEach(function (b) { $('.bru-bs', card).appendChild(el('span', '', esc(b))); });
+    await H.esperar(1100);
+    $('.bru-bs span', card).classList.add('sel'); await H.esperar(700);
+    await ruta('M60 230 H250 V150 H450 V70', 'ver2', 2200);
+    cruz.remove(); marca(450, 108, '✓', 'verde');
+    lado.appendChild(el('div', 'h-chip', esc(c.fin)));
+    await H.esperar(2000);
+  };
+
+  /* Supply · cajas que se quedan, o inventario que baja y se pide solo */
+  V.b_stock = async function (caja, c, H) {
+    if (c.modo === 'mal') {
+      var g = el('div', 'bst-g', ''); for (var k = 0; k < 12; k++) g.appendChild(el('span', '', '📦'));
+      var d = el('div', '', '<div class="h-etq" style="margin:0 0 6px">' + esc(c.rotulo) + '</div><div class="h-num rojo">' + bCrc(12 * c.costo) + '</div><div class="h-etq">' + esc(c.etiqueta) + '</div><div class="sello-lugar"></div>');
+      caja.appendChild(g); caja.appendChild(d);
+      var cs = $$('span', g), num = $('.h-num', d), vivo = 12;
+      await H.esperar(800);
+      for (var i = 0; i < c.vendidas; i++) {
+        cs[i * 2].classList.add('vend'); vivo--; num.textContent = bCrc(vivo * c.costo); await H.esperar(900);
+      }
+      cs.forEach(function (x) { if (!x.classList.contains('vend')) x.classList.add('quieta'); });
+      $('.sello-lugar', d).appendChild(el('div', 'sello', esc(c.sello)));
+      await H.esperar(1800); return;
+    }
+    var cat = el('div', 'bst-cat', '<img alt="" src="' + esc(c.img) + '"><b>' + esc(c.nombre) + '</b><small>' + esc(c.fuente) + '</small><div class="bst-m"></div><small class="bst-mt">' + esc(c.medidor) + '</small>');
+    var m = $('.bst-m', cat); for (var q = 0; q < 8; q++) m.appendChild(el('i', '', ''));
+    var pasos = el('ol', 'bst-p', ''); c.pasos.forEach(function (t, n) { pasos.appendChild(el('li', '', '<span>' + (n + 1) + '</span>' + esc(t))); });
+    caja.appendChild(cat); caja.appendChild(pasos);
+    var is = $$('i', m), ps = $$('li', pasos);
+    await H.esperar(700);
+    ps[0].classList.add('on'); await H.esperar(900);
+    ps[1].classList.add('on'); is[is.length - 1].classList.add('baja'); await H.esperar(900);
+    ps[2].classList.add('on'); await H.esperar(900);
+    ps[3].classList.add('on'); await H.esperar(700);
+    var ch = el('div', 'h-chips', ''); pasos.appendChild(ch);
+    for (var z = 0; z < c.chips.length; z++) { ch.appendChild(el('span', 'h-chip', esc(c.chips[z]))); await H.esperar(260); }
+    await H.esperar(1800);
+  };
+
   /* PROBLEMA · copiar a mano al CRM */
   function crm(titulo, campos) {
     var t = el('div', 'crm', '<h4>' + esc(titulo) + '</h4>');
