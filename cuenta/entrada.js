@@ -25,7 +25,12 @@
   function alFinal() { try { codigo.setSelectionRange(codigo.value.length, codigo.value.length); } catch (_) {} }
   if (codigo) {
     codigo.addEventListener('paste', function (e) { var t = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6); if (!t) return; e.preventDefault(); codigo.value = t; codigo.dispatchEvent(new Event('input', { bubbles: true })); });
-    codigo.addEventListener('input', function () { var v = codigo.value.replace(/\D/g, '').slice(0, 6); if (v !== codigo.value) codigo.value = v; alFinal(); });
+    codigo.addEventListener('input', function () { var v = codigo.value.replace(/\D/g, '').slice(0, 6); if (v !== codigo.value) codigo.value = v; alFinal(); 
+      // Kevin 4-dic: con las 6 cifras entra solo, sin tocar ningún botón. Una sola vez por código.
+      var f = codigo.form;
+      if (v.length === 6 && f && f.dataset.enviado !== v) { f.dataset.enviado = v; setTimeout(function () { if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }, 120); }
+      if (v.length < 6 && f) delete f.dataset.enviado;
+    });
     ['focus', 'click'].forEach(function (n) { codigo.addEventListener(n, function () { if (codigo.selectionStart === codigo.selectionEnd) alFinal(); }); });
   }
 
