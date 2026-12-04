@@ -311,7 +311,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
 <dialog id="confirmar"><form method="dialog" style="display:flex;flex-direction:column;gap:14px"><h2 id="c-titulo"></h2><p id="c-texto" class="muted"></p><div class="fila" style="justify-content:flex-end"><button class="btn sec" value="no">Volver</button><button class="btn" value="si" id="c-si"></button></div></form></dialog>
 
 <script src="/ventas.js?v=1"></script>
-<script src="cobros.js?v=2"></script>
+<script src="cobros.js?v=3"></script>
 <script src="panel.js?v=2"></script>
 <script src="arranque.js?v=3"></script>
 <script src="entrada.js?v=10" defer></script>
@@ -551,7 +551,11 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   const esAsistente = () => yo?.usuario?.rol === 'asistente';
   function ir() {
     let [sec, ...resto] = (location.hash.slice(1) || 'inicio').split('/');
-    if (!SECS[sec] || (esAsistente() && !DE_ASISTENTE.includes(sec))) { sec = 'inicio'; resto = []; }
+    if (!SECS[sec] || (esAsistente() && !DE_ASISTENTE.includes(sec))) {
+      sec = 'inicio'; resto = [];
+      // La dirección se corrige también: si no, la sección cree que la persona ya se fue y deja la pantalla cargando para siempre.
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search + '#inicio');
+    }
     const fn = SECS[sec];
     if (sec !== 'arranque') window.CuentaArranque?.cerrar();
     const marca = sec === 'chat' || sec === 'pedidos' ? 'chats' : sec === 'shopify' ? 'cobros' : sec === 'kommo' ? 'crm' : sec;

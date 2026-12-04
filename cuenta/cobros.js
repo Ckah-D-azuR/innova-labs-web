@@ -57,7 +57,8 @@
     }
     const g = await api(c, '');
     const tiene = new Set(g.productos);
-    const hayShopify = await fetch(API.replace('/api/pagos/', '/disponibles')).then((r) => r.json()).then((x) => x.shopify === true).catch(() => false);
+    // Lo que se vende ya viene en la respuesta del panel; preguntarlo aparte era un viaje más antes de pintar nada.
+    const hayShopify = g.venta ? g.venta.shopify === true : await fetch(API.replace('/api/pagos/', '/disponibles')).then((r) => r.json()).then((x) => x.shopify === true).catch(() => false);
     const venta = { shopify: hayShopify }; // un solo mecanismo: GET /disponibles de pagos
     const falta = Object.keys(PRODS).filter((k) => !tiene.has(k));
     const enCRC = c.yo().moneda === 'CRC';
@@ -89,12 +90,14 @@
       try { await api(c, 'doorstep/gratis', { body: {} }); await ver(c); }
       catch (e) { empezar.disabled = false; document.getElementById('e-gratis').textContent = e.message; }
     };
+    // Cada parte se pide a la vez y se pinta apenas llega: una lenta o caída no deja a las demás en «Cargando…».
     const pay = () => paylink(c, document.getElementById('c-pay'), g);
-    if (tiene.has('conciliador')) await conciliador(c, document.getElementById('c-conc'), tiene.has('paylink') ? pay : null);
-    if (tiene.has('paylink')) await pay();
-    const ped = () => pedidos(c, document.getElementById('c-ped'), g, tiene);
-    if (conShopify) await shopify(c, document.getElementById('c-shop'), g, tiene);
-    if (tiene.size) await ped();
+    const partes = [
+      tiene.has('conciliador') && seccion('c-conc', 'sus comprobantes', (x) => conciliador(c, x, tiene.has('paylink') ? pay : null), esc),
+      tiene.has('paylink') && seccion('c-pay', 'sus enlaces de pago', (x) => paylink(c, x, g), esc),
+      conShopify && seccion('c-shop', 'su Shopify', (x) => shopify(c, x, g, tiene), esc),
+      tiene.size && seccion('c-ped', 'sus pedidos', (x) => pedidos(c, x, g, tiene), esc),
+    ];
     accion(vista, '#llave', 'e-llave', async (b) => {
       b.disabled = false;
       if (g.llave && !(await c.confirmar('Crear otra llave', 'La llave que tiene ahora deja de servir. Tendrá que poner la nueva donde usaba la vieja.', 'Crear otra'))) return;
@@ -102,6 +105,18 @@
     });
     accion(vista, '#aviso-ok', 'e-llave', async (b) => { await api(c, 'ajustes', { method: 'PUT', body: { aviso_url: document.getElementById('aviso-url').value.trim() } }); b.textContent = 'Guardado ✓'; b.disabled = false; });
     accion(vista, '#av-ok', 'e-av', async (b) => { await api(c, 'ajustes', { method: 'PUT', body: { avisos_correo: document.getElementById('av-correo').checked, dias_sin_pago: Number(document.getElementById('av-dias').value), resumen_diario: document.getElementById('av-resumen').checked } }); b.textContent = 'Guardado ✓'; b.disabled = false; });
+    await Promise.all(partes);
+  }
+
+  /** Una parte del panel con su propio «Cargando…», su error y su reintento. */
+  function seccion(id, que, pintar, esc) {
+    const caja = document.getElementById(id);
+    if (!caja) return Promise.resolve();
+    caja.innerHTML = `<section class="tarjeta"><p class="cargando">Cargando ${que}…</p></section>`;
+    return pintar(caja).catch((e) => {
+      caja.innerHTML = `<section class="tarjeta"><p class="error" role="alert">No pudimos cargar ${que}. ${esc(e.message)}</p><button class="btn sec" type="button" style="align-self:flex-start">Reintentar</button></section>`;
+      caja.querySelector('button').onclick = () => seccion(id, que, pintar, esc);
+    });
   }
 
   // ---------- Conciliador ----------
