@@ -649,7 +649,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
   // ================= FUNCIONES =================
   const QUE_HACE = {
     vendedor: 'Contesta, cotiza con sus precios y toma el pedido.',
-    seguimiento: 'Al que preguntó y se quedó callado le escribe solo a las 20 horas. A los 3 días, otra vez con una plantilla aprobada de su WhatsApp.',
+    seguimiento: 'Al que preguntó y se quedó callado le escribe solo a las 20 horas. A los 3 días, otra vez con la foto del producto que vio.',
     recompra: 'Al que ya le compró le vuelve a escribir con una plantilla aprobada, los días después de la compra que usted elija.',
     atencion: 'Atiende reclamos, cambios y garantías con su política, junta los datos y le manda el caso por correo.',
     cobro: 'Al confirmar el pedido manda sus datos de SINPE Móvil o su enlace de pago con el total exacto, y anota cuando el cliente manda el comprobante.',
@@ -667,8 +667,17 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
     const pls = necesitaPlantilla ? await api('plantillas').catch(() => ({ plantillas: [] })) : { plantillas: [] };
     const opciones = (sel) => `<option value="">Ninguna${sel ? '' : ' (elegida)'}</option>` + (pls.plantillas || []).map((p) => `<option value="${esc(p.nombre + '|' + p.idioma)}" ${sel && sel.nombre === p.nombre ? 'selected' : ''}>${esc(p.nombre)}: ${esc(p.texto.slice(0, 60))}</option>`).join('');
     const avisoPl = pls.falta ? `<p class="fino">${esc(pls.falta)}</p>` : !(pls.plantillas || []).length ? '<p class="fino">No hay plantillas aprobadas sin variables en su WhatsApp. Cree una en el Administrador de WhatsApp de Meta y vuelva aquí.</p>' : '';
+    // 7-dic: Closer crea la plantilla con la foto, el nombre y el enlace del producto; la tienda no va a Meta.
+    const ep = (pls.producto && pls.producto.estado) || 'no';
+    const ESTADO_PL = { aprobada: '<span class="chip ok">Aprobada por Meta</span>', revision: '<span class="chip">En revisión de Meta, suele tardar minutos</span>', rechazada: '<span class="chip aviso">Meta la rechazó</span>' };
+    const bloqueProducto = () => `<div class="pl-producto" style="display:flex;flex-direction:column;gap:8px">
+        <b>Recordatorio con foto del producto</b>
+        <p class="fino">A los 3 días le llega con la foto, el nombre y el enlace del producto que preguntó, y dos botones: «Sí, apártelo» y «No, gracias». Si el producto no tiene foto o es íntimo, sale la plantilla sencilla.</p>
+        ${ep === 'no' ? `<button class="btn sec" type="button" id="b-plprod" style="align-self:flex-start"${pls.falta ? ' disabled' : ''}>Crear plantilla con foto</button>` : `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${ESTADO_PL[ep] || ''}${ep === 'rechazada' && pls.producto.motivo ? `<span class="fino">${esc(pls.producto.motivo)}</span>` : ''}</div>`}
+        <span class="fino" id="m-plprod" role="status"></span>
+      </div>`;
     const extra = {
-      seguimiento: `<label>Plantilla para el segundo recordatorio<select id="pl-seg">${opciones(pl.seguimiento)}</select></label>${avisoPl}`,
+      seguimiento: `${bloqueProducto()}<label>Plantilla sencilla, para productos sin foto o íntimos<select id="pl-seg">${opciones(pl.seguimiento)}</select></label>${avisoPl}`,
       recompra: `<label>Plantilla de recompra<select id="pl-rec">${opciones(pl.recompra)}</select></label>
         <label>Días después de la compra<input id="pl-dias" inputmode="numeric" value="${esc((pl.recompra && pl.recompra.dias) || 30)}"></label>${avisoPl}`,
       atencion: `<label>Su política de garantía y cambios<textarea id="f-gar" rows="4" placeholder="Ej.: cambio gratis en 30 días por defecto de fábrica, con la factura. No cubre golpes ni mal uso.">${esc(c.garantia)}</textarea></label>`,
@@ -688,6 +697,13 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
         ${d.todas.slice().sort((a, b) => (b.activa - a.activa)).map(tarjeta).join('')}
         ${conConfig ? '<div class="fila" style="justify-content:flex-start;gap:10px"><button class="btn" type="submit" id="g-fun">Guardar</button><span class="fino" id="ok-fun" role="status"></span></div><p class="error" id="e-fun" role="alert"></p>' : ''}
       </form>`;
+    if ($('b-plprod')) $('b-plprod').onclick = async () => {
+      $('b-plprod').disabled = true; $('m-plprod').textContent = 'Creando la plantilla en su WhatsApp…';
+      try {
+        const r = await api('plantillas/producto', { method: 'POST', body: {} });
+        $('m-plprod').textContent = r.estado === 'aprobada' ? 'Lista y aprobada por Meta.' : 'Creada. Meta la revisa, suele tardar minutos; Closer la usa apenas la aprueben.';
+      } catch (err) { $('m-plprod').textContent = err.message; $('b-plprod').disabled = false; }
+    };
     const val = (id) => ($(id) ? $(id).value.trim() : '');
     const plantilla = (id) => { const v = val(id); if (!v) return null; const [nombre, idioma] = v.split('|'); return { nombre, idioma }; };
     $('f-fun').onsubmit = async (ev) => {
@@ -698,7 +714,7 @@ body:not(.crm-abierto) nav a[href="#crm"],body:not(.crm-abierto) #mas a[href="#c
         await api('funciones', { method: 'PUT', body: {
           garantia: $('f-gar') ? val('f-gar') : c.garantia,
           cobro: $('f-sinpe') ? { sinpe: val('f-sinpe'), titular: val('f-tit'), enlace: val('f-enl') } : cob,
-          plantillas: { seguimiento: $('pl-seg') ? plantilla('pl-seg') : pl.seguimiento, recompra: $('pl-rec') ? (rec ? { ...rec, dias: Number(val('pl-dias')) || 30 } : null) : pl.recompra },
+          plantillas: { seguimientoProducto: pl.seguimientoProducto || null, seguimiento: $('pl-seg') ? plantilla('pl-seg') : pl.seguimiento, recompra: $('pl-rec') ? (rec ? { ...rec, dias: Number(val('pl-dias')) || 30 } : null) : pl.recompra },
         } });
         $('ok-fun').textContent = 'Guardado. Closer lo usa desde el próximo mensaje.';
       } catch (err) { $('e-fun').textContent = err.message; }
