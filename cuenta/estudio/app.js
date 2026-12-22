@@ -209,7 +209,7 @@
       if (!est) { ['s-moneda', 'l-moneda', 'w-moneda'].forEach(function (k) { $(k).value = d.tienda.moneda; }); if (d.shopify && (d.shopify.moneda === 'CRC' || d.shopify.moneda === 'USD')) $('l-moneda').value = d.shopify.moneda; }
       est = d;
       // Con el regalo de 1 crédito, el primer intento tiene que funcionar sin tocar nada.
-      if (primera) { primera = false; if (!d.uso && d.saldos.studio < 2) $('s-info').checked = false; pintarSupuestos(); }
+      if (primera) { primera = false; if (!d.uso && d.saldos.studio < 2) $('s-info').checked = false; pintarSupuestos(); api(API_E, '/api/estudio/ranking', { body: {} }).then(function (r) { pintarRanking(r.ranking); }).catch(function () {}); }
       pintarSaldo(); pintarShop(); pintarPaginas(); pintarHistorial();
     });
   }
@@ -246,12 +246,53 @@
       return guardar();
     }).catch(function (e) { hueco.innerHTML = '<p class="aviso mal">No pudimos armar la ' + PIEZA[pieza] + ': ' + esc(e.message) + ' Quedó en su historial para terminarla.</p>'; });
   }
+  // Imagen ya terminada: el logo real se pone encima y se guarda. Si algo falla, queda la imagen sin logo y se dice.
+  function conMiLogo(hueco, trabajo, pieza, url) {
+    return Extras.ponerLogo(url, logo, pieza).then(function (c) { var data = aJpeg(c); return conReintento(function () { return api(API_E, '/api/estudio/final', { body: { trabajo: trabajo, pieza: pieza, imagen: data } }); }, 2); })
+      .then(function (r) { hueco.outerHTML = figura(r.url, PIEZA[pieza]); })
+      .catch(function (e) { hueco.innerHTML = figura(url, PIEZA[pieza]) + '<p class="aviso mal">No pudimos poner su logo: ' + esc(e.message) + '</p><button class="btn sec">Poner el logo de nuevo</button>'; hueco.querySelector('button').onclick = function () { this.disabled = true; conMiLogo(hueco, trabajo, pieza, url).then(refrescar); }; });
+  }
   function copiable(titulo, texto) { return texto ? '<div class="ficha"><b>' + esc(titulo) + '</b><p class="pre">' + esc(texto) + '</p><button class="btn sec" data-copiar="' + esc(texto) + '">📋 Copiar</button></div>' : ''; }
   document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-copiar]'); if (!b) return; (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copiar) : Promise.reject()).then(function () { b.textContent = '✅ Copiado'; }, function () { b.textContent = 'Mantenga presionado el texto para copiar'; }); });
 
-  $('s-logo').onchange = function (e) { var f = e.target.files[0]; if (!f) { logo = null; return; } abrir(f).then(function (img) { var k = Math.min(1, 600 / img.naturalWidth), c = document.createElement('canvas'); c.width = img.naturalWidth * k; c.height = img.naturalHeight * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); logo = c.toDataURL('image/png'); try { localStorage.setItem('estudio_logo', logo); } catch (x) {} }); };
+  $('s-logo').onchange = function (e) { var f = e.target.files[0]; if (!f) { logo = null; return; } abrir(f).then(function (img) { var k = Math.min(1, 600 / img.naturalWidth), c = document.createElement('canvas'); c.width = img.naturalWidth * k; c.height = img.naturalHeight * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); logo = c.toDataURL('image/png'); $('s-logo-nota').textContent = '✅ Su logo sale en la esquina de arriba a la izquierda.'; try { localStorage.setItem('estudio_logo', logo); } catch (x) {} }); };
   try { logo = localStorage.getItem('estudio_logo'); } catch (e) {}
-  if (logo) $('s-logo-nota').textContent = 'Usando el logo que subió antes.';
+  if (logo) $('s-logo-nota').innerHTML = 'Usando el logo que subió antes. <a href="#" id="s-sin-logo">Quitarlo</a>';
+  if ($('s-sin-logo')) $('s-sin-logo').onclick = function (e) { e.preventDefault(); logo = null; try { localStorage.removeItem('estudio_logo'); } catch (x) {} $('s-logo-nota').textContent = 'Sin logo va el nombre de su tienda.'; };
+
+  // ---------- costo, margen y precio sugerido ----------
+  function pintarMargen() {
+    $('v-presu').placeholder = $('s-moneda').value === 'CRC' ? '₡1.000' : 'US$2';
+    var m = $('s-moneda').value, costo = leerPrecio($('s-costo').value, m), precio = leerPrecio($('s-precio').value, m), x = Extras.margen(costo, precio, m), caja = $('s-margen');
+    if (!x) { caja.innerHTML = Number.isNaN(costo) ? '<span class="pierde">No entendemos el costo. Escríbalo como ' + (m === 'CRC' ? '4.500' : '9,50') + '.</span>' : ''; return; }
+    var escrito = precio > 0;
+    caja.innerHTML = '<span>' + (escrito ? 'Con ' + plata(x.precio, m) + ' ' : 'Le sugerimos <b>' + plata(x.sugerido, m) + '</b>. ') +
+      (x.queda >= 0 ? (escrito ? 'le quedan' : 'Le quedan') + ' cerca de <b>' + plata(x.queda, m) + '</b> por venta, ' + x.pct + ' %.' : '<b class="pierde">pierde cerca de ' + plata(-x.queda, m) + ' por venta.</b>') +
+      '<br><small class="fino">Ya resta su costo y unos ' + plata(x.gastos, m) + ' de anuncio, envío y devoluciones. Mínimo recomendado: ' + plata(x.minimo, m) + '. Su costo nunca sale en la imagen.</small></span>' +
+      (escrito && precio >= x.minimo ? '' : '<button class="btn sec" type="button" id="s-usar">Usar ' + plata(x.sugerido, m) + '</button>');
+    if ($('s-usar')) $('s-usar').onclick = function () { $('s-precio').value = m === 'CRC' ? plata(x.sugerido, m).slice(1) : String(x.sugerido.toFixed(2)).replace('.', ','); $('s-precio').repintar(); pintarMargen(); };
+  }
+  ['s-costo', 's-precio'].forEach(function (k) { $(k).addEventListener('input', pintarMargen); }); $('s-moneda').addEventListener('change', pintarMargen);
+  $('s-color').addEventListener('input', function () { $('s-usa-color').checked = true; });
+
+  // ---------- nota, ventas y ranking ----------
+  var rango = function (r, f) { return r.min === r.max ? f(r.min) : 'de ' + f(r.min) + ' a ' + f(r.max); }, conSigno = function (m) { return function (n) { return (n < 0 ? '−' : '') + plata(Math.abs(n), m); }; };
+  function pintarRanking(l) {
+    $('v-rank').innerHTML = !l || !l.length ? '' : '<p class="leyenda">Ranking de sus productos</p><ol class="rk">' + l.map(function (x, i) { return '<li><span class="p">' + (i + 1) + '</span><span><b>' + esc(x.nombre) + '</b><br><small class="fino">' + plata(x.precio, x.moneda) + ' · ' + rango(x.ventas, String) + ' ventas al mes con ' + plata(x.presupuesto, x.moneda) + ' por día</small></span><span class="n">' + x.nota + '</span><button type="button" data-quitar="' + esc(x.id) + '" aria-label="Quitar ' + esc(x.nombre) + '">✕</button></li>'; }).join('') + '</ol>';
+    $('v-rank').querySelectorAll('[data-quitar]').forEach(function (b) { b.onclick = function () { b.disabled = true; api(API_E, '/api/estudio/ranking', { body: { quitar: b.dataset.quitar } }).then(function (r) { pintarRanking(r.ranking); }).catch(function (e) { fallo('v-out', e); b.disabled = false; }); }; });
+  }
+  $('v-ir').onclick = function () {
+    var b = this, m = $('s-moneda').value; if (!$('s-nombre').value.trim() || !(leerPrecio($('s-precio').value, m) > 0)) return alerta('v-out', 'Escriba arriba el nombre y el precio de venta.', 'mal');
+    b.disabled = true; trabajando('v-out', 'Evaluando su producto…');
+    api(API_E, '/api/estudio/evaluar', { body: { nombre: $('s-nombre').value, precio: $('s-precio').value, costo: $('s-costo').value, presupuesto: $('v-presu').value, moneda: m, detalle: $('s-benef').value, fotos: fotos.s.slice(0, 1).map(function (x) { return x.data; }) } })
+      .then(function (r) {
+        var p = r.producto, f = conSigno(p.moneda);
+        $('v-out').innerHTML = '<div class="nota"><div class="r" style="--n:' + p.nota + '" role="img" aria-label="Nota ' + p.nota + ' de 100">' + p.nota + '</div><div class="d"><p class="grande">' + rango(p.ventas, String) + ' ventas al mes</p><p>Con ' + plata(p.presupuesto, p.moneda) + ' por día en anuncios.' + (p.ganancia ? ' Ganancia estimada: <b' + (p.ganancia.max < 0 ? ' class="pierde"' : '') + '>' + rango(p.ganancia, f) + '</b> al mes, ya pagados los anuncios.' : ' Escriba su costo para ver la ganancia.') + '</p><p class="fino">' + (r.puesto ? 'Puesto ' + r.puesto + ' de ' + r.de + ' entre sus productos.' : '') + '</p></div></div>' +
+          (p.motivos.length ? '<ul style="margin:12px 0 0;padding-left:18px">' + p.motivos.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + (p.mejora ? '<p style="margin-top:10px">💡 ' + esc(p.mejora) + '</p>' : '') +
+          '<p class="fino" style="margin-top:10px">Es un estimado con costos promedio de anuncios. No es una promesa: sus ventas dependen también de su anuncio y de qué tan rápido conteste.</p>';
+        pintarRanking(r.ranking);
+      }).catch(function (e) { fallo('v-out', e); }).then(function () { b.disabled = false; });
+  };
 
   $('s-ir').onclick = function () {
     var b = this;
@@ -264,13 +305,14 @@
     if (!porSaldo('studio') && est.saldos.studio < piezas.length) return alerta('s-out', 'Le queda 1 imagen. Deje marcada solo una de las dos, o compre un paquete arriba.', 'mal');
     if (window.Completar) { var asi = b.dataset.asi; delete b.dataset.asi; if (!asi && Completar.preguntar('studio', $('s-completar'), function () { b.dataset.asi = '1'; b.onclick(); })) return; $('s-completar').innerHTML = ''; }
     b.disabled = true; trabajando('s-out', 'Creando sus imágenes y revisando que el producto salga idéntico. Tarda cerca de un minuto…');
-    api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: m, beneficios: $('s-benef').value, ficha: $('s-ficha').value, confianza: $('s-conf').value, regalia: $('s-regalia').value, cta: $('s-cta').value, piezas: piezas } })
+    api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: m, beneficios: $('s-benef').value, ficha: $('s-ficha').value, confianza: $('s-conf').value, regalia: $('s-regalia').value, cta: $('s-cta').value, titular: $('s-titular').value, estilo: (document.querySelector('[name=s-estilo]:checked') || {}).value, color: $('s-usa-color').checked ? $('s-color').value : undefined, con_logo: !!logo, piezas: piezas } })
       .then(function (r) { return seguir('s-out', r); })
       .then(function (r) {
         var ps = Object.keys(r.bases);
         $('s-out').innerHTML = (r.aviso ? '<p class="aviso">' + esc(r.aviso) + '</p>' : '') + (r.devueltos ? '<p class="aviso">Una imagen no salió fiel al producto y le devolvimos ese crédito.</p>' : '') +
           '<div class="res">' + ps.map(function (p) { return '<figure data-hueco="' + p + '"><p class="cargando">' + (r.terminadas ? 'Cargando…' : 'Escribiendo el texto encima…') + '</p></figure>'; }).join('') + '</div>' +
           (r.anuncio ? copiable('Texto para su anuncio de Facebook e Instagram', [r.anuncio.titulo, r.anuncio.texto].filter(Boolean).join('\n\n')) : '');
+        if (r.terminadas && logo && r.datos && r.datos.conLogo) return Promise.all(ps.map(function (p) { return conMiLogo($('s-out').querySelector('[data-hueco="' + p + '"]'), r.trabajo, p, r.bases[p]); })).then(refrescar);
         if (r.terminadas) { ps.forEach(function (p) { $('s-out').querySelector('[data-hueco="' + p + '"]').outerHTML = figura(r.bases[p], PIEZA[p]); }); return refrescar(); }
         return Promise.all(ps.map(function (p) { return armarPieza($('s-out').querySelector('[data-hueco="' + p + '"]'), r.trabajo, p, r.bases[p], r.datos, r.cajas && r.cajas[p], logo); })).then(refrescar);
       }).catch(function (e) { fallo('s-out', e); return refrescar(); }).then(function () { b.disabled = false; });
