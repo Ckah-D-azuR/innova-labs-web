@@ -63,5 +63,23 @@ Infografía con las funciones en orden.</span></div></div></div><div class="pq-p
   document.body.appendChild(s);
 })();
 </script>
+<script>
+/* Medición del torneo de páginas: variante, UTM, visitas y clics para empezar */
+(function(){
+  var V=window.LABS_V||'principal', EP='https://innova-labs-cobro.innovazone-cr.workers.dev/api/evento';
+  var q=new URLSearchParams(location.search), utm={};
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if(q.get(k)) utm[k]=q.get(k).slice(0,80); });
+  var sid; try{ sid=sessionStorage.getItem('labs_sid'); if(!sid){ sid=Math.random().toString(36).slice(2,12); sessionStorage.setItem('labs_sid',sid);} }catch(e){ sid='x'; }
+  function ev(t,mod){ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; try{ var b=JSON.stringify({v:V,p:window.LABS_P,c:window.LABS_C,ev:t,modulo:mod||null,utm:utm,sid:sid,path:location.pathname}); if(navigator.sendBeacon) navigator.sendBeacon(EP,b); else fetch(EP,{method:'POST',body:b,keepalive:true,mode:'no-cors'}); }catch(e){} }
+  ev('visita');
+  document.querySelectorAll('a[href^="/cuenta/estudio"]').forEach(function(a){
+    var u=new URL(a.getAttribute('href'),location.origin);
+    Object.keys(utm).forEach(function(k){ u.searchParams.set(k,utm[k]); });
+    a.setAttribute('href',u.pathname+u.search);
+    a.addEventListener('click',function(){ ev('clic_suscribirse',u.searchParams.get('modulo')); });
+  });
+  var hit=false; addEventListener('scroll',function(){ if(!hit && scrollY>document.body.scrollHeight*0.5){ hit=true; ev('scroll_50'); } },{passive:true});
+})();
+</script>
 </body>
 </html>
