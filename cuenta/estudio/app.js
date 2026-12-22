@@ -273,6 +273,11 @@
   if (logo) $('s-logo-nota').innerHTML = 'Usando el logo que subió antes. <a href="#" id="s-sin-logo">Quitarlo</a>';
   if ($('s-sin-logo')) $('s-sin-logo').onclick = function (e) { e.preventDefault(); logo = null; try { localStorage.removeItem('estudio_logo'); } catch (x) {} $('s-logo-nota').textContent = 'Sin logo va el nombre de su tienda.'; };
 
+  // ---------- lo que la tienda ofrece: se marca una vez y queda recordado en este navegador ----------
+  function ofrece() { return [].map.call(document.querySelectorAll('#s-ofrece input:checked'), function (x) { return x.value; }); }
+  try { var guardado = JSON.parse(localStorage.getItem('estudio_ofrece') || '[]'); cada('#s-ofrece input', function (x) { x.checked = guardado.indexOf(x.value) >= 0; }); } catch (e) {}
+  $('s-ofrece').addEventListener('change', function () { try { localStorage.setItem('estudio_ofrece', JSON.stringify(ofrece())); } catch (e) {} });
+
   // ---------- costo, margen y precio sugerido ----------
   function pintarMargen() {
     $('v-presu').placeholder = $('s-moneda').value === 'CRC' ? '₡1.000' : 'US$2';
@@ -317,7 +322,7 @@
     if (!porSaldo('studio') && est.saldos.studio < 1) return sinSaldo('s-out');
     if (!porSaldo('studio') && est.saldos.studio < piezas.length) return alerta('s-out', 'Le queda 1 imagen. Deje marcada solo una de las dos, o compre un paquete arriba.', 'mal');
     b.disabled = true; trabajando('s-out', 'Creando sus imágenes y revisando que el producto salga idéntico. Tarda cerca de un minuto…');
-    api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: m, beneficios: $('s-benef').value, ficha: $('s-ficha').value, confianza: $('s-conf').value, regalia: $('s-regalia').value, cta: $('s-cta').value, titular: $('s-titular').value, estilo: (document.querySelector('[name=s-estilo]:checked') || {}).value, color: $('s-usa-color').checked ? $('s-color').value : undefined, con_logo: !!logo, piezas: piezas } })
+    api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: m, beneficios: $('s-benef').value, ficha: $('s-ficha').value, confianza: ofrece().concat($('s-conf').value).filter(Boolean).join('; '), regalia: $('s-regalia').value, cta: $('s-cta').value, titular: $('s-titular').value, estilo: (document.querySelector('[name=s-estilo]:checked') || {}).value, color: $('s-usa-color').checked ? $('s-color').value : undefined, con_logo: !!logo, piezas: piezas } })
       .then(function (r) { return seguir('s-out', r); })
       .then(function (r) {
         var ps = Object.keys(r.bases);
