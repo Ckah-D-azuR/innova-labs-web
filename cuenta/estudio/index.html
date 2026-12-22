@@ -77,14 +77,13 @@ details summary{cursor:pointer;font-weight:600}
 /* En pantallas donde el botón flotante de WhatsApp caería encima del formulario, el soporte va arriba. */
 @media (max-width:1240px){body #labs-wa{display:none}}
 @media (min-width:1241px){.soporte{display:none}}
-.ests{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;border:0;margin:0;padding:0}.ests legend,.leyenda{font-weight:600;font-size:.92rem;padding:0;margin-bottom:8px}
+.ests{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;gap:10px;border:0;margin:0;padding:0}.ests legend,.leyenda{font-weight:600;font-size:.92rem;padding:0;margin-bottom:8px}
 .est{position:relative;align-items:center;gap:6px;cursor:pointer;text-align:center}.est input{position:absolute;opacity:0;width:1px;height:1px}.est b{font-size:.82rem;font-weight:600}
-.mu{display:block;width:100%;aspect-ratio:1;border-radius:14px;border:2px solid var(--line);position:relative;overflow:hidden}.est input:checked+.mu{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky)}.est input:focus-visible+.mu{outline:3px solid var(--blue);outline-offset:2px}
-.mu i{position:absolute;left:50%;top:56%;width:38%;height:38%;border-radius:26%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#fff,#b9c7d1);box-shadow:0 8px 14px rgba(0,0,0,.28)}.mu::before{content:"";position:absolute;left:12%;top:11%;width:52%;height:9%;border-radius:4px;background:currentColor}
-.mu-oscuro{background:radial-gradient(circle at 60% 40%,#5a3b1e,#0b0f14 72%);color:#f4e3bd}.mu-claro{background:linear-gradient(160deg,#fff,#dcebf5);color:#1B4F72}.mu-minimalista{background:#e9e4dc;color:#2b2b2b}.mu-vibrante{background:linear-gradient(135deg,#ff4d6d 0 50%,#ffb703 50%);color:#fff}.mu-navidad{background:radial-gradient(circle at 24% 34%,#ffd77a 0 5%,transparent 7%),radial-gradient(circle at 80% 24%,#ffd77a 0 4%,transparent 6%),radial-gradient(circle at 72% 78%,#ffd77a 0 4%,transparent 6%),linear-gradient(160deg,#0f3d2a,#5c1220);color:#fff}
+.mu{display:block;object-fit:cover;height:auto;width:100%;aspect-ratio:1;border-radius:14px;border:2px solid var(--line);position:relative;overflow:hidden}.est input:checked+.mu{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky)}.est input:focus-visible+.mu{outline:3px solid var(--blue);outline-offset:2px}
 .fila.arriba{align-items:flex-start}[data-panel]:not([hidden])+[data-panel]:not([hidden]){margin-top:16px}.margen{border-radius:12px;background:var(--soft);padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.margen b{font-family:var(--display)}.margen:empty{display:none}.pierde{color:var(--bad)}
 .nota{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.nota .r{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.6rem;background:radial-gradient(closest-side,var(--card) 78%,transparent 79%),conic-gradient(var(--sky) calc(var(--n)*1%),var(--line) 0)}.nota .d{flex:1;min-width:200px}.grande{font-family:var(--display);font-size:1.25rem;font-weight:700}
 .rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.rk li{display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.rk .p{font-family:var(--display);font-weight:700;color:var(--muted)}.rk li:first-child .p{color:var(--sky)}.rk .n{font-family:var(--display);font-weight:700}.rk button{border:0;background:none;color:var(--muted);cursor:pointer;min-width:32px;min-height:32px}
+.avanz summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}.avanz .dentro{display:flex;flex-direction:column;gap:14px;padding-top:8px}.avanz h3{font-size:1rem;margin-top:6px}#s-ir{font-size:1.08rem;padding:15px 20px}
 </style>
 </head>
 <body>
@@ -115,40 +114,46 @@ details summary{cursor:pointer;font-weight:600}
       <p class="fino" id="saldo-pie">Pago único con tarjeta por ONVO. No es mensualidad. Los créditos no vencen.</p>
     </section>
 
-    <!-- STUDIO -->
+    <!-- STUDIO: a la vista solo lo indispensable (Kevin 22-dic: «lo más fácil y sencillo para el cliente y con opciones avanzadas») -->
     <section class="tarjeta" data-panel="studio" hidden>
-      <h2>Studio: anuncio cuadrado e infografía vertical</h2>
-      <p class="fino">Suba la foto real del producto. Cada imagen se compara con su foto antes de entregarla: si el producto no sale igual, no se le cobra.</p>
-      <label class="subir" for="s-fotos">Toque para subir 1 a 3 fotos del producto<input id="s-fotos" type="file" accept="image/*" multiple></label>
+      <h2>De su foto a un anuncio</h2>
+      <label class="subir" for="s-fotos">📷 Toque para subir la foto de su producto<input id="s-fotos" type="file" accept="image/*" multiple></label>
       <div class="mini" id="s-mini"></div>
-      <div class="fila"><label>Nombre del producto<input id="s-nombre" placeholder="Audífonos Bluetooth X9 Pro"></label><label>Marca<input id="s-marca" placeholder="Opcional"></label></div>
-      <div class="fila arriba"><label>Su costo<input id="s-costo" inputmode="decimal" placeholder="Solo para calcular"></label><label>Precio de venta<input id="s-precio" inputmode="decimal" placeholder="Opcional"></label><label>Precio antes<input id="s-antes" inputmode="decimal" placeholder="Opcional, tachado"></label><label>Moneda<select id="s-moneda"><option value="CRC">₡ colones</option><option value="USD">US$ dólares</option></select></label></div>
-      <div class="margen" id="s-margen" aria-live="polite"></div>
-      <fieldset class="ests"><legend>Estilo del anuncio</legend><label class="est"><input type="radio" name="s-estilo" value="oscuro" checked><span class="mu mu-oscuro" aria-hidden="true"><i></i></span><b>Oscuro elegante</b></label><label class="est"><input type="radio" name="s-estilo" value="claro"><span class="mu mu-claro" aria-hidden="true"><i></i></span><b>Claro</b></label><label class="est"><input type="radio" name="s-estilo" value="minimalista"><span class="mu mu-minimalista" aria-hidden="true"><i></i></span><b>Minimalista</b></label><label class="est"><input type="radio" name="s-estilo" value="vibrante"><span class="mu mu-vibrante" aria-hidden="true"><i></i></span><b>Vibrante</b></label><label class="est"><input type="radio" name="s-estilo" value="navidad"><span class="mu mu-navidad" aria-hidden="true"><i></i></span><b>Navidad</b></label></fieldset>
-      <p class="fino">La infografía siempre va de fondo claro, para que se lea bien en WhatsApp.</p>
-      <div class="fila"><label style="flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" id="s-usa-color" style="width:auto"> Usar el color de mi marca <input type="color" id="s-color" value="#0ea5e9" aria-label="Color de la marca" style="width:52px;height:38px;padding:3px"></label><label>Logo de su tienda, PNG<input id="s-logo" type="file" accept="image/png,image/jpeg,image/webp"></label></div><p class="fino" id="s-logo-nota">Sin logo va el nombre de su tienda.</p>
-      <label>Beneficios, uno por línea<textarea id="s-benef" placeholder="Batería de 30 horas&#10;Resistente al agua&#10;Carga rápida"></textarea></label>
-      <label>Línea de confianza, opcional<input id="s-conf" placeholder="Pago contra entrega; Envíos a todo el país"></label>
-      <p class="fino">📝 La imagen y el anuncio solo dice lo que usted escriba o lo que se lea en sus fotos. Escriba «Pago contra entrega» solo si usted lo ofrece.</p>
-      <details><summary>Título, ficha técnica, regalo y botón</summary>
-        <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
-          <label>Título grande del anuncio<input id="s-titular" maxlength="44" placeholder="Vacío: lo escribimos por usted"></label>
-          <label>Ficha técnica para la infografía, «Dato: valor» por línea<textarea id="s-ficha" placeholder="Batería: 30 horas&#10;Bluetooth: 5.3&#10;Peso: 250 g"></textarea></label>
-          <div class="fila"><label>Regalo o promoción<input id="s-regalia" placeholder="Estuche de regalo"></label><label>Texto del botón<input id="s-cta" placeholder="Pídalo hoy"></label></div>
+      <div class="fila arriba"><label>Nombre del producto<input id="s-nombre" placeholder="Vacío: lo leemos de la foto"></label><label>Precio de venta<input id="s-precio" inputmode="decimal" placeholder="Opcional"></label></div>
+      <fieldset class="ests"><legend>Estilo</legend><label class="est"><input type="radio" name="s-estilo" value="oscuro" checked><img class="mu" src="/img/studio/estilo-oscuro.jpg" alt="" width="360" height="360"><b>Oscuro</b></label><label class="est"><input type="radio" name="s-estilo" value="claro"><img class="mu" src="/img/studio/estilo-claro.jpg" alt="" width="360" height="360"><b>Claro</b></label><label class="est"><input type="radio" name="s-estilo" value="vibrante"><img class="mu" src="/img/studio/estilo-vibrante.jpg" alt="" width="360" height="360"><b>Vibrante</b></label></fieldset>
+      <div id="s-completar"></div>
+      <button class="btn" id="s-ir">✨ Crear mis imágenes</button>
+      <p class="fino" style="text-align:center">Le entregamos un anuncio y una infografía. Si el producto no sale igual al de su foto, no se le cobra.</p>
+      <div id="s-out"></div>
+      <details class="avanz"><summary>⚙️ Opciones avanzadas</summary>
+        <div class="dentro">
+          <div class="chips"><label><input type="checkbox" id="s-ad" checked> Anuncio cuadrado</label><label><input type="checkbox" id="s-info" checked> Infografía para WhatsApp</label></div>
+          <h3>Su marca</h3>
+          <div class="fila"><label style="flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" id="s-usa-color" style="width:auto"> Usar el color de mi marca <input type="color" id="s-color" value="#0ea5e9" aria-label="Color de la marca" style="width:52px;height:38px;padding:3px"></label><label>Logo de su tienda<input id="s-logo" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+          <p class="fino" id="s-logo-nota">Sin logo va el nombre de su tienda.</p>
+          <h3>Precio</h3>
+          <div class="fila arriba"><label>Precio antes<input id="s-antes" inputmode="decimal" placeholder="Opcional, tachado"></label><label>Moneda<select id="s-moneda"><option value="CRC">₡ colones</option><option value="USD">US$ dólares</option></select></label></div>
+          <h3>Lo que dice la imagen</h3>
+          <p class="fino">Lo que deje vacío lo escribimos con lo que se ve en su foto. No inventamos datos ni promesas.</p>
+          <div class="fila"><label>Título grande<input id="s-titular" maxlength="44" placeholder="Vacío: lo escribimos por usted"></label><label>Texto del botón<input id="s-cta" placeholder="Pídalo hoy"></label></div>
+          <label>Beneficios, uno por línea<textarea id="s-benef" placeholder="Batería de 30 horas&#10;Resistente al agua&#10;Carga rápida"></textarea></label>
+          <label>Pago y envío, solo si usted lo ofrece<input id="s-conf" placeholder="Pago contra entrega; Envíos a todo el país"></label>
+          <label>Ficha técnica, «Dato: valor» por línea<textarea id="s-ficha" placeholder="Batería: 30 horas&#10;Bluetooth: 5.3&#10;Peso: 250 g"></textarea></label>
+          <div class="fila"><label>Marca del producto<input id="s-marca" placeholder="Opcional"></label><label>Regalo o promoción<input id="s-regalia" placeholder="Estuche de regalo"></label></div>
         </div>
       </details>
-      <div class="chips"><label><input type="checkbox" id="s-ad" checked> Anuncio 1:1</label><label><input type="checkbox" id="s-info" checked> Infografía 9:16</label></div>
-      <div id="s-fuerza"></div>
-      <div id="s-completar"></div>
-      <button class="btn" id="s-ir" style="align-self:flex-start">Crear imágenes</button>
-      <div id="s-out"></div>
     </section>
     <section class="tarjeta" data-panel="studio" hidden>
-      <h2>¿Cuánto vendería este producto?</h2>
-      <p class="fino">Usa el nombre, el costo y el precio de arriba. Le damos una nota, un estimado de ventas y su puesto entre sus productos. No gasta imágenes.</p>
-      <div class="fila"><label>Lo que pondría en anuncios por día<input id="v-presu" inputmode="decimal" placeholder="₡1.000"></label><button class="btn" id="v-ir" style="flex:0 0 auto;min-width:130px">Calcular</button></div>
-      <div id="v-out" aria-live="polite"></div>
-      <div id="v-rank"></div>
+      <details class="avanz" id="v-caja"><summary>📈 ¿Cuánto vendería y cuánto le queda?</summary>
+        <div class="dentro">
+          <p class="fino">Usa el nombre y el precio de arriba. Le da una nota, un estimado de ventas y el ranking de sus productos. Es gratis.</p>
+          <div class="fila arriba"><label>Lo que le cuesta a usted<input id="s-costo" inputmode="decimal" placeholder="Su costo por unidad"></label><label>Anuncios por día<input id="v-presu" inputmode="decimal" placeholder="₡1.000"></label></div>
+          <div class="margen" id="s-margen" aria-live="polite"></div>
+          <button class="btn" id="v-ir">Calcular</button>
+          <div id="v-out" aria-live="polite"></div>
+          <div id="v-rank"></div>
+        </div>
+      </details>
     </section>
 
     <!-- LAUNCHER -->
@@ -227,7 +232,7 @@ details summary{cursor:pointer;font-weight:600}
 </main>
 
 <script src="piezas.js?v=4"></script>
-<script src="completar.js?v=1"></script>
+<script src="completar.js?v=2"></script>
 <script src="caras.js?v=4"></script>
 <script src="extras.js?v=1"></script>
 <script src="app.js?v=9"></script>

@@ -282,7 +282,7 @@
     $('v-rank').querySelectorAll('[data-quitar]').forEach(function (b) { b.onclick = function () { b.disabled = true; api(API_E, '/api/estudio/ranking', { body: { quitar: b.dataset.quitar } }).then(function (r) { pintarRanking(r.ranking); }).catch(function (e) { fallo('v-out', e); b.disabled = false; }); }; });
   }
   $('v-ir').onclick = function () {
-    var b = this, m = $('s-moneda').value; if (!$('s-nombre').value.trim() || !(leerPrecio($('s-precio').value, m) > 0)) return alerta('v-out', 'Escriba arriba el nombre y el precio de venta.', 'mal');
+    var b = this, m = $('s-moneda').value; if (!$('s-nombre').value.trim() || !(leerPrecio($('s-precio').value, m) > 0)) return alerta('v-out', 'Escriba arriba el nombre y el precio de venta de su producto.', 'mal');
     b.disabled = true; trabajando('v-out', 'Evaluando su producto…');
     api(API_E, '/api/estudio/evaluar', { body: { nombre: $('s-nombre').value, precio: $('s-precio').value, costo: $('s-costo').value, presupuesto: $('v-presu').value, moneda: m, detalle: $('s-benef').value, fotos: fotos.s.slice(0, 1).map(function (x) { return x.data; }) } })
       .then(function (r) {
@@ -303,7 +303,6 @@
     if (Number.isNaN(leerPrecio($('s-precio').value, m)) || Number.isNaN(leerPrecio($('s-antes').value, m))) return alerta('s-out', 'Revise el precio: no lo entendemos. Escríbalo como ' + (m === 'CRC' ? '12.900' : '19,99') + '.', 'mal');
     if (!porSaldo('studio') && est.saldos.studio < 1) return sinSaldo('s-out');
     if (!porSaldo('studio') && est.saldos.studio < piezas.length) return alerta('s-out', 'Le queda 1 imagen. Deje marcada solo una de las dos, o compre un paquete arriba.', 'mal');
-    if (window.Completar) { var asi = b.dataset.asi; delete b.dataset.asi; if (!asi && Completar.preguntar('studio', $('s-completar'), function () { b.dataset.asi = '1'; b.onclick(); })) return; $('s-completar').innerHTML = ''; }
     b.disabled = true; trabajando('s-out', 'Creando sus imágenes y revisando que el producto salga idéntico. Tarda cerca de un minuto…');
     api(API_E, '/api/estudio/studio', { body: { fotos: fotos.s.map(function (x) { return x.data; }), nombre: $('s-nombre').value, marca: $('s-marca').value, precio: $('s-precio').value, antes: $('s-antes').value, moneda: m, beneficios: $('s-benef').value, ficha: $('s-ficha').value, confianza: $('s-conf').value, regalia: $('s-regalia').value, cta: $('s-cta').value, titular: $('s-titular').value, estilo: (document.querySelector('[name=s-estilo]:checked') || {}).value, color: $('s-usa-color').checked ? $('s-color').value : undefined, con_logo: !!logo, piezas: piezas } })
       .then(function (r) { return seguir('s-out', r); })
