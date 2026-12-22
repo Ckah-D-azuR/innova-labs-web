@@ -27,6 +27,28 @@
       return c;
     });
   }
-  var E = { margen: margen, gastos: gastos, ponerLogo: ponerLogo };
+  /** Medidas por plataforma. `de` = de cuál pieza sale. Todo se arma en el navegador: no gasta créditos. */
+  var PLATAFORMAS = [
+    { k: 'feed', n: 'Facebook e Instagram', d: 'Publicación, 4:5', de: 'anuncio', w: 1080, h: 1350 },
+    { k: 'historias', n: 'Historias y Reels', d: 'Vertical, 9:16', de: 'anuncio', w: 1080, h: 1920 },
+    { k: 'tiktok', n: 'TikTok', d: 'Vertical, 9:16', de: 'anuncio', w: 1080, h: 1920, sube: 0.06 },
+    { k: 'marketplace', n: 'Marketplace', d: 'Cuadrada, 1:1', de: 'anuncio', w: 1080, h: 1080 },
+    { k: 'web', n: 'Google y su página', d: 'Horizontal, 1.91:1', de: 'anuncio', w: 1200, h: 628 },
+    { k: 'whatsapp', n: 'WhatsApp', d: 'Estado y chat, 9:16', de: 'infografia', w: 1080, h: 1920 }
+  ];
+  /** Pone la pieza completa, sin cortarle nada, y llena lo que sobra con su mismo fondo desenfocado. */
+  function adaptar(url, f) {
+    return cargar(url).then(function (img) {
+      var W = f.w, H = f.h, c = document.createElement('canvas'), g = c.getContext('2d'), iw = img.naturalWidth, ih = img.naturalHeight; c.width = W; c.height = H;
+      var chico = document.createElement('canvas'), cg = chico.getContext('2d'); chico.width = 36; chico.height = Math.max(1, Math.round(36 * H / W));
+      var kc = Math.max(chico.width / iw, chico.height / ih); cg.imageSmoothingQuality = 'high'; cg.drawImage(img, (chico.width - iw * kc) / 2, (chico.height - ih * kc) / 2, iw * kc, ih * kc);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if ('filter' in g) g.filter = 'blur(' + Math.round(W * 0.03) + 'px)'; g.drawImage(chico, -W * 0.08, -H * 0.08, W * 1.16, H * 1.16); if ('filter' in g) g.filter = 'none';
+      var k = Math.min(W / iw, H / ih), w = Math.round(iw * k), h = Math.round(ih * k), x = Math.round((W - w) / 2), y = Math.round((H - h) / 2 - H * (f.sube || 0));
+      if (h < H - 8 || w < W - 8) { g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = Math.round(W * 0.03); g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.restore(); }
+      g.drawImage(img, x, y, w, h);
+      return c;
+    });
+  }
+  var E = { PLATAFORMAS: PLATAFORMAS, adaptar: adaptar, margen: margen, gastos: gastos, ponerLogo: ponerLogo };
   if (typeof module === 'object' && module.exports) module.exports = E; else raiz.Extras = E;
 })(typeof window === 'object' ? window : this);
